@@ -122,7 +122,7 @@ function analyse(fen,ms){var c=new Chess(fen);
   return Engine.go(fen,ms||800).then(function(r){return r?{s:r.score,pv:uciPv(fen,r.pv||[])}:null})}
 
 /* ---------- board ---------- */
-var APP_VER=137;
+var APP_VER=138;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -578,19 +578,20 @@ function weakItems(){
      (calc, notation, opening punish, your cards, Tus partidas, Defense, Game mode, a line). WEAK SPOTS = the special banks only:
      counting trades, finishing won games (with time and the no-time ladder), judging a move, pinned defenders, sacrifices, the top theme. */
   var it=[],dd=new Date().getDate(),ft=function(f){if(!S.seenLesson['f_'+f])it.push({t:'ftheory',f:f})};
-  ft('calc');it.push({t:'drill',f:'calc',n:3});
-  if(window.TRADES){ft('trade');it.push({t:'drill',f:'trade',n:3})}
+  /* Nov 28 ("improving my weak spots — that is where I have to practice it, because it's the weakest of my spots"): the safety check
+     comes FIRST here too, then unlabeled game positions (does it hold up without being told?), a little calculation and the top theme.
+     Trades / judge / pins / sacrifices / Remata stay as rows on this screen. */
+  if(window.SAFE){ft('safe');it.push({t:'drill',f:'safe',n:12})}
   it.push({t:'drill',f:'game',n:3});
-  ft('judge');it.push({t:'drill',f:'judge',n:3});
-  var rot=[function(){it.push({t:'drill',f:'defend',n:2})},function(){it=it.concat(bankItems('pind',2))},function(){it=it.concat(bankItems('sac',2))}];rot[dd%3]();
-  if(a)it=it.concat(weakPuz(a,3));if(b)it=it.concat(weakPuz(b,2));
+  ft('calc');it.push({t:'drill',f:'calc',n:3});
+  if(a)it=it.concat(weakPuz(a,3));
   it=it.filter(Boolean);while(it.length>6&&estSec(it)>780)it.splice(it.length-1,1);
   return {items:it.filter(Boolean)};
 }
 function renderWeak(){
   var b=$('bWeak');if(!b)return;var R=weakRank();
-  $('weakSub').textContent=t('weakJob');
-  var top=R.filter(function(x){return x.k!=='calc'})[0],pr=top?weakProg(top.k):null;$('weakBar').style.width=(pr?Math.round(pr.ok/Math.max(1,pr.n)*100):0)+'%';
+  var sl=safeSt().lvl;$('weakSub').textContent=t('weakJob2',sl,SAFE_SEC[sl]);
+  $('weakBar').style.width=Math.round((sl-1)/(SAFE_SEC.length-2)*100)+'%';   /* bar = the safety-check speed ladder */
   b.onclick=function(){go('weak')};
 }
 /* ---------- Course (Nov 19, "something like weak spots, but to go through Aprender, which I don't usually open") ----------
@@ -626,10 +627,12 @@ function renderCourse(){var b=$('bCourse');if(!b)return;var p=curStep(),pr=stepP
 function renderWeakScr(){
   var el=$('weakList');if(!el)return;var R=weakRank();
   $('bWeakGo').onclick=function(){startSession(weakItems().items,'weak')};
-  var js=S.drill.judge,cs=S.drill.conv,thrown=(window.CONV||[]).filter(function(r){return r[4]}).length,ts=S.drill.trade;el.innerHTML=(window.TRADES?'<button class="crow critrow" id="bTrade" type="button"><span class="ci">⚖</span><span class="ct"><b>'+t('trT')+'</b><small>'+t('trRow')+(ts&&ts.tot?' · '+t('jTot',ts.tot):'')+'</small></span><span class="go">›</span></button>':'')+'<button class="crow critrow" id="bJudge" type="button"><span class="ci">🤔</span><span class="ct"><b>'+t('jT')+'</b><small>'+t('jRow')+(js&&js.tot?' · '+t('jTot',js.tot):'')+'</small></span><span class="go">›</span></button>'+(WEAKL.sac?(function(){var pr=weakProg('sac');return '<button class="crow critrow" id="bSac" type="button"><span class="ci">💥</span><span class="ct"><b>'+t('wt_sac')+'</b><small>'+t('sacRow',pr.ok,pr.n)+'</small></span><span class="go">›</span></button>'})():'')+(WEAKL.pind?(function(){var pr=weakProg('pind');return '<button class="crow critrow" id="bPind" type="button"><span class="ci">📌</span><span class="ct"><b>'+t('wt_pind')+'</b><small>'+t('pindRow',pr.ok,pr.n)+'</small></span><span class="go">›</span></button>'})():'')+R.map(function(o,i){var k=o.k,pr=weakProg(k),sub,pct;
+  var js=S.drill.judge,cs=S.drill.conv,thrown=(window.CONV||[]).filter(function(r){return r[4]}).length,ts=S.drill.trade,sf=safeSt();
+  el.innerHTML=(window.SAFE?'<button class="crow critrow" id="bSafeRow" type="button"><span class="ci">🛡</span><span class="ct"><b>'+t('sfT')+'</b><small>'+t('sfRow',sf.lvl,SAFE_SEC[sf.lvl])+(sf.tot?' · '+t('jTot',sf.tot):'')+'</small><span class="bar2"><span style="width:'+Math.round((sf.lvl-1)/(SAFE_SEC.length-2)*100)+'%"></span></span></span><span class="go">›</span></button>':'')+(window.TRADES?'<button class="crow critrow" id="bTrade" type="button"><span class="ci">⚖</span><span class="ct"><b>'+t('trT')+'</b><small>'+t('trRow')+(ts&&ts.tot?' · '+t('jTot',ts.tot):'')+'</small></span><span class="go">›</span></button>':'')+'<button class="crow critrow" id="bJudge" type="button"><span class="ci">🤔</span><span class="ct"><b>'+t('jT')+'</b><small>'+t('jRow')+(js&&js.tot?' · '+t('jTot',js.tot):'')+'</small></span><span class="go">›</span></button>'+(WEAKL.sac?(function(){var pr=weakProg('sac');return '<button class="crow critrow" id="bSac" type="button"><span class="ci">💥</span><span class="ct"><b>'+t('wt_sac')+'</b><small>'+t('sacRow',pr.ok,pr.n)+'</small></span><span class="go">›</span></button>'})():'')+(WEAKL.pind?(function(){var pr=weakProg('pind');return '<button class="crow critrow" id="bPind" type="button"><span class="ci">📌</span><span class="ct"><b>'+t('wt_pind')+'</b><small>'+t('pindRow',pr.ok,pr.n)+'</small></span><span class="go">›</span></button>'})():'')+R.map(function(o,i){var k=o.k,pr=weakProg(k),sub,pct;
     if(k==='calc'){var ct=calcTrend();sub=t('calcLvl',calcLvl())+(ct?' · '+t('calcAvg',ct.last):'')+(o.timeouts?' · '+t('wTimeouts',o.timeouts):'');pct=(calcLvl()-1)/4*100}
     else{sub=t('wSub',pr.cards,pr.ok,pr.n);pct=Math.round(pr.ok/Math.max(1,pr.n)*100)}
     return '<button class="crow critrow" data-wk="'+k+'" type="button"><span class="ci">'+(i+1)+'</span><span class="ct"><b>'+esc(t('wt_'+k))+'</b><small>'+sub+'</small><span class="bar2"><span style="width:'+pct+'%"></span></span></span><span class="go">›</span></button>'}).join('');
+  if($('bSafeRow'))$('bSafeRow').onclick=function(){startSession([S.seenLesson.f_safe?null:{t:'ftheory',f:'safe'},{t:'drill',f:'safe',n:12}].filter(Boolean),'weak')};
   if($('bTrade'))$('bTrade').onclick=function(){startSession([S.seenLesson.f_trade?null:{t:'ftheory',f:'trade'},{t:'drill',f:'trade',n:8}].filter(Boolean),'weak')};
   if($('bConvF'))$('bConvF').onclick=function(){startSession([{t:'drill',f:'convfast',n:8}],'weak')};
   if($('bConv'))$('bConv').onclick=function(){startSession([S.seenLesson.f_conv?null:{t:'ftheory',f:'conv'},{t:'drill',f:'conv',n:8}].filter(Boolean),'weak')};
