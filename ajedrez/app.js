@@ -122,7 +122,7 @@ function analyse(fen,ms){var c=new Chess(fen);
   return Engine.go(fen,ms||800).then(function(r){return r?{s:r.score,pv:uciPv(fen,r.pv||[])}:null})}
 
 /* ---------- board ---------- */
-var APP_VER=139;
+var APP_VER=140;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2107,10 +2107,10 @@ function loadAlarm(){
   cur.alarm={fen0:r[0],prev:r[1],me:new Chess(r[0]).turn(),n:0,N:N,alarms:0,list:[],hist:[],tm:[],t0:now(),over:false};
   setBar(null,false);setBtns({});readyGate(t('alT'),t('alGate',N,mmss(N*20)),'',alarmStart);
 }
-function alarmHead(){var A=cur.alarm;return '<div class="op">'+kindPill('idea',t('alT'))+' <span class="counter">'+t('alCount',A.n,A.N)+' · 🚨 '+A.alarms+'</span></div><div class="bigq">'+t('alQ')+'</div>'}
+function alarmHead(){var A=cur.alarm;return '<div class="op">'+kindPill('idea',t('alT'))+' <span class="counter">'+t('alCount',A.n,A.N)+' · 🚨 '+A.alarms+'</span></div><div class="bigq">'+(A.lastOpp?'<span class="sfopp">'+t('sfOpp','<b class="mono">'+esc(A.lastOpp)+'</b>')+'</span> ':'')+t('alQ')+'</div>'}
 function alarmStart(){
   var A=cur.alarm;anOff();cur.answered=false;$('trBody').classList.remove('answered');$('why').hidden=true;
-  setBoard(A.fen0,A.me==='b',lastSanTo(A.prev,A.fen0),A.prev);B.locked=true;B.onMove=onAlarmMove;A.fenCur=A.fen0;
+  A.lastOpp=lastSanTo(A.prev,A.fen0);setBoard(A.fen0,A.me==='b',A.lastOpp,A.prev);B.locked=true;B.onMove=onAlarmMove;A.fenCur=A.fen0;
   $('prompt').innerHTML=alarmHead();$('fb').className='feedback';$('fb').textContent=t('thinking');Engine.init();
   analyse(A.fen0,700).then(function(r){if(cur.alarm!==A||A.over)return;if(!r){alarmEnd('noeng');return}
     A.s=r.s;$('fb').textContent='';B.locked=false;A.tTurn=now();
@@ -2135,7 +2135,7 @@ function onAlarmMove(mv){
       B.locked=false;dclkResume();return}
     A.n++;A.tm.push((now()-A.tTurn)/1000);A.hist.push(san);B.arrows=[];
     var rep2=r.pv[0];if(!rep2||A.n>=A.N){A.s=sa;alarmEnd('done');return}
-    setTimeout(function(){if(cur.alarm!==A||A.over)return;var m=c.move(rep2,{sloppy:true});if(!m){alarmEnd('done');return}A.hist.push(m.san);
+    setTimeout(function(){if(cur.alarm!==A||A.over)return;var m=c.move(rep2,{sloppy:true});if(!m){alarmEnd('done');return}A.hist.push(m.san);A.lastOpp=m.san;
       B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';drawBoard();
       if(c.in_checkmate()){alarmEnd('lost');return}if(c.in_stalemate()||c.in_draw()){alarmEnd('draw');return}
       A.s=sa;A.fenCur=c.fen();if(A.s<=-900){alarmEnd('lostpos');return}
@@ -2170,7 +2170,7 @@ function loadSafe(){
      bishops/rooks 17, pawns/king 7). The bank alone has only 34 % knight/queen captures, so half of the lost pieces are taken by those two. */
   var nq=function(r){return /^[NQ]/.test(r[5])?0:1},pick=function(arr,n){arr.sort(function(a,b){var sa=(S.seen||{})[key(a)]?1:0,sb=(S.seen||{})[key(b)]?1:0;return (sa-sb)||(b[7]-a[7])});
     var A=arr.filter(function(r){return !nq(r)}),Bq=arr.filter(nq),k=Math.round(n/2),o=A.slice(0,k);return o.concat(Bq.slice(0,n-o.length))};
-  var nm=Math.round(N*.35),ni=Math.round(N*.25),list=pick(by.m,nm).concat(pick(by.i,ni));list=list.concat(by.s.slice(0,N-list.length)).sort(function(){return Math.random()-.5});
+  var nm=Math.round(N*.25),ni=Math.round(N*.35),list=pick(by.m,nm).concat(pick(by.i,ni));   /* his real free pieces: 21 ignored threats vs 15 moved into attack */list=list.concat(by.s.slice(0,N-list.length)).sort(function(){return Math.random()-.5});
   cur.safe={list:list,n:0,ok:0,total:list.length,t0:now(),sec:SAFE_SEC[st.lvl],lvl:st.lvl,times:[]};setBar(null,false);setBtns({});
   readyGate(t('sfT')+' · '+t('sfLvl',st.lvl),t('sfGate'),String(cur.safe.sec),safeNext);
 }
@@ -2182,7 +2182,10 @@ function safeNext(){
   /* Nov 28 ("in a real game I don't have arrows"): the move is only written, like the move in his head; arrows come with the answer */
   setBoard(fen,me==='b',lastSanTo(r[1],fen),r[1]);var ar=arrowFor(fen,r[2],'#2563EB');B.arrows=[];B.marks={};drawBoard();
   var help=(safeSt().runs||0)<3?'<p class="sfhelp">'+t('sfHelp')+'</p>':'';
-  $('prompt').innerHTML=safeHead()+'<div class="bigq">'+t('sfQ','<b class="mono">'+esc(noMate(r[2]))+'</b>')+'</div>'+help;
+  /* Nov 28 ("I don't think I have exercises where the last move is done by the enemy"): every position is right after THEIR move —
+     now it is said in words first, the way step ① of the check starts */
+  var ls=lastSanTo(r[1],fen);
+  $('prompt').innerHTML=safeHead()+'<div class="bigq">'+(ls?'<span class="sfopp">'+t('sfOpp','<b class="mono">'+esc(noMate(ls))+'</b>')+'</span> ':'')+t('sfQ','<b class="mono">'+esc(noMate(r[2]))+'</b>')+'</div>'+help;
   var ch=$('choices');ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn primary" id="sfSafe">✓ '+t('sfSafe')+'</button><p class="small sftap">'+t('sfTap')+'</p>';
   var t1=now(),myPos=F.n;
   var answer=function(sq){if(cur.answered||F.n!==myPos)return;cur.answered=true;dclkPause();B.locked=true;B.onTap=null;F.n++;
