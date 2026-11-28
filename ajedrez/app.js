@@ -122,7 +122,7 @@ function analyse(fen,ms){var c=new Chess(fen);
   return Engine.go(fen,ms||800).then(function(r){return r?{s:r.score,pv:uciPv(fen,r.pv||[])}:null})}
 
 /* ---------- board ---------- */
-var APP_VER=136;
+var APP_VER=137;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2096,9 +2096,10 @@ function safeSt(){var s=S.drill.safe||(S.drill.safe={best:0,bestT:0,runs:0});if(
 function loadSafe(){
   var N=(cur.it&&cur.it.n)||12,st=safeSt(),rows=window.SAFE||[],key=function(r){return 'sf:'+r[0]+r[2]};
   var by={s:[],m:[],i:[]};freshFirst(rows,key).forEach(function(r){if(by[r[3]]&&realChoice(r[0]))by[r[3]].push(r)});
-  /* Nov 28 ("the knight move, or a really good queen move, does something I don't expect"): 2 of every 3 lost pieces are taken by a knight or a queen */
+  /* Nov 28: the mix follows HIS real blunders (156 games): a knight or the queen takes the piece in ~half of them (21 of 45 free pieces;
+     bishops/rooks 17, pawns/king 7). The bank alone has only 34 % knight/queen captures, so half of the lost pieces are taken by those two. */
   var nq=function(r){return /^[NQ]/.test(r[5])?0:1},pick=function(arr,n){arr.sort(function(a,b){var sa=(S.seen||{})[key(a)]?1:0,sb=(S.seen||{})[key(b)]?1:0;return (sa-sb)||(b[7]-a[7])});
-    var A=arr.filter(function(r){return !nq(r)}),Bq=arr.filter(nq),k=Math.ceil(n*2/3),o=A.slice(0,k);return o.concat(Bq.slice(0,n-o.length))};
+    var A=arr.filter(function(r){return !nq(r)}),Bq=arr.filter(nq),k=Math.round(n/2),o=A.slice(0,k);return o.concat(Bq.slice(0,n-o.length))};
   var nm=Math.round(N*.35),ni=Math.round(N*.25),list=pick(by.m,nm).concat(pick(by.i,ni));list=list.concat(by.s.slice(0,N-list.length)).sort(function(){return Math.random()-.5});
   cur.safe={list:list,n:0,ok:0,total:list.length,t0:now(),sec:SAFE_SEC[st.lvl],lvl:st.lvl,times:[]};setBar(null,false);setBtns({});
   readyGate(t('sfT')+' · '+t('sfLvl',st.lvl),t('sfGate'),String(cur.safe.sec),safeNext);
