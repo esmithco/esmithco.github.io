@@ -122,7 +122,7 @@ function analyse(fen,ms){var c=new Chess(fen);
   return Engine.go(fen,ms||800).then(function(r){return r?{s:r.score,pv:uciPv(fen,r.pv||[])}:null})}
 
 /* ---------- board ---------- */
-var APP_VER=134;
+var APP_VER=135;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -463,11 +463,15 @@ function buildToday(n){
      WEAK SPOTS = only NEW positions from the puzzle bank (calculation, Game mode, Defense, counting, judging, pins, sacrifices, themes). */
   if(wk==='aDrill')extra=null;
   var cvf=dd%2?'convfast':'conv',cvi=window.CONV?[S.seenLesson.f_conv?null:{t:'ftheory',f:'conv'},{t:'drill',f:cvf,n:2}]:[];
-  var it=[{t:'drill',f:'nota',n:3},C(pun[po])].concat(opunPick(2),lposItems(['london','caro','slav'][dd%3],null,3),oqPick(['london','caro','slav'][dd%3],1),[window.GOOD&&GOOD.length?{t:'drill',f:'mygames',n:3}:null,C(mine[o])],cvi,[C(pun[po+1]),   /* Nov 20: coordinates/square names dropped — calc, trade, judge and notation already read squares in notation */
-      dd%2?L(pickL[n>1?1:0]||pickL[0]):r1,C(mine[o+1]),C(pun[po+2]),extra]).filter(Boolean);   /* Nov 23: + 2 'punish in the opening' moments from his lines */
-  while(it.length>5&&estSec(it)>720)it.splice(it.length-1,1);
+  var sfi=window.SAFE?[S.seenLesson.f_safe?null:{t:'ftheory',f:'safe'},{t:'drill',f:'safe',n:12}]:[];   /* Nov 28: the safety check opens every daily */
+  /* Nov 28 ("should we do fewer different things and concentrate on the basics — the vast majority of my mistakes?"): yes. For now the
+     daily is ONE habit: the safety check, twice (12 + 12 positions from his games), with 2 of his own mistakes in between and an opening
+     line every other day. Everything else stays in Aprender / weak spots for when he wants it. (Old mix: git history, daily v:23.) */
+  var mq=cardQueue('mine'),sf2=window.SAFE?[{t:'drill',f:'safe',n:12}]:[];
+  var it=sfi.concat([C(mq[o]),C(mq[o+1])],sf2,[dd%2?L(pickL[n>1?1:0]||pickL[0]):null]).filter(Boolean);
+  while(it.length>4&&estSec(it)>720)it.splice(it.length-1,1);
   while(it.length&&it[it.length-1].t==='theory')it.pop();
-  S.daily={v:23,date:today(),items:it,idx:0,ok:0,done:false,n:n};save();
+  S.daily={v:24,date:today(),items:it,idx:0,ok:0,done:false,n:n};save();
 }
 /* how long things take him: median of his last logged times per type, defaults otherwise */
 var EST={lpos:20,opun:30,drill:75,line:80,puz:60,card:90,plan:60,quiz:25,idea:60,name:25,theory:40,ftheory:40,stheory:40,play:150};
@@ -475,12 +479,12 @@ function estOne(it){
   var med=function(a){a=a.slice(-15).map(function(e){return Math.min(240,e[3])}).sort(function(x,y){return x-y});return a[Math.floor(a.length/2)]};
   var full=(S.log||[]).filter(function(e){return e[4]===1});
   if(it.t==='drill'){var key=it.f+':'+(it.n||0),d=full.filter(function(e){return e[5]===key});if(d.length>=2)return med(d);
-    var per={trade:40,convfast:20,conv:30,judge:40,calc:55,game:25,defend:22,flash:15,rush:12,coord:5,sqname:5,nota:10}[it.f]||8;return 10+per*(it.n||8)}
+    var per={safe:9,trade:40,convfast:20,conv:30,judge:40,calc:55,game:25,defend:22,flash:15,rush:12,coord:5,sqname:5,nota:10}[it.f]||8;return 10+per*(it.n||8)}
   var a=full.filter(function(e){return e[1]===it.t});
   return a.length>=4?med(a):(EST[it.t]||60);
 }
 function estSec(items){return items.reduce(function(a,x){return a+estOne(x)},0)}
-function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<23&&!S.daily.idx&&!S.daily.done))buildToday();return S.daily}
+function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<24&&!S.daily.idx&&!S.daily.done))buildToday();return S.daily}
 
 /* ---------- routing / screens ---------- */
 var SCREENS=['home','train','rep','learn','progress','data','weak'],LISTS={mine:1,punish:1},TABS={weak:'weakScrT',home:'navToday',rep:'navRep',learn:'navLearn',progress:'navProg',data:'tData'};
@@ -757,7 +761,7 @@ function renderItem(){
   else if(it.t==='puz'){var lp=lessonById(it.l),pp=lp&&lp.p.filter(function(x){return x.id===it.id})[0];if(!pp){skip();return}loadPuz(lp,pp)}
   else if(it.t==='ftheory'){var ff=fundById(it.f);if(!ff){skip();return}loadFTheory(ff)}
   else if(it.t==='quiz'){var qq=quizById(it.id);if(!qq){skip();return}loadQuiz(qq)}
-  else if(it.t==='drill'){if(it.f==='flash')loadFlash();else if(it.f==='rush')loadRush();else if(it.f==='defend')loadDefend();else if(it.f==='game'||it.f==='mygames')loadGame();else if(it.f==='calc')loadCalc();else if(it.f==='judge')loadJudge();else if(it.f==='conv'||it.f==='convfast')loadConv();else if(it.f==='trade')loadTrade();else loadDrill(it.f)}
+  else if(it.t==='drill'){if(it.f==='flash')loadFlash();else if(it.f==='rush')loadRush();else if(it.f==='defend')loadDefend();else if(it.f==='game'||it.f==='mygames')loadGame();else if(it.f==='calc')loadCalc();else if(it.f==='judge')loadJudge();else if(it.f==='conv'||it.f==='convfast')loadConv();else if(it.f==='trade')loadTrade();else if(it.f==='safe')loadSafe();else loadDrill(it.f)}
   else if(it.t==='stheory'){var sx=stratById(it.s);if(!sx){skip();return}loadSTheory(sx)}
   else if(it.t==='plan'){loadPlan(it.s,it.k)}
   else if(it.t==='play'){var tx=techById(it.id);if(!tx){skip();return}loadPlay(tx)}
@@ -1469,7 +1473,7 @@ function fundItems(id){
   var o=[];if(!S.seenLesson['f_'+id])o.push({t:'ftheory',f:id});
   if(id==='quiz'){var qs=QUIZ.filter(function(q){var s=S.quiz[q.id];return !s||(s.due||0)<=now()});if(qs.length<3)qs=QUIZ.slice();
     return o.concat(qs.slice(0,8).map(function(q){return {t:'quiz',id:q.id}}))}
-  if(id==='flash'||id==='rush'||id==='defend'||id==='game'||id==='calc'||id==='judge'||id==='conv'||id==='trade')return o.concat([{t:'drill',f:id}]);
+  if(id==='flash'||id==='rush'||id==='defend'||id==='game'||id==='calc'||id==='judge'||id==='conv'||id==='trade'||id==='safe')return o.concat([{t:'drill',f:id,n:id==='safe'?12:undefined}]);
   return o.concat([{t:'drill',f:id},{t:'drill',f:id},{t:'drill',f:id}]);
 }
 function loadFTheory(f){
@@ -1561,7 +1565,7 @@ function drillEnd(){dclkStop();
 VOCAB.forEach(function(q){if(q.id.indexOf('v_')!==0)q.id='v_'+q.id});
 var OPTC=['#2563EB','#E8730C','#7C3AED'];
 /* progress that the daily also feeds: every solved position counts toward its drill / lesson in Aprender */
-var GOAL={coord:100,sqname:100,nota:40,flash:40,rush:60,defend:40,game:50,calc:100,judge:80,conv:60,trade:60};
+var GOAL={safe:300,coord:100,sqname:100,nota:40,flash:40,rush:60,defend:40,game:50,calc:100,judge:80,conv:60,trade:60};
 function addTot(id,n){var s=S.drill[id]||(S.drill[id]={best:0,bestT:0,runs:0});s.tot=(s.tot||0)+(n||0)}
 function markPuz(p,ok){if(!ok||!p)return;var s=S.puz[p.id]||(S.puz[p.id]={box:0,due:0});if(!s.box||(s.due||0)<=now())gradeObj(s,true)}
 function progSnap(){var o={};
@@ -2082,6 +2086,60 @@ function convEnd(){dclkStop();
 /* "Cuenta el cambio" (Nov 20, his words: "I choose the exchange where everything gets equal instead of the one where I get a better
    position… in my memory I don't hold the pieces I'm taking"). Several captures are possible (arrows); he picks one; then the bubble walks
    the right line with the running material count (⚖). Bank: trades.js (one capture wins >= 2 after the recaptures, another is only even). */
+/* "¿Está segura?" (Nov 28: "I keep giving pieces away for free... imagine I'm the least talented person; when I try to check, I spend a lot of
+   time"). Of 268 big blunders in his last 156 games, 82% were made with more than 2 minutes on the clock: attention, not time. So: the one
+   habit — the square my piece goes to: who attacks it, who guards it; and what did their last move attack — drilled like typing: a fixed
+   check, many reps, slow and right first, then a clock that shrinks as he gets it right. Positions from HIS games (seguras.js, tools/safe.py):
+   a blue arrow shows a move; he taps "Segura" or the piece he would lose. Correct answers flow on by themselves (reps, not reading). */
+var SAFE_SEC=[0,20,14,10,7,5,4];
+function safeSt(){var s=S.drill.safe||(S.drill.safe={best:0,bestT:0,runs:0});if(!s.lvl)s.lvl=1;return s}
+function loadSafe(){
+  var N=(cur.it&&cur.it.n)||12,st=safeSt(),rows=window.SAFE||[],key=function(r){return 'sf:'+r[0]+r[2]};
+  var by={s:[],m:[],i:[]};freshFirst(rows,key).forEach(function(r){if(by[r[3]]&&realChoice(r[0]))by[r[3]].push(r)});
+  ['m','i'].forEach(function(k){by[k].sort(function(a,b){var sa=(S.seen||{})[key(a)]?1:0,sb=(S.seen||{})[key(b)]?1:0;return (sa-sb)||(b[7]-a[7])})});
+  var nm=Math.round(N*.35),ni=Math.round(N*.25),list=by.m.slice(0,nm).concat(by.i.slice(0,ni));list=list.concat(by.s.slice(0,N-list.length)).sort(function(){return Math.random()-.5});
+  cur.safe={list:list,n:0,ok:0,total:list.length,t0:now(),sec:SAFE_SEC[st.lvl],lvl:st.lvl,times:[]};setBar(null,false);setBtns({});
+  readyGate(t('sfT')+' · '+t('sfLvl',st.lvl),t('sfGate'),String(cur.safe.sec),safeNext);
+}
+function safeHead(){var F=cur.safe;return '<div class="op">'+kindPill('idea',t('sfT'))+' <span class="counter">'+Math.min(F.n+1,F.total)+'/'+F.total+' · ✓ '+F.ok+'</span></div>'}
+function safeNext(){
+  var F=cur.safe;if(F.n>=F.total){safeEnd();return}
+  var r=F.list[F.n],fen=r[0],me=new Chess(fen).turn();seenPuz('sf:'+fen+r[2]);
+  anOff();cur.answered=false;$('trBody').classList.remove('answered');$('fb').innerHTML='';$('fb').className='feedback';$('why').hidden=true;
+  setBoard(fen,me==='b',lastSanTo(r[1],fen),r[1]);var ar=arrowFor(fen,r[2],'#2563EB');B.arrows=ar?[ar]:[];B.marks={};drawBoard();
+  var help=(safeSt().runs||0)<3?'<p class="sfhelp">'+t('sfHelp')+'</p>':'';
+  $('prompt').innerHTML=safeHead()+'<div class="bigq">'+t('sfQ','<b class="mono">'+esc(noMate(r[2]))+'</b>')+'</div>'+help;
+  var ch=$('choices');ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn primary" id="sfSafe">✓ '+t('sfSafe')+'</button><p class="small sftap">'+t('sfTap')+'</p>';
+  var t1=now(),myPos=F.n;
+  var answer=function(sq){if(cur.answered||F.n!==myPos)return;cur.answered=true;dclkPause();B.locked=true;B.onTap=null;F.n++;
+    var dt=(now()-t1)/1000,fr=ar?ar.from:null,ok=r[3]==='s'?sq==='safe':(sq===r[4]||(r[3]==='m'&&sq===fr));if(ok){F.ok++;F.times.push(dt)}
+    var c=new Chess(fen),m=c.move(r[2],{sloppy:true}),mv='<b class="mono">'+esc(r[2])+'</b>',h,arr=ar?[ar]:[],moves=[r[2]];
+    if(r[3]!=='s'){var lp=c.get(r[4]),cap=c.move(r[5],{sloppy:true});c.undo();
+      var capA=arrowFor(c.fen(),r[5],'#C0392B');if(capA)arr.push(capA);moves.push(r[5]);B.marks={};B.marks[r[4]]='bad';
+      var what=lp?pcName(lp.type):'';
+      h=r[3]==='m'?(m&&m.captured?t('sfLostM2',mv,pcName(m.captured),what,'<b class="mono">'+esc(r[5])+'</b>'):t('sfLostM',mv,what,'<b class="mono">'+esc(r[5])+'</b>')):t('sfLostI',mv,what,r[4],'<b class="mono">'+esc(r[5])+'</b>');
+      h=(ok?'✓ ':'✗ ')+h+(r[7]?' '+t('sfReal'):'')}
+    else{h=ok?'✓ '+t('sfOkS',mv):'✗ '+t('sfWasS',mv);if(sq&&sq!=='safe'&&sq!=='—'){B.marks={};B.marks[sq]='ok'}}
+    if(sq==='—')h='⏱ '+h;
+    if(ok){$('choices').hidden=true;$('fb').className='feedback good';$('fb').innerHTML=h;B.arrows=arr;drawBoard();
+      cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves,ok:true,html:h,arrows:arr.slice(),why:'',flip:B.flip});cur.revNext=safeNext;
+      var tk=F;setTimeout(function(){if(cur&&cur.safe===tk&&!tk.done){B.marks={};safeNext()}},r[3]==='s'?700:1500)}
+    else pauseReview(fen,moves,false,h,arr,function(){B.marks={};safeNext()},'<p class="small">'+t('sfRule')+'</p>');
+  };
+  $('sfSafe').onclick=function(){answer('safe')};
+  B.locked=false;B.onTap=function(sq){var p=B.chess.get(sq);if(p&&p.color===me)answer(sq)};
+  dclkStart(F.sec,function(){if(!cur||cur.safe!==F||F.n!==myPos||cur.answered)return;answer('—')});
+}
+function safeEnd(){dclkStop();
+  var F=cur.safe,sec=Math.round((now()-F.t0)/1000),st=safeSt(),pct=F.total?F.ok/F.total:0,avg=F.times.length?F.times.reduce(function(a,b){return a+b},0)/F.times.length:99;
+  st.runs++;addTot('safe',F.ok);if(F.ok>st.best){st.best=F.ok;st.bestT=sec}
+  var up=F.total>=8&&pct>=.9&&avg<=F.sec*.6&&st.lvl<SAFE_SEC.length-1,down=F.total>=6&&pct<=.65&&st.lvl>1;
+  if(up)st.lvl++;else if(down)st.lvl--;st.h=(st.h||[]).concat([[today(),F.ok,F.total,Math.round(avg*10)/10,F.lvl]]).slice(-60);save();
+  anOff();B.locked=true;B.onMove=null;B.onTap=null;F.done=true;$('choices').hidden=true;
+  $('fb').className='feedback '+(pct>=.8?'good':'bad');
+  $('fb').innerHTML=t('drillRes',F.ok,F.total,mmss(sec))+(F.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+'<br>'+(up?'⬆ '+t('sfUp',st.lvl,SAFE_SEC[st.lvl]):down?'⬇ '+t('sfDown',st.lvl,SAFE_SEC[st.lvl]):t('sfStay',st.lvl,SAFE_SEC[st.lvl]));
+  itemDone(pct>=.8);setBtns({next:true});
+}
 function loadTrade(){
   var N=(cur.it&&cur.it.n)||6,sn=S.seen||{},wk=now()-7*864e5;
   var rows=(window.TRADES||[]).map(function(r){return {r:r,k:((sn['tr:'+r[0]]||0)>wk?10:0)+(r[2]>1500?3:0)+Math.random()*3}}).sort(function(a,b){return a.k-b.k}).slice(0,N).map(function(x){return x.r});
@@ -2138,6 +2196,7 @@ $('bFinish').onclick=function(){closeItemTime();
   if(cur.judge&&!cur.judge.done){cur.judge.total=cur.judge.n;judgeEnd();return}
   if(cur.conv&&!cur.conv.done){cur.conv.total=cur.conv.n;convEnd();return}
   if(cur.trade&&!cur.trade.done){cur.trade.total=cur.trade.n;tradeEnd();return}
+  if(cur.safe&&!cur.safe.done){cur.safe.total=cur.safe.n;safeEnd();return}
   var done=X.i+(cur.answered?1:0);anOff();$('trBody').hidden=true;$('trEnd').hidden=false;
   $('trEndT').textContent=t('sessStopT');$('trEndS').textContent=t('sessSum',X.ok,done)+(X.src==='today'&&done<X.items.length?' '+t('sessResume'):'');
   if(X.src==='today'&&S.daily){X.i=done;saveDaily()}
