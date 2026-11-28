@@ -122,7 +122,7 @@ function analyse(fen,ms){var c=new Chess(fen);
   return Engine.go(fen,ms||800).then(function(r){return r?{s:r.score,pv:uciPv(fen,r.pv||[])}:null})}
 
 /* ---------- board ---------- */
-var APP_VER=135;
+var APP_VER=136;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2096,8 +2096,10 @@ function safeSt(){var s=S.drill.safe||(S.drill.safe={best:0,bestT:0,runs:0});if(
 function loadSafe(){
   var N=(cur.it&&cur.it.n)||12,st=safeSt(),rows=window.SAFE||[],key=function(r){return 'sf:'+r[0]+r[2]};
   var by={s:[],m:[],i:[]};freshFirst(rows,key).forEach(function(r){if(by[r[3]]&&realChoice(r[0]))by[r[3]].push(r)});
-  ['m','i'].forEach(function(k){by[k].sort(function(a,b){var sa=(S.seen||{})[key(a)]?1:0,sb=(S.seen||{})[key(b)]?1:0;return (sa-sb)||(b[7]-a[7])})});
-  var nm=Math.round(N*.35),ni=Math.round(N*.25),list=by.m.slice(0,nm).concat(by.i.slice(0,ni));list=list.concat(by.s.slice(0,N-list.length)).sort(function(){return Math.random()-.5});
+  /* Nov 28 ("the knight move, or a really good queen move, does something I don't expect"): 2 of every 3 lost pieces are taken by a knight or a queen */
+  var nq=function(r){return /^[NQ]/.test(r[5])?0:1},pick=function(arr,n){arr.sort(function(a,b){var sa=(S.seen||{})[key(a)]?1:0,sb=(S.seen||{})[key(b)]?1:0;return (sa-sb)||(b[7]-a[7])});
+    var A=arr.filter(function(r){return !nq(r)}),Bq=arr.filter(nq),k=Math.ceil(n*2/3),o=A.slice(0,k);return o.concat(Bq.slice(0,n-o.length))};
+  var nm=Math.round(N*.35),ni=Math.round(N*.25),list=pick(by.m,nm).concat(pick(by.i,ni));list=list.concat(by.s.slice(0,N-list.length)).sort(function(){return Math.random()-.5});
   cur.safe={list:list,n:0,ok:0,total:list.length,t0:now(),sec:SAFE_SEC[st.lvl],lvl:st.lvl,times:[]};setBar(null,false);setBtns({});
   readyGate(t('sfT')+' · '+t('sfLvl',st.lvl),t('sfGate'),String(cur.safe.sec),safeNext);
 }
@@ -2106,7 +2108,8 @@ function safeNext(){
   var F=cur.safe;if(F.n>=F.total){safeEnd();return}
   var r=F.list[F.n],fen=r[0],me=new Chess(fen).turn();seenPuz('sf:'+fen+r[2]);
   anOff();cur.answered=false;$('trBody').classList.remove('answered');$('fb').innerHTML='';$('fb').className='feedback';$('why').hidden=true;
-  setBoard(fen,me==='b',lastSanTo(r[1],fen),r[1]);var ar=arrowFor(fen,r[2],'#2563EB');B.arrows=ar?[ar]:[];B.marks={};drawBoard();
+  /* Nov 28 ("in a real game I don't have arrows"): the move is only written, like the move in his head; arrows come with the answer */
+  setBoard(fen,me==='b',lastSanTo(r[1],fen),r[1]);var ar=arrowFor(fen,r[2],'#2563EB');B.arrows=[];B.marks={};drawBoard();
   var help=(safeSt().runs||0)<3?'<p class="sfhelp">'+t('sfHelp')+'</p>':'';
   $('prompt').innerHTML=safeHead()+'<div class="bigq">'+t('sfQ','<b class="mono">'+esc(noMate(r[2]))+'</b>')+'</div>'+help;
   var ch=$('choices');ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn primary" id="sfSafe">✓ '+t('sfSafe')+'</button><p class="small sftap">'+t('sfTap')+'</p>';
