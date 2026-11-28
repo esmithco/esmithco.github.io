@@ -49,6 +49,18 @@
 .uhead .small{font:600 .8rem var(--f-body);letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap}.uhead .chev{color:var(--uc,var(--muted))}
   .sftap{text-align:center;margin:6px 0 0;color:#5b6475}
   .sfhelp{margin:4px 0 0;font-size:.82rem;line-height:1.3;color:#5b6475}
+  /* Nov 28: two habit buttons side by side on home (warm-up before playing, play with the alarm) */
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .duo .weakbtn{margin:0;flex-direction:column;align-items:flex-start;gap:6px;padding:12px!important}
+  .duo .weakbtn .wi{font-size:1.4rem!important}
+  .duo .weakbtn b{font-size:1rem!important;line-height:1.15}
+  .duo .weakbtn small{white-space:normal!important;font-size:.78rem!important}
+  .weakbtn.warm{background:linear-gradient(135deg,rgba(232,115,12,.16),rgba(220,38,38,.08))}
+  .weakbtn.alarm{background:linear-gradient(135deg,rgba(220,38,38,.12),rgba(124,58,237,.10))}
+  .warmgo{margin-top:8px;font-weight:600}
+  #s-home .tiles{min-height:0!important}
+  #s-home .tile .ti{display:none!important}
+  #s-home .tile{padding:10px 14px!important;gap:4px!important}
 </style>
 <title>Taller de Aperturas</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%237C3AED'/%3E%3Ctext x='50' y='74' font-family='serif' font-size='66' fill='%23ffffff' text-anchor='middle'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
@@ -441,7 +453,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(124,58,237,.16),trans
       <div class="streak" id="hStreak"></div>
     </div>
     <button class="weakbtn" id="bWeak" type="button"><span class="wi">💪</span><span class="wt"><b data-t="weakBtn"></b><small id="weakSub"></small><span class="bar2"><span id="weakBar"></span></span></span><span class="go">›</span></button>
-    <button class="weakbtn course" id="bCourse" type="button"><span class="wi">📚</span><span class="wt"><b data-t="courseBtn"></b><small id="courseSub"></small><span class="bar2"><span id="courseBar"></span></span></span><span class="go">›</span></button>
+    <div class="duo"><button class="weakbtn warm" id="bWarm" type="button"><span class="wi">🔥</span><span class="wt"><b data-t="warmT"></b><small data-t="warmS"></small></span></button><button class="weakbtn alarm" id="bAlarm" type="button"><span class="wi">🚨</span><span class="wt"><b data-t="alT"></b><small id="alarmSub"></small></span></button></div>
     <div class="tiles">
       <button class="tile" data-go="mine" style="--tc:var(--c-mist)"><span class="ti">🎯</span><b data-t="tMine"></b><em id="tMineN"></em></button>
       <button class="tile" data-go="punish" style="--tc:var(--good)"><span class="ti">⚔️</span><b data-t="tPun"></b><em id="tPunN"></em></button>
@@ -505,6 +517,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(124,58,237,.16),trans
   <!-- LEARN -->
   <section class="screen" id="s-learn" hidden>
     <p class="small" data-t="learnIntro"></p>
+    <button class="weakbtn course" id="bCourse" type="button"><span class="wi">📚</span><span class="wt"><b data-t="courseBtn"></b><small id="courseSub"></small><span class="bar2"><span id="courseBar"></span></span></span><span class="go">›</span></button>
     <div id="learnList" class="screen"></div>
   </section>
 
@@ -574,7 +587,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(124,58,237,.16),trans
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=97"></script>
+<script src="textos.js?v=98"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=18"></script>
 <script src="planes_aperturas.js?v=10"></script>
@@ -591,6 +604,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(124,58,237,.16),trans
 <script src="seguras.js?v=2"></script>
 <script src="conv.js?v=3"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=138"></script>
+<script src="app.js?v=139"></script>
 </body>
 </html>

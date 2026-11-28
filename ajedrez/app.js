@@ -122,7 +122,7 @@ function analyse(fen,ms){var c=new Chess(fen);
   return Engine.go(fen,ms||800).then(function(r){return r?{s:r.score,pv:uciPv(fen,r.pv||[])}:null})}
 
 /* ---------- board ---------- */
-var APP_VER=138;
+var APP_VER=139;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -467,14 +467,16 @@ function buildToday(n){
   /* Nov 28 ("should we do fewer different things and concentrate on the basics — the vast majority of my mistakes?"): yes. For now the
      daily is ONE habit: the safety check, twice (12 + 12 positions from his games), with 2 of his own mistakes in between and an opening
      line every other day. Everything else stays in Aprender / weak spots for when he wants it. (Old mix: git history, daily v:23.) */
-  var mq=cardQueue('mine'),sf2=window.SAFE?[{t:'drill',f:'safe',n:12}]:[];
-  var it=sfi.concat([C(mq[o]),C(mq[o+1])],sf2,[dd%2?L(pickL[n>1?1:0]||pickL[0]):null]).filter(Boolean);
+  /* later the same day ("those concepts go out of my mind when I'm playing… they need to become automatic"): the second safety round
+     became a game with the alarm — the habit drilled, then used for 10 moves in a row */
+  var mq=cardQueue('mine'),al=window.SAFE?[{t:'alarm',n:10}]:[];
+  var it=sfi.concat(al,[C(mq[o]),C(mq[o+1])],[dd%2?L(pickL[n>1?1:0]||pickL[0]):null]).filter(Boolean);
   while(it.length>4&&estSec(it)>720)it.splice(it.length-1,1);
   while(it.length&&it[it.length-1].t==='theory')it.pop();
-  S.daily={v:24,date:today(),items:it,idx:0,ok:0,done:false,n:n};save();
+  S.daily={v:25,date:today(),items:it,idx:0,ok:0,done:false,n:n};save();
 }
 /* how long things take him: median of his last logged times per type, defaults otherwise */
-var EST={lpos:20,opun:30,drill:75,line:80,puz:60,card:90,plan:60,quiz:25,idea:60,name:25,theory:40,ftheory:40,stheory:40,play:150};
+var EST={alarm:200,lpos:20,opun:30,drill:75,line:80,puz:60,card:90,plan:60,quiz:25,idea:60,name:25,theory:40,ftheory:40,stheory:40,play:150};
 function estOne(it){
   var med=function(a){a=a.slice(-15).map(function(e){return Math.min(240,e[3])}).sort(function(x,y){return x-y});return a[Math.floor(a.length/2)]};
   var full=(S.log||[]).filter(function(e){return e[4]===1});
@@ -484,7 +486,7 @@ function estOne(it){
   return a.length>=4?med(a):(EST[it.t]||60);
 }
 function estSec(items){return items.reduce(function(a,x){return a+estOne(x)},0)}
-function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<24&&!S.daily.idx&&!S.daily.done))buildToday();return S.daily}
+function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<25&&!S.daily.idx&&!S.daily.done))buildToday();return S.daily}
 
 /* ---------- routing / screens ---------- */
 var SCREENS=['home','train','rep','learn','progress','data','weak'],LISTS={mine:1,punish:1},TABS={weak:'weakScrT',home:'navToday',rep:'navRep',learn:'navLearn',progress:'navProg',data:'tData'};
@@ -622,7 +624,7 @@ function courseItems(){var p=curStep();
 }
 function renderCourse(){var b=$('bCourse');if(!b)return;var p=curStep(),pr=stepProg(p),cp=courseProg(),kind=t('ck_'+p.k);
   $('courseSub').textContent=t('courseSub2',kind,stepName(p),pr[0],pr[1],cp.ok,cp.n);$('courseBar').style.width=Math.round(cp.ok/Math.max(1,cp.n)*100)+'%';
-  b.onclick=function(){startSession(courseItems(),'learn');X.back='home'};
+  b.onclick=function(){startSession(courseItems(),'learn');X.back='learn'};
 }
 function renderWeakScr(){
   var el=$('weakList');if(!el)return;var R=weakRank();
@@ -650,7 +652,7 @@ function renderCrit(){
 }
 function renderHome(){
   try{renderWeak()}catch(e){}
-  try{renderCourse()}catch(e){}
+  try{var as=alSt();$('alarmSub').textContent=as.runs?t('alHome',as.clean,as.runs):t('alarmS');$('bWarm').onclick=startWarm;$('bAlarm').onclick=function(){startSession([{t:'alarm',n:10}],'alarm');X.back='home'}}catch(e){}
   var d=dailyNow(),n=d.items.length;
   var sn=d.n||1;$('hToday').textContent=sn>1?t('todayExtra'):t('today');
   $('hTodaySub').textContent=d.done?t(sn>1?'todayDone2':'todayDone'):(sn>1?t('todayExtraSub')+' ':'')+t('todaySub',n,Math.max(3,Math.round(estSec(d.items.slice(d.idx||0))/60)));
@@ -764,6 +766,7 @@ function renderItem(){
   else if(it.t==='puz'){var lp=lessonById(it.l),pp=lp&&lp.p.filter(function(x){return x.id===it.id})[0];if(!pp){skip();return}loadPuz(lp,pp)}
   else if(it.t==='ftheory'){var ff=fundById(it.f);if(!ff){skip();return}loadFTheory(ff)}
   else if(it.t==='quiz'){var qq=quizById(it.id);if(!qq){skip();return}loadQuiz(qq)}
+  else if(it.t==='alarm'){loadAlarm()}
   else if(it.t==='drill'){if(it.f==='flash')loadFlash();else if(it.f==='rush')loadRush();else if(it.f==='defend')loadDefend();else if(it.f==='game'||it.f==='mygames')loadGame();else if(it.f==='calc')loadCalc();else if(it.f==='judge')loadJudge();else if(it.f==='conv'||it.f==='convfast')loadConv();else if(it.f==='trade')loadTrade();else if(it.f==='safe')loadSafe();else loadDrill(it.f)}
   else if(it.t==='stheory'){var sx=stratById(it.s);if(!sx){skip();return}loadSTheory(sx)}
   else if(it.t==='plan'){loadPlan(it.s,it.k)}
@@ -1568,7 +1571,7 @@ function drillEnd(){dclkStop();
 VOCAB.forEach(function(q){if(q.id.indexOf('v_')!==0)q.id='v_'+q.id});
 var OPTC=['#2563EB','#E8730C','#7C3AED'];
 /* progress that the daily also feeds: every solved position counts toward its drill / lesson in Aprender */
-var GOAL={safe:300,coord:100,sqname:100,nota:40,flash:40,rush:60,defend:40,game:50,calc:100,judge:80,conv:60,trade:60};
+var GOAL={alarm:200,safe:300,coord:100,sqname:100,nota:40,flash:40,rush:60,defend:40,game:50,calc:100,judge:80,conv:60,trade:60};
 function addTot(id,n){var s=S.drill[id]||(S.drill[id]={best:0,bestT:0,runs:0});s.tot=(s.tot||0)+(n||0)}
 function markPuz(p,ok){if(!ok||!p)return;var s=S.puz[p.id]||(S.puz[p.id]={box:0,due:0});if(!s.box||(s.due||0)<=now())gradeObj(s,true)}
 function progSnap(){var o={};
@@ -2089,6 +2092,70 @@ function convEnd(){dclkStop();
 /* "Cuenta el cambio" (Nov 20, his words: "I choose the exchange where everything gets equal instead of the one where I get a better
    position… in my memory I don't hold the pieces I'm taking"). Several captures are possible (arrows); he picks one; then the bubble walks
    the right line with the running material count (⚖). Bank: trades.js (one capture wins >= 2 after the recaptures, another is only even). */
+/* "Juega con alarma" (Nov 28: "I know the rules, but when I'm playing they go out of my mind; I need them to become automatic").
+   Every other drill asks about ONE move; in a game he has to keep checking for 30-40 moves in a row, and that is where it breaks.
+   Here he PLAYS: a position from his own games (seguras.js starts, him to move), 10 of his moves against Stockfish, a game-like clock
+   (20 s per move, paused while the engine thinks). After each of his moves the engine looks 0.7 s; if the move gives away ≥ 1.5 pawns
+   (and ≥ 10 win-probability points) or allows a mate, the ALARM goes off BEFORE the opponent plays it: the move is taken back, a red
+   arrow shows what they would do, one sentence says why (teachBad), and he plays again. Clean games (0 alarms) are the goal. */
+function alarmPool(){var seen={},o=[];(window.SAFE||[]).forEach(function(r){if(!seen[r[0]]){seen[r[0]]=1;o.push(r)}});return o}
+function alSt(){return S.drill.alarm||(S.drill.alarm={best:0,bestT:0,runs:0,clean:0})}
+function loadAlarm(){
+  var r=freshFirst(alarmPool(),function(r){return 'al:'+r[0]})[0];if(!r){skip();return}seenPuz('al:'+r[0]);
+  if(running)stopFlag=true;   /* the background game analysis shares the engine: pause it (it resumes on the next start) */
+  var N=(cur.it&&cur.it.n)||10;
+  cur.alarm={fen0:r[0],prev:r[1],me:new Chess(r[0]).turn(),n:0,N:N,alarms:0,list:[],hist:[],tm:[],t0:now(),over:false};
+  setBar(null,false);setBtns({});readyGate(t('alT'),t('alGate',N,mmss(N*20)),'',alarmStart);
+}
+function alarmHead(){var A=cur.alarm;return '<div class="op">'+kindPill('idea',t('alT'))+' <span class="counter">'+t('alCount',A.n,A.N)+' · 🚨 '+A.alarms+'</span></div><div class="bigq">'+t('alQ')+'</div>'}
+function alarmStart(){
+  var A=cur.alarm;anOff();cur.answered=false;$('trBody').classList.remove('answered');$('why').hidden=true;
+  setBoard(A.fen0,A.me==='b',lastSanTo(A.prev,A.fen0),A.prev);B.locked=true;B.onMove=onAlarmMove;A.fenCur=A.fen0;
+  $('prompt').innerHTML=alarmHead();$('fb').className='feedback';$('fb').textContent=t('thinking');Engine.init();
+  analyse(A.fen0,700).then(function(r){if(cur.alarm!==A||A.over)return;if(!r){alarmEnd('noeng');return}
+    A.s=r.s;$('fb').textContent='';B.locked=false;A.tTurn=now();
+    dclkStart(A.N*20,function(){if(cur.alarm===A&&!A.over)alarmEnd('time')})});
+}
+function onAlarmMove(mv){
+  var A=cur.alarm;if(!A||A.over)return;B.locked=true;dclkPause();var c=B.chess,san=mv.san,fenB=A.fenCur;
+  if(c.in_checkmate()){A.n++;A.hist.push(san);alarmEnd('mate');return}
+  if(c.in_stalemate()||c.in_draw()){A.n++;A.hist.push(san);alarmEnd('draw');return}
+  $('fb').className='feedback';$('fb').textContent=t('thinking');
+  var isBad=function(r){var sa=-r.s,sb=A.s;return (sa<=-9000&&sb>-9000)||(sb-sa>=150&&wp(sb)-wp(sa)>=10)};
+  /* a good sacrifice must not ring: the quick look (0.7 s) can miss a deep idea, so a bad verdict is confirmed with a 2.5 s look first */
+  analyse(c.fen(),700).then(function(r){if(!r||!isBad(r)||cur.alarm!==A||A.over)return r;return analyse(c.fen(),2500).then(function(r2){return r2||r})}).then(function(r){
+    if(cur.alarm!==A||A.over)return;if(!r){alarmEnd('noeng');return}
+    var sa=-r.s,bad=isBad(r);
+    if(bad){A.alarms++;var tb=null;try{tb=teachBad(fenB,san,r.pv,A.me)}catch(e){}
+      var rep=r.pv[0],ra=rep?arrowFor(c.fen(),rep,'#C0392B'):null,ma=arrowFor(fenB,san,'#64748B');
+      var why=tb&&tb.txt?tb.txt:t('alLose',sanH(san),rep?sanH(rep):'');
+      A.list.push({fen:fenB,san:san,rep:rep||'',why:why});
+      c.undo();B.marks={};B.arrows=[ma,ra].filter(Boolean);drawBoard();
+      $('prompt').innerHTML=alarmHead();$('fb').className='feedback bad';$('fb').innerHTML='🚨 <b>'+t('alAlarm')+'</b> '+why+' '+t('alAgain');
+      B.locked=false;dclkResume();return}
+    A.n++;A.tm.push((now()-A.tTurn)/1000);A.hist.push(san);B.arrows=[];
+    var rep2=r.pv[0];if(!rep2||A.n>=A.N){A.s=sa;alarmEnd('done');return}
+    setTimeout(function(){if(cur.alarm!==A||A.over)return;var m=c.move(rep2,{sloppy:true});if(!m){alarmEnd('done');return}A.hist.push(m.san);
+      B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';drawBoard();
+      if(c.in_checkmate()){alarmEnd('lost');return}if(c.in_stalemate()||c.in_draw()){alarmEnd('draw');return}
+      A.s=sa;A.fenCur=c.fen();if(A.s<=-900){alarmEnd('lostpos');return}
+      $('prompt').innerHTML=alarmHead();$('fb').textContent='';B.locked=false;A.tTurn=now();dclkResume()},350);
+  });
+}
+function alarmEnd(why){
+  var A=cur.alarm;if(!A||A.over)return;A.over=true;dclkStop();B.locked=true;B.onMove=null;
+  var st=alSt(),avg=A.tm.length?A.tm.reduce(function(a,b){return a+b},0)/A.tm.length:0,clean=A.alarms===0&&A.n>=Math.min(5,A.N)&&why!=='time';
+  if(!A.n&&!A.alarms){$('prompt').innerHTML=alarmHead();$('fb').className='feedback';$('fb').textContent=t('alRes',0,0,0);anOff();setBtns({next:true});return}   /* stopped before playing: not a game */
+  st.runs++;if(clean){st.clean++;st.streak=(st.streak||0)+1;st.bestStreak=Math.max(st.bestStreak||0,st.streak)}else st.streak=0;
+  addTot('alarm',Math.max(0,A.n-A.alarms));st.h=(st.h||[]).concat([[today(),A.n,A.alarms,Math.round(avg)]]).slice(-60);save();
+  var msg=(why==='time'?'⏱ '+t('timeOut')+' ':'')+(why==='mate'?'♚ '+t('alMate')+' ':'')+(why==='lost'||why==='lostpos'?t('alLost')+' ':'')+
+    t('alRes',A.n,A.alarms,Math.round(avg))+' '+(clean?'✅ '+t('alClean',st.streak):A.alarms?t('alSome'):'');
+  $('prompt').innerHTML=alarmHead();$('fb').className='feedback '+(clean?'good':'bad');$('fb').innerHTML=msg;
+  if(A.list.length)showWhy(['<p><b>'+t('alList')+'</b></p><ul class="ideaB">'+A.list.map(function(x){return '<li><b class="mono">'+esc(x.san)+'</b>'+(x.rep?' → <b class="mono">'+esc(x.rep)+'</b>':'')+'</li>'}).join('')+'</ul><p class="small">'+t('sfRule')+'</p>']);
+  itemDone(clean);anOff();$('guide').hidden=true;setBtns({next:true});   /* no analysis bar here: summary + the list + Next */
+}
+/* warm-up before playing (Nov 28): 10 safety checks at his current speed, then the one question to take into the game */
+function startWarm(){startSession([{t:'drill',f:'safe',n:10}],'warm');X.back='home'}
 /* "¿Está segura?" (Nov 28: "I keep giving pieces away for free... imagine I'm the least talented person; when I try to check, I spend a lot of
    time"). Of 268 big blunders in his last 156 games, 82% were made with more than 2 minutes on the clock: attention, not time. So: the one
    habit — the square my piece goes to: who attacks it, who guards it; and what did their last move attack — drilled like typing: a fixed
@@ -2145,6 +2212,7 @@ function safeEnd(){dclkStop();
   anOff();B.locked=true;B.onMove=null;B.onTap=null;F.done=true;$('choices').hidden=true;
   $('fb').className='feedback '+(pct>=.8?'good':'bad');
   $('fb').innerHTML=t('drillRes',F.ok,F.total,mmss(sec))+(F.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+'<br>'+(up?'⬆ '+t('sfUp',st.lvl,SAFE_SEC[st.lvl]):down?'⬇ '+t('sfDown',st.lvl,SAFE_SEC[st.lvl]):t('sfStay',st.lvl,SAFE_SEC[st.lvl]));
+  if(X.src==='warm')$('fb').innerHTML+='<div class="warmgo">'+t('warmGo')+'</div>';
   itemDone(pct>=.8);setBtns({next:true});
 }
 function loadTrade(){
@@ -2204,6 +2272,7 @@ $('bFinish').onclick=function(){closeItemTime();
   if(cur.conv&&!cur.conv.done){cur.conv.total=cur.conv.n;convEnd();return}
   if(cur.trade&&!cur.trade.done){cur.trade.total=cur.trade.n;tradeEnd();return}
   if(cur.safe&&!cur.safe.done){cur.safe.total=cur.safe.n;safeEnd();return}
+  if(cur.alarm&&!cur.alarm.over){alarmEnd('stop');return}
   var done=X.i+(cur.answered?1:0);anOff();$('trBody').hidden=true;$('trEnd').hidden=false;
   $('trEndT').textContent=t('sessStopT');$('trEndS').textContent=t('sessSum',X.ok,done)+(X.src==='today'&&done<X.items.length?' '+t('sessResume'):'');
   if(X.src==='today'&&S.daily){X.i=done;saveDaily()}
@@ -2242,6 +2311,7 @@ function lessonItems(l,max){
 }
 function reviewPuz(n){var o=[],sn=S.seen||{},old=now()-3*864e5;CURSO.lessons.forEach(function(l){l.p.forEach(function(p){var s=S.puz[p.id];if(s&&s.lapses&&(s.due||0)<=now()&&(sn[p.id]||0)<old)o.push({t:'puz',l:l.id,id:p.id})})});return o.slice(0,n)}
 function renderLearn(){
+  try{renderCourse()}catch(e){}
   var h='<div class="unit"><h3>'+t('unitFund')+'</h3>'+FUND.map(function(f){var sub;
     if(f.id==='quiz'){var k=QUIZ.filter(function(q){return S.quiz[q.id]&&S.quiz[q.id].box>=2}).length;sub=t('learned',k,QUIZ.length)}
     var pct=null;if(f.id!=='quiz'){var d=S.drill[f.id],g=GOAL[f.id]||50,tot=(d&&d.tot)||0;pct=Math.min(1,tot/g);
