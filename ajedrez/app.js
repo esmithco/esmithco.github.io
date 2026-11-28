@@ -122,7 +122,7 @@ function analyse(fen,ms){var c=new Chess(fen);
   return Engine.go(fen,ms||800).then(function(r){return r?{s:r.score,pv:uciPv(fen,r.pv||[])}:null})}
 
 /* ---------- board ---------- */
-var APP_VER=141;
+var APP_VER=142;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2218,7 +2218,7 @@ function safeNext(){
   var ar=arrowFor(fen,r[2],'#2563EB'),myPos0=F.n;$('prompt').innerHTML=safeHead()+'<div class="bigq">&nbsp;</div>';$('choices').hidden=true;
   oppMoveIn(r[1],lastSanTo(r[1],fen),fen,me==='b',function(){if(!cur||cur.safe!==F||F.n!==myPos0)return;B.arrows=[];
 
-  var help=(safeSt().runs||0)<3?'<p class="sfhelp">'+t('sfHelp')+'</p>':'';
+  var help=((safeSt().runs||0)<3||safeSt().lvl<=2)?'<p class="sfhelp">'+t('sfHelp')+'</p>':'';
   /* Nov 28 ("I don't think I have exercises where the last move is done by the enemy"): every position is right after THEIR move —
      now it is said in words first, the way step ① of the check starts */
   var ls=lastSanTo(r[1],fen);
