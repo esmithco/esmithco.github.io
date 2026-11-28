@@ -122,7 +122,7 @@ function analyse(fen,ms){var c=new Chess(fen);
   return Engine.go(fen,ms||800).then(function(r){return r?{s:r.score,pv:uciPv(fen,r.pv||[])}:null})}
 
 /* ---------- board ---------- */
-var APP_VER=142;
+var APP_VER=143;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -500,11 +500,11 @@ function buildToday(n){
      line every other day. Everything else stays in Aprender / weak spots for when he wants it. (Old mix: git history, daily v:23.) */
   /* later the same day ("those concepts go out of my mind when I'm playing… they need to become automatic"): the second safety round
      became a game with the alarm — the habit drilled, then used for 10 moves in a row */
-  var mq=cardQueue('mine'),al=window.SAFE?[{t:'alarm',n:10}]:[];
-  var it=sfi.concat(al,[C(mq[o]),C(mq[o+1])],[dd%2?L(pickL[n>1?1:0]||pickL[0]):null]).filter(Boolean);
+  var mq=cardQueue('mine'),al=window.SAFE?[{t:'alarm',n:10}]:[],cvw=window.CONV?[S.seenLesson.f_conv?null:{t:'ftheory',f:'conv'},{t:'drill',f:'conv',n:3}]:[];   /* + his #1 mistake: a won game slipping away */
+  var it=sfi.concat(cvw,al,[C(mq[o]),C(mq[o+1])],[dd%2?L(pickL[n>1?1:0]||pickL[0]):null]).filter(Boolean);
   while(it.length>4&&estSec(it)>720)it.splice(it.length-1,1);
   while(it.length&&it[it.length-1].t==='theory')it.pop();
-  S.daily={v:25,date:today(),items:it,idx:0,ok:0,done:false,n:n};save();
+  S.daily={v:26,date:today(),items:it,idx:0,ok:0,done:false,n:n};save();
 }
 /* how long things take him: median of his last logged times per type, defaults otherwise */
 var EST={alarm:200,lpos:20,opun:30,drill:75,line:80,puz:60,card:90,plan:60,quiz:25,idea:60,name:25,theory:40,ftheory:40,stheory:40,play:150};
@@ -517,7 +517,7 @@ function estOne(it){
   return a.length>=4?med(a):(EST[it.t]||60);
 }
 function estSec(items){return items.reduce(function(a,x){return a+estOne(x)},0)}
-function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<25&&!S.daily.idx&&!S.daily.done))buildToday();return S.daily}
+function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<26&&!S.daily.idx&&!S.daily.done))buildToday();return S.daily}
 
 /* ---------- routing / screens ---------- */
 var SCREENS=['home','train','rep','learn','progress','data','weak'],LISTS={mine:1,punish:1},TABS={weak:'weakScrT',home:'navToday',rep:'navRep',learn:'navLearn',progress:'navProg',data:'tData'};
@@ -614,17 +614,18 @@ function weakItems(){
   /* Nov 28 ("improving my weak spots — that is where I have to practice it, because it's the weakest of my spots"): the safety check
      comes FIRST here too, then unlabeled game positions (does it hold up without being told?), a little calculation and the top theme.
      Trades / judge / pins / sacrifices / Remata stay as rows on this screen. */
-  if(window.SAFE){ft('safe');it.push({t:'drill',f:'safe',n:12})}
-  it.push({t:'drill',f:'game',n:3});
-  ft('calc');it.push({t:'drill',f:'calc',n:3});
-  if(a)it=it.concat(weakPuz(a,3));
+  /* later the same day ("build the app on my most recurrent mistakes"): Empezar = his top two mistakes from his own games, then a game
+     with the alarm to use them; the bank drills (calc, Game mode, themes…) moved under "Más ejercicios" */
+  var top=mkOrder().slice(0,2);
+  top.forEach(function(k,j){if(k==='w'){ft('conv');it.push({t:'drill',f:'conv',n:j?4:6})}else{ft('safe');it.push({t:'drill',f:'safe',n:j?8:12,k:k})}});
+  if(window.SAFE)it.push({t:'alarm',n:10});
   it=it.filter(Boolean);while(it.length>6&&estSec(it)>780)it.splice(it.length-1,1);
   return {items:it.filter(Boolean)};
 }
 function renderWeak(){
   var b=$('bWeak');if(!b)return;var R=weakRank();
-  var sl=safeSt().lvl;$('weakSub').textContent=t('weakJob2',sl,SAFE_SEC[sl]);
-  $('weakBar').style.width=Math.round((sl-1)/(SAFE_SEC.length-2)*100)+'%';   /* bar = the safety-check speed ladder */
+  var k1=mkOrder()[0],me=window.MYERR;$('weakSub').textContent=k1?t('weakJob3',t('mk_'+k1),me&&me.n[k1]||0):t('weakJob');
+  var pc=!k1?0:k1==='w'?Math.min(100,Math.round(((S.drill.conv||{}).tot||0)/60*100)):Math.round((safeSt(k1).lvl-1)/(SAFE_SEC.length-2)*100);$('weakBar').style.width=pc+'%';
   b.onclick=function(){go('weak')};
 }
 /* ---------- Course (Nov 19, "something like weak spots, but to go through Aprender, which I don't usually open") ----------
@@ -660,11 +661,14 @@ function renderCourse(){var b=$('bCourse');if(!b)return;var p=curStep(),pr=stepP
 function renderWeakScr(){
   var el=$('weakList');if(!el)return;var R=weakRank();
   $('bWeakGo').onclick=function(){startSession(weakItems().items,'weak')};
-  var js=S.drill.judge,cs=S.drill.conv,thrown=(window.CONV||[]).filter(function(r){return r[4]}).length,ts=S.drill.trade,sf=safeSt();
-  el.innerHTML=(window.SAFE?'<button class="crow critrow" id="bSafeRow" type="button"><span class="ci">🛡</span><span class="ct"><b>'+t('sfT')+'</b><small>'+t('sfRow',sf.lvl,SAFE_SEC[sf.lvl])+(sf.tot?' · '+t('jTot',sf.tot):'')+'</small><span class="bar2"><span style="width:'+Math.round((sf.lvl-1)/(SAFE_SEC.length-2)*100)+'%"></span></span></span><span class="go">›</span></button>':'')+(window.TRADES?'<button class="crow critrow" id="bTrade" type="button"><span class="ci">⚖</span><span class="ct"><b>'+t('trT')+'</b><small>'+t('trRow')+(ts&&ts.tot?' · '+t('jTot',ts.tot):'')+'</small></span><span class="go">›</span></button>':'')+'<button class="crow critrow" id="bJudge" type="button"><span class="ci">🤔</span><span class="ct"><b>'+t('jT')+'</b><small>'+t('jRow')+(js&&js.tot?' · '+t('jTot',js.tot):'')+'</small></span><span class="go">›</span></button>'+(WEAKL.sac?(function(){var pr=weakProg('sac');return '<button class="crow critrow" id="bSac" type="button"><span class="ci">💥</span><span class="ct"><b>'+t('wt_sac')+'</b><small>'+t('sacRow',pr.ok,pr.n)+'</small></span><span class="go">›</span></button>'})():'')+(WEAKL.pind?(function(){var pr=weakProg('pind');return '<button class="crow critrow" id="bPind" type="button"><span class="ci">📌</span><span class="ct"><b>'+t('wt_pind')+'</b><small>'+t('pindRow',pr.ok,pr.n)+'</small></span><span class="go">›</span></button>'})():'')+R.map(function(o,i){var k=o.k,pr=weakProg(k),sub,pct;
+  var js=S.drill.judge,cs=S.drill.conv,thrown=(window.CONV||[]).filter(function(r){return r[4]}).length,ts=S.drill.trade,me=window.MYERR;
+  var mkRows=mkOrder().map(function(k,i){if(k==='w'){var cv=S.drill.conv||{};return '<button class="crow critrow mkrow" data-mk="w" type="button"><span class="ci">🏁</span><span class="ct"><b>'+(i+1)+'. '+esc(t('mk_w'))+'</b><small>'+(me&&me.n.w?t('mkCount',me.n.w)+' · ':'')+t('mkSolved',cv.tot||0)+'</small><span class="bar2"><span style="width:'+Math.min(100,Math.round((cv.tot||0)/60*100))+'%"></span></span></span><span class="go">›</span></button>'}
+    var st=safeSt(k);return '<button class="crow critrow mkrow" data-mk="'+k+'" type="button"><span class="ci">'+MKI[k]+'</span><span class="ct"><b>'+(i+1)+'. '+esc(t('mk_'+k))+'</b><small>'+(me&&me.n[k]?t('mkCount',me.n[k])+' · ':'')+t('sfLvl',st.lvl)+' · '+SAFE_SEC[st.lvl]+' s</small><span class="bar2"><span style="width:'+Math.round((st.lvl-1)/(SAFE_SEC.length-2)*100)+'%"></span></span></span><span class="go">›</span></button>'}).join('');
+  el.innerHTML='<h3 class="mkh">'+t('mkTitle')+'</h3>'+(me?'<p class="small">'+t('mkFrom',me.games)+'</p>':'')+mkRows+'<details class="mkmore"><summary>'+t('mkMore')+'</summary>'+(window.TRADES?'<button class="crow critrow" id="bTrade" type="button"><span class="ci">⚖</span><span class="ct"><b>'+t('trT')+'</b><small>'+t('trRow')+(ts&&ts.tot?' · '+t('jTot',ts.tot):'')+'</small></span><span class="go">›</span></button>':'')+'<button class="crow critrow" id="bJudge" type="button"><span class="ci">🤔</span><span class="ct"><b>'+t('jT')+'</b><small>'+t('jRow')+(js&&js.tot?' · '+t('jTot',js.tot):'')+'</small></span><span class="go">›</span></button>'+(WEAKL.sac?(function(){var pr=weakProg('sac');return '<button class="crow critrow" id="bSac" type="button"><span class="ci">💥</span><span class="ct"><b>'+t('wt_sac')+'</b><small>'+t('sacRow',pr.ok,pr.n)+'</small></span><span class="go">›</span></button>'})():'')+(WEAKL.pind?(function(){var pr=weakProg('pind');return '<button class="crow critrow" id="bPind" type="button"><span class="ci">📌</span><span class="ct"><b>'+t('wt_pind')+'</b><small>'+t('pindRow',pr.ok,pr.n)+'</small></span><span class="go">›</span></button>'})():'')+R.map(function(o,i){var k=o.k,pr=weakProg(k),sub,pct;
     if(k==='calc'){var ct=calcTrend();sub=t('calcLvl',calcLvl())+(ct?' · '+t('calcAvg',ct.last):'')+(o.timeouts?' · '+t('wTimeouts',o.timeouts):'');pct=(calcLvl()-1)/4*100}
     else{sub=t('wSub',pr.cards,pr.ok,pr.n);pct=Math.round(pr.ok/Math.max(1,pr.n)*100)}
-    return '<button class="crow critrow" data-wk="'+k+'" type="button"><span class="ci">'+(i+1)+'</span><span class="ct"><b>'+esc(t('wt_'+k))+'</b><small>'+sub+'</small><span class="bar2"><span style="width:'+pct+'%"></span></span></span><span class="go">›</span></button>'}).join('');
+    return '<button class="crow critrow" data-wk="'+k+'" type="button"><span class="ci">'+(i+1)+'</span><span class="ct"><b>'+esc(t('wt_'+k))+'</b><small>'+sub+'</small><span class="bar2"><span style="width:'+pct+'%"></span></span></span><span class="go">›</span></button>'}).join('')+'</details>';
+  el.querySelectorAll('[data-mk]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-mk');if(k==='w'){startSession([S.seenLesson.f_conv?null:{t:'ftheory',f:'conv'},{t:'drill',f:'conv',n:8}].filter(Boolean),'weak');return}startSession([S.seenLesson.f_safe?null:{t:'ftheory',f:'safe'},{t:'drill',f:'safe',n:12,k:k}].filter(Boolean),'weak')}});
   if($('bSafeRow'))$('bSafeRow').onclick=function(){startSession([S.seenLesson.f_safe?null:{t:'ftheory',f:'safe'},{t:'drill',f:'safe',n:12}].filter(Boolean),'weak')};
   if($('bTrade'))$('bTrade').onclick=function(){startSession([S.seenLesson.f_trade?null:{t:'ftheory',f:'trade'},{t:'drill',f:'trade',n:8}].filter(Boolean),'weak')};
   if($('bConvF'))$('bConvF').onclick=function(){startSession([{t:'drill',f:'convfast',n:8}],'weak')};
@@ -2197,19 +2201,34 @@ function startWarm(){startSession([{t:'drill',f:'safe',n:10}],'warm');X.back='ho
    check, many reps, slow and right first, then a clock that shrinks as he gets it right. Positions from HIS games (seguras.js, tools/safe.py):
    a blue arrow shows a move; he taps "Segura" or the piece he would lose. Correct answers flow on by themselves (reps, not reading). */
 var SAFE_SEC=[0,20,14,10,7,5,4];
-function safeSt(){var s=S.drill.safe||(S.drill.safe={best:0,bestT:0,runs:0});if(!s.lvl)s.lvl=1;return s}
+/* Nov 28 ("build the app on my most recurrent mistakes and a way to stop each one, automatic"): the safety drill can focus on ONE of his
+   repeated mistakes (it.k), each with its own question and its own speed ladder (S.drill['safe_'+k]):
+   i = he misses what THEIR move attacked · d = he moves the piece that was guarding (or blocking for) another one
+   m = he puts the piece on a square where it is taken · f = after his move, their reply threatens and he can't stop it.
+   Counts from his own games: window.MYERR (tools/myerr.py). */
+var MK=['i','d','m','f'],MKI={i:'👀',d:'🧱',m:'🎯',f:'⚔️',w:'🏁'};
+function safeSt(k){var id=k?'safe_'+k:'safe',s=S.drill[id]||(S.drill[id]={best:0,bestT:0,runs:0});if(!s.lvl)s.lvl=1;return s}
+/* w = a won position thrown away in one move (his #1: 193 times in 406 games) — trained by Remata (conv), not by the safety drill */
+function mkOrder(){var me=window.MYERR,ks=MK.filter(function(k){return (window.SAFE||[]).some(function(r){return r[3]===k})}).concat(window.CONV?['w']:[]);
+  return ks.sort(function(a,b){return ((me&&me.n[b])||0)-((me&&me.n[a])||0)})}
 function loadSafe(){
-  var N=(cur.it&&cur.it.n)||12,st=safeSt(),rows=window.SAFE||[],key=function(r){return 'sf:'+r[0]+r[2]};
-  var by={s:[],m:[],i:[]};freshFirst(rows,key).forEach(function(r){if(by[r[3]]&&realChoice(r[0]))by[r[3]].push(r)});
+  var N=(cur.it&&cur.it.n)||12,K=(cur.it&&cur.it.k)||'',st=safeSt(K),rows=window.SAFE||[],key=function(r){return 'sf:'+r[0]+r[2]};
+  var by={s:[],m:[],i:[],d:[],f:[]};freshFirst(rows,key).forEach(function(r){if(by[r[3]]&&realChoice(r[0]))by[r[3]].push(r)});
   /* Nov 28: the mix follows HIS real blunders (156 games): a knight or the queen takes the piece in ~half of them (21 of 45 free pieces;
      bishops/rooks 17, pawns/king 7). The bank alone has only 34 % knight/queen captures, so half of the lost pieces are taken by those two. */
   var nq=function(r){return /^[NQ]/.test(r[5])?0:1},pick=function(arr,n){arr.sort(function(a,b){var sa=(S.seen||{})[key(a)]?1:0,sb=(S.seen||{})[key(b)]?1:0;return (sa-sb)||(b[7]-a[7])});
     var A=arr.filter(function(r){return !nq(r)}),Bq=arr.filter(nq),k=Math.round(n/2),o=A.slice(0,k);return o.concat(Bq.slice(0,n-o.length))};
-  var nm=Math.round(N*.25),ni=Math.round(N*.35),list=pick(by.m,nm).concat(pick(by.i,ni));   /* his real free pieces: 21 ignored threats vs 15 moved into attack */list=list.concat(by.s.slice(0,N-list.length)).sort(function(){return Math.random()-.5});
-  cur.safe={list:list,n:0,ok:0,total:list.length,t0:now(),sec:SAFE_SEC[st.lvl],lvl:st.lvl,times:[]};setBar(null,false);setBtns({});
-  readyGate(t('sfT')+' · '+t('sfLvl',st.lvl),t('sfGate'),String(cur.safe.sec),safeNext);
+  var list;
+  if(K){   /* one mistake: 60 % positions where that mistake loses a piece, the rest safe moves that LOOK like it (r[9] = the kind they imitate) */
+    list=pick(by[K],Math.round(N*.6));var dec=by.s.filter(function(r){return r[9]===K});list=list.concat(dec.slice(0,N-list.length));
+    list=list.concat(by.s.filter(function(r){return r[9]!==K}).slice(0,N-list.length))}
+  else{var nm=Math.round(N*.2),ni=Math.round(N*.2),nd=Math.round(N*.15),nf=by.f.length?Math.round(N*.1):0;
+    list=pick(by.m,nm).concat(pick(by.i,ni),pick(by.d,nd),pick(by.f,nf));list=list.concat(by.s.slice(0,N-list.length))}
+  list.sort(function(){return Math.random()-.5});
+  cur.safe={list:list,n:0,ok:0,total:list.length,t0:now(),sec:SAFE_SEC[st.lvl],lvl:st.lvl,times:[],k:K};setBar(null,false);setBtns({});
+  readyGate((K?t('mk_'+K):t('sfT'))+' · '+t('sfLvl',st.lvl),(K?'<span class="mkrule">'+MKI[K]+' '+t('mr_'+K)+'</span><br>':'')+t('sfGate'),String(cur.safe.sec),safeNext);
 }
-function safeHead(){var F=cur.safe;return '<div class="op">'+kindPill('idea',t('sfT'))+' <span class="counter">'+Math.min(F.n+1,F.total)+'/'+F.total+' · ✓ '+F.ok+'</span></div>'}
+function safeHead(){var F=cur.safe;return '<div class="op">'+kindPill('idea',F.k?t('mk_'+F.k):t('sfT'))+' <span class="counter">'+Math.min(F.n+1,F.total)+'/'+F.total+' · ✓ '+F.ok+'</span></div>'}
 function safeNext(){
   var F=cur.safe;if(F.n>=F.total){safeEnd();return}
   var r=F.list[F.n],fen=r[0],me=new Chess(fen).turn();seenPuz('sf:'+fen+r[2]);
@@ -2218,7 +2237,7 @@ function safeNext(){
   var ar=arrowFor(fen,r[2],'#2563EB'),myPos0=F.n;$('prompt').innerHTML=safeHead()+'<div class="bigq">&nbsp;</div>';$('choices').hidden=true;
   oppMoveIn(r[1],lastSanTo(r[1],fen),fen,me==='b',function(){if(!cur||cur.safe!==F||F.n!==myPos0)return;B.arrows=[];
 
-  var help=((safeSt().runs||0)<3||safeSt().lvl<=2)?'<p class="sfhelp">'+t('sfHelp')+'</p>':'';
+  var help=((safeSt(F.k).runs||0)<3||safeSt(F.k).lvl<=2)?'<p class="sfhelp">'+(F.k?MKI[F.k]+' '+t('mr_'+F.k):t('sfHelp'))+'</p>':'';
   /* Nov 28 ("I don't think I have exercises where the last move is done by the enemy"): every position is right after THEIR move —
      now it is said in words first, the way step ① of the check starts */
   var ls=lastSanTo(r[1],fen);
@@ -2226,19 +2245,23 @@ function safeNext(){
   var ch=$('choices');ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn primary" id="sfSafe">✓ '+t('sfSafe')+'</button><p class="small sftap">'+t('sfTap')+'</p>';
   var t1=now(),myPos=F.n;
   var answer=function(sq){if(cur.answered||F.n!==myPos)return;cur.answered=true;dclkPause();B.locked=true;B.onTap=null;F.n++;
-    var dt=(now()-t1)/1000,fr=ar?ar.from:null,ok=r[3]==='s'?sq==='safe':(sq===r[4]||(r[3]==='m'&&sq===fr));if(ok){F.ok++;F.times.push(dt)}
+    var dt=(now()-t1)/1000,fr=ar?ar.from:null,ok=r[3]==='s'?sq==='safe':(sq===r[4]||(ar&&r[4]===ar.to&&sq===fr));if(ok){F.ok++;F.times.push(dt)}
     var c=new Chess(fen),m=c.move(r[2],{sloppy:true}),mv='<b class="mono">'+esc(r[2])+'</b>',h,arr=ar?[ar]:[],moves=[r[2]];
-    if(r[3]!=='s'){var lp=c.get(r[4]),cap=c.move(r[5],{sloppy:true});c.undo();
+    if(r[3]==='f'){   /* their reply threatens; after his answer they take: walk the line */
+      var tk=String(r[9]||'').replace(/\d+\.(\.\.)?/g,' ').trim().split(/\s+/),c2=new Chess(c.fen()),a1=arrowFor(c2.fen(),tk[0],'#C0392B');if(a1)arr.push(a1);
+      c2.move(tk[0],{sloppy:true});c2.move(tk[1],{sloppy:true});var lpf=c2.get(r[4]);moves=moves.concat(tk.slice(0,3));B.marks={};B.marks[r[4]]='bad';
+      h=(ok?'✓ ':'✗ ')+t('sfLostF',mv,'<b class="mono">'+esc(tk[0]||'')+'</b>','<b class="mono">'+esc(tk[2]||'')+'</b>',lpf?pcName(lpf.type):'')+(r[7]?' '+t('sfReal'):'')}
+    else if(r[3]!=='s'){var lp=c.get(r[4]),cap=c.move(r[5],{sloppy:true});c.undo();
       var capA=arrowFor(c.fen(),r[5],'#C0392B');if(capA)arr.push(capA);moves.push(r[5]);B.marks={};B.marks[r[4]]='bad';
       var what=lp?pcName(lp.type):'';
-      h=r[3]==='m'?(m&&m.captured?t('sfLostM2',mv,pcName(m.captured),what,'<b class="mono">'+esc(r[5])+'</b>'):t('sfLostM',mv,what,'<b class="mono">'+esc(r[5])+'</b>')):t('sfLostI',mv,what,r[4],'<b class="mono">'+esc(r[5])+'</b>');
+      h=r[3]==='m'?(m&&m.captured?t('sfLostM2',mv,pcName(m.captured),what,'<b class="mono">'+esc(r[5])+'</b>'):t('sfLostM',mv,what,'<b class="mono">'+esc(r[5])+'</b>')):r[3]==='d'?t('sfLostD',mv,what,r[4],'<b class="mono">'+esc(r[5])+'</b>'):t('sfLostI',mv,what,r[4],'<b class="mono">'+esc(r[5])+'</b>');
       h=(ok?'✓ ':'✗ ')+h+(r[7]?' '+t('sfReal'):'')}
     else{h=ok?'✓ '+t('sfOkS',mv):'✗ '+t('sfWasS',mv);if(sq&&sq!=='safe'&&sq!=='—'){B.marks={};B.marks[sq]='ok'}}
     if(sq==='—')h='⏱ '+h;
     if(ok){$('choices').hidden=true;$('fb').className='feedback good';$('fb').innerHTML=h;B.arrows=arr;drawBoard();
       cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves,ok:true,html:h,arrows:arr.slice(),why:'',flip:B.flip});cur.revNext=safeNext;
       var tk=F;setTimeout(function(){if(cur&&cur.safe===tk&&!tk.done){B.marks={};safeNext()}},r[3]==='s'?700:1500)}
-    else pauseReview(fen,moves,false,h,arr,function(){B.marks={};safeNext()},'<p class="small">'+t('sfRule')+'</p>');
+    else pauseReview(fen,moves,false,h+'<span class="mkrule">'+(MKI[r[3]]?MKI[r[3]]+' '+t('mr_'+r[3]):'🛡 '+t('sfRule'))+'</span>',arr,function(){B.marks={};safeNext()},'');   /* the habit question in the verdict itself (the folded text is not read on phones) */
   };
   $('sfSafe').onclick=function(){answer('safe')};
   B.locked=false;B.onTap=function(sq){var p=B.chess.get(sq);if(p&&p.color===me)answer(sq)};
@@ -2248,7 +2271,7 @@ function safeNext(){
 }
 
 function safeEnd(){dclkStop();
-  var F=cur.safe,sec=Math.round((now()-F.t0)/1000),st=safeSt(),pct=F.total?F.ok/F.total:0,avg=F.times.length?F.times.reduce(function(a,b){return a+b},0)/F.times.length:99;
+  var F=cur.safe,sec=Math.round((now()-F.t0)/1000),st=safeSt(F.k),pct=F.total?F.ok/F.total:0,avg=F.times.length?F.times.reduce(function(a,b){return a+b},0)/F.times.length:99;
   st.runs++;addTot('safe',F.ok);if(F.ok>st.best){st.best=F.ok;st.bestT=sec}
   var up=F.total>=8&&pct>=.9&&avg<=F.sec*.6&&st.lvl<SAFE_SEC.length-1,down=F.total>=6&&pct<=.65&&st.lvl>1;
   if(up)st.lvl++;else if(down)st.lvl--;st.h=(st.h||[]).concat([[today(),F.ok,F.total,Math.round(avg*10)/10,F.lvl]]).slice(-60);save();
