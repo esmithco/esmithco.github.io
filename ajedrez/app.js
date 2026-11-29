@@ -133,7 +133,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=167;
+var APP_VER=169;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -817,7 +817,7 @@ function renderItem(){expDrop();
        a plain card — the message, a button to the OTHER tile when it has cards to solve, and Volver */
     $('s-train').classList.add('msgonly');$('boardwrap').hidden=true;var oth=it.k==='noMine'?'punish':'mine',os=tileState(oth),on=os.now.length||os.rev.length;
     $('prompt').innerHTML='<div class="bigq">'+t(it.k+'T')+'</div><p class="lend">'+t(it.k+'D',esc(it.n||''))+'</p><div class="row msgbtns">'+
-      (on?'<button class="btn primary" id="bMsgOther" type="button">'+(oth==='punish'?'⚔️ ':'🎯 ')+t(oth==='punish'?'tPun':'tMine')+': '+on+' '+t(os.now.length?'toSolve':'toReview')+' ▶</button>':'')+
+      (on?'<button class="btn primary" id="bMsgOther" type="button">'+t(oth==='punish'?'tPun':'tMine')+': '+on+' '+t(os.now.length?'toSolve':'toReview')+' ▶</button>':'')+
       '<button class="btn" id="bMsgBack" type="button">'+t('backHome')+'</button></div>';
     cur.answered=true;setBtns({});
     if($('bMsgOther'))$('bMsgOther').onclick=function(){$('s-train').classList.remove('msgonly');quickSession(oth)};
@@ -1123,7 +1123,7 @@ function lineIntro(op,i,fn){
   var k=l.kind==='trap'?'trap':l.kind==='punish'?'punish':'rep';
   $('prompt').innerHTML='<div class="op">'+kindPill(k,esc(tt(o.name)))+'</div><div class="bigq">'+esc(tt(l.name))+'</div>'+lineFamily(op,i)+
     '';
-  var ch=$('choices');ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn primary gatego" id="bGo" type="button">'+t('repStart')+'</button><button class="btn" id="bWatch" type="button">👀 '+t('watchBtn')+'</button><button class="btn" id="bLineEx" type="button">🎯 '+t('lposBtn')+'</button>';setBtns({});
+  var ch=$('choices');ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn primary gatego" id="bGo" type="button">'+t('repStart')+'</button><button class="btn" id="bWatch" type="button">👀 '+t('watchBtn')+'</button><button class="btn" id="bLineEx" type="button">'+t('lposBtn')+'</button>';setBtns({});
   $('bLineEx').onclick=function(){X.items.splice(X.i+1,0,{t:'lineex'});var it=lposItems(op,i,6);X.items.splice.apply(X.items,[X.i+1,1].concat(it));X.i++;renderItem()};
   $('bGo').onclick=function(){ch.innerHTML='';ch.hidden=true;fn()};$('bWatch').onclick=function(){watchLine(op,i)};
 }
@@ -1490,13 +1490,13 @@ function renderRep(op){
     var gi=xs.map(function(x){return x.i}),gnow=gi.filter(function(i){return !pathDone(repTab,i)})[0];if(gnow==null)gnow=gi.filter(function(i){return (S.rep[lineId(repTab,i)].due||0)<=now()})[0];if(gnow==null)gnow=gi[0];
     var gdone=gi.filter(function(i){return pathDone(repTab,i)}).length;
     var gs=OS&&OS.groups[g.k];
-    html+='<section class="pfam"><div class="pfh"><h3 class="rgroup">🧭 '+esc(tt(g.t))+'</h3>'+(gs?'<p>'+wdlHtml(gs.all)+(best&&best.k===g.k&&best!==worst?' <span class="pill good">🏆 '+t('secBest')+'</span>':'')+(worst&&worst.k===g.k&&best!==worst?' <span class="pill blun">⚠ '+t('secWorst')+'</span>':'')+'</p>':'')+'<p class="og">'+esc(tt(g.goal))+'</p>'+
+    html+='<section class="pfam"><div class="pfh"><h3 class="rgroup">'+esc(tt(g.t))+'</h3>'+(gs?'<p>'+wdlHtml(gs.all)+(best&&best.k===g.k&&best!==worst?' <span class="pill good">'+t('secBest')+'</span>':'')+(worst&&worst.k===g.k&&best!==worst?' <span class="pill blun">'+t('secWorst')+'</span>':'')+'</p>':'')+'<p class="og">'+esc(tt(g.goal))+'</p>'+
       '<div class="pathdots">'+gi.map(function(i){return '<span class="pd '+(i===gnow?'now':pathDone(repTab,i)?'ok':'')+'"></span>'}).join('')+'<span class="small">'+gdone+'/'+gi.length+'</span></div>'+
       '<button class="btn primary sgo" type="button" data-sg="'+gnow+'" data-sgl="'+(function(){var k0=gi.indexOf(gnow),rest=gi.slice(k0).filter(function(i){return !pathDone(repTab,i)});return (rest.length?rest:gi.slice(k0)).join(',')})()+'">▶ '+t(gdone?'pathGo':'pathStart')+'</button>'+(gdone?'<button class="btn sreset" type="button" data-sr="'+g.k+'">↺ '+t('pathReset')+'</button>':'')+
       (g.vid||[]).map(vidBtn).join(' ')+'<button class="btn stog" type="button" data-tg="'+repTab+':'+g.k+'">'+t('seeLines',xs.length)+'</button></div><div class="plines"'+(FOLD[repTab+':'+g.k]?'':' hidden')+'>'+xs.map(row).join('')+'</div></section>'});
   var rest=ls.filter(function(x){return !used[x.i]});if(rest.length)html+='<section class="pfam"><div class="pfh"><h3 class="rgroup">'+t('repOther')+'</h3><button class="btn stog" type="button" data-tg="'+repTab+':_rest">'+t('seeLines',rest.length)+'</button></div><div class="plines"'+(FOLD[repTab+':_rest']?'':' hidden')+'>'+rest.map(row).join('')+'</div></section>';
   /* Nov 24 ("I'm confused: which defense do I use against what?"): one small map on top, the same in every tab */
-  var mapH='<details class="repmap"><summary>🗺 '+t('mapT')+'</summary><div class="mapg">'+['mapW','mapE4','mapD4','mapOther'].map(function(k){return '<p>'+t(k)+'</p>'}).join('')+'<p class="small">'+t('mapWhy')+'</p></div></details>';
+  var mapH='<details class="repmap"><summary>'+t('mapT')+'</summary><div class="mapg">'+['mapW','mapE4','mapD4','mapOther'].map(function(k){return '<p>'+t(k)+'</p>'}).join('')+'<p class="small">'+t('mapWhy')+'</p></div></details>';
   $('repList').innerHTML=mapH+html;
   /* Nov 24 ("I finished the first line and it sent me home; the bar said 1 of 1"): Continue starts a session with ALL remaining lines of the section.
      Then ("before it counts as learned I need exercises on each line, and at the end a summary of all of them"): after each line come 2 position
@@ -2312,7 +2312,7 @@ var SAFE_SEC=[0,20,14,10,7,5,4];
    i = he misses what THEIR move attacked · d = he moves the piece that was guarding (or blocking for) another one
    m = he puts the piece on a square where it is taken · f = after his move, their reply threatens and he can't stop it.
    Counts from his own games: window.MYERR (tools/myerr.py). */
-var MK=['i','d','m','f'],MKI={i:'👀',d:'🧱',m:'🎯',f:'⚔️',w:'🏁',g:'💰'};
+var MK=['i','d','m','f'],MKI={i:'·',d:'·',m:'·',f:'·',w:'·',g:'·'};   /* Nov 29: no emojis (minimal); a neutral marker keeps the rule lines aligned */
 function safeSt(k){var id=k?'safe_'+k:'safe',s=S.drill[id]||(S.drill[id]={best:0,bestT:0,runs:0});if(!s.lvl)s.lvl=1;return s}
 /* w = a won position thrown away in one move (his #1: 193 times in 406 games) — trained by Remata (conv), not by the safety drill */
 /* Nov 29 ("why is the repeated-mistakes bar almost complete? I have a lot to learn"): it showed Remata positions DONE (60 of a goal
@@ -2378,7 +2378,7 @@ function safeNext(){
       cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves,ok:true,html:h,arrows:arr.slice(),why:'',flip:B.flip});cur.revNext=safeNext;
       var tk=F;setTimeout(function(){if(cur&&cur.safe===tk&&!tk.done){B.marks={};safeNext()}},r[3]==='s'?700:1500)}
     else{   /* fixed board: the move (blue) and what punishes it (red); "▶ Ver qué pasa" plays it; no analysis bar, no eval */
-      var hh=h+(r[3]==='s'?'<span class="sfwhy">'+safeWhy(fen,r[2])+'</span>':'')+'<span class="mkrule">'+(MKI[r[3]]?MKI[r[3]]+' '+t('mr_'+r[3]):'🛡 '+t('sfRule'))+'</span>';
+      var hh=h+(r[3]==='s'?'<span class="sfwhy">'+safeWhy(fen,r[2])+'</span>':'')+'<span class="mkrule">'+(MKI[r[3]]?MKI[r[3]]+' '+t('mr_'+r[3]):'· '+t('sfRule'))+'</span>';
       cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves,ok:false,html:hh,arrows:arr.slice(),why:'',flip:B.flip});cur.revNext=safeNext;
       var show=function(){setBoard(fen,me==='b');B.locked=true;B.arrows=arr.slice();if(r[3]!=='s'){B.marks={};B.marks[r[4]]='bad'}drawBoard();$('fb').className='feedback bad';$('fb').innerHTML=hh;
         ch.hidden=false;ch.classList.add('grid');ch.innerHTML='<button class="btn" id="sfWatch" type="button">▶ '+t(r[3]==='s'?'sfWatchS':'sfWatch')+'</button><button class="btn primary" id="sfNext" type="button">'+t('flashNextR')+'</button>';

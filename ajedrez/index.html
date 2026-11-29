@@ -633,6 +633,21 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .sq.l .cf,.sq.l .cr{color:#7D8981!important}.sq.d .cf,.sq.d .cr{color:#E6E8E3!important}
   .sq.last{box-shadow:inset 0 0 0 999px rgba(45,212,191,.32)!important}
   .crow .ci{background:#24282D!important}
+  /* Nov 29 ("delete text when there's too much, more centered"; "change the muscle icon"): home cards are centred tiles with a
+     thin line icon (no emojis, no chevrons); repertoire sections: normal-case white titles, plain numbers in words, no emojis */
+  #s-home .weakbtn{flex-direction:column!important;align-items:center!important;text-align:center!important;gap:6px!important;padding:16px!important}
+  #s-home .weakbtn .wi{color:var(--accent);font-size:0!important;width:auto!important;height:auto!important}
+  #s-home .weakbtn .wt{display:flex;flex-direction:column;align-items:center;width:100%}
+  #s-home .weakbtn .go{display:none!important}
+  #s-home .weakbtn small{white-space:normal!important}
+  #s-home .weakbtn .bar2{width:60%;margin:6px auto 0}
+  .weakbtn.course .wi{color:var(--accent)}
+  #s-home .hchip{text-align:center;font-weight:600}
+  .rgroup{font:650 1rem var(--f-display)!important;text-transform:none!important;letter-spacing:-.01em!important;color:var(--ink)!important}
+  .rgroup::before,.pfh::before{display:none!important}
+  .wdl,.wdl.good,.wdl.bad{color:var(--muted)!important;font-weight:500}
+  .pfh .pill{background:none!important;color:var(--muted)!important;padding:0!important;font-weight:600;text-transform:none!important;letter-spacing:0!important;font-size:.78rem!important}
+  #s-weak .mkrow .ci{display:none!important}
 </style>
 </head>
 <body>
@@ -654,9 +669,9 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
       <button class="btn" id="bToday"></button>
       <div class="streak" id="hStreak"></div>
     </div>
-    <button class="weakbtn warm big1" id="bWarm" type="button"><span class="wi">🔥</span><span class="wt"><b data-t="warmT"></b><small data-t="warmS"></small></span><span class="go">›</span></button>
-    <button class="weakbtn" id="bWeak" type="button"><span class="wi">💪</span><span class="wt"><b data-t="weakBtn"></b><small id="weakSub"></small><span class="bar2"><span id="weakBar"></span></span></span><span class="go">›</span></button>
-    <div class="hchips"><button class="hchip" id="bAlarm" type="button">🚨 <span data-t="alShort"></span></button><button class="hchip" data-go="mine" type="button">🎯 <span data-t="chMine"></span> <em id="tMineN"></em></button><button class="hchip" data-go="punish" type="button">⚔️ <span data-t="chPun"></span> <em id="tPunN"></em></button></div>
+    <button class="weakbtn warm big1" id="bWarm" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg></span><span class="wt"><b data-t="warmT"></b><small data-t="warmS"></small></span><span class="go">›</span></button>
+    <button class="weakbtn" id="bWeak" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span><span class="wt"><b data-t="weakBtn"></b><small id="weakSub"></small><span class="bar2"><span id="weakBar"></span></span></span><span class="go">›</span></button>
+    <div class="hchips"><button class="hchip" id="bAlarm" type="button"><span data-t="alShort"></span></button><button class="hchip" data-go="mine" type="button"><span data-t="chMine"></span> <em id="tMineN"></em></button><button class="hchip" data-go="punish" type="button"><span data-t="chPun"></span> <em id="tPunN"></em></button></div>
   </section>
 
   <!-- TRAINER (shared by every exercise type) -->
@@ -717,7 +732,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <!-- LEARN -->
   <section class="screen" id="s-learn" hidden>
     <p class="small" data-t="learnIntro"></p>
-    <button class="weakbtn course" id="bCourse" type="button"><span class="wi">📚</span><span class="wt"><b data-t="courseBtn"></b><small id="courseSub"></small><span class="bar2"><span id="courseBar"></span></span></span><span class="go">›</span></button>
+    <button class="weakbtn course" id="bCourse" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg></span><span class="wt"><b data-t="courseBtn"></b><small id="courseSub"></small><span class="bar2"><span id="courseBar"></span></span></span><span class="go">›</span></button>
     <div id="learnList" class="screen"></div>
   </section>
 
@@ -787,7 +802,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=121"></script>
+<script src="textos.js?v=123"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=18"></script>
 <script src="planes_aperturas.js?v=10"></script>
@@ -805,6 +820,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=1"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=167"></script>
+<script src="app.js?v=169"></script>
 </body>
 </html>
