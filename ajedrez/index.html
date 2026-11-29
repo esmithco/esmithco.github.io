@@ -716,8 +716,29 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #repTabs{overflow:visible!important}
   #repTabs .tab{flex:1 1 0;min-width:0;white-space:nowrap;text-align:center;padding:9px 4px!important;font-size:.92rem!important}
   #s-rep>.row{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible!important}
-  #s-rep>.row{grid-template-columns:1fr 1fr 1.12fr}
   #s-rep>.row .btn{min-width:0;padding:10px 3px!important;font-size:clamp(.76rem,3.55vw,.86rem)!important;white-space:nowrap;text-align:center;margin:0}
+  /* Nov 29 ("a phone app wouldn't do it like this"): Repertorio with native iPhone patterns — a segmented control for the three
+     openings, ONE big primary button + two equal secondary ones, disclosure rows with a chevron instead of pills, a single-line progress */
+  #repTabs{background:#E1DED7!important;padding:3px!important;border-radius:10px!important;gap:0!important;border:0!important}
+  #repTabs .tab{border-radius:8px!important;background:transparent!important;color:var(--ink)!important;font-weight:600!important;font-size:.9rem!important;padding:8px 4px!important;border:0!important;box-shadow:none!important}
+  #repTabs .tab[aria-selected=true]{background:#FFFFFF!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.05)!important}
+  #s-rep>.row{grid-template-columns:1fr 1fr!important;gap:8px!important;margin:12px 0 14px}
+  #s-rep>.row #bRepGo{grid-column:1/-1;padding:14px 8px!important;font-size:1.05rem!important;border-radius:14px!important}
+  #s-rep>.row #bRepEx,#s-rep>.row #bRepQuiz{padding:11px 6px!important;font-size:.92rem!important;border-radius:12px!important;background:#F7F6F2!important;border:0!important;color:var(--accent)!important;font-weight:600!important;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04)!important}
+  .repmap>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+  .repmap>summary::-webkit-details-marker{display:none}
+  .repmap>summary::after{content:'›';font-size:1.5rem;line-height:1;color:var(--muted);transition:transform .2s;margin-left:8px}
+  .repmap[open]>summary::after{transform:rotate(90deg)}
+  .pfh .pathdots{flex-wrap:nowrap!important;gap:4px!important;margin:8px 0 10px!important}
+  .pfh .pd{width:9px!important;height:9px!important;flex:none}
+  .pfh .pathdots .small{margin-left:auto!important;white-space:nowrap}
+  .pfh .sgo{flex-basis:100%!important;padding:13px 8px!important;font-size:1rem!important;border-radius:12px!important;margin:2px 0 6px!important}
+  .pfh .stog,.pfh .sreset{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;background:transparent!important;border:0!important;border-top:1px solid rgba(0,0,0,.08)!important;border-radius:0!important;box-shadow:none!important;padding:12px 2px!important;margin:0!important;font-size:.95rem!important;font-weight:500!important}
+  .pfh .stog{order:10;color:var(--ink)!important}
+  .pfh .stog::after{content:'›';font-size:1.4rem;line-height:1;color:var(--muted);transition:transform .2s}
+  .pfh .stog.open::after{transform:rotate(90deg)}
+  .pfh .sreset{order:11;color:var(--muted)!important;padding-bottom:4px!important}
+  .pfam:has(.plines:not([hidden])) .pfh .sreset{padding-bottom:12px!important}
 </style>
 </head>
 <body>
@@ -872,7 +893,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=124"></script>
+<script src="textos.js?v=125"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=18"></script>
 <script src="planes_aperturas.js?v=10"></script>
@@ -890,6 +911,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=1"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=175"></script>
+<script src="app.js?v=176"></script>
 </body>
 </html>

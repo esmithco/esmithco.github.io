@@ -133,7 +133,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=175;
+var APP_VER=176;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1467,7 +1467,7 @@ var repTab='london';
 var FOLD={};
 function foldWire(root){root.querySelectorAll('[data-tg]').forEach(function(b){b.onclick=function(ev){ev.stopPropagation();var k=b.getAttribute('data-tg');FOLD[k]=!FOLD[k];
   var sec=b.closest('.pfam,.unit'),box=sec&&sec.querySelector('.plines');if(box)box.hidden=!FOLD[k];
-  var c=b.querySelector('.chev');if(c)c.textContent=FOLD[k]?'▴':'▾';if(b.classList.contains('stog'))b.textContent=FOLD[k]?t('hideLines'):t('seeLines',box?box.querySelectorAll('.lrow').length:0)}})}
+  var c=b.querySelector('.chev');if(c)c.textContent=FOLD[k]?'▴':'▾';if(b.classList.contains('stog')){b.textContent=FOLD[k]?t('hideLines'):t('seeLines',box?box.querySelectorAll('.lrow').length:0);b.classList.toggle('open',!!FOLD[k])}}})}
 function renderRep(op){
   if(op&&REP[op])repTab=op;
   /* Nov 29 (his screenshot: "Contra 1.d4 (" and "¿Qué vari" cut off — "look how the words are hidden"): short tab names, three equal tabs */
@@ -1493,8 +1493,8 @@ function renderRep(op){
     var gs=OS&&OS.groups[g.k];
     html+='<section class="pfam"><div class="pfh"><h3 class="rgroup">'+esc(tt(g.t))+'</h3>'+(gs?'<p>'+wdlHtml(gs.all)+(best&&best.k===g.k&&best!==worst?' <span class="pill good">'+t('secBest')+'</span>':'')+(worst&&worst.k===g.k&&best!==worst?' <span class="pill blun">'+t('secWorst')+'</span>':'')+'</p>':'')+'<p class="og">'+esc(tt(g.goal))+'</p>'+
       '<div class="pathdots">'+gi.map(function(i){return '<span class="pd '+(i===gnow?'now':pathDone(repTab,i)?'ok':'')+'"></span>'}).join('')+'<span class="small">'+gdone+'/'+gi.length+'</span></div>'+
-      '<button class="btn primary sgo" type="button" data-sg="'+gnow+'" data-sgl="'+(function(){var k0=gi.indexOf(gnow),rest=gi.slice(k0).filter(function(i){return !pathDone(repTab,i)});return (rest.length?rest:gi.slice(k0)).join(',')})()+'">▶ '+t(gdone?'pathGo':'pathStart')+'</button>'+(gdone?'<button class="btn sreset" type="button" data-sr="'+g.k+'">↺ '+t('pathReset')+'</button>':'')+
-      (g.vid||[]).map(vidBtn).join(' ')+'<button class="btn stog" type="button" data-tg="'+repTab+':'+g.k+'">'+t('seeLines',xs.length)+'</button></div><div class="plines"'+(FOLD[repTab+':'+g.k]?'':' hidden')+'>'+xs.map(row).join('')+'</div></section>'});
+      '<button class="btn primary sgo" type="button" data-sg="'+gnow+'" data-sgl="'+(function(){var k0=gi.indexOf(gnow),rest=gi.slice(k0).filter(function(i){return !pathDone(repTab,i)});return (rest.length?rest:gi.slice(k0)).join(',')})()+'">'+t(gdone?'pathGo':'pathStart')+'</button>'+(gdone?'<button class="btn sreset" type="button" data-sr="'+g.k+'">↺ '+t('pathReset')+'</button>':'')+
+      (g.vid||[]).map(vidBtn).join(' ')+'<button class="btn stog'+(FOLD[repTab+':'+g.k]?' open':'')+'" type="button" data-tg="'+repTab+':'+g.k+'">'+(FOLD[repTab+':'+g.k]?t('hideLines'):t('seeLines',xs.length))+'</button></div><div class="plines"'+(FOLD[repTab+':'+g.k]?'':' hidden')+'>'+xs.map(row).join('')+'</div></section>'});
   var rest=ls.filter(function(x){return !used[x.i]});if(rest.length)html+='<section class="pfam"><div class="pfh"><h3 class="rgroup">'+t('repOther')+'</h3><button class="btn stog" type="button" data-tg="'+repTab+':_rest">'+t('seeLines',rest.length)+'</button></div><div class="plines"'+(FOLD[repTab+':_rest']?'':' hidden')+'>'+rest.map(row).join('')+'</div></section>';
   /* Nov 24 ("I'm confused: which defense do I use against what?"): one small map on top, the same in every tab */
   var mapH='<details class="repmap"><summary>'+t('mapT')+'</summary><div class="mapg">'+['mapW','mapE4','mapD4','mapOther'].map(function(k){return '<p>'+t(k)+'</p>'}).join('')+'<p class="small">'+t('mapWhy')+'</p></div></details>';
