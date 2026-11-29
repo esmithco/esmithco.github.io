@@ -133,7 +133,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=158;
+var APP_VER=159;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -197,11 +197,14 @@ function drawBoard(){
   sb.innerHTML=boardEl.classList.contains('nocoords')?t(side==='w'?'whiteBottom':'blackBottom'):t('youPlayBig',t(side==='w'?'White':'Black').toUpperCase());
 }
 function sqXY(n){var f='abcdefgh'.indexOf(n[0]),r=+n[1]-1;return B.flip?[7-f+.5,r+.5]:[f+.5,7-r+.5]}
+/* Nov 29 (his Chess.com video): thick, clear arrows with a big head; a knight move is drawn as an L (long leg first), like there */
 function drawArrows(){
-  arrowEl.innerHTML=B.arrows.map(function(a){var p=sqXY(a.from),q=sqXY(a.to),dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
-    var ex=q[0]-ux*.3,ey=q[1]-uy*.3;
-    return '<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+ex+'" y2="'+ey+'" stroke="'+a.c+'" stroke-width=".14" stroke-linecap="round" opacity=".62"/>'+
-      '<polygon points="'+(q[0]+ux*.05)+','+(q[1]+uy*.05)+' '+(ex-uy*.28)+','+(ey+ux*.28)+' '+(ex+uy*.26)+','+(ey-ux*.26)+'" fill="'+a.c+'" opacity=".62"/>'}).join('');
+  arrowEl.innerHTML=B.arrows.map(function(a){var p=sqXY(a.from),q=sqXY(a.to),dx=q[0]-p[0],dy=q[1]-p[1],W=.2,H=.42,O=.78;
+    var pts=[p];if(Math.abs(dx)>0&&Math.abs(dy)>0&&Math.abs(dx)+Math.abs(dy)===3)pts.push(Math.abs(dy)>Math.abs(dx)?[p[0],q[1]]:[q[0],p[1]]);
+    var s=pts[pts.length-1],ux=q[0]-s[0],uy=q[1]-s[1],L=Math.hypot(ux,uy)||1;ux/=L;uy/=L;var ex=q[0]-ux*H,ey=q[1]-uy*H;
+    var d='M'+pts.map(function(z){return z[0]+' '+z[1]}).join(' L')+' L'+ex+' '+ey;
+    return '<path d="'+d+'" stroke="'+a.c+'" stroke-width="'+W+'" stroke-linecap="butt" stroke-linejoin="miter" fill="none" opacity="'+O+'"/>'+
+      '<polygon points="'+(q[0]-ux*.08)+','+(q[1]-uy*.08)+' '+(ex-uy*H*.62)+','+(ey+ux*H*.62)+' '+(ex+uy*H*.62)+','+(ey-ux*H*.62)+'" fill="'+a.c+'" opacity="'+O+'"/>'}).join('');
 }
 function arrowFor(fen,san,c){var x=new Chess(fen);var m=x.move(san,{sloppy:true});return m?{from:m.from,to:m.to,c:c}:null}
 function sqAt(x,y){var r=boardEl.getBoundingClientRect();if(x<r.left||y<r.top||x>=r.right||y>=r.bottom)return null;

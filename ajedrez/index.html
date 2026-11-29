@@ -98,6 +98,22 @@
   .qbadge{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 3px;border-radius:9px;font:700 11px/18px system-ui,sans-serif;color:#fff;text-align:center;z-index:3;box-shadow:0 1px 3px rgba(0,0,0,.3)}
   .q-best,.q-good{background:#16a34a}.q-inac{background:#ca8a04}.q-mist{background:#ea580c}.q-blun{background:#dc2626}
   .lsnav{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:8px}
+  /* Nov 29 (his Chess.com video: "the arrows, the move, the sound, the space"): last move in a clear yellow-orange; on phones the
+     trainer board goes edge to edge with the coordinates inside the squares (they used to sit outside and eat width), and in free
+     analysis ◀ ▶ sit fixed at the bottom like Back / Forward there */
+  .sq.last{box-shadow:inset 0 0 0 999px rgba(255,201,40,.55)!important}
+  @media (max-width:979px){
+    body{overflow-x:clip}
+    #s-train #boardwrap{width:min(100vw,calc(100svh - 250px))!important;max-width:none!important;min-width:0!important;align-self:center!important}
+    #s-train .bwrap{margin-left:0!important;margin-bottom:0!important}
+    #s-train .board{border-radius:0!important}
+    #s-train .ranks,#s-train .files{display:none!important}
+    #s-train .sq .cf,#s-train .sq .cr{display:block;font-size:9px;opacity:.9}
+    #s-train .board.nocoords .cf,#s-train .board.nocoords .cr{display:none}
+    #s-train.exploring .exbtns{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;background:rgba(255,255,255,.92);padding:6px;border-radius:14px;box-shadow:0 8px 24px rgba(23,32,51,.18)}
+    #s-train.exploring .exbtns .btn{padding:14px 10px;font-size:1.05rem}
+    #s-train.exploring .expbar{padding-bottom:76px}
+  }
 </style>
 <title>Taller de Aperturas</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%237C3AED'/%3E%3Ctext x='50' y='74' font-family='serif' font-size='66' fill='%23ffffff' text-anchor='middle'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
@@ -640,6 +656,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(124,58,237,.16),trans
 <script src="gratis.js?v=1"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=158"></script>
+<script src="app.js?v=159"></script>
 </body>
 </html>
