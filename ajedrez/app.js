@@ -122,7 +122,7 @@ function analyse(fen,ms){var c=new Chess(fen);
   return Engine.go(fen,ms||800).then(function(r){return r?{s:r.score,pv:uciPv(fen,r.pv||[])}:null})}
 
 /* ---------- board ---------- */
-var APP_VER=146;
+var APP_VER=147;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2196,18 +2196,9 @@ function alarmFb(){var A=cur.alarm;$('fb').className='feedback bad';
   $('bAlWatch').onclick=alarmWatch;if($('bAlHint'))$('bAlHint').onclick=alarmHint}
 function alarmWatch(){
   var A=cur.alarm,L=A&&A.badLine;if(!L||A.watching||A.over)return;A.watching=true;dclkPause();
-  setBoard(L.fen,A.me==='b');B.locked=true;var c=B.chess,b0=bal(c,A.me),i=0,prevTo=null;
-  var back=function(){A.watching=false;if(cur.alarm!==A||A.over)return;setBoard(L.fen,A.me==='b');B.arrows=L.arrows.slice();drawBoard();alarmFb();B.locked=false;dclkResume()};
-  (function step(){if(cur.alarm!==A||A.over)return;
-    if(i>=L.moves.length||c.game_over()){var r=bal(c,A.me)-b0,res=c.in_checkmate()?t('stMated'):r<=-1?t('stLose',matTxt(r)):t('stEven');
-      $('fb').className='feedback bad';$('fb').innerHTML='<b>'+res+'</b><div class="albtns"><button class="btn small-btn primary" id="bAlBack" type="button">↩ '+t('alBack')+'</button></div>';$('bAlBack').onclick=back;return}
-    var mv=new Chess(c.fen()).move(L.moves[i],{sloppy:true});if(!mv){i=L.moves.length;step();return}
-    if(i>1&&bal(c,A.me)-b0<=-1&&!mv.captured){i=L.moves.length;step();return}   /* stop once the loss has happened and the trades are over */
-    animSq(mv.from,mv.to,300,function(){if(cur.alarm!==A||A.over)return;var mine=c.turn()===A.me,legal=c.moves().length,before=c.fen(),m=c.move(L.moves[i],{sloppy:true});
-      B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';B.arrows=[];drawBoard();snd(sndFor(m));
-      var d='';try{d=describe(before,m,c,mine,legal,prevTo)}catch(e){}prevTo=m.captured?m.to:null;var r=bal(c,A.me)-b0;
-      $('fb').className='feedback bad';$('fb').innerHTML='<b>'+(mine?t('calcYou'):t('calcOpp'))+': <span class="mono">'+esc(m.san)+'</span></b> '+d+' <span class="almat">⚖ '+(r>0?'+'+r:r<0?'−'+(-r):'=')+'</span>';
-      i++;setTimeout(step,1400)})})();
+  lineShow(L.fen,L.moves,A.me,A.me==='b',function(res){if(cur.alarm!==A||A.over)return;$('fb').className='feedback bad';
+    $('fb').innerHTML='<b>'+res+'</b><div class="albtns"><button class="btn small-btn primary" id="bAlBack" type="button">↩ '+t('alBack')+'</button></div>';
+    $('bAlBack').onclick=function(){A.watching=false;if(cur.alarm!==A||A.over)return;setBoard(L.fen,A.me==='b');B.arrows=L.arrows.slice();drawBoard();alarmFb();B.locked=false;dclkResume()}});
 }
 function alarmHint(){
   var A=cur.alarm;if(!A||A.over||A.hinting)return;A.hinting=true;var b=$('bAlHint');if(b)b.disabled=true;
@@ -2277,7 +2268,10 @@ function safeNext(){
      now it is said in words first, the way step ① of the check starts */
   var ls=lastSanTo(r[1],fen);
   $('prompt').innerHTML=safeHead()+'<div class="bigq">'+(ls?'<span class="sfopp">'+t('sfOpp','<b class="mono">'+esc(noMate(ls))+'</b>')+'</span> ':'')+t('sfQ','<b class="mono">'+esc(noMate(r[2]))+'</b>')+'</div>'+help;
-  var ch=$('choices');ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn primary" id="sfSafe">✓ '+t('sfSafe')+'</button><p class="small sftap">'+t('sfTap')+'</p>';
+  /* Nov 29 (his screenshot: "I can move the piece, so how can I see it is safe? I don't understand the exercise"): tapping a piece used to
+     BE the answer, so trying to move his knight answered "I lose the knight". Now two clear steps: ✓ Segura | ✗ Pierdo una pieza → tap it.
+     The board never moves pieces here. */
+  var ch=$('choices');ch.hidden=false;
   var t1=now(),myPos=F.n;
   var answer=function(sq){if(cur.answered||F.n!==myPos)return;cur.answered=true;dclkPause();B.locked=true;B.onTap=null;F.n++;
     var dt=(now()-t1)/1000,fr=ar?ar.from:null,ok=r[3]==='s'?sq==='safe':(sq===r[4]||(ar&&r[4]===ar.to&&sq===fr));if(ok){F.ok++;F.times.push(dt)}
@@ -2296,15 +2290,50 @@ function safeNext(){
     if(ok){$('choices').hidden=true;$('fb').className='feedback good';$('fb').innerHTML=h;B.arrows=arr;drawBoard();
       cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves,ok:true,html:h,arrows:arr.slice(),why:'',flip:B.flip});cur.revNext=safeNext;
       var tk=F;setTimeout(function(){if(cur&&cur.safe===tk&&!tk.done){B.marks={};safeNext()}},r[3]==='s'?700:1500)}
-    else pauseReview(fen,moves,false,h+'<span class="mkrule">'+(MKI[r[3]]?MKI[r[3]]+' '+t('mr_'+r[3]):'🛡 '+t('sfRule'))+'</span>',arr,function(){B.marks={};safeNext()},'');   /* the habit question in the verdict itself (the folded text is not read on phones) */
+    else{   /* fixed board: the move (blue) and what punishes it (red); "▶ Ver qué pasa" plays it; no analysis bar, no eval */
+      var hh=h+(r[3]==='s'?'<span class="sfwhy">'+safeWhy(fen,r[2])+'</span>':'')+'<span class="mkrule">'+(MKI[r[3]]?MKI[r[3]]+' '+t('mr_'+r[3]):'🛡 '+t('sfRule'))+'</span>';
+      cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves,ok:false,html:hh,arrows:arr.slice(),why:'',flip:B.flip});cur.revNext=safeNext;
+      var show=function(){setBoard(fen,me==='b');B.locked=true;B.arrows=arr.slice();if(r[3]!=='s'){B.marks={};B.marks[r[4]]='bad'}drawBoard();$('fb').className='feedback bad';$('fb').innerHTML=hh;
+        ch.hidden=false;ch.classList.add('grid');ch.innerHTML='<button class="btn" id="sfWatch" type="button">▶ '+t(r[3]==='s'?'sfWatchS':'sfWatch')+'</button><button class="btn primary" id="sfNext" type="button">'+t('flashNextR')+'</button>';
+        tapLock($('sfNext'));$('sfNext').onclick=function(){B.marks={};B.arrows=[];safeNext()};
+        $('sfWatch').onclick=function(){ch.hidden=true;lineShow(fen,moves,me,me==='b',function(res){$('fb').className='feedback bad';$('fb').innerHTML='<b>'+res+'</b>';ch.hidden=false;ch.innerHTML='<button class="btn" id="sfAgain" type="button">↩ '+t('sfAgain')+'</button><button class="btn primary" id="sfNext2" type="button">'+t('flashNextR')+'</button>';
+          $('sfAgain').onclick=show;$('sfNext2').onclick=function(){B.marks={};B.arrows=[];safeNext()}})}};
+      $('trBody').classList.add('answered');show()}   /* the habit question in the verdict itself (the folded text is not read on phones) */
   };
-  $('sfSafe').onclick=function(){answer('safe')};
-  B.locked=false;B.onTap=function(sq){var p=B.chess.get(sq);if(p&&p.color===me)answer(sq)};
+  var ask=function(){if(cur.answered)return;B.onTap=null;B.locked=true;ch.classList.add('grid');
+      ch.innerHTML='<button class="btn primary" id="sfSafe" type="button">✓ '+t('sfSafe')+'</button><button class="btn" id="sfLose" type="button">✗ '+t('sfLose')+'</button>';
+      $('sfSafe').onclick=function(){answer('safe')};$('sfLose').onclick=pickPiece},
+    pickPiece=function(){if(cur.answered)return;ch.classList.remove('grid');
+      ch.innerHTML='<p class="sfwhich">👆 '+t('sfWhich')+'</p><button class="btn small-btn" id="sfBack" type="button">↩ '+t('sfBackQ')+'</button>';$('sfBack').onclick=ask;
+      B.locked=false;B.onTap=function(sq){var p=B.chess.get(sq);if(p&&p.color===me)answer(sq)}};
+  ask();
   dclkStart(F.sec,function(){if(!cur||cur.safe!==F||F.n!==myPos||cur.answered)return;answer('—')});
 
   });
 }
 
+/* play a line on the board: each move slides in with sound, one short sentence + the material count in #fb; stops once a loss is done
+   and the trades are over; done(resultText) at the end. Used by the safety drill review and the alarm game. */
+function lineShow(fen,moves,me,flip,done){
+  setBoard(fen,flip);B.locked=true;var c=B.chess,b0=bal(c,me),i=0,prevTo=null,tok=(B.animTok=(B.animTok||0)+1);
+  (function step(){if(B.animTok!==tok)return;
+    var mv=i<moves.length&&!c.game_over()?new Chess(c.fen()).move(moves[i],{sloppy:true}):null;
+    if(mv&&i>1&&bal(c,me)-b0<=-1&&!mv.captured)mv=null;
+    if(!mv){var r=bal(c,me)-b0;done(c.in_checkmate()?(c.turn()===me?t('stMated'):t('stMate')):r<=-1?t('stLose',matTxt(r)):r>=1?t('stWin',matTxt(r)):t('stEven'));return}
+    animSq(mv.from,mv.to,300,function(){if(B.animTok!==tok)return;var mine=c.turn()===me,legal=c.moves().length,before=c.fen(),m=c.move(moves[i],{sloppy:true});
+      B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';B.arrows=[];drawBoard();snd(sndFor(m));
+      var d='';try{d=describe(before,m,c,mine,legal,prevTo)}catch(e){}prevTo=m.captured?m.to:null;var r=bal(c,me)-b0;
+      $('fb').className='feedback';$('fb').innerHTML='<b>'+(mine?t('calcYou'):t('calcOpp'))+': <span class="mono">'+esc(m.san)+'</span></b> '+d+' <span class="almat">⚖ '+(r>0?'+'+r:r<0?'−'+(-r):'=')+'</span>';
+      i++;setTimeout(step,1400)})})();
+}
+/* why a move is safe: who attacks its square, who guards it (counted, with the pieces) */
+function safeWhy(fen,san){try{
+  var c=new Chess(fen),me=c.turn(),opp=me==='w'?'b':'w',m=c.move(san,{sloppy:true});if(!m)return '';var T=m.to,fa=c.fen();
+  var att=c.moves({verbose:true}).filter(function(x){return x.to===T&&x.captured}).map(function(x){return pcName(x.piece)+' ('+x.from+')'});
+  var f=fa.split(' ');f[1]=me;f[3]='-';var d=new Chess(f.join(' '));d.remove(T);d.put({type:'p',color:opp},T);
+  var def=d.moves({verbose:true}).filter(function(x){return x.to===T&&x.captured}).map(function(x){return pcName(x.piece)+' ('+x.from+')'});
+  var dd={};def=def.filter(function(x){if(dd[x])return false;dd[x]=1;return true});
+  return ' '+t('sfWhy',T,att.length?att.join(', '):t('sfNone'),def.length?def.join(', '):t('sfNone'))}catch(e){return ''}}
 function safeEnd(){dclkStop();
   var F=cur.safe,sec=Math.round((now()-F.t0)/1000),st=safeSt(F.k),pct=F.total?F.ok/F.total:0,avg=F.times.length?F.times.reduce(function(a,b){return a+b},0)/F.times.length:99;
   st.runs++;addTot('safe',F.ok);if(F.ok>st.best){st.best=F.ok;st.bestT=sec}
