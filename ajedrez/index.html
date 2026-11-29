@@ -43,7 +43,7 @@
 }
 .plines{display:flex;flex-direction:column;gap:8px;margin-top:8px}.plines[hidden]{display:none!important}
 .pfam:has(.plines[hidden]) .pfh .og{display:none}
-.pfh .stog{background:transparent;border:1px dashed #C9BDF2;color:#6D28D9}
+.pfh .stog{background:transparent;border:1px dashed #C9A15C;color:#7A5A28}
 .uhead{appearance:none;width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;padding:6px 2px;cursor:pointer;font:600 .8rem var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--uc,var(--muted));text-align:left}
 .uhead>span:first-child{display:flex;align-items:center;gap:8px}.uhead>span:first-child::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--uc,var(--muted));flex:none}
 .uhead .small{font:600 .8rem var(--f-body);letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap}.uhead .chev{color:var(--uc,var(--muted))}
@@ -119,8 +119,8 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%237C3AED'/%3E%3Ctext x='50' y='74' font-family='serif' font-size='66' fill='%23ffffff' text-anchor='middle'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#3A2416">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#1B100A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -320,7 +320,7 @@ details summary{cursor:pointer;font-weight:600}
 
 /* ---- color layer (Nov 10): soft tinted background and colored sections, same violet/teal/amber family as the site ---- */
 body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16),transparent 62%),radial-gradient(520px 380px at 108% 18%,rgba(14,148,136,.13),transparent 62%),radial-gradient(560px 440px at 40% 108%,rgba(232,115,12,.11),transparent 62%),var(--bg);background-attachment:fixed}
-.hero{background:linear-gradient(135deg,var(--accent) 0%,#6D28D9 45%,#4338CA 100%)}
+.hero{background:linear-gradient(135deg,var(--accent) 0%,#7A5A28 45%,#4338CA 100%)}
 .tile{background:linear-gradient(165deg,color-mix(in srgb,var(--tc) 15%,#fff) 0%,#fff 72%);border-color:color-mix(in srgb,var(--tc) 28%,var(--line))}
 .tile .ti{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--tc) 18%,#fff)}
 .coach{background:linear-gradient(165deg,#F2EBFF 0%,#fff 60%);border-color:#E2D6FC}
@@ -381,7 +381,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 }
 /* ---- color, part 2: every screen gets a color identity ---- */
 .lrow{background:rgba(255,255,255,.82);border-left:5px solid var(--line)}
-.lrow:has(.dotst.new){border-left-color:#A78BFA}.lrow:has(.dotst.due){border-left-color:var(--warn)}.lrow:has(.dotst.ok){border-left-color:var(--good)}
+.lrow:has(.dotst.new){border-left-color:#C9A15C}.lrow:has(.dotst.due){border-left-color:var(--warn)}.lrow:has(.dotst.ok){border-left-color:var(--good)}
 .tabs{gap:6px;border:0!important;background:rgba(255,255,255,.7);padding:4px;border-radius:99px;display:flex;overflow-x:auto}
 .tab{border:0!important;border-radius:99px}
 .tab[aria-selected="true"]{background:var(--accent);color:#fff!important}
@@ -479,52 +479,75 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 .pth{font-size:.9rem;color:var(--accent);margin-left:4px}
 .gsecs{font-weight:600;color:var(--accent);margin:.4em 0}.gatego{width:100%;padding:16px;font-size:1.15rem}
 /* Nov 23: line intro + Repertorio grouped by plan */
-.lfam{background:#F5F3FF;border-left:4px solid var(--accent);border-radius:10px;padding:8px 12px;margin:.5em 0}.lfam p{margin:.25em 0}.lsame{color:#0E9488;font-weight:600}.lsib{font-size:.9rem;color:#5b5675}.cvhow{font-size:.9rem;color:#5b5675;margin:.4em 0}#line{display:none!important}/* Nov 24: the growing move list under the board is not read — the board and the bubble show each move */.gnav{justify-content:center!important}.guide .gnav{margin:0 0 8px!important}.btn:disabled{opacity:.55}.rrow{width:100%;box-sizing:border-box}.repmap{background:#fff;border:2px solid var(--accent);border-radius:14px;padding:10px 12px;margin:0 0 12px}.repmap summary{font-weight:700;cursor:pointer}.mapg p{margin:.45em 0}.wdl{font-size:.85rem;font-weight:600;color:#475569}.wdl.good{color:#0E9488}.wdl.bad{color:#C0392B}.ostat{background:#fff;border-radius:12px;padding:8px 12px;margin:0 0 12px;border:1px solid #E6E1F7}.cl{color:#6D28D9;font-weight:700;border-bottom:2px dotted #A78BFA;cursor:pointer;padding:0 1px}.cl:active{background:#EDE9FE}.clg{background:#F5F3FF;border-radius:4px;padding:0 3px}.boardwrap{position:relative}.peekbar{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:5;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.2)}.pathc{background:#fff;border:2px solid var(--accent);border-radius:16px;padding:12px;margin:0 0 14px}.patht{font-weight:700;margin-bottom:8px}.pathdots{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:6px 0 8px}.pathdots .small{margin-left:6px}.sgo{width:100%;margin:2px 0 6px}.sreset{width:100%;margin:0 0 8px;font-size:.9rem}.pd{width:14px;height:14px;border-radius:50%;background:#E5E7EB}.pd.ok{background:#0E9488}.pd.now{background:#fff;border:3px solid var(--accent);transform:scale(1.25)}#bPathGo,.pathnext{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px}#bPathGo small,.pathnext small{font-weight:500;opacity:.9}.revp{background:#EDE9FE;color:#5B21B6}.lend{font-size:.85rem;color:#6b7280;margin:.2em 0}.vidb{display:inline-block;background:#FEF2F2;border-color:#FCA5A5;color:#B91C1C;text-decoration:none;font-weight:600;margin:.2em 0}
+.lfam{background:#F7F0E1;border-left:4px solid var(--accent);border-radius:10px;padding:8px 12px;margin:.5em 0}.lfam p{margin:.25em 0}.lsame{color:#0E9488;font-weight:600}.lsib{font-size:.9rem;color:#5b5675}.cvhow{font-size:.9rem;color:#5b5675;margin:.4em 0}#line{display:none!important}/* Nov 24: the growing move list under the board is not read — the board and the bubble show each move */.gnav{justify-content:center!important}.guide .gnav{margin:0 0 8px!important}.btn:disabled{opacity:.55}.rrow{width:100%;box-sizing:border-box}.repmap{background:#fff;border:2px solid var(--accent);border-radius:14px;padding:10px 12px;margin:0 0 12px}.repmap summary{font-weight:700;cursor:pointer}.mapg p{margin:.45em 0}.wdl{font-size:.85rem;font-weight:600;color:#475569}.wdl.good{color:#0E9488}.wdl.bad{color:#C0392B}.ostat{background:#fff;border-radius:12px;padding:8px 12px;margin:0 0 12px;border:1px solid #E6E1F7}.cl{color:#7A5A28;font-weight:700;border-bottom:2px dotted #C9A15C;cursor:pointer;padding:0 1px}.cl:active{background:#F1E6CC}.clg{background:#F7F0E1;border-radius:4px;padding:0 3px}.boardwrap{position:relative}.peekbar{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:5;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.2)}.pathc{background:#fff;border:2px solid var(--accent);border-radius:16px;padding:12px;margin:0 0 14px}.patht{font-weight:700;margin-bottom:8px}.pathdots{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:6px 0 8px}.pathdots .small{margin-left:6px}.sgo{width:100%;margin:2px 0 6px}.sreset{width:100%;margin:0 0 8px;font-size:.9rem}.pd{width:14px;height:14px;border-radius:50%;background:#E5E7EB}.pd.ok{background:#0E9488}.pd.now{background:#fff;border:3px solid var(--accent);transform:scale(1.25)}#bPathGo,.pathnext{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px}#bPathGo small,.pathnext small{font-weight:500;opacity:.9}.revp{background:#F1E6CC;color:#6A4A1E}.lend{font-size:.85rem;color:#6b7280;margin:.2em 0}.vidb{display:inline-block;background:#FEF2F2;border-color:#FCA5A5;color:#B91C1C;text-decoration:none;font-weight:600;margin:.2em 0}
 .lseq summary{cursor:pointer;color:var(--accent);font-weight:600;margin:.3em 0}.lseq .mono{font-size:.95rem;line-height:1.6}
 .pfam{background:#fff;border:1px solid #E6E1F7;border-radius:14px;padding:10px 12px;margin:0 0 14px}.pfam .rgroup{margin:.1em 0 .2em}.pfh .og{margin:.2em 0}.pfh .btn{margin:.3em 0 .5em}
 /* Nov 20: the a–h letters sit under the board (absolute): always keep room for them, with or without the eval bar */
 @media (max-width:979px){.bwrap{margin-bottom:20px}.boardwrap{gap:4px!important}.evalbar{margin-top:0!important}}
-  /* ===== Wood theme (Nov 29, "I like the wood style… not only the board: the colors, the style, the letters") =====
-     warm oak page with a faint grain, parchment cards, walnut frame (tab bar, hero), amber/walnut accent instead of violet,
-     a wooden board (maple / walnut squares with grain) and a classic serif for titles and questions */
-  :root{--bg:#E6D2B0;--surface:#FBF4E6;--ink:#2B1D12;--muted:#6B5440;--faint:#9A8266;--line:#DEC8A4;
-    --accent:#9C5A24;--accent-rgb:156,90,36;--accent-soft:#F3E3CC;--accent-ink:#FFF8EC;
-    --sq-light:#EBCB9C;--sq-dark:#A96E3E;--good:#3F7F3A;--bad:#B4421E;
-    --f-display:"Libre Baskerville",Georgia,"Times New Roman",serif}
-  body{background:repeating-linear-gradient(92deg,rgba(110,70,30,.045) 0 2px,transparent 2px 11px),repeating-linear-gradient(88deg,rgba(255,255,255,.05) 0 1px,transparent 1px 23px),linear-gradient(180deg,#EBDABD,#DFC59D)!important;background-attachment:fixed!important;color:var(--ink)}
-  h1,h2,h3,.bigq,.toptitle,.mkh,.hero h2,.weakbtn b,.unit h3,.ideaT{font-family:var(--f-display)!important;letter-spacing:0}
-  .bigq{font-size:1.08rem}
-  /* wooden board */
-  .board{box-shadow:0 0 0 3px #4A2E1A,0 10px 26px rgba(43,29,18,.35)!important}
+  /* ===== Gentleman's study theme (Nov 29, "it's chess: something elegant, using wood, like a gentleman app") =====
+     dark walnut room, ivory cards with a brass hairline, brass accents, club-green primary buttons with ivory text, a wooden board
+     in a dark frame with a brass line, Cormorant Garamond titles and small-caps labels (body text stays Inter for legibility).
+     Text that sits on the walnut is ivory; everything inside a card is dark ink. */
+  :root{--bg:#24160F;--surface:#F7F0E1;--ink:#241811;--muted:#6E5843;--faint:#9C8668;--line:#D8C49E;
+    --accent:#A8823F;--accent-rgb:168,130,63;--accent-soft:#EFE3C6;--accent-ink:#FBF6EA;
+    --brass:#B8924F;--brass-dk:#8C6B34;--club:#1F4A37;--club-dk:#163527;--ivory:#EFE6D2;--ivory-mute:#CDBD9E;
+    --sq-light:#E8C9A0;--sq-dark:#A46B3F;--good:#2E6B45;--bad:#9E3420;
+    --f-display:"Cormorant Garamond","Libre Baskerville",Georgia,serif}
+  body{color:var(--ivory)!important;background:
+      radial-gradient(1200px 600px at 50% -10%,rgba(255,220,170,.10),transparent 60%),
+      repeating-linear-gradient(91deg,rgba(0,0,0,.18) 0 2px,transparent 2px 13px),
+      repeating-linear-gradient(89deg,rgba(255,210,160,.035) 0 1px,transparent 1px 29px),
+      linear-gradient(180deg,#2E1C13,#1B100A)!important;background-attachment:fixed!important}
+  /* titles: elegant serif; labels: small caps */
+  h1,h2,h3,.bigq,.toptitle,.mkh,.weakbtn b,.unit h3,.ideaT,.uhead,.end h2,.chart h3{font-family:var(--f-display)!important;font-weight:700!important;letter-spacing:.01em}
+  .toptitle{color:var(--ivory)!important;font-size:1.45rem!important}
+  .bigq{font-size:1.25rem!important;line-height:1.25}
+  .eyebrow,.pill,.kind,.uhead .small{font-variant:small-caps;letter-spacing:.06em}
+  /* text placed directly on the walnut */
+  .screen>p,.screen>.small,.screen>h2,.screen>h3,.wrap>.small,#s-train .trhead .small,#trCount,.sftap,.sfwhich{color:var(--ivory-mute)!important}
+  /* ivory cards with a brass hairline */
+  .card,.coach,.end,.kpi,.chart,.sync,.tile,.lrow,.anbar,.guide,.hchip,.pfam,.rprev,.repmap,.ostat,.oplanall,.pathc,.weakbtn,.crow,.unit,.pguard,.expbar,.lfam,#prompt,#fb,#why{
+    background:linear-gradient(180deg,#FBF6EA,#F3EAD6)!important;color:var(--ink)!important;border:1px solid rgba(184,146,79,.55)!important;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 6px 18px rgba(0,0,0,.28)!important}
+  .card *,.coach *,.kpi *,.chart *,.tile *,.weakbtn *,.unit *,.crow *{border-color:inherit}
+  .weakbtn{border-left:4px solid var(--brass)!important}.weakbtn.warm{border-left-color:#9E3420!important}
+  #prompt,#fb,#why,.expbar{border-radius:14px;padding:10px 12px}
+  #prompt:empty,#fb:empty{padding:0;border:0!important;box-shadow:none!important;background:none!important}
+  .coach .crow,.coach .card{box-shadow:none!important}
+  /* home: the today card in club-green leather with brass */
+  #s-home .hero{background:radial-gradient(120% 90% at 0% 0%,#2A5E46,#1F4A37 55%,#163527)!important;color:var(--ivory)!important;border:1px solid var(--brass)!important;border-left:4px solid var(--brass)!important;box-shadow:0 10px 26px rgba(0,0,0,.45)!important}
+  #s-home .hero *{color:var(--ivory)!important}
+  #s-home .hero #bToday,#s-home .hero .btn{background:linear-gradient(180deg,#D9B66E,#B08A45)!important;border:1px solid #7E5F2A!important;color:#1B120B!important;font-family:var(--f-display);font-weight:700;font-size:1.1rem!important;letter-spacing:.02em}
+  #s-home .hero .progress{background:rgba(255,255,255,.15)!important}#s-home .hero .progress span{background:var(--brass)!important}
+  /* buttons */
+  .btn{background:linear-gradient(180deg,#FBF6EA,#EFE5CF);border:1px solid rgba(168,130,63,.6);color:var(--ink)}
+  .btn.primary,#bNext,.gatego,.pathnext{background:linear-gradient(180deg,#2A5E46,#1F4A37)!important;border:1px solid var(--brass)!important;color:var(--ivory)!important;box-shadow:0 2px 0 #0F261B,0 6px 14px rgba(0,0,0,.3)!important;letter-spacing:.02em}
+  .bar2 span,.progress span,#weakBar,#hTodayBar{background:linear-gradient(90deg,#C9A15C,#A8823F)!important}
+  .bar2,.progress{background:rgba(168,130,63,.18)!important}
+  /* walnut frame: tab bar + clock + eval bar */
+  .tabbar{background:linear-gradient(180deg,#1E120B,#140B06)!important;border-top:1px solid rgba(184,146,79,.45)!important}
+  .tabbar button{color:#A8957A!important;font-variant:small-caps;letter-spacing:.05em}.tabbar button[aria-current="page"]{color:#E2BE78!important}
+  .tabbar button[aria-current="page"] svg{filter:drop-shadow(0 0 6px rgba(226,190,120,.35))}
+  .tabbar button[aria-current="page"]{background:rgba(226,190,120,.08)!important;border-radius:12px}
+  .lang,.close{background:rgba(251,246,234,.92)!important;border:1px solid var(--brass)!important;color:var(--ink)!important}
+  .clock{background:#140B06!important;color:#E2BE78!important;border:1px solid var(--brass-dk)}
+  .evalbar{background:#140B06!important;border:1px solid var(--brass-dk)!important}
+  /* the board: wood in a dark frame with a brass line */
+  .board{box-shadow:0 0 0 2px #B8924F,0 0 0 6px #1B100A,0 12px 30px rgba(0,0,0,.55)!important}
   .sq.l{background-color:var(--sq-light);background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.10) 0 3px,rgba(140,90,40,.06) 3px 8px)}
   .sq.d{background-color:var(--sq-dark);background-image:repeating-linear-gradient(80deg,rgba(255,235,200,.07) 0 2px,rgba(60,30,10,.09) 2px 7px)}
   .sq.l .cf,.sq.l .cr{color:#8A5A30}.sq.d .cf,.sq.d .cr{color:#F2D9B0}
-  /* parchment cards with a walnut edge */
-  .card,.coach,.weakbtn,.tile,.crow,.hchip,.pguard,.unit,.kpi,.chart,.sync{background:var(--surface)!important;border-color:var(--line)!important;color:var(--ink)}
-  .weakbtn{border:1px solid var(--line)!important;border-left:5px solid var(--accent)!important;box-shadow:0 2px 8px rgba(43,29,18,.08)}
-  .weakbtn.warm{border-left-color:#C0582A!important}.weakbtn.alarm{border-left-color:#8E2F22!important}
-  .coach.crit{background:var(--surface)!important}
-  .bar2 span,.progress span,#weakBar,#hTodayBar{background:var(--accent)!important}
-  .btn{background:var(--surface);border-color:var(--line);color:var(--ink)}
-  .btn.primary,#bNext,.gatego,.pathnext{background:linear-gradient(180deg,#A8642B,#86491B)!important;border-color:#6E3B15!important;color:#FFF8EC!important;box-shadow:0 2px 0 #5A2F10}
-  /* walnut frame: the today card and the bottom tab bar */
-  #s-home .hero{background:linear-gradient(160deg,#5B3A22,#3A2416)!important;color:#F6E7CF!important;border:0!important;border-left:5px solid #C98A3E!important;box-shadow:0 10px 26px rgba(43,29,18,.35)!important}
-  #s-home .hero p,#s-home .hero .small,#s-home .hero .streak,#s-home .hero h2{color:#F6E7CF!important}
-  #s-home .hero .btn,#s-home .hero #bToday{background:linear-gradient(180deg,#E0A04A,#C07F2A)!important;border-color:#9A5F18!important;color:#2B1D12!important}
-  #s-home .hero .progress{background:rgba(255,255,255,.18)!important}#s-home .hero .progress span{background:#E0A04A!important}
-  .tabbar{background:linear-gradient(180deg,#3A2416,#2B1A10)!important;border-top:1px solid #1E120A!important}
-  .tabbar button{color:#C9AE8A!important}.tabbar button[aria-current="page"]{color:#F0B35B!important}
-  .tabbar button[aria-current="page"] svg{filter:drop-shadow(0 0 6px rgba(240,179,91,.35))}
-  .lang{background:var(--surface);border-color:var(--line)}
-  .clock{background:#3A2416!important;color:#F6E7CF!important}
-  .evalbar{background:#3A2416!important;border-color:#2B1A10!important}
-  .pill{filter:saturate(.8)}
-  .feedback.good{color:#2F6B2A}.feedback.bad{color:#A63A1A}
-  .sfopp{color:#9A4A14}.mkrule{color:#7A3A12}
-  #s-train:has(#trEnd:not([hidden])) #bExplore{display:none!important}   /* no 🔍 on the end-of-session card */
-  .spk i{background:#D9B98A!important}.spk i.now{background:var(--accent)!important}
+  .sq.last{box-shadow:inset 0 0 0 999px rgba(226,178,72,.55)!important}
+  /* verdicts and small accents inside cards */
+  .feedback.good{color:var(--good)!important}.feedback.bad{color:var(--bad)!important}
+  .sfopp{color:#8C4A14}.mkrule{color:#6E2E12}.exhead{color:var(--club)!important}
+  .spk i{background:#D9C29A!important}.spk i.now{background:var(--brass-dk)!important}
   .crow .ci{background:var(--accent-soft)!important}
-  .uhead{font:700 .98rem var(--f-display)!important;text-transform:none!important;letter-spacing:0!important;color:var(--ink)!important}
+  .uhead{font-size:1.05rem!important;text-transform:none!important;color:var(--ink)!important}
+  #s-train:has(#trEnd:not([hidden])) #bExplore{display:none!important}
+  #s-train.exploring .exbtns{background:rgba(27,16,10,.92)!important;border:1px solid var(--brass-dk)}
+  body,body *{font-variant-numeric:lining-nums}   /* Cormorant's old-style figures looked odd in numbers (1413) */
+  .unit:nth-of-type(6n+1){--uc:#1F4A37}.unit:nth-of-type(6n+2){--uc:#8C6B34}.unit:nth-of-type(6n+3){--uc:#7A2E1E}
+  .unit:nth-of-type(6n+4){--uc:#3E5A6E}.unit:nth-of-type(6n+5){--uc:#A8823F}.unit:nth-of-type(6n){--uc:#5B3A22}   /* club tones for the units */
 </style>
 </head>
 <body>
@@ -698,6 +721,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=1"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=160"></script>
+<script src="app.js?v=161"></script>
 </body>
 </html>
