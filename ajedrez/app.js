@@ -133,7 +133,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=174;
+var APP_VER=175;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1470,7 +1470,8 @@ function foldWire(root){root.querySelectorAll('[data-tg]').forEach(function(b){b
   var c=b.querySelector('.chev');if(c)c.textContent=FOLD[k]?'▴':'▾';if(b.classList.contains('stog'))b.textContent=FOLD[k]?t('hideLines'):t('seeLines',box?box.querySelectorAll('.lrow').length:0)}})}
 function renderRep(op){
   if(op&&REP[op])repTab=op;
-  $('repTabs').innerHTML=Object.keys(REP).map(function(k){return '<button class="tab" role="tab" aria-selected="'+(k===repTab)+'" data-op="'+k+'">'+esc(tt(REP[k].name))+'</button>'}).join('');
+  /* Nov 29 (his screenshot: "Contra 1.d4 (" and "¿Qué vari" cut off — "look how the words are hidden"): short tab names, three equal tabs */
+  $('repTabs').innerHTML=Object.keys(REP).map(function(k){return '<button class="tab" role="tab" aria-selected="'+(k===repTab)+'" data-op="'+k+'">'+esc(t('tab_'+k)||tt(REP[k].name))+'</button>'}).join('');
   $('repTabs').querySelectorAll('button').forEach(function(b){b.onclick=function(){repTab=b.getAttribute('data-op');renderRep()}});
   var ls=repLines(repTab);
   var row=function(x){var st=x.st,lab=!st?t('repNew'):st.box>=3?t('repOkS'):lineDue(x)?t('repDue'):'';
@@ -1512,7 +1513,7 @@ function renderRep(op){
       d.innerHTML=miniBoard(e.fen,REP[repTab].side==='b',e.last,'mini big')+'<p><button class="btn" type="button" data-w="1">👀 '+t('watchBtn')+'</button></p>'+(planOf(repTab,i)?'<p class="og">🧭 '+esc(tt(planOf(repTab,i).goal))+'</p>':'')+vidBtn(l.video)+' <button class="btn primary" type="button" data-pl="1">'+t('repPlayThis')+'</button>';
       d.querySelector('[data-pl]').onclick=function(){startSession([{t:'line',op:repTab,i:i}],'rep')};d.querySelector('[data-w]').onclick=function(){startSession([{t:'line',op:repTab,i:i,watch:1}],'rep')};if(d.querySelector('[data-pv]'))d.querySelector('[data-pv]').onclick=function(){planGo(repTab,planOf(repTab,i).k)};b.after(d);d.scrollIntoView({block:'nearest',behavior:'smooth'})}}});
   $('repList').querySelectorAll('[data-pk]').forEach(function(b){b.onclick=function(ev){ev.stopPropagation();planGo(repTab,b.getAttribute('data-pk'))}});
-  $('bRepGo').textContent=t('repPractice',tt(REP[repTab].name));$('bRepQuiz').textContent=t('bNameQuiz');
+  $('bRepGo').textContent=t('repGo');$('bRepQuiz').textContent=t('repQuizS');
 }
 $('bRepEx')&&($('bRepEx').onclick=function(){var a=lposItems(repTab,null,8),q=oqPick(repTab,2);if(q[0])a.splice(3,0,q[0]);if(q[1])a.splice(7,0,q[1]);startSession(a,'rep')});
 $('bRepQuiz').onclick=function(){

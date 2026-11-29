@@ -122,7 +122,7 @@ es: {
   // session
   sessDone: 'Sesión terminada', sessSum: '{0} de {1} a la primera.', sessHome: 'Volver al inicio', sessEmpty: 'No hay nada pendiente aquí ahora mismo. ¡Bien!',
   // rep screen
-  repTitle: 'Repertorio', repPractice: 'Practicar {0}', repLines: 'Líneas', repNew: 'nueva', repDue: 'toca repasar', repOkS: 'aprendida',
+  repTitle: 'Repertorio', repPractice: 'Practicar {0}', repGo: 'Practicar', repQuizS: '¿Qué variante?', tab_london: 'Londres', tab_caro: 'Caro-Kann', tab_slav: 'Contra 1.d4', repLines: 'Líneas', repNew: 'nueva', repDue: 'toca repasar', repOkS: 'aprendida',
   repIntro: 'Las líneas están agrupadas por plan: cada grupo es una sola idea, con varios caminos para llegar. Al practicar juegas la jugada exacta de la línea; si juegas otra, vuelves a intentarlo.',
   kindTrap: 'trampa', kindPunish: 'castiga',
   // lists
@@ -290,7 +290,7 @@ en: {
   pcA: {p: 'the pawn', n: 'the knight', b: 'the bishop', r: 'the rook', q: 'the queen', k: 'the king'},
   mat1: 'a pawn', mat2: 'material (about 2 points)', mat3: 'a piece', mat5: 'a rook (or a piece and pawns)', mat9: 'the queen', matN: '{0} points of material',
   sessDone: 'Session complete', sessSum: '{0} of {1} right on the first try.', sessHome: 'Back to start', sessEmpty: 'Nothing due here right now. Nice!',
-  repTitle: 'Repertoire', repPractice: 'Practice {0}', repLines: 'Lines', repNew: 'new', repDue: 'due', repOkS: 'learned',
+  repTitle: 'Repertoire', repPractice: 'Practice {0}', repGo: 'Practice', repQuizS: 'Which line?', tab_london: 'London', tab_caro: 'Caro-Kann', tab_slav: 'vs 1.d4', repLines: 'Lines', repNew: 'new', repDue: 'due', repOkS: 'learned',
   repIntro: 'Lines are grouped by plan: each group is one idea with several roads to it. When you practice, play the line\'s exact move; if you play another one, you try again.',
   kindTrap: 'trap', kindPunish: 'punish',
   mineTitle: 'My mistakes', mineIntro: 'Clear mistakes from your games that show within a move or two. Your current repertoire first.',

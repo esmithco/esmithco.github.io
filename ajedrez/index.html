@@ -712,6 +712,12 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #s-home .hchip[data-go=mine]{background:rgba(196,146,40,.15)!important;border-color:rgba(176,128,30,.35)!important;color:#7E5A0E!important}
   #s-home .hchip[data-go=punish]{background:rgba(47,93,70,.11)!important;border-color:rgba(47,93,70,.30)!important;color:#2F5D46!important}
   #s-home .hchip em,#s-home .hchip em strong{color:inherit!important}
+  /* Nov 29: nothing cut off on Repertorio — three equal tabs and three equal buttons, no sideways scrolling */
+  #repTabs{overflow:visible!important}
+  #repTabs .tab{flex:1 1 0;min-width:0;white-space:nowrap;text-align:center;padding:9px 4px!important;font-size:.92rem!important}
+  #s-rep>.row{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible!important}
+  #s-rep>.row{grid-template-columns:1fr 1fr 1.12fr}
+  #s-rep>.row .btn{min-width:0;padding:10px 3px!important;font-size:clamp(.76rem,3.55vw,.86rem)!important;white-space:nowrap;text-align:center;margin:0}
 </style>
 </head>
 <body>
@@ -866,7 +872,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=123"></script>
+<script src="textos.js?v=124"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=18"></script>
 <script src="planes_aperturas.js?v=10"></script>
@@ -884,6 +890,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=1"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=174"></script>
+<script src="app.js?v=175"></script>
 </body>
 </html>
