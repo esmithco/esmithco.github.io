@@ -133,7 +133,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=155;
+var APP_VER=157;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2794,26 +2794,26 @@ function expOpen(){
     clock:DCLK.run,bar:!$('evalbar').hidden,me:B.flip?'b':'w',pre:pre,tok:0,best:null};
   if(EXP.clock)dclkPause();
   /* Nov 29 ("I also want to go back, so I can analyse better"): keep the moves that led here — the board's own history (cards carry the
-     whole game), else the opponent's last move — so ◀ can go back before the exercise position and ▶ forward again */
+     whole game), else the opponent's last move — so ◀ goes back as far as he wants; ▶ always plays the engine's best move from wherever he
+     is (his wording: "if I go further, the board plays the engine's best move; if I move by myself, everything recalculates from there") */
   var X=null;try{if(EXP.chess.history().length){X=new Chess();if(!X.load_pgn(EXP.chess.pgn()))X=null}}catch(e){X=null}
   if(!X&&B.prevFen&&B.prevSan){try{X=new Chess(B.prevFen);if(!X.move(B.prevSan,{sloppy:true}))X=null}catch(e){X=null}}
   if(!X||X.fen()!==EXP.fen)X=new Chess(EXP.fen);
-  EXP.pgn0=X.pgn();EXP.base=X.history().length;EXP.redo=[];
-  B.chess=X;B.locked=false;B.onTap=null;B.onMove=function(){EXP.redo=[];expShow()};B.badges={};B.rings={};B.marks={};B.arrows=[];B.sel=null;B.targets=[];B.q=null;
+  EXP.pgn0=X.pgn();EXP.base=X.history().length;EXP.hist0=X.history();
+  B.chess=X;B.locked=false;B.onTap=null;B.onMove=function(){expShow()};B.badges={};B.rings={};B.marks={};B.arrows=[];B.sel=null;B.targets=[];B.q=null;
   $('s-train').classList.add('exploring');$('expBar').hidden=false;expShow();
 }
 function expShow(){
   var E=EXP;if(!E)return;var c=B.chess,tok=++E.tok,fen=c.fen();E.best=null;B.arrows=[];B.q=null;drawBoard();
   $('expBar').innerHTML='<div class="exhead">🔍 '+t('exTitle')+'</div><div class="exrow"><span id="expEval" class="exeval">…</span><span id="expBest"></span></div>'+
-    '<div class="exbtns"><button class="btn" id="expUndo" type="button"'+(c.history().length?'':' disabled')+'>◀</button><button class="btn" id="expRedo" type="button"'+(E.redo.length?'':' disabled')+'>▶</button><button class="btn" id="expPlay" type="button" disabled>▶ '+t('exBest')+'</button><button class="btn" id="expReset" type="button"'+(c.history().length!==E.base||E.redo.length?'':' disabled')+'>⟲</button></div>'+
-    '<div class="small expos">'+expPos(c.history().length-E.base)+'</div>'+
+    '<div class="exbtns"><button class="btn" id="expUndo" type="button"'+(c.history().length?'':' disabled')+'>◀</button><button class="btn primary" id="expPlay" type="button" disabled>▶ '+t('exBest')+'</button><button class="btn" id="expReset" type="button"'+(c.history().length!==E.base?'':' disabled')+'>⟲</button></div>'+
+    '<div class="small expos">'+expPos(c,E)+'</div>'+
     '<button class="btn primary exclose" id="expClose" type="button">↩ '+t('exClose')+'</button>'+(E.pre?'<p class="small">'+t('exPre')+'</p>':'');
-  $('expUndo').onclick=function(){if(!c.history().length)return;var m=c.undo();if(m)E.redo.push(m.san);B.marks={};var h=c.history({verbose:true}).pop();if(h){B.marks[h.from]='last';B.marks[h.to]='last'}expShow()};
-  $('expRedo').onclick=function(){var san=E.redo.pop();if(!san)return;var m=c.move(san,{sloppy:true});if(!m){E.redo=[];expShow();return}B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';snd(sndFor(m));expShow()};
-  $('expReset').onclick=function(){var X=new Chess();if(!X.load_pgn(E.pgn0))X=new Chess(E.fen);B.chess=X;E.redo=[];B.marks={};var h=X.history({verbose:true}).pop();if(h){B.marks[h.from]='last';B.marks[h.to]='last'}expShow()};
+  $('expUndo').onclick=function(){if(!c.history().length)return;c.undo();B.marks={};var h=c.history({verbose:true}).pop();if(h){B.marks[h.from]='last';B.marks[h.to]='last'}expShow()};
+  $('expReset').onclick=function(){var X=new Chess();if(!X.load_pgn(E.pgn0))X=new Chess(E.fen);B.chess=X;B.marks={};var h=X.history({verbose:true}).pop();if(h){B.marks[h.from]='last';B.marks[h.to]='last'}expShow()};
   $('expClose').onclick=expClose;
   $('expPlay').onclick=function(){var b=E.best;if(!b)return;var mv=new Chess(fen).move(b,{sloppy:true});if(!mv)return;$('expPlay').disabled=true;
-    animSq(mv.from,mv.to,260,function(){if(EXP!==E)return;var m=c.move(b,{sloppy:true});if(!m)return;E.redo=[];B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';snd(sndFor(m));expShow()})};
+    animSq(mv.from,mv.to,260,function(){if(EXP!==E)return;var m=c.move(b,{sloppy:true});if(!m)return;B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';snd(sndFor(m));expShow()})};
   if(c.game_over()){$('expEval').textContent=c.in_checkmate()?(c.turn()===E.me?t('stMated'):t('stMate')):'=';setBar(null,false);return}
   lv(fen).then(function(r){if(EXP!==E||E.tok!==tok||!r)return;var side=c.turn();setBar(toW(r.s,side));
     var mine=side===E.me?r.s:-r.s;$('expEval').textContent=evalTxt(mine);
@@ -2826,7 +2826,9 @@ function expShow(){
     $('expBest').innerHTML=t('exBestIs','<b class="mono">'+esc(best)+'</b>')+(r.pv.length>1?' <span class="small mono">'+esc(r.pv.slice(1,4).join(' '))+'</span>':'');
     $('expPlay').disabled=false});
 }
-function expPos(k){return k===0?'📍 '+t('exHere'):k<0?'⏪ '+(k===-1?t('exBefore1'):t('exBefore',-k)):'⏩ '+(k===1?t('exAfter1'):t('exAfter',k))}
+function expPos(c,E){var h=c.history(),k=h.length-E.base,on=h.length<=E.hist0.length&&h.every(function(m,i){return m===E.hist0[i]});
+  if(on)return k===0?'📍 '+t('exHere'):'⏪ '+(k===-1?t('exBefore1'):t('exBefore',-k));   /* still on the real game path */
+  return '🔀 '+t('exNew')+(k>0?' · '+(k===1?t('exAfter1'):t('exAfter',k)):'')}
 function expClose(){
   var E=EXP;if(!E)return;EXP=null;
   B.chess=E.chess;B.flip=E.flip;B.marks=E.marks;B.arrows=E.arrows;B.locked=E.locked;B.onMove=E.onMove;B.onTap=E.onTap;B.badges=E.badges;B.rings=E.rings;B.q=E.q;B.sel=null;B.targets=[];
