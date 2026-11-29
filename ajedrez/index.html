@@ -67,6 +67,19 @@
   .mkrow .ct b{font-size:1rem}
   .mkrule{display:block;font-weight:600;color:#7C2D12;margin:6px 0}
   .mkmore{margin-top:12px}.mkmore>summary{cursor:pointer;font-weight:600;color:#5b6475;padding:8px 2px}
+  /* weekly trend on each repeated-mistake row: 6 weekly bars (per-game rate, this week darker) + this week vs the 4 before */
+  .mktr{display:flex;align-items:flex-end;gap:8px;margin-top:6px}
+  .spk{display:inline-flex;align-items:flex-end;gap:2px;height:22px;flex:none}
+  .spk i{display:block;width:6px;background:#c4b5fd;border-radius:2px 2px 0 0}
+  .spk i.now{background:#7C3AED}
+  .mktr small{font-size:.76rem;line-height:1.25;color:#5b6475}
+  /* Nov 28 ("a lot of cards on home… if I do all of that I'm tired when I play"): home = training (Práctica de hoy) → the 2-min warm-up,
+     the only thing to do right before playing → repeated mistakes → small optional buttons */
+  #s-home .weakbtn.big1{padding:16px 16px!important}
+  #s-home .weakbtn.big1 b{font-size:1.15rem}
+  .hchips{display:flex;gap:6px;margin-top:2px}
+  .hchip{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;border:1px solid rgba(23,32,51,.10);background:#fff;border-radius:999px;padding:9px 6px;font:inherit;font-size:.8rem;color:#1e2631;cursor:pointer;white-space:nowrap}
+  .hchip em{font-style:normal}.hchip em small{display:none}.hchip em strong{font-size:.86rem!important;font-weight:700}
 </style>
 <title>Taller de Aperturas</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%237C3AED'/%3E%3Ctext x='50' y='74' font-family='serif' font-size='66' fill='%23ffffff' text-anchor='middle'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
@@ -458,12 +471,9 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(124,58,237,.16),trans
       <button class="btn" id="bToday"></button>
       <div class="streak" id="hStreak"></div>
     </div>
+    <button class="weakbtn warm big1" id="bWarm" type="button"><span class="wi">🔥</span><span class="wt"><b data-t="warmT"></b><small data-t="warmS"></small></span><span class="go">›</span></button>
     <button class="weakbtn" id="bWeak" type="button"><span class="wi">💪</span><span class="wt"><b data-t="weakBtn"></b><small id="weakSub"></small><span class="bar2"><span id="weakBar"></span></span></span><span class="go">›</span></button>
-    <div class="duo"><button class="weakbtn warm" id="bWarm" type="button"><span class="wi">🔥</span><span class="wt"><b data-t="warmT"></b><small data-t="warmS"></small></span></button><button class="weakbtn alarm" id="bAlarm" type="button"><span class="wi">🚨</span><span class="wt"><b data-t="alT"></b><small id="alarmSub"></small></span></button></div>
-    <div class="tiles">
-      <button class="tile" data-go="mine" style="--tc:var(--c-mist)"><span class="ti">🎯</span><b data-t="tMine"></b><em id="tMineN"></em></button>
-      <button class="tile" data-go="punish" style="--tc:var(--good)"><span class="ti">⚔️</span><b data-t="tPun"></b><em id="tPunN"></em></button>
-    </div>
+    <div class="hchips"><button class="hchip" id="bAlarm" type="button">🚨 <span data-t="alShort"></span></button><button class="hchip" data-go="mine" type="button">🎯 <span data-t="chMine"></span> <em id="tMineN"></em></button><button class="hchip" data-go="punish" type="button">⚔️ <span data-t="chPun"></span> <em id="tPunN"></em></button></div>
   </section>
 
   <!-- TRAINER (shared by every exercise type) -->
@@ -593,7 +603,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(124,58,237,.16),trans
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=102"></script>
+<script src="textos.js?v=104"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=18"></script>
 <script src="planes_aperturas.js?v=10"></script>
@@ -607,9 +617,9 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(124,58,237,.16),trans
 <script src="clavados.js?v=1"></script>
 <script src="sacrificios.js?v=1"></script>
 <script src="buenas.js?v=2"></script>
-<script src="seguras.js?v=3"></script>
+<script src="seguras.js?v=4"></script>
 <script src="conv.js?v=3"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=143"></script>
+<script src="app.js?v=145"></script>
 </body>
 </html>
