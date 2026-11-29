@@ -705,6 +705,13 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   @media (max-width:979px){#clkrow{order:3;width:min(100vw,calc(100svh - 250px));max-width:none;padding:0 4px;margin:0 0 2px}}
   /* Nov 29 ("the analyse button is too close to ‹ and Terminar, I could tap the wrong one"): clear space on both sides of 🔍 */
   #s-train .trhead #bExplore{margin:0 22px 0 14px!important}
+  /* Nov 29 ("no icons on Alarma / Errores / Castiga — then give them a little colour so I see the difference"): each chip its own soft hue + a dot */
+  #s-home .hchip{display:flex;align-items:center;justify-content:center;gap:6px}
+  #s-home .hchip::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+  #s-home #bAlarm.hchip{background:rgba(169,71,47,.10)!important;border-color:rgba(169,71,47,.28)!important;color:#9A3F29!important}
+  #s-home .hchip[data-go=mine]{background:rgba(196,146,40,.15)!important;border-color:rgba(176,128,30,.35)!important;color:#7E5A0E!important}
+  #s-home .hchip[data-go=punish]{background:rgba(47,93,70,.11)!important;border-color:rgba(47,93,70,.30)!important;color:#2F5D46!important}
+  #s-home .hchip em,#s-home .hchip em strong{color:inherit!important}
 </style>
 </head>
 <body>
@@ -877,6 +884,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=1"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=173"></script>
+<script src="app.js?v=174"></script>
 </body>
 </html>

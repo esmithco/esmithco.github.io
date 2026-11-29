@@ -133,7 +133,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=173;
+var APP_VER=174;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2306,7 +2306,8 @@ function startWarm(){startSession([{t:'drill',f:'safe',n:10}],'warm');X.back='ho
    habit — the square my piece goes to: who attacks it, who guards it; and what did their last move attack — drilled like typing: a fixed
    check, many reps, slow and right first, then a clock that shrinks as he gets it right. Positions from HIS games (seguras.js, tools/safe.py):
    a blue arrow shows a move; he taps "Segura" or the piece he would lose. Correct answers flow on by themselves (reps, not reading). */
-var SAFE_SEC=[0,20,14,10,7,5,4];
+/* Nov 29 ("I need some seconds to find the square and the piece you name — it trains notation, but I lose time"): +5…10 s per level */
+var SAFE_SEC=[0,30,24,18,14,11,9];
 /* Nov 28 ("build the app on my most recurrent mistakes and a way to stop each one, automatic"): the safety drill can focus on ONE of his
    repeated mistakes (it.k), each with its own question and its own speed ladder (S.drill['safe_'+k]):
    i = he misses what THEIR move attacked · d = he moves the piece that was guarding (or blocking for) another one
