@@ -287,8 +287,10 @@
   input[type=text]{font-size:16px!important}
   .weight-input{width:60px!important}
   td.wt .cv-input{width:60px}
-  .saverow{display:flex;justify-content:center;padding:6px 16px 16px}
-  .savebtn{border:0;border-radius:99px;padding:11px 26px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer;min-width:200px}
+  .saverow{display:flex;justify-content:center;gap:10px;padding:6px 16px 16px}
+  .savebtn{flex:2 1 0;min-width:0;border:0;border-radius:99px;padding:11px 12px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .cleanbtn{flex:1 1 0;min-width:0;border:0;border-radius:99px;padding:11px 12px;background:var(--bg);color:var(--steel);font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .cleanbtn.undo{background:var(--chalk);color:#fff}
   .savebtn.saved{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px rgba(46,85,150,.35)}
   .savebtn:disabled{opacity:.7}
   .wlink{border:0;background:none;color:var(--accent);font-size:14px;font-weight:600;padding:4px 10px;cursor:pointer}
@@ -395,7 +397,7 @@
   function setCloudStatus(txt){ const el = document.getElementById('cloudSt'); if(el) el.textContent = txt; }
   function writeLocal(p){
     localStorage.setItem(STORAGE_KEY, JSON.stringify(p.s)); localStorage.setItem(WEIGHT_KEY, JSON.stringify(p.w)); localStorage.setItem(TS_KEY, JSON.stringify(p.ts));
-    applyState(); applyWeights();
+    snapAll(); applyState(); applyWeights();
   }
   async function cloudGet(){ const r = await fetch(CLOUD_URL, {cache:'no-store'}); if(!r.ok) throw new Error(r.status); const j = await r.json(); return typeof j === 'string' ? JSON.parse(j) : null; }
   let cloudBusy = false, cloudTimer = null;
@@ -415,7 +417,7 @@
       setCloudStatus('Guardado · ' + hhmm(cloudOk));
     } catch(e){ cloudOk = 0; setCloudStatus('Sin conexión · guardado en el teléfono'); }
     cloudBusy = false;
-    renderSave();
+    renderSave(); renderWeek();
   }
   function cloudSoon(){ setCloudStatus('Guardando…'); clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudSync, 1500); }
   let cloudOk = 0;
@@ -455,9 +457,11 @@
       const key = dayDate(wk, D.d), old = hh[key] && !hh[key].x ? hh[key] : null;
       const done = dayItems(D).filter(id=> s[id]);
       const ww = {}; dayLifts(D).forEach(id=>{ const v = w[id]; if(v !== undefined && v !== '' && (s[id] || (ts.w[id]||0) >= wk0)) ww[id] = v; });
-      if(!done.length && !Object.keys(ww).length){ if(old){ hh[key] = {x:1, d:D.d, at:now}; ch = true; } return; }
+      if(!done.length && !Object.keys(ww).length){ if(old && !old.lk){ hh[key] = {x:1, d:D.d, at:now}; ch = true; } return; }
       const cv = {}; if(s['cv' + D.d]) ['v','i','p','m'].forEach(k=>{ const v = w['cv' + D.d + '_' + k]; if(v !== undefined && v !== '') cv[k] = v; });
       const e = {d:D.d, s:done, w:ww, cv, sh: !!s['short' + D.d]};
+      /* a day he cleaned ("Limpiar") stays recorded: empty boxes never erase it, new ticks are added to it */
+      if(old && old.lk){ e.s = Array.from(new Set(old.s.concat(done))); e.w = Object.assign({}, old.w, ww); if(!Object.keys(cv).length) e.cv = old.cv || {}; e.sh = e.sh || !!old.sh; e.lk = 1; }
       if(old && JSON.stringify([old.s, old.w, old.cv, old.sh]) === JSON.stringify([e.s, e.w, e.cv, e.sh])) return;
       if(old){ if(old.t) e.t = old.t; if(old.sv) e.sv = old.sv; }
       e.at = now; hh[key] = e; ch = true;
@@ -475,13 +479,36 @@
     clearTimeout(cloudTimer); await cloudSync();
     btn.disabled = false; renderSave();
   }
+  /* "Limpiar" (Nov 29, "I save the weights and tick the exercises, but I don't want everything to wait for next week: a clean button"):
+     the day is saved into the history first and locked (so it still counts in the week and in Progreso), then its boxes, the short-day
+     switch and the walk's pulse / minutes are emptied. Weights, speed and incline stay (they are next time's starting point).
+     The button says "Deshacer" for 6 s. */
+  const UNDO = {};
+  async function cleanDay(D, btn){
+    if(UNDO[D.d]){ const u = UNDO[D.d]; delete UNDO[D.d]; clearTimeout(u.tm);
+      const s = loadState(), w = loadWeights(); Object.keys(u.s).forEach(k=> s[k] = u.s[k]); Object.keys(u.w).forEach(k=> w[k] = u.w[k]);
+      saveState(s); saveWeights(w); snapAll(); applyState(); applyWeights(); btn.textContent = 'Limpiar'; btn.classList.remove('undo'); return; }
+    snapAll();
+    const s = loadState(), w = loadWeights(), hh = loadHist(), key = dayDate(s._wk, D.d), e = hh[key];
+    const ids = dayItems(D).concat(D.rest ? [] : ['short' + D.d]), wids = ['cv' + D.d + '_p', 'cv' + D.d + '_m'];
+    if(!ids.some(id=> s[id]) && !wids.some(k=> w[k])){ btn.textContent = 'Ya está limpio'; setTimeout(()=>{ btn.textContent = 'Limpiar'; }, 1500); return; }
+    if(e && !e.x){ const mins = Math.round(currentElapsed(loadTimer()) / 60); if(ymd(new Date()) === key && mins >= 5 && !e.t) e.t = mins; e.lk = 1; e.sv = e.at = Date.now(); saveHist(hh); }
+    const u = {s:{}, w:{}};
+    ids.forEach(id=>{ if(s[id]){ u.s[id] = true; s[id] = false; } });
+    wids.forEach(k=>{ if(w[k]){ u.w[k] = w[k]; w[k] = ''; } });
+    saveState(s); saveWeights(w); applyState(); applyWeights();
+    btn.textContent = 'Deshacer'; btn.classList.add('undo');
+    u.tm = setTimeout(()=>{ delete UNDO[D.d]; btn.textContent = 'Limpiar'; btn.classList.remove('undo'); }, 6000);
+    UNDO[D.d] = u;
+    clearTimeout(cloudTimer); cloudSync();
+  }
   function renderSave(){
     const s = loadState(), hh = loadHist();
     document.querySelectorAll('[data-save]').forEach(b=>{
       if(b.disabled) return;
       const e = hh[dayDate(s._wk, +b.dataset.save)], ok = e && !e.x && e.sv && e.sv >= e.at;
       b.classList.toggle('saved', !!ok);
-      b.textContent = ok ? '✓ Guardado · ' + (ymd(new Date(e.sv)) === ymd(new Date()) ? hhmm(e.sv) : new Date(e.sv).toLocaleDateString('es', {weekday:'short'}) + ' ' + hhmm(e.sv)) + (cloudOk >= e.sv ? '' : ' · en el teléfono') : 'Guardar día';
+      b.textContent = !ok ? 'Guardar día' : cloudOk >= e.sv ? '✓ Guardado · ' + (ymd(new Date(e.sv)) === ymd(new Date()) ? hhmm(e.sv) : new Date(e.sv).toLocaleDateString('es', {weekday:'short'}).replace('.', '') + ' ' + hhmm(e.sv)) : '✓ Guardado en el teléfono';
     });
   }
   document.addEventListener('visibilitychange', ()=>{
@@ -690,7 +717,12 @@
     });
   }
 
-  function saveRow(D){ const r = el('div', 'saverow'), b = el('button', 'savebtn', 'Guardar día'); b.type = 'button'; b.dataset.save = D.d; b.addEventListener('click', ()=> saveDay(D, b)); r.appendChild(b); return r; }
+  function saveRow(D){
+    const r = el('div', 'saverow'), b = el('button', 'savebtn', 'Guardar día'), c = el('button', 'cleanbtn', 'Limpiar');
+    b.type = c.type = 'button'; b.dataset.save = D.d;
+    b.addEventListener('click', ()=> saveDay(D, b)); c.addEventListener('click', ()=> cleanDay(D, c));
+    r.append(b, c); return r;
+  }
   function applyState(){
     const s = loadState();
     document.querySelectorAll('#days input[type=checkbox]').forEach(cb=>{ cb.checked = !!s[cb.dataset.id]; const tr = cb.closest('tr'); if(tr) tr.classList.toggle('done', cb.checked); });
@@ -714,18 +746,14 @@
   }
 
   /* week card: days done, cardio minutes (vigorous count double) vs 75 / 150, hard sets per muscle */
+  /* the week card reads this week's HISTORY (kept in step with the boxes by snapAll), so a day he cleaned still counts */
   function renderWeek(){
-    const s = loadState(), w = loadWeights(), box = document.getElementById('week'); if(!box) return;
-    let eq = 0;
-    DAYS.forEach(D=>{
-      const id = 'cv' + D.d; if(!s[id]) return;
-      if(D.rest){ eq += parseFloat(w[id + '_m']) || 30; return; }
-      const p = parseFloat(String(w[id + '_p'] || '').replace(',', '.'));
-      eq += p && p * 6 >= ZONE.vig ? 20 : 10;
-    });
+    const s = loadState(), box = document.getElementById('week'); if(!box) return;
+    const hh = loadHist(), E = {}; DAYS.forEach(D=>{ const e = s._wk && hh[dayDate(s._wk, D.d)]; if(e && !e.x) E[D.d] = e; });
+    let eq = 0; DAYS.forEach(D=>{ if(E[D.d]) eq += cardioOf(E[D.d], D); });
     const sets = {}; Object.keys(MG).forEach(k=> sets[k] = 0);
-    Object.keys(EX).forEach(id=>{ if(s[id]) Object.keys(EX[id].mg).forEach(k=> sets[k] += EX[id].s); });
-    const dots = DAYS.filter(D=>!D.rest).map(D=>{ const L = lifts(D, s), n = L.filter(id=>s[id]).length, any = dayItems(D).some(id=>s[id]); return '<span class="wd ' + (n === L.length ? 'ok' : any ? 'half' : '') + '">' + D.name.slice(0,1) + '</span>'; }).join('');
+    Object.keys(E).forEach(d=> E[d].s.forEach(id=>{ if(EX[id]) Object.keys(EX[id].mg).forEach(k=> sets[k] += EX[id].s); }));
+    const dots = DAYS.filter(D=>!D.rest).map(D=>{ const e = E[D.d] || {s:[], sh:false}, L = [D.A, D.B, D.C[0]].concat(e.sh || !D.C[1] ? [] : [D.C[1]]), n = L.filter(id=> e.s.includes(id)).length; return '<span class="wd ' + (n === L.length ? 'ok' : e.s.length ? 'half' : '') + '">' + D.name.slice(0,1) + '</span>'; }).join('');
     const pct = Math.min(100, eq / 80 * 100);   /* Nov 25: his realistic goal is 4 × 10 vigorous min = 80 moderate-equivalent; 150 is a bonus, not a failure line */
     box.innerHTML = '<b class="wt">Esta semana</b><span class="wdots">' + dots + '</span>' +
       '<span class="wcv">Cardio <b>' + Math.round(eq) + '</b> / 80 min' + (eq >= 150 ? ' · 150 ✓' : eq >= 80 ? ' ✓' : '') + '</span>' +
@@ -822,6 +850,7 @@
   renderTimer();
   markToday();
   snapAll();
+  renderWeek(); renderSave();
   showProg();
   cloudSync();
 </script>
