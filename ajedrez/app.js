@@ -122,7 +122,7 @@ function analyse(fen,ms){var c=new Chess(fen);
   return Engine.go(fen,ms||800).then(function(r){return r?{s:r.score,pv:uciPv(fen,r.pv||[])}:null})}
 
 /* ---------- board ---------- */
-var APP_VER=145;
+var APP_VER=146;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2172,10 +2172,12 @@ function onAlarmMove(mv){
       var rep=r.pv[0],ra=rep?arrowFor(c.fen(),rep,'#C0392B'):null,ma=arrowFor(fenB,san,'#64748B');
       var why=tb&&tb.txt?tb.txt:t('alLose',sanH(san),rep?sanH(rep):'');
       A.list.push({fen:fenB,san:san,rep:rep||'',why:why});
-      c.undo();B.marks={};B.arrows=[ma,ra].filter(Boolean);drawBoard();
-      $('prompt').innerHTML=alarmHead();$('fb').className='feedback bad';$('fb').innerHTML='🚨 <b>'+t('alAlarm')+'</b> '+why+' '+t('alAgain');
+      c.undo();B.marks={};B.arrows=[ma,ra].filter(Boolean);drawBoard();A.here=(A.here||0)+1;
+      A.badLine={fen:fenB,moves:[san].concat((r.pv||[]).slice(0,5)),arrows:B.arrows.slice()};
+      A.alarmHtml='🚨 <b>'+t('alAlarm')+'</b> '+why+' '+t('alAgain');
+      $('prompt').innerHTML=alarmHead();alarmFb();
       B.locked=false;dclkResume();return}
-    A.n++;A.tm.push((now()-A.tTurn)/1000);A.hist.push(san);B.arrows=[];
+    A.n++;A.here=0;A.badLine=null;A.tm.push((now()-A.tTurn)/1000);A.hist.push(san);B.arrows=[];
     var rep2=r.pv[0];if(!rep2||A.n>=A.N){A.s=sa;alarmEnd('done');return}
     setTimeout(function(){if(cur.alarm!==A||A.over)return;var mm=new Chess(c.fen()).move(rep2,{sloppy:true});if(!mm){alarmEnd('done');return}
      animSq(mm.from,mm.to,260,function(){if(cur.alarm!==A||A.over)return;var m=c.move(rep2,{sloppy:true});if(!m){alarmEnd('done');return}A.hist.push(m.san);A.lastOpp=m.san;
@@ -2184,6 +2186,35 @@ function onAlarmMove(mv){
       A.s=sa;A.fenCur=c.fen();if(A.s<=-900){alarmEnd('lostpos');return}
       $('prompt').innerHTML=alarmHead();$('fb').textContent='';B.locked=false;A.tTurn=now();dclkResume()})},250);
   });
+}
+/* Nov 29 (his screenshot, 4 alarms: "moves where I don't see that I'm losing, maybe in 2-3 moves — show me how I end up losing"; and "the
+   only way to save the bishop was to give a pawn, I didn't think of it"): after an alarm, "▶ Ver cómo pierdes" plays the engine line on
+   the board (slide + sound, one short sentence + the material count per move, clock paused) and goes back to the position; after 2 alarms
+   in the same position, "💡 Pista" says there is no free move here, shows the move that loses LEAST (green arrow) and what it costs. */
+function alarmFb(){var A=cur.alarm;$('fb').className='feedback bad';
+  $('fb').innerHTML=A.alarmHtml+'<div class="albtns"><button class="btn small-btn" id="bAlWatch" type="button">▶ '+t('alWatch')+'</button>'+(A.here>=2?'<button class="btn small-btn" id="bAlHint" type="button">💡 '+t('alHint')+'</button>':'')+'</div>';
+  $('bAlWatch').onclick=alarmWatch;if($('bAlHint'))$('bAlHint').onclick=alarmHint}
+function alarmWatch(){
+  var A=cur.alarm,L=A&&A.badLine;if(!L||A.watching||A.over)return;A.watching=true;dclkPause();
+  setBoard(L.fen,A.me==='b');B.locked=true;var c=B.chess,b0=bal(c,A.me),i=0,prevTo=null;
+  var back=function(){A.watching=false;if(cur.alarm!==A||A.over)return;setBoard(L.fen,A.me==='b');B.arrows=L.arrows.slice();drawBoard();alarmFb();B.locked=false;dclkResume()};
+  (function step(){if(cur.alarm!==A||A.over)return;
+    if(i>=L.moves.length||c.game_over()){var r=bal(c,A.me)-b0,res=c.in_checkmate()?t('stMated'):r<=-1?t('stLose',matTxt(r)):t('stEven');
+      $('fb').className='feedback bad';$('fb').innerHTML='<b>'+res+'</b><div class="albtns"><button class="btn small-btn primary" id="bAlBack" type="button">↩ '+t('alBack')+'</button></div>';$('bAlBack').onclick=back;return}
+    var mv=new Chess(c.fen()).move(L.moves[i],{sloppy:true});if(!mv){i=L.moves.length;step();return}
+    if(i>1&&bal(c,A.me)-b0<=-1&&!mv.captured){i=L.moves.length;step();return}   /* stop once the loss has happened and the trades are over */
+    animSq(mv.from,mv.to,300,function(){if(cur.alarm!==A||A.over)return;var mine=c.turn()===A.me,legal=c.moves().length,before=c.fen(),m=c.move(L.moves[i],{sloppy:true});
+      B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';B.arrows=[];drawBoard();snd(sndFor(m));
+      var d='';try{d=describe(before,m,c,mine,legal,prevTo)}catch(e){}prevTo=m.captured?m.to:null;var r=bal(c,A.me)-b0;
+      $('fb').className='feedback bad';$('fb').innerHTML='<b>'+(mine?t('calcYou'):t('calcOpp'))+': <span class="mono">'+esc(m.san)+'</span></b> '+d+' <span class="almat">⚖ '+(r>0?'+'+r:r<0?'−'+(-r):'=')+'</span>';
+      i++;setTimeout(step,1400)})})();
+}
+function alarmHint(){
+  var A=cur.alarm;if(!A||A.over||A.hinting)return;A.hinting=true;var b=$('bAlHint');if(b)b.disabled=true;
+  analyse(A.fenCur,1500).then(function(r){A.hinting=false;if(cur.alarm!==A||A.over||A.watching||!r||!r.pv[0])return;
+    var best=r.pv[0],c=new Chess(A.fenCur),b0=bal(c,A.me);c.move(best,{sloppy:true});for(var i=1;i<Math.min(5,r.pv.length);i++)if(!c.move(r.pv[i],{sloppy:true}))break;
+    var loss=bal(c,A.me)-b0,ga=arrowFor(A.fenCur,best,'#0E9488');B.arrows=ga?[ga]:[];drawBoard();
+    $('fb').className='feedback';$('fb').innerHTML='💡 '+(loss<=-1?t('alHintLess','<b class="mono">'+esc(best)+'</b>',matTxt(loss)):t('alHintBest','<b class="mono">'+esc(best)+'</b>'))});
 }
 function alarmEnd(why){
   var A=cur.alarm;if(!A||A.over)return;A.over=true;dclkStop();B.locked=true;B.onMove=null;
