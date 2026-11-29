@@ -775,8 +775,27 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #s-train>#bExplore{position:fixed;left:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:41;width:54px;height:54px;border-radius:14px!important;padding:0!important;margin:0;display:flex;align-items:center;justify-content:center;background:var(--card)!important;color:var(--ink)!important;border:0!important;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 6px 16px rgba(0,0,0,.12)!important}
     #s-train>#bExplore[hidden],#s-train:not(:has(#trBody.answered))>#bExplore,#s-train.exploring>#bExplore{display:none!important}
     #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #bNext:not([hidden]),#s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #choices .pathnext{left:80px!important}
-    #s-train:has(#trBody.answered) #trBody{padding-bottom:76px}
+    /* no page scroll: the board is sized so board + bubble end above the fixed [🔍][Siguiente] bar, before AND after answering (no jump) */
+    #s-train #boardwrap{width:min(100vw,calc(100svh - 341px))!important}
+    #s-train #clkrow{width:min(100vw,calc(100svh - 341px))}
+    #s-train,#s-train #trBody{padding-bottom:0!important}
+    #s-train:has(#bNext:not([hidden])) #trBody,#s-train:has(#choices .pathnext) #trBody,#s-train:has(#demoBar:not([hidden])) #trBody,#s-train.exploring #trBody{padding-bottom:62px!important}
+    #guide{max-height:112px;overflow-y:auto}
   }
+  /* Nov 29 ("everything should stay without scrolling"): line chips + (i) inside the bubble's ◀ ▶ row */
+  .guide .gnav{flex-wrap:nowrap}
+  .guide .gnav{gap:6px!important}
+  .guide .gnav .btn{min-width:40px!important;padding:8px 8px!important}
+  .guide .gnav .small{min-width:30px!important;font-size:.8rem}
+  .gchip{flex:none!important;overflow:visible!important;padding:7px 9px!important}
+  .gchips{flex-wrap:nowrap}
+  @media (max-width:979px){.guide .gtxt{font-size:.92rem!important;line-height:1.35}}
+  .gchips{display:flex;gap:6px;flex:1 1 auto;min-width:0;justify-content:flex-end}
+  .gchip{border:1px solid rgba(47,93,70,.35);background:transparent;color:var(--accent);border-radius:99px;padding:7px 11px;font:inherit;font-size:.86rem;font-weight:600;white-space:nowrap;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .gchip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .guide .gnav .ginfo{width:36px;height:36px;min-width:36px!important;padding:0!important;border-radius:50%!important;font-family:Georgia,serif!important;font-style:italic;font-weight:700;font-size:1rem!important;flex:none;margin-left:auto}
+  .gchips+.ginfo{margin-left:0}
+  #trBody:has(#guide:not([hidden]) .gchip) #bBad,#trBody:has(#guide:not([hidden]) .gchip) #bGood,#trBody:has(#guide:not([hidden]) .gchip) #bYours{display:none!important}
 </style>
 </head>
 <body>
@@ -935,7 +954,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=127"></script>
+<script src="textos.js?v=128"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=18"></script>
 <script src="planes_aperturas.js?v=10"></script>
@@ -953,6 +972,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=1"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=178"></script>
+<script src="app.js?v=179"></script>
 </body>
 </html>

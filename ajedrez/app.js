@@ -133,7 +133,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=178;
+var APP_VER=179;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -881,7 +881,7 @@ function endSession(){closeItemTime();
 $('bEndHome').onclick=function(){go(X.back||'home')};
 function setBtns(o){
   var map={hint:'bHint',show:'bShow',bad:'bBad',good:'bGood',next:'bNext',retry:'bRetry',scan:'bScan',yours:'bYours'};
-  var wasHidden=$('bNext').hidden;Object.keys(map).forEach(function(k){$(map[k]).hidden=!o[k]});if(o.next&&wasHidden)tapLock($('bNext'));
+  var wasHidden=$('bNext').hidden;Object.keys(map).forEach(function(k){$(map[k]).hidden=!o[k]});if(o.next&&wasHidden)tapLock($('bNext'));if(AN.on&&!$('guide').hidden)guideRender();
 }
 function kindPill(k,extra){var m={mine:['kMine','mist'],punish:['kPun','good'],rep:['kRep','rep'],name:['kName','rep'],puz:['kPuz','idea'],trap:['kTrap','blun'],idea:['kIdea','idea']}[k];
   return '<span class="pill '+m[1]+'">'+t(m[0])+'</span>'+(extra?' <span class="small">'+extra+'</span>':'')}
@@ -1030,9 +1030,15 @@ function guideRender(){
   else if(AN.i>=AN.base&&cur.gk&&CONCEPT[cur.gk])h='<div class="gtxt"><span class="gic">📘</span><span><b>'+esc(tt(CONCEPT[cur.gk].t))+'</b> — '+esc(tt(CONCEPT[cur.gk].habit))+'<small class="gsub">'+esc(t('gStart'))+'</small></span></div>';
   else h='<div class="gtxt"><span class="gic">▶</span><span>'+esc(AN.i<AN.base?t('gBefore'):t('gStart'))+'</span></div>';
   /* Nov 24 ("the arrows move because of the text"): the ◀ ▶ row goes on TOP of the bubble, so the text below never pushes it */
-  h='<div class="gnav"><button class="btn" id="gPrev" type="button"'+(AN.i<=0?' disabled':'')+'>◀</button><span class="small">'+(n>0&&k>=0?k+' / '+n:'')+'</span><button class="btn primary" id="gNext" type="button"'+(AN.i>=AN.moves.length?' disabled':'')+'>▶</button>'+
-     ($('why')&&!$('why').hidden&&$('why').innerHTML?'<button class="btn" id="gRead" type="button">'+t('gRead')+'</button>':'')+'</div>'+h;
-  el.innerHTML=h;el.hidden=false;
+  /* Nov 29 ("everything should stay without scrolling"): the line buttons ("Ver qué pasa tras X" / "Ver la línea buena") become small chips in this
+     row (the one being shown is filled) and "Leer más" a round (i), so the bubble needs no extra rows under it */
+  var cur0=AN.moves.slice(AN.base).join(' '),chips=[['bBad',cur&&cur.badLine,cur&&cur.badLine?cur.badLine[0]:''],['bYours',cur&&cur.yourLine,cur&&cur.yourLine?cur.yourLine[0]:''],['bGood',cur&&cur.goodLine,t('gGoodS')]]
+    .filter(function(c){return c[1]&&c[1].length&&$(c[0])&&!$(c[0]).hidden}).map(function(c){var on=cur0.indexOf(c[1].join(' '))===0;return '<button class="gchip'+(on?' on':'')+'" type="button" data-ln="'+c[0]+'">'+esc(c[2])+'</button>'}).join('');
+  var nCh=(chips.match(/gchip/g)||[]).length;
+  h='<div class="gnav"><button class="btn" id="gPrev" type="button"'+(AN.i<=0?' disabled':'')+'>◀</button>'+(nCh>=3?'':'<span class="small">'+(n>0&&k>=0?k+' / '+n:'')+'</span>')+'<button class="btn primary" id="gNext" type="button"'+(AN.i>=AN.moves.length?' disabled':'')+'>▶</button>'+
+     (chips?'<span class="gchips">'+chips+'</span>':'')+
+     ($('why')&&!$('why').hidden&&$('why').innerHTML?'<button class="btn ginfo" id="gRead" type="button" aria-label="'+t('gRead')+'">i</button>':'')+'</div>'+h;
+  el.innerHTML=h;el.hidden=false;el.querySelectorAll('[data-ln]').forEach(function(b){b.onclick=function(){$(b.getAttribute('data-ln')).click()}});
   $('gPrev').onclick=function(){$('anPrev').click()};$('gNext').onclick=function(){$('anNext').click()};
   if($('gRead'))$('gRead').onclick=function(){var w=$('why'),d=w.querySelector('details');if(d)d.open=true;w.scrollIntoView({behavior:'smooth',block:'start'})};
   drawBoard();
