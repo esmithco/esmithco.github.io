@@ -692,6 +692,12 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .sq.last{box-shadow:inset 0 0 0 999px rgba(214,186,110,.48)!important}
   .gbadge{color:#1E201D!important}
   .pd{background:#DAD7D0!important}.pd.ok,.dotst.ok{background:var(--accent)!important}.pd.now{background:#fff!important;border-color:var(--accent)!important}
+  /* Nov 29: board in Chess.com's green ("a little bit green, like the green Chess.com uses"); clocks turn red with a soft pulse
+     under 10 seconds ("I want to see the time pressuring me") */
+  :root{--sq-light:#EBECD0;--sq-dark:#779556}
+  .sq.l .cf,.sq.l .cr{color:#779556!important}.sq.d .cf,.sq.d .cr{color:#EBECD0!important}
+  .clock.low{background:#C62828!important;color:#fff!important;animation:clkpulse 1s ease-in-out infinite}
+  @keyframes clkpulse{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.45)}50%{box-shadow:0 0 0 6px rgba(198,40,40,0)}}
 </style>
 </head>
 <body>
@@ -864,6 +870,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=1"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=170"></script>
+<script src="app.js?v=171"></script>
 </body>
 </html>
