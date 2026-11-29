@@ -739,6 +739,33 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .pfh .stog.open::after{transform:rotate(90deg)}
   .pfh .sreset{order:11;color:var(--muted)!important;padding-bottom:4px!important}
   .pfam:has(.plines:not([hidden])) .pfh .sreset{padding-bottom:12px!important}
+  /* Nov 29 ("openings like a real app: White / Black, tap London and see how it looks, a button to learn it — this is not a web page anymore"):
+     #rep = hub (segmented White | Black + one card per opening with its board), #rep/<op> = the opening's own page */
+  #s-rep>h2,#s-rep>p.small{display:none!important}
+  #s-rep.isop .h-only,#s-rep:not(.isop) .o-only{display:none!important}
+  .opcard{display:grid;grid-template-columns:104px 1fr 14px;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card)!important;border:1px solid rgba(0,0,0,.07);border-radius:18px;padding:12px;margin:12px 0 0;font:inherit;color:var(--ink);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .opcard .opb{width:104px;height:104px;border-radius:8px;display:block}
+  .opcard .optx{min-width:0}
+  .opcard b{display:block;font-size:1.12rem;line-height:1.2}
+  .opcard small{display:block;color:var(--muted);font-size:.85rem;margin-top:3px}
+  .opbar{display:block;height:5px;border-radius:5px;background:rgba(0,0,0,.08);margin:12px 0 0;overflow:hidden}.opbar span{display:block;height:100%;background:var(--accent);border-radius:5px}
+  .opcard .chev{color:var(--muted);font-size:1.6rem;line-height:1}
+  #repCards .repmap{margin-top:16px}
+  .ophead{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;margin:2px 0 12px}
+  .ophead h2{margin:0;text-align:center;font-size:1.2rem}
+  .opback{width:38px;height:38px;border-radius:50%;border:1px solid rgba(0,0,0,.08);background:var(--card);color:var(--ink);font-size:1.5rem;line-height:1;display:flex;align-items:center;justify-content:center;padding:0 0 3px;cursor:pointer}
+  .ophero{text-align:center}
+  .ophero .opbig{width:min(64vw,260px);height:auto;aspect-ratio:1;border-radius:10px;display:block;margin:0 auto;box-shadow:0 6px 18px rgba(0,0,0,.14)}
+  .ophero .opsub{margin:12px 0 0;font-weight:600}
+  .ophero .opdesc{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+  .ophero .opst{margin:8px 0 0;font-size:.85rem}
+  #bRepLearn{width:100%;padding:14px 8px;font-size:1.05rem;border-radius:14px;margin:16px 0 8px}
+  #s-rep>.row{grid-template-columns:repeat(3,1fr)!important;margin:0 0 6px!important}
+  #s-rep>.row:has(#bRepGo[hidden]){grid-template-columns:1fr 1fr!important}
+  #s-rep>.row .btn{padding:11px 4px!important;font-size:clamp(.78rem,3.5vw,.9rem)!important;border-radius:12px!important;background:#F7F6F2!important;border:0!important;color:var(--accent)!important;font-weight:600!important;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04)!important;grid-column:auto!important}
+  .sect{font-size:.9rem;font-weight:650;color:var(--muted);text-align:center;margin:20px 0 8px}
+  @media (min-width:980px){#repTabs,#repCards,#repHead,#s-rep>#bRepLearn,#s-rep>.row{max-width:600px;margin-left:auto!important;margin-right:auto!important}#s-rep>#bRepLearn{display:block}}
+  #s-rep>.row #bRepGo,#s-rep>.row #bRepEx,#s-rep>.row #bRepQuiz{grid-column:auto!important;padding:11px 4px!important;font-size:clamp(.76rem,3.7vw,.92rem)!important;border-radius:12px!important}
 </style>
 </head>
 <body>
@@ -815,9 +842,13 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <section class="screen" id="s-rep" hidden>
     <h2 data-t="repTitle"></h2>
     <p class="small" data-t="repIntro"></p>
-    <nav class="tabs" role="tablist" id="repTabs"></nav>
-    <div class="row"><button class="btn primary" id="bRepGo"></button><button class="btn" id="bRepEx" data-t="repEx"></button><button class="btn" id="bRepQuiz"></button></div>
-    <div class="list" id="repList"></div>
+    <nav class="tabs h-only" role="tablist" id="repTabs"></nav>
+    <div class="h-only" id="repCards"></div>
+    <div class="ophead o-only" id="repHead"></div>
+    <div class="ophero o-only" id="repHero"></div>
+    <button class="btn primary o-only" id="bRepLearn" type="button"></button>
+    <div class="row o-only"><button class="btn" id="bRepGo"></button><button class="btn" id="bRepEx" data-t="repEx"></button><button class="btn" id="bRepQuiz"></button></div>
+    <div class="list o-only" id="repList"></div>
   </section>
 
   <!-- LEARN -->
@@ -893,7 +924,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=125"></script>
+<script src="textos.js?v=126"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=18"></script>
 <script src="planes_aperturas.js?v=10"></script>
@@ -911,6 +942,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=1"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=176"></script>
+<script src="app.js?v=177"></script>
 </body>
 </html>

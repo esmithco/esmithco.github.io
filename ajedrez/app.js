@@ -133,7 +133,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=176;
+var APP_VER=177;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -792,7 +792,7 @@ var X={items:[],i:0,src:'',ok:0,back:'home'};
 var cur=null,timers=[];
 function later(f,ms){var id=setTimeout(f,ms);timers.push(id);return id}
 function stopTimers(){if(typeof stopBar==='function')stopBar();timers.forEach(clearTimeout);timers=[]}
-function startSession(items,src,from){X.endless=false;X.snap=progSnap();X.items=items.slice();X.i=from||0;X.src=src;X.ok=0;X.back=src==='today'?'home':src==='ideas'?'learn':src.split(':')[0];cur=null;go('train')}
+function startSession(items,src,from){X.endless=false;X.snap=progSnap();X.items=items.slice();X.i=from||0;X.src=src;X.ok=0;X.back=src==='today'?'home':src==='ideas'?'learn':src==='rep'?'rep/'+repTab:src.split(':')[0];cur=null;go('train')}
 /* when he leaves an exercise, store the whole time spent on it (answer + reading), so the daily plan fits his real pace */
 function closeItemTime(){if(cur&&cur.logI!=null&&S.log&&S.log[cur.logI]&&cur.t0){S.log[cur.logI][3]=Math.min(300,Math.round((now()-cur.t0)/1000));S.log[cur.logI][4]=1;cur.logI=null;save()}}
 /* Nov 25 ("I don't want to scroll… use the space"): on theory screens (text + example board) the board shrinks so text, board,
@@ -1468,11 +1468,38 @@ var FOLD={};
 function foldWire(root){root.querySelectorAll('[data-tg]').forEach(function(b){b.onclick=function(ev){ev.stopPropagation();var k=b.getAttribute('data-tg');FOLD[k]=!FOLD[k];
   var sec=b.closest('.pfam,.unit'),box=sec&&sec.querySelector('.plines');if(box)box.hidden=!FOLD[k];
   var c=b.querySelector('.chev');if(c)c.textContent=FOLD[k]?'▴':'▾';if(b.classList.contains('stog')){b.textContent=FOLD[k]?t('hideLines'):t('seeLines',box?box.querySelectorAll('.lrow').length:0);b.classList.toggle('open',!!FOLD[k])}}})}
+/* Nov 29 ("openings like a real app: White / Black; tap London and see how it looks, and a button to learn it — this is not a web page
+   anymore"): #rep = hub with a segmented White | Black and one card per opening (its typical position as a board, lines learned),
+   #rep/<op> = that opening's page (big board, one line about it, Aprender la apertura, Repasar · Ejercicios · ¿Qué variante?, sections) */
+var repSide=(function(){try{return localStorage.getItem('taller-aperturas.side')||'w'}catch(e){return 'w'}})();
+var OPSIG={london:['d4','d5','Bf4','Nf6','e3','e6','Nf3','c5','c3','Nc6','Nbd2','Be7','Bd3'],caro:['e4','c6','d4','d5'],slav:['d4','d5','c4','c6']};
+function opSig(op){var c=new Chess(),last=null;(OPSIG[op]||[]).forEach(function(m){var x=c.move(m);if(x)last=x});return {fen:c.fen(),last:last}}
+function opSideOf(op){return REP[op].side==='b'?'b':'w'}
+function opProg(op){var seq=linePath(op),d=seq.filter(function(i){return pathDone(op,i)}).length;return {d:d,n:seq.length}}
+function opNextLearn(op){var seq=linePath(op),i=seq.filter(function(x){return !pathDone(op,x)})[0];if(i==null)return null;
+  var g=planOf(op,i),grp=g?g.g.filter(function(x){return seq.indexOf(x)>=0}):seq.filter(function(x){return !planOf(op,x)});
+  return grp.filter(function(x){return !pathDone(op,x)})}
+function renderRepHub(){
+  $('s-rep').classList.remove('isop');
+  $('repTabs').innerHTML=['w','b'].map(function(sd){return '<button class="tab" role="tab" aria-selected="'+(sd===repSide)+'" data-side="'+sd+'">'+t(sd==='w'?'sideW':'sideB')+'</button>'}).join('');
+  $('repTabs').querySelectorAll('button').forEach(function(b){b.onclick=function(){repSide=b.getAttribute('data-side');try{localStorage.setItem('taller-aperturas.side',repSide)}catch(e){}renderRepHub()}});
+  var html=Object.keys(REP).filter(function(k){return opSideOf(k)===repSide}).map(function(k){var sg=opSig(k),pr=opProg(k);
+    return '<button class="opcard" type="button" data-op="'+k+'">'+miniBoard(sg.fen,opSideOf(k)==='b',sg.last,'mini opb')+'<span class="optx"><b>'+esc(t('opT_'+k))+'</b><small>'+esc(t('opS_'+k))+'</small>'+
+      '<span class="opbar"><span style="width:'+(pr.n?Math.round(pr.d/pr.n*100):0)+'%"></span></span><small>'+t('opLines',pr.d,pr.n)+'</small></span><span class="chev">›</span></button>'}).join('');
+  html+='<details class="repmap"><summary>'+t('mapT')+'</summary><div class="mapg">'+['mapW','mapE4','mapD4','mapOther'].map(function(k){return '<p>'+t(k)+'</p>'}).join('')+'<p class="small">'+t('mapWhy')+'</p></div></details>';
+  $('repCards').innerHTML=html;
+  $('repCards').querySelectorAll('[data-op]').forEach(function(b){b.onclick=function(){go('rep/'+b.getAttribute('data-op'))}});
+}
 function renderRep(op){
-  if(op&&REP[op])repTab=op;
-  /* Nov 29 (his screenshot: "Contra 1.d4 (" and "¿Qué vari" cut off — "look how the words are hidden"): short tab names, three equal tabs */
-  $('repTabs').innerHTML=Object.keys(REP).map(function(k){return '<button class="tab" role="tab" aria-selected="'+(k===repTab)+'" data-op="'+k+'">'+esc(t('tab_'+k)||tt(REP[k].name))+'</button>'}).join('');
-  $('repTabs').querySelectorAll('button').forEach(function(b){b.onclick=function(){repTab=b.getAttribute('data-op');renderRep()}});
+  if(!op||!REP[op]){renderRepHub();return}
+  repTab=op;repSide=opSideOf(op);$('s-rep').classList.add('isop');
+  var sg=opSig(op),OS0=window.OSTATS?osLive(op):null,nl=opNextLearn(op);
+  $('repHead').innerHTML='<button class="opback" type="button" aria-label="Volver">‹</button><h2>'+esc(t('opT_'+op))+'</h2><span></span>';
+  $('repHead').querySelector('.opback').onclick=function(){go('rep')};
+  $('repHero').innerHTML=miniBoard(sg.fen,opSideOf(op)==='b',sg.last,'mini opbig')+'<p class="opsub">'+esc(t('opS_'+op))+'</p><p class="opdesc">'+esc(t('opD_'+op))+'</p>'+(OS0&&wdl(OS0.all).n?'<p class="opst">'+wdlHtml(OS0.all)+'</p>':'');
+  $('bRepLearn').textContent=t(nl?'opLearn':'opReview');
+  $('bRepLearn').onclick=function(){if(nl)startSession(sectionItems(op,nl),'rep');else $('bRepGo').onclick()};
+  $('bRepGo').hidden=!nl;
   var ls=repLines(repTab);
   var row=function(x){var st=x.st,lab=!st?t('repNew'):st.box>=3?t('repOkS'):lineDue(x)?t('repDue'):'';
     var kind=x.l.kind==='trap'?'<span class="pill blun">'+t('kindTrap')+'</span> ':x.l.kind==='punish'?'<span class="pill good">'+t('kindPunish')+'</span> ':x.l.surprise?'<span class="pill mist">'+t('kindSurprise')+'</span> ':'';
@@ -1484,7 +1511,7 @@ function renderRep(op){
      one plan per family, every line under it is another road to it */
   var OP=window.OPLAN&&OPLAN[repTab],byI={},used={},html='';ls.forEach(function(x){byI[x.i]=x});
   var OS=window.OSTATS?osLive(repTab):null,best=null,worst=null;
-  if(OS){html+='<div class="ostat">'+wdlHtml(OS.all)+'</div>';
+  if(OS){
     Object.keys(OS.groups).forEach(function(k){var x=wdl(OS.groups[k].all);if(x.n<5)return;if(!best||x.pct>best.p)best={k:k,p:x.pct};if(!worst||x.pct<worst.p)worst={k:k,p:x.pct}})}
   (OP?OP.groups:[]).forEach(function(g){var xs=g.g.map(function(i){return byI[i]}).filter(Boolean);if(!xs.length)return;xs.forEach(function(x){used[x.i]=1});
     /* Nov 24 ("a path per section, not one big 2 of 36"): each plan group has its own dots and its own Continue */
@@ -1497,8 +1524,7 @@ function renderRep(op){
       (g.vid||[]).map(vidBtn).join(' ')+'<button class="btn stog'+(FOLD[repTab+':'+g.k]?' open':'')+'" type="button" data-tg="'+repTab+':'+g.k+'">'+(FOLD[repTab+':'+g.k]?t('hideLines'):t('seeLines',xs.length))+'</button></div><div class="plines"'+(FOLD[repTab+':'+g.k]?'':' hidden')+'>'+xs.map(row).join('')+'</div></section>'});
   var rest=ls.filter(function(x){return !used[x.i]});if(rest.length)html+='<section class="pfam"><div class="pfh"><h3 class="rgroup">'+t('repOther')+'</h3><button class="btn stog" type="button" data-tg="'+repTab+':_rest">'+t('seeLines',rest.length)+'</button></div><div class="plines"'+(FOLD[repTab+':_rest']?'':' hidden')+'>'+rest.map(row).join('')+'</div></section>';
   /* Nov 24 ("I'm confused: which defense do I use against what?"): one small map on top, the same in every tab */
-  var mapH='<details class="repmap"><summary>'+t('mapT')+'</summary><div class="mapg">'+['mapW','mapE4','mapD4','mapOther'].map(function(k){return '<p>'+t(k)+'</p>'}).join('')+'<p class="small">'+t('mapWhy')+'</p></div></details>';
-  $('repList').innerHTML=mapH+html;
+  $('repList').innerHTML='<p class="sect">'+t('opSects')+'</p>'+html;
   /* Nov 24 ("I finished the first line and it sent me home; the bar said 1 of 1"): Continue starts a session with ALL remaining lines of the section.
      Then ("before it counts as learned I need exercises on each line, and at the end a summary of all of them"): after each line come 2 position
      exercises from THAT line, and the section ends with a mixed review (one position per line + the section's concept questions). */
