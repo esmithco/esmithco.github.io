@@ -122,7 +122,7 @@ function analyse(fen,ms){var c=new Chess(fen);
   return Engine.go(fen,ms||800).then(function(r){return r?{s:r.score,pv:uciPv(fen,r.pv||[])}:null})}
 
 /* ---------- board ---------- */
-var APP_VER=150;
+var APP_VER=151;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2101,7 +2101,7 @@ function convNext(){
   $('prompt').innerHTML='<div class="op">'+kindPill('idea',t('cvT'))+' <span class="counter">'+(C.n+1)+'/'+C.total+' · ✓ '+C.ok+'</span></div><div class="bigq">'+(r[10]?t('cvL1'):t(C.fast?'cvQfast':'cvQ'))+'</div>';
   var t1=now();
   B.locked=false;B.onMove=function(mv){B.locked=true;B.onMove=null;C.n++;dclkPause();var sec=Math.round((now()-t1)/1000);C.secs.push(sec);
-    var fin=function(ok,after,pv){if(ok)C.ok++;var ba=arrowFor(fen,r[2],'#0E9488');dlog(C.fast?'convfast':'conv',fen,ok,sec,0,mv.san);
+    var fin=function(ok,after,pv,deep){if(ok)C.ok++;var ba=arrowFor(fen,r[2],'#0E9488');dlog(C.fast?'convfast':'conv',fen,ok,sec,0,mv.san);
       /* what HIS move allowed (the engine reply line, explained), then the simple safe line */
       var why=ok?'':(pv&&pv.length?fold(t('cvWhy','<b class="mono">'+esc(mv.san)+'</b>'),story(fen,[mv.san].concat(pv).slice(0,5),me,5)):'')+fold(t('stBest',esc(r[2])),story(fen,r[3].split(' '),me,5));
       /* Nov 26 (his screenshot: "it says I'm still winning, but was that the best? I tried moves and don't know the good one"):
@@ -2109,10 +2109,17 @@ function convNext(){
       var isBest=mv.san.replace(/[+#]/g,'')===r[2].replace(/[+#]/g,'');
       /* Nov 26 ("before the move I'm +4, after the best move my advantage drops"): the bar used a quick 1.2 s browser look (+2.7) while the
          verdict used the deep offline eval (+4.0). Seed the deep numbers so the bar shows the same value as the verdict. */
-      try{var fa=B.chess.fen();AN.ev[fen]={w:toW(r[1],me),pv:r[3].split(' ')};if(isBest)AN.ev[fa]={w:toW(r[1],me),pv:r[3].split(' ').slice(1)};else if(after!=null&&after!==300)AN.ev[fa]={w:toW(after,me),pv:pv||[]}}catch(e){}
-      var bestTxt=ok&&!r[10]?(isBest?' '+t('cvIsBest'):' '+t('cvBestWas','<b class="mono">'+esc(r[2])+'</b>',evalTxt(r[1]))):'';
+      var bd=r[12]&&r[12][r[2]],bestEv=bd?bd[0]:r[1];
+      try{var fa=B.chess.fen();AN.ev[fen]={w:toW(bestEv,me),pv:r[3].split(' ')};if(isBest)AN.ev[fa]={w:toW(bestEv,me),pv:bd&&bd[1]?bd[1].split(' '):r[3].split(' ').slice(1)};else if(after!=null&&after!==300)AN.ev[fa]={w:toW(after,me),pv:pv||[]}}catch(e){}
+      var asGood=!isBest&&deep&&after!=null&&bestEv-after<=30,quick=!isBest&&!deep&&after!==300;
+      var bestTxt=ok&&!r[10]?(isBest?' '+t('cvIsBest'):asGood?' '+t('cvAsGood','<b class="mono">'+esc(r[2])+'</b>',evalTxt(bestEv)):' '+t('cvBestWas','<b class="mono">'+esc(r[2])+'</b>',evalTxt(bestEv))):'';
+      if(quick)bestTxt+=' <span class="small">('+t('cvQuick')+')</span>';
       pauseReview(fen,[mv.san].concat(pv||[]).slice(0,6),ok,(ok?'✓ '+(r[10]?t('cvOkB'):t('cvOk',evalTxt(after)))+bestTxt:'✗ '+(r[10]?t('cvBadB','<b class="mono">'+esc(r[2])+'</b>'):t('cvBad',evalTxt(after),'<b class="mono">'+esc(r[2])+'</b>')))+(r[9]?' <span class="small">'+t('cvGame','<b class="mono">'+esc(r[9])+'</b>')+'</span>':''),(ok&&isBest)||!ba?[]:[ba],convNext,why);if(!ok&&!r[10]&&r[3])try{convWhy(fen,mv.san,r,me)}catch(e){}};
-    if(mv.san.replace(/[+#]/g,'')===r[2].replace(/[+#]/g,'')||(r[11]&&B.chess.in_checkmate())){fin(true,r[1],r[3].split(' ').slice(1));return}
+    /* Nov 29 (his screenshot: Nh4 — in the good-moves list — got a fixed "+3.0" while the bar showed the phone's quick +0.6; at depth 20
+       it is +3.56): listed moves now use their stored depth-18 eval and line (r[12], tools/conv_evals.py), for the verdict AND the bar */
+    var dv=r[12]&&r[12][mv.san];
+    if(mv.san.replace(/[+#]/g,'')===r[2].replace(/[+#]/g,'')||(r[11]&&B.chess.in_checkmate())){fin(true,dv?dv[0]:r[1],dv&&dv[1]?dv[1].split(' '):r[3].split(' ').slice(1));return}
+    if(dv){fin(dv[0]>=200,dv[0],dv[1]?dv[1].split(' '):null,true);return}
     if((r[6]||[]).indexOf(mv.san)>=0){fin(true,300,null);return}
     $('fb').className='feedback';$('fb').textContent=t('thinking');
     /* Nov 23: still clearly winning (>= +2) counts — it used to demand +3, so safe moves that kept +2.5 were marked wrong */
