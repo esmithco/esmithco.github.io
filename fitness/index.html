@@ -3,15 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Rutina 4 Días</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232563EB'/%3E%3Cg stroke='%23ffffff' stroke-width='6' stroke-linecap='round'%3E%3Cline x1='34' y1='50' x2='66' y2='50'/%3E%3Cline x1='28' y1='37' x2='28' y2='63'/%3E%3Cline x1='19' y1='43' x2='19' y2='57'/%3E%3Cline x1='72' y1='37' x2='72' y2='63'/%3E%3Cline x1='81' y1='43' x2='81' y2='57'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232563EB'/%3E%3Cg stroke='%23ffffff' stroke-width='6' stroke-linecap='round'%3E%3Cline x1='34' y1='50' x2='66' y2='50'/%3E%3Cline x1='28' y1='37' x2='28' y2='63'/%3E%3Cline x1='19' y1='43' x2='19' y2='57'/%3E%3Cline x1='72' y1='37' x2='72' y2='63'/%3E%3Cline x1='81' y1='43' x2='81' y2='57'/%3E%3C/g%3E%3C/svg%3E">
+<title>Mi rutina</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232E5596'/%3E%3Cg stroke='%23ffffff' stroke-width='6' stroke-linecap='round'%3E%3Cline x1='34' y1='50' x2='66' y2='50'/%3E%3Cline x1='28' y1='37' x2='28' y2='63'/%3E%3Cline x1='19' y1='43' x2='19' y2='57'/%3E%3Cline x1='72' y1='37' x2='72' y2='63'/%3E%3Cline x1='81' y1='43' x2='81' y2='57'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232E5596'/%3E%3Cg stroke='%23ffffff' stroke-width='6' stroke-linecap='round'%3E%3Cline x1='34' y1='50' x2='66' y2='50'/%3E%3Cline x1='28' y1='37' x2='28' y2='63'/%3E%3Cline x1='19' y1='43' x2='19' y2='57'/%3E%3Cline x1='72' y1='37' x2='72' y2='63'/%3E%3Cline x1='81' y1='43' x2='81' y2='57'/%3E%3C/g%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Rutina">
-<meta name="theme-color" content="#F4F7FA">
+<meta name="theme-color" content="#EEEEEA">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap');
 
   :root{
     --bg:#F4F7FA;
@@ -201,42 +200,113 @@
   .cvres .z{font-weight:600}.cvres .z.vig{color:var(--green)}.cvres .z.mod{color:var(--accent)}.cvres .z.low{color:#8A5D00}.cvres .z.hi{color:var(--red)}
   .cvres .tip{font-size:12.5px;color:var(--steel)}
   .rest{padding:0 18px 14px}
+
+  /* Nov 29 — calm & minimal ("minimalistic, more centred, less text — not the same style as the chess app, the same fundamentals"):
+     warm light background, one deep-blue accent, system font, no uppercase labels, no emojis, centred header/timer/week,
+     no day colour bars, short texts, the tips folded under "Cómo progresar". */
+  :root{--bg:#EEEEEA;--panel:#F9F9F7;--panel-line:rgba(20,24,32,.08);--chalk:#1C2230;--steel:#5F6570;--steel-dim:#949AA3;--accent:#2E5596;--acc-soft:rgba(46,85,150,.10);--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+  html,body{background:var(--bg);font-family:var(--sans)}
+  *{font-family:var(--sans)!important;text-transform:none!important;letter-spacing:0!important}
+  .wrap{max-width:560px;padding:18px 16px 60px;padding-top:calc(18px + env(safe-area-inset-top))}
+  .masthead{text-align:center;border:0;margin:4px 0 14px;padding:0}
+  .masthead h1{font-size:26px!important;font-weight:700;margin:0;line-height:1.15}
+  .masthead .subtitle{justify-content:center;color:var(--steel);font-size:14px;font-weight:500;margin:4px 0 0}
+  .masthead .subtitle::before{display:none}
+  .cloudst{font-size:12px;color:var(--steel-dim);opacity:1;margin:6px 0 0}
+  .stopwatch{justify-content:center;flex-wrap:nowrap!important;gap:26px;padding:12px 16px;border-radius:18px;border:1px solid var(--panel-line);box-shadow:0 1px 2px rgba(20,24,32,.04)}
+  .stopwatch.pinned{border-color:var(--accent);box-shadow:0 8px 22px rgba(20,24,32,.10)}
+  .stopwatch .time{font-size:34px!important;font-weight:600;font-variant-numeric:tabular-nums;min-width:4.4ch;text-align:center}
+  .sw-btn{width:46px;height:46px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+  .sw-btn svg{width:19px;height:19px}
+  .sw-btn.start{background:var(--accent);color:#fff}
+  .sw-btn.pause{background:var(--chalk);color:#fff}
+  .sw-btn.reset{background:transparent;border:1px solid var(--panel-line);color:var(--steel)}
+  .week{align-items:center;text-align:center;gap:10px;border-radius:18px;box-shadow:none;padding:14px 14px 16px}
+  .week .wt{font-size:15px;font-weight:650}
+  .week .wdots{gap:8px}
+  .week .wd{width:30px;height:30px;font-size:12px;font-weight:600}
+  .week .wd.half{border-color:var(--accent);color:var(--accent)}
+  .week .wd.ok{background:var(--accent);border-color:var(--accent);color:#fff}
+  .week .wcv{font-size:14px;color:var(--steel)}.week .wcv b{color:var(--chalk)}
+  .week .wbar{width:100%;max-width:300px;height:6px;background:rgba(20,24,32,.07)}.week .wbar span{background:var(--accent)}
+  .week .chips{justify-content:center}
+  .week .chip{font-size:12px;border-color:var(--panel-line);color:var(--steel);background:transparent}
+  .week .chip.mid{border-color:rgba(46,85,150,.35);color:var(--accent)}
+  .week .chip.ok{background:var(--accent);border-color:var(--accent);color:#fff}
+  .day{border-radius:18px;box-shadow:none;border:1px solid var(--panel-line);background:var(--panel);margin-bottom:10px}
+  .day.today{border-color:var(--accent)}
+  .day .bar{display:none}
+  .head{padding:14px 16px!important}
+  .head .ht{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;text-align:left}
+  .head h2{font-size:17px!important;font-weight:650}
+  .head .ht small{flex-basis:100%;font-size:12.5px;color:var(--steel)}
+  .head .hoy{background:var(--accent);color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px}
+  .head .meta,.head .meta span{font-size:13px;color:var(--steel-dim)!important;font-variant-numeric:tabular-nums}
+  .dayopts{justify-content:center;padding:0 16px 8px}
+  .shortsw{font-size:13px;color:var(--steel)}
+  td{font-size:14px!important}
+  td:first-child{padding-left:16px}td:last-child{padding-right:16px}
+  .phase-row td{background:transparent}
+  td.ex .ex-name{border-bottom:0}
+  td.ex .ex-rest{font-size:11.5px}
+  td.ex .blk{background:transparent;color:var(--accent);border:1px solid rgba(46,85,150,.35);font-size:11px;font-weight:600;min-width:20px;padding:0 5px;border-radius:6px}
+  tr.opt td.ex .blk{color:var(--steel-dim);border-color:var(--panel-line);background:transparent}
+  tr.info-open td.ex .ex-name{color:var(--accent)}
+  td.sr{display:none}
+  td.ex{width:100%}
+  td.ex .ex-rest{font-variant-numeric:tabular-nums;margin-top:3px}
+  .weight-input{width:54px!important;border-radius:8px;background:var(--bg);border-color:transparent;font-size:14px;padding:6px 2px}
+  input[type=checkbox]{width:22px;height:22px;border-radius:50%;border:1.5px solid #B4B9C1}
+  input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+  input[type=checkbox]:checked::after{color:#fff;font-size:12px}
+  tr.done td.ex{color:var(--steel-dim)}
+  tr.sec td{font-size:12px;color:var(--steel-dim);text-align:center;padding:10px 16px 2px}
+  tr.cv-detail td{padding:0 16px 12px}
+  .cvbox{background:var(--bg);border:0;border-radius:12px;justify-content:center;gap:10px}
+  .cvbox label{font-size:11.5px;font-weight:500;color:var(--steel);align-items:center}
+  .cv-input{background:var(--panel);border-color:transparent;border-radius:8px}
+  td.wt .cv-input{width:54px;background:var(--bg);font-size:14px;padding:6px 2px}
+  .cvres{align-items:center;text-align:center}.cvres:empty{display:none}
+  .cvres .z.vig{color:var(--accent)}.cvres .z.mod{color:var(--chalk)}.cvres .z.low{color:#8A6A1F}.cvres .z.hi{color:#B4443C}
+  .rest{text-align:center;padding:0 16px 14px}
+  tr.ex-detail td{padding:0 16px}
+  tr.ex-detail .card{background:var(--bg);border:0;border-radius:12px}
+  tr.ex-detail .muscles{font-size:12px;color:var(--accent);font-weight:600}
+  tr.ex-detail .alt{border-top:1px solid var(--panel-line)}
+  tr.ex-detail .alt-h{font-size:11.5px}
+  tr.ex-detail .alt-name{background:var(--panel);border-color:var(--panel-line)}
+  tr.ex-detail .alt-see{font-size:12px}
+  .foot{margin-top:18px;padding:0;border:0;text-align:center}
+  .foot summary{display:inline-block;cursor:pointer;color:var(--steel);font-size:13px;list-style:none;padding:8px 14px;border:1px solid var(--panel-line);border-radius:99px}
+  .foot summary::-webkit-details-marker{display:none}
+  .foot p{margin:10px auto 0;max-width:42ch;font-size:13px;color:var(--steel);line-height:1.5}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <a class="home-nav" href="/" aria-label="Inicio">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>
-  </a>
-
   <div class="masthead">
     <h1>Mi rutina</h1>
-    <div class="subtitle">4 días · 1 hora · fuerte y sano</div>
-    <p>Cada día: caminata inclinada 10 min (cardio y calentamiento a la vez) → 2 min de movilidad → 4 ejercicios (A, B, C, D), una máquina a la vez → estirar. Menos ejercicios, pero series de verdad.</p>
-    <p class="cloudst" id="cloudSt">☁ Conectando…</p>
+    <div class="subtitle">4 días · 1 hora</div>
+    <p class="cloudst" id="cloudSt">Conectando…</p>
   </div>
 
   <div class="stopwatch">
-    <div>
-      <div class="label">Tiempo de sesión</div>
-      <div class="time" id="swDisplay">00:00</div>
-    </div>
-    <div class="btns">
-      <button class="sw-btn start" id="swToggle" onclick="toggleTimer()">Start</button>
-      <button class="sw-btn reset" onclick="resetTimer()">Reset</button>
-    </div>
+    <button class="sw-btn reset" type="button" onclick="resetTimer()" aria-label="Reiniciar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    <div class="time" id="swDisplay">00:00</div>
+    <button class="sw-btn start" type="button" id="swToggle" onclick="toggleTimer()" aria-label="Empezar"></button>
   </div>
 
   <div class="week" id="week"></div>
 
   <div id="days"></div>
 
-  <div class="foot">
-    <b>Cómo progresar:</b> termina cada serie con 1–2 repeticiones "en el tanque". Cuando llegues al número alto del rango en todas las series, sube un poco el peso la próxima vez.<br>
-    <b>Lo que hace crecer:</b> subir peso o reps poco a poco, series cerca del fallo, proteína ≈ 1,6 g por kg al día (≈ 115 g para ti) y dormir 7–8 h.<br>
-    <b>Cardio:</b> tu meta es 4 caminatas inclinadas de 10 min a ritmo vigoroso = 80 min "moderados" (1 min vigoroso cuenta como 2). Eso ya pasa los ~75 min ligados a ~23 % menos riesgo de muerte prematura; lo que camines el fin de semana es extra. Las casillas se reinician cada lunes; los pesos se quedan.
-  </div>
+  <details class="foot">
+    <summary>Cómo progresar</summary>
+    <p>Termina cada serie con 1–2 repeticiones de sobra. Cuando hagas el número alto en todas las series, sube un poco el peso.</p>
+    <p>Proteína ≈ 115 g al día y dormir 7–8 h.</p>
+    <p>Cardio: 4 caminatas vigorosas de 10 min = tu meta de 80 min. Las casillas se reinician cada lunes; los pesos se quedan.</p>
+  </details>
 
 </div>
 
@@ -295,8 +365,8 @@
       merged.at = Date.now();
       const r = await fetch(CLOUD_URL, {method:'PUT', body: JSON.stringify(JSON.stringify(merged))});
       if(!r.ok) throw new Error(r.status);
-      setCloudStatus('☁ Guardado en la nube · ' + new Date().toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'}));
-    } catch(e){ setCloudStatus('☁ Sin conexión: guardado en este teléfono, se sube después'); }
+      setCloudStatus('Guardado · ' + new Date().toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'}));
+    } catch(e){ setCloudStatus('Sin conexión · guardado en el teléfono'); }
     cloudBusy = false;
   }
   function cloudSoon(){ clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudSync, 1500); }
@@ -313,7 +383,7 @@
      "Día corto" hides D + optional. */
   const IMG_BASE = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
   const EX = {
-    d1e7:{n:'Press inclinado con barra', s:3, r:'6–10', rest:'2 min', mg:{pecho:1}, m:'Pecho superior · hombro · tríceps', c:'Banco a 30°, no más. Agarre un poco más ancho que los hombros, escápulas juntas contra el banco. Baja la barra al pecho alto (bajo la clavícula) con los codos a ~45°. Solo: pon los topes de seguridad justo debajo del pecho, sin seguros en los discos, y para con 1–2 reps en el tanque.', img:'Barbell_Incline_Bench_Press_-_Medium_Grip', alt:{n:'Press inclinado en Smith (lo más seguro solo)', img:'Smith_Machine_Incline_Bench_Press'}},
+    d1e7:{n:'Press inclinado con barra', s:3, r:'6–10', rest:'2 min', mg:{pecho:1}, m:'Pecho superior · hombro · tríceps', c:'Banco a 30°. Agarre algo más ancho que los hombros, escápulas juntas. Baja al pecho alto con los codos a ~45°. Solo: topes de seguridad justo bajo el pecho.', img:'Barbell_Incline_Bench_Press_-_Medium_Grip', alt:{n:'Press inclinado en Smith (lo más seguro solo)', img:'Smith_Machine_Incline_Bench_Press'}},
     d4e2:{n:'Jalón al pecho', s:3, r:'8–12', rest:'90 s', mg:{espalda:1}, m:'Dorsal ancho · espalda · bíceps', c:'Agarre algo más ancho que los hombros. Lleva la barra al pecho tirando con los codos hacia abajo, pecho arriba y sin balancearte.', img:'Wide-Grip_Lat_Pulldown', alt:{n:'Dominadas asistidas', img:'Pullups'}},
     d1e5:{n:'Press de banca con mancuernas', s:3, r:'8–12', rest:'90 s', mg:{pecho:1}, m:'Pecho · hombro · tríceps', c:'Banco plano. Baja las mancuernas al pecho con los codos a ~45° y empuja arriba sin bloquear.', img:'Dumbbell_Bench_Press', alt:{n:'Press de banca con barra', img:'Barbell_Bench_Press_-_Medium_Grip'}},
     d1e2:{n:'Remo en máquina (apoyo en pecho)', s:3, r:'10–12', mg:{espalda:1}, m:'Espalda media · dorsal · bíceps', c:'Pecho apoyado, tira del agarre hacia ti juntando las escápulas. Baja controlando.', img:'Leverage_High_Row', alt:{n:'Remo con barra', img:'Bent_Over_Barbell_Row'}},
@@ -349,12 +419,12 @@
   const DAYS = [
     {d:1, name:'Lunes', lab:'Upper A', color:'blue', kind:'upper', focus:'Pecho', A:'d1e7', B:'d1e5', C:['d4e2','d1e2'], opt:'d1e4'},   /* Nov 25: chest first, then back (machines on different floors) */
     /* Nov 25 ("squats and lunges take all my time, with a bit of calves, and I'm done"): Tuesday = 3 exercises; the Romanian deadlift moved to Friday */
-    {d:2, name:'Martes', lab:'Lower A', color:'red', kind:'lower', focus:'Piernas', A:'d2e1', B:'d2e3', C:['d5e4'], opt:'d2e5', mins:'~50 min'},
-    {d:3, name:'Miércoles', rest:'Descanso', text:'Descansa. Si quieres, una caminata tranquila con el perro: también cuenta para el corazón.'},
+    {d:2, name:'Martes', lab:'Lower A', color:'red', kind:'lower', focus:'Piernas', A:'d2e1', B:'d2e3', C:['d5e4'], opt:'d2e5', mins:'50 min'},
+    {d:3, name:'Miércoles', rest:'Descanso', text:'Descansa. Una caminata tranquila también suma.'},
     {d:4, name:'Jueves', lab:'Upper B', color:'yellow', kind:'upper', focus:'Pecho y espalda', A:'d4e1', B:'d4e6', C:['d1e6','d4e4'], opt:'d1e3'},
     {d:5, name:'Viernes', lab:'Lower B', color:'green', kind:'lower', focus:'Piernas y glúteo', A:'d5e2', B:'d2e2', C:['d2e4','d5e5'], opt:'d5e3'},
-    {d:6, name:'Sábado', rest:'Caminar', walk:true, text:'Caminata a buen paso, bici o salir con el perro. 20–30 min suman al cardio de la semana.'},
-    {d:7, name:'Domingo', rest:'Caminar', walk:true, text:'Descanso activo: caminar, movilidad. Lo que hagas suma al cardio de la semana.'}
+    {d:6, name:'Sábado', rest:'Caminar', walk:true, text:'Caminar, bici o salir con el perro: suma al cardio.'},
+    {d:7, name:'Domingo', rest:'Caminar', walk:true, text:'Descanso activo: caminar y movilidad.'}
   ];
   const ZONE = {mod:122, vig:147, top:178};   // 29 years: max HR ≈ 191; CDC moderate 64–76 %, vigorous 77–93 %
 
@@ -388,13 +458,13 @@
     const tr = el('tr', 'exrow' + (extraCls ? ' ' + extraCls : ''));
     tr.dataset.ex = id;
     tr.innerHTML = '<td class="chk"><input type="checkbox" data-id="' + id + '"></td>' +
-      '<td class="ex has-info"><span class="blk">' + blk + '</span><span class="ex-name">' + esc(x.n) + '</span><span class="ex-i">i</span>' +
-      '<span class="ex-rest">descanso ' + (x.rest || '60–90 s') + '</span></td>' +
+      '<td class="ex has-info"><span class="blk">' + blk + '</span><span class="ex-name">' + esc(x.n) + '</span>' +
+      '<span class="ex-rest">' + x.s + ' × ' + x.r + ' · descanso ' + (x.rest || '60–90 s') + '</span></td>' +
       '<td class="sr">' + x.s + ' × ' + x.r + '</td>' +
-      '<td class="wt"><input class="weight-input" type="text" inputmode="decimal" data-wid="' + id + '" placeholder="—" aria-label="Peso en kilogramos"></td>';
+      '<td class="wt"><input class="weight-input" type="text" inputmode="decimal" data-wid="' + id + '" placeholder="kg" aria-label="Peso en kilogramos"></td>';
     const det = el('tr', 'ex-detail' + (extraCls ? ' ' + extraCls : ''));
     det.innerHTML = '<td colspan="4"><div class="inner"><div class="card"><div class="imgs"></div><span class="muscles"></span><span class="cue"></span>' +
-      (x.alt ? '<div class="alt"><span class="alt-h">Alternativa · si la máquina está ocupada</span><button class="alt-name" type="button"><span class="alt-label"></span><span class="alt-see">ver fotos ▾</span></button><div class="alt-imgs" hidden></div></div>' : '') +
+      (x.alt ? '<div class="alt"><span class="alt-h">Alternativa</span><button class="alt-name" type="button"><span class="alt-label"></span><span class="alt-see">fotos ▾</span></button><div class="alt-imgs" hidden></div></div>' : '') +
       '</div></div></td>';
     det.querySelector('.muscles').textContent = x.m;
     det.querySelector('.cue').textContent = x.c;
@@ -408,13 +478,13 @@
     if(x.alt){
       det.querySelector('.alt-label').textContent = x.alt.n;
       const b = det.querySelector('.alt-name'), box = det.querySelector('.alt-imgs'); let al = false;
-      b.addEventListener('click', ()=>{ const show = box.hidden; if(show && !al){ al = true; pics(box, x.alt.img); } box.hidden = !show; b.querySelector('.alt-see').textContent = show ? 'ocultar ▴' : 'ver fotos ▾'; });
+      b.addEventListener('click', ()=>{ const show = box.hidden; if(show && !al){ al = true; pics(box, x.alt.img); } box.hidden = !show; b.querySelector('.alt-see').textContent = show ? 'ocultar ▴' : 'fotos ▾'; });
     }
     return [tr, det];
   }
   function phaseRows(id, p, cls){
     const tr = el('tr', 'phase-row ' + cls);
-    tr.innerHTML = '<td class="chk"><input type="checkbox" class="aux" data-id="' + id + '"></td><td class="ex has-info"><span class="ex-tag">' + (cls === 'warm' ? 'antes' : 'después') + '</span><span class="ex-name">' + p.n + '</span> <span class="ex-i">i</span></td><td class="sr">' + p.t + '</td><td class="wt"></td>';
+    tr.innerHTML = '<td class="chk"><input type="checkbox" class="aux" data-id="' + id + '"></td><td class="ex has-info"><span class="ex-name">' + p.n + '</span><span class="ex-rest">' + p.t + '</span></td><td class="sr">' + p.t + '</td><td class="wt"></td>';
     const det = el('tr', 'ex-detail');
     det.innerHTML = '<td colspan="4"><div class="inner"><div class="card"><div class="imgs"></div><span class="muscles"></span><span class="cue"></span></div></div></td>';
     det.querySelector('.muscles').textContent = p.m; det.querySelector('.cue').textContent = p.c;
@@ -431,11 +501,11 @@
   function cardioRows(d){
     const id = 'cv' + d;
     const tr = el('tr', 'phase-row cardio');
-    tr.innerHTML = '<td class="chk"><input type="checkbox" class="aux" data-id="' + id + '"></td><td class="ex"><span class="ex-tag">primero · corazón y calentamiento</span><span class="ex-name">Caminata inclinada</span><span class="ex-rest">los 2 primeros min más suave · no te apoyes en las barras</span></td><td class="sr">10 min</td><td class="wt"></td>';
+    tr.innerHTML = '<td class="chk"><input type="checkbox" class="aux" data-id="' + id + '"></td><td class="ex"><span class="ex-name">Caminata inclinada</span><span class="ex-rest">10 min</span></td><td class="sr">10 min</td><td class="wt"></td>';
     const det = el('tr', 'cv-detail');
     det.innerHTML = '<td colspan="4"><div class="cvbox">' +
       '<label>km/h<input class="cv-input" type="text" inputmode="decimal" data-wid="' + id + '_v" placeholder="5.5"></label>' +
-      '<label>incl. %<input class="cv-input" type="text" inputmode="decimal" data-wid="' + id + '_i" placeholder="10"></label>' +
+      '<label>inclinación<input class="cv-input" type="text" inputmode="decimal" data-wid="' + id + '_i" placeholder="10"></label>' +
       '<label>pulso 10 s<input class="cv-input" type="text" inputmode="numeric" data-wid="' + id + '_p" placeholder="25"></label>' +
       '<div class="cvres" data-res="' + id + '"></div></div></td>';
     return [tr, det];
@@ -451,9 +521,9 @@
     const w = loadWeights();
     document.querySelectorAll('[data-res]').forEach(box=>{
       const id = box.dataset.res, p = parseFloat(String(w[id + '_p'] || '').replace(',', '.'));
-      if(!p){ box.innerHTML = '<span class="small">Cuenta tu pulso 10 s (dos dedos al lado de la tráquea) y escribe el número.</span>'; return; }
+      if(!p){ box.innerHTML = ''; return; }
       const z = zoneOf(p), v = parseFloat(String(w[id + '_v'] || '5.5').replace(',', '.')) || 5.5;
-      box.innerHTML = '<b class="z ' + z.k + '">' + Math.round(z.bpm) + ' lpm · ' + z.t + '</b>' + (p <= 23 ? '<span class="tip">💡 Se siente más fácil: la próxima vez prueba ' + (v + 0.5).toFixed(1) + ' km/h.</span>' : '');
+      box.innerHTML = '<b class="z ' + z.k + '">' + Math.round(z.bpm) + ' lpm · ' + z.t + '</b>' + (p <= 23 ? '<span class="tip">Próxima vez: ' + (v + 0.5).toFixed(1) + ' km/h</span>' : '');
     });
   }
 
@@ -463,7 +533,7 @@
       const card = el('div', 'day'); card.id = 'day' + D.d; card.dataset.day = D.d;
       card.appendChild(el('div', 'bar ' + (D.color || 'gray')));
       const head = el('button', 'head');
-      head.innerHTML = '<h2>' + D.name + '</h2><div class="tag">' + (D.rest ? '<span>' + D.rest + '</span>' : '<span id="prog' + D.d + '"></span><span class="mins" id="mins' + D.d + '">~60 min</span><span>' + D.lab + '</span>') + '<span class="chev">⌄</span></div>';
+      head.innerHTML = '<div class="ht"><h2>' + D.name + '</h2><small>' + (D.rest || D.focus) + '</small></div><div class="tag">' + (D.rest ? '' : '<span class="meta"><span id="prog' + D.d + '"></span> · <span class="mins" id="mins' + D.d + '">60 min</span></span>') + '<span class="chev">⌄</span></div>';
       head.addEventListener('click', ()=> card.classList.toggle('expanded'));
       card.appendChild(head);
       const body = el('div', 'body');
@@ -471,22 +541,22 @@
         body.appendChild(el('div', 'rest', esc(D.text)));
         if(D.walk){
           const t = el('table'); const tr = el('tr', 'phase-row cardio');
-          tr.innerHTML = '<td class="chk"><input type="checkbox" class="aux" data-id="cv' + D.d + '"></td><td class="ex"><span class="ex-tag">corazón</span><span class="ex-name">Caminata o bici</span></td><td class="sr">min</td><td class="wt"><input class="cv-input" type="text" inputmode="numeric" data-wid="cv' + D.d + '_m" placeholder="30"></td>';
+          tr.innerHTML = '<td class="chk"><input type="checkbox" class="aux" data-id="cv' + D.d + '"></td><td class="ex"><span class="ex-name">Caminata o bici</span><span class="ex-rest">minutos</span></td><td class="sr">min</td><td class="wt"><input class="cv-input" type="text" inputmode="numeric" data-wid="cv' + D.d + '_m" placeholder="30"></td>';
           t.appendChild(tr); body.appendChild(t);
         }
       } else {
         const opts = el('div', 'dayopts');
-        opts.innerHTML = '<span class="focus">Enfoque: <b>' + D.focus + '</b></span>' + (D.C[1] ? '' : '<span class="small">Día de 3: hazlos bien y listo</span>') + '<label class="shortsw"' + (D.C[1] ? '' : ' style="display:none"') + '><input type="checkbox" class="aux sw" data-id="short' + D.d + '"> Día corto: sin D (~45 min)</label>';
-        body.appendChild(opts);
+        opts.innerHTML = '<label class="shortsw"><input type="checkbox" class="aux sw" data-id="short' + D.d + '"> Día corto · 45 min</label>';
+        if(D.C[1]) body.appendChild(opts);
         const t = el('table');
         /* Nov 25: the walk goes FIRST (he likes it as his warm-up, and it saves the separate 5-min warm-up) */
         t.append(...cardioRows(D.d));
         t.append(...phaseRows('d' + D.d + '_warm', WARM[D.kind], 'warm'));
-        t.append(secRow('<b>A</b> · el principal: aquí va tu mejor energía'), ...exRows(D.A, 'A'));
+        t.append(...exRows(D.A, 'A'));
         t.append(...exRows(D.B, 'B'));
         t.append(...exRows(D.C[0], 'C', 'c1'));
         if(D.C[1]) t.append(...exRows(D.C[1], 'D', 'c2'));
-        t.append(secRow('<b>+5 min</b> · opcional, solo si te sobra tiempo', 'optsec'), ...exRows(D.opt, '+', 'opt'));
+        t.append(secRow('Opcional · si te sobra tiempo', 'optsec'), ...exRows(D.opt, '+', 'opt'));
         t.append(...phaseRows('d' + D.d + '_stretch', STRETCH[D.kind], 'stretch'));
         body.appendChild(t);
       }
@@ -521,7 +591,7 @@
     DAYS.filter(D=>!D.rest).forEach(D=>{
       const L = lifts(D, s), done = L.filter(id=>s[id]).length;
       const p = document.getElementById('prog' + D.d); if(p) p.textContent = done + '/' + L.length;
-      const m = document.getElementById('mins' + D.d); if(m) m.textContent = s['short' + D.d] ? '~45 min' : (D.mins || '~60 min');
+      const m = document.getElementById('mins' + D.d); if(m) m.textContent = s['short' + D.d] ? '45 min' : (D.mins || '60 min');
     });
   }
 
@@ -539,11 +609,10 @@
     Object.keys(EX).forEach(id=>{ if(s[id]) Object.keys(EX[id].mg).forEach(k=> sets[k] += EX[id].s); });
     const dots = DAYS.filter(D=>!D.rest).map(D=>{ const L = lifts(D, s), n = L.filter(id=>s[id]).length; return '<span class="wd ' + (n === L.length ? 'ok' : n ? 'half' : '') + '">' + D.name.slice(0,1) + '</span>'; }).join('');
     const pct = Math.min(100, eq / 80 * 100);   /* Nov 25: his realistic goal is 4 × 10 vigorous min = 80 moderate-equivalent; 150 is a bonus, not a failure line */
-    box.innerHTML = '<div class="wrow"><b>Esta semana</b><span class="wdots">' + dots + '</span></div>' +
-      '<div class="wrow"><span>❤️ Cardio <b>' + Math.round(eq) + '</b> / 80 min' + (eq >= 80 ? ' · ¡meta cumplida! ✓' : '') + (eq >= 150 ? ' · nivel OMS completo 🏆' : '') + '</span></div>' +
+    box.innerHTML = '<b class="wt">Esta semana</b><span class="wdots">' + dots + '</span>' +
+      '<span class="wcv">Cardio <b>' + Math.round(eq) + '</b> / 80 min' + (eq >= 150 ? ' · 150 ✓' : eq >= 80 ? ' ✓' : '') + '</span>' +
       '<div class="wbar"><span style="width:' + pct + '%"></span></div>' +
-      '<div class="chips">' + Object.keys(MG).map(k=>'<span class="chip' + (sets[k] >= 10 ? ' ok' : sets[k] >= 4 ? ' mid' : '') + '">' + MG[k] + ' <b>' + sets[k] + '</b></span>').join('') + '</div>' +
-      '<div class="small">Series fuertes por músculo: 4–6 para salud, 10+ para que crezca.</div>';
+      '<div class="chips">' + Object.keys(MG).map(k=>'<span class="chip' + (sets[k] >= 10 ? ' ok' : sets[k] >= 4 ? ' mid' : '') + '">' + MG[k] + ' <b>' + sets[k] + '</b></span>').join('') + '</div>';
   }
 
   let timerInterval = null;
@@ -555,8 +624,10 @@
     const t = loadTimer();
     document.getElementById('swDisplay').textContent = formatTime(currentElapsed(t));
     const btn = document.getElementById('swToggle');
-    if(t.running){ btn.textContent='Pause'; btn.classList.remove('start'); btn.classList.add('pause'); }
-    else { btn.textContent='Start'; btn.classList.remove('pause'); btn.classList.add('start'); }
+    const ic = t.running ? '<path d="M8 5v14M16 5v14"/>' : '<path d="M8 5l11 7-11 7z" fill="currentColor"/>';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ic + '</svg>';
+    btn.setAttribute('aria-label', t.running ? 'Pausar' : 'Empezar');
+    btn.classList.toggle('pause', t.running); btn.classList.toggle('start', !t.running);
     document.querySelector('.stopwatch').classList.toggle('pinned', t.running);
   }
   function toggleTimer(){ const t = loadTimer(); if(t.running){ t.elapsed = currentElapsed(t); t.running=false; t.startedAt=null; } else { t.running=true; t.startedAt=Date.now(); } saveTimer(t); renderTimer(); }
@@ -572,7 +643,7 @@
     if(!card) return;
     card.classList.add('today','expanded');
     const h2 = card.querySelector('h2');
-    if(h2 && !card.querySelector('.hoy')){ const b = document.createElement('span'); b.className='hoy'; b.textContent='HOY'; h2.after(b); }
+    if(h2 && !card.querySelector('.hoy')){ const b = document.createElement('span'); b.className='hoy'; b.textContent='Hoy'; h2.after(b); }
     setTimeout(()=> card.scrollIntoView({behavior:'smooth', block:'start'}), 300);
   }
 
