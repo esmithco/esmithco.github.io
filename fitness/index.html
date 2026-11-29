@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Mi rutina</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232E5596'/%3E%3Cg stroke='%23ffffff' stroke-width='6' stroke-linecap='round'%3E%3Cline x1='34' y1='50' x2='66' y2='50'/%3E%3Cline x1='28' y1='37' x2='28' y2='63'/%3E%3Cline x1='19' y1='43' x2='19' y2='57'/%3E%3Cline x1='72' y1='37' x2='72' y2='63'/%3E%3Cline x1='81' y1='43' x2='81' y2='57'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232E5596'/%3E%3Cg stroke='%23ffffff' stroke-width='6' stroke-linecap='round'%3E%3Cline x1='34' y1='50' x2='66' y2='50'/%3E%3Cline x1='28' y1='37' x2='28' y2='63'/%3E%3Cline x1='19' y1='43' x2='19' y2='57'/%3E%3Cline x1='72' y1='37' x2='72' y2='63'/%3E%3Cline x1='81' y1='43' x2='81' y2='57'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232E5596'/%3E%3Cg transform='translate(50 51) rotate(-30)' fill='%23F4F1EA'%3E%3Crect x='-34' y='-3' width='68' height='6' rx='3'/%3E%3Crect x='-25' y='-17' width='8' height='34' rx='3'/%3E%3Crect x='-33' y='-12' width='7' height='24' rx='3'/%3E%3Crect x='17' y='-17' width='8' height='34' rx='3'/%3E%3Crect x='26' y='-12' width='7' height='24' rx='3'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-180.png?v=1">
+<link rel="manifest" href="manifest.webmanifest?v=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Rutina">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#EEEEEA">
 <style>
 
@@ -280,6 +282,44 @@
   .foot summary{display:inline-block;cursor:pointer;color:var(--steel);font-size:13px;list-style:none;padding:8px 14px;border:1px solid var(--panel-line);border-radius:99px}
   .foot summary::-webkit-details-marker{display:none}
   .foot p{margin:10px auto 0;max-width:42ch;font-size:13px;color:var(--steel);line-height:1.5}
+
+  /* Nov 29: no zoom when typing (iOS zooms into inputs under 16 px), save button, progress screen */
+  input[type=text]{font-size:16px!important}
+  .weight-input{width:60px!important}
+  td.wt .cv-input{width:60px}
+  .saverow{display:flex;justify-content:center;padding:6px 16px 16px}
+  .savebtn{border:0;border-radius:99px;padding:11px 26px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer;min-width:200px}
+  .savebtn.saved{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px rgba(46,85,150,.35)}
+  .savebtn:disabled{opacity:.7}
+  .wlink{border:0;background:none;color:var(--accent);font-size:14px;font-weight:600;padding:4px 10px;cursor:pointer}
+  body.sheet-open{overflow:hidden}
+  .sheet{position:fixed;inset:0;z-index:100;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(12px + env(safe-area-inset-top)) 16px 40px}
+  .sheet[hidden]{display:none}
+  .sheet>*{max-width:560px;margin-left:auto;margin-right:auto}
+  .shtop{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-bottom:14px}
+  .shtop b{text-align:center;font-size:19px}
+  .shback{width:40px;height:40px;border-radius:50%;border:1px solid var(--panel-line);background:var(--panel);color:var(--chalk);display:flex;align-items:center;justify-content:center;padding:0}
+  .shback svg{width:18px;height:18px}
+  .pstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+  .pstats>div{background:var(--panel);border:1px solid var(--panel-line);border-radius:18px;padding:14px 8px;text-align:center}
+  .pstats b{display:block;font-size:30px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+  .pstats span{font-size:12.5px;color:var(--steel);line-height:1.3}
+  #progBody h3{font-size:15px;font-weight:650;text-align:center;margin:18px 0 8px}
+  .pweeks,.pexs{background:var(--panel);border:1px solid var(--panel-line);border-radius:18px;overflow:hidden}
+  .pwk{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;padding:9px 14px;border-top:1px solid var(--panel-line)}
+  .pwk:first-child{border-top:0}
+  .pwk .pwd{font-size:13px;color:var(--steel)}
+  .pwk .wdots{display:flex;gap:6px;justify-content:center}
+  .pwk .wd{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--panel-line);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--steel-dim)}
+  .pwk .wd.half{border-color:var(--accent);color:var(--accent)}.pwk .wd.ok{background:var(--accent);border-color:var(--accent);color:#fff}
+  .pwk .pcv{font-size:13px;color:var(--steel);text-align:right;font-variant-numeric:tabular-nums}
+  .pempty{text-align:center;color:var(--steel);font-size:14px;margin:6px 0}
+  .pday{font-size:12.5px;color:var(--steel-dim);text-align:center;margin:12px 0 6px}
+  .pex{display:grid;grid-template-columns:1fr 90px 74px;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;padding:10px 14px;margin-bottom:6px}
+  .pex .pn{font-size:14px;line-height:1.25}.pex .pn small{display:block;font-size:11.5px;color:var(--steel-dim);margin-top:2px}
+  .pex .spk{width:90px;height:26px;color:var(--accent)}
+  .pex .pv{text-align:right;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+  .pex .pv small{display:block;font-size:11.5px;font-weight:600}.pex .pv small.up{color:var(--accent)}.pex .pv small.down{color:#B4443C}
 </style>
 </head>
 <body>
@@ -300,6 +340,11 @@
   <div class="week" id="week"></div>
 
   <div id="days"></div>
+
+  <div class="sheet" id="prog" hidden>
+    <div class="shtop"><button class="shback" type="button" onclick="closeProg()" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>Progreso</b><span></span></div>
+    <div id="progBody"></div>
+  </div>
 
   <details class="foot">
     <summary>Cómo progresar</summary>
@@ -365,11 +410,80 @@
       merged.at = Date.now();
       const r = await fetch(CLOUD_URL, {method:'PUT', body: JSON.stringify(JSON.stringify(merged))});
       if(!r.ok) throw new Error(r.status);
-      setCloudStatus('Guardado · ' + new Date().toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'}));
-    } catch(e){ setCloudStatus('Sin conexión · guardado en el teléfono'); }
+      if(!(await histSync())) throw new Error('hist');
+      cloudOk = Date.now();
+      setCloudStatus('Guardado · ' + hhmm(cloudOk));
+    } catch(e){ cloudOk = 0; setCloudStatus('Sin conexión · guardado en el teléfono'); }
     cloudBusy = false;
+    renderSave();
   }
-  function cloudSoon(){ clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudSync, 1500); }
+  function cloudSoon(){ setCloudStatus('Guardando…'); clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudSync, 1500); }
+  let cloudOk = 0;
+  function hhmm(t){ return new Date(t).toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'}); }
+
+  /* ---------- history (Nov 29, "I write the numbers but I don't know if it's saving… maybe a progress section") ----------
+     One entry per day of each week, keyed by that day's DATE (Lunes of the week of Nov 23 = 2026-11-23, even if he ticks it on Sunday),
+     rebuilt from the live state on every change (snapAll) and archived just before the Monday reset, so nothing is lost when the
+     checkboxes clear. Synced to its OWN path (/progress/fitness_hist.json) so an old copy of the page writing fitness.json can never
+     erase it; merge = per date, the newer `at` wins. Entry: {d, s:[ticked ids], w:{exercise id: kg as typed}, cv:{v,i,p,m},
+     sh (short day), sv (time he tapped Guardar día), t (session minutes from the timer, on save), at}; {x:1,at} = emptied. */
+  const HIST_KEY = 'rutina4dias_hist_v1';
+  const HIST_URL = CLOUD_URL.replace('.json', '_hist.json');
+  function loadHist(){ try { return JSON.parse(localStorage.getItem(HIST_KEY)) || {}; } catch(e){ return {}; } }
+  function saveHist(hh){ localStorage.setItem(HIST_KEY, JSON.stringify(hh)); }
+  async function histSync(){
+    try {
+      const r = await fetch(HIST_URL, {cache:'no-store'}); if(!r.ok) return false;
+      const j = await r.json(), remote = typeof j === 'string' ? JSON.parse(j) : {}, local = loadHist(), out = Object.assign({}, remote);
+      Object.keys(local).forEach(k=>{ if(!out[k] || (local[k].at||0) > (out[k].at||0)) out[k] = local[k]; });
+      saveHist(out);
+      if(Object.keys(out).some(k=> !remote[k] || (remote[k].at||0) !== (out[k].at||0))){
+        const r2 = await fetch(HIST_URL, {method:'PUT', body: JSON.stringify(JSON.stringify(out))}); if(!r2.ok) return false;
+      }
+      return true;
+    } catch(e){ return false; }
+  }
+  function ymd(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function pday(str){ const p = str.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); }
+  function dayDate(wk, d){ const x = pday(wk); x.setDate(x.getDate() + d - 1); return ymd(x); }
+  function dayItems(D){ return D.rest ? ['cv' + D.d] : ['cv' + D.d, 'd' + D.d + '_warm', D.A, D.B, D.C[0]].concat(D.C[1] ? [D.C[1]] : []).concat([D.opt, 'd' + D.d + '_stretch']); }
+  function dayLifts(D){ return D.rest ? [] : [D.A, D.B, D.C[0]].concat(D.C[1] ? [D.C[1]] : []).concat([D.opt]); }
+  function snapAll(wk){
+    const s = loadState(), w = loadWeights(), ts = loadTs(), hh = loadHist(); wk = wk || s._wk; if(!wk) return;
+    const wk0 = pday(wk).getTime(), now = Date.now(); let ch = false;
+    DAYS.forEach(D=>{
+      const key = dayDate(wk, D.d), old = hh[key] && !hh[key].x ? hh[key] : null;
+      const done = dayItems(D).filter(id=> s[id]);
+      const ww = {}; dayLifts(D).forEach(id=>{ const v = w[id]; if(v !== undefined && v !== '' && (s[id] || (ts.w[id]||0) >= wk0)) ww[id] = v; });
+      if(!done.length && !Object.keys(ww).length){ if(old){ hh[key] = {x:1, d:D.d, at:now}; ch = true; } return; }
+      const cv = {}; if(s['cv' + D.d]) ['v','i','p','m'].forEach(k=>{ const v = w['cv' + D.d + '_' + k]; if(v !== undefined && v !== '') cv[k] = v; });
+      const e = {d:D.d, s:done, w:ww, cv, sh: !!s['short' + D.d]};
+      if(old && JSON.stringify([old.s, old.w, old.cv, old.sh]) === JSON.stringify([e.s, e.w, e.cv, e.sh])) return;
+      if(old){ if(old.t) e.t = old.t; if(old.sv) e.sv = old.sv; }
+      e.at = now; hh[key] = e; ch = true;
+    });
+    if(ch) saveHist(hh);
+  }
+  /* "Guardar día": takes the day as it is now, stamps it as saved (+ the timer's minutes when it is today's card) and syncs at once */
+  async function saveDay(D, btn){
+    snapAll();
+    const s = loadState(), hh = loadHist(), key = dayDate(s._wk, D.d), e = hh[key];
+    if(!e || e.x){ btn.textContent = 'Marca primero lo que hiciste'; setTimeout(renderSave, 1800); return; }
+    const mins = Math.round(currentElapsed(loadTimer()) / 60), today = ymd(new Date()) === key;
+    e.sv = Date.now(); if(today && mins >= 5) e.t = mins; e.at = e.sv; saveHist(hh);
+    btn.textContent = 'Guardando…'; btn.disabled = true;
+    clearTimeout(cloudTimer); await cloudSync();
+    btn.disabled = false; renderSave();
+  }
+  function renderSave(){
+    const s = loadState(), hh = loadHist();
+    document.querySelectorAll('[data-save]').forEach(b=>{
+      if(b.disabled) return;
+      const e = hh[dayDate(s._wk, +b.dataset.save)], ok = e && !e.x && e.sv && e.sv >= e.at;
+      b.classList.toggle('saved', !!ok);
+      b.textContent = ok ? '✓ Guardado · ' + (ymd(new Date(e.sv)) === ymd(new Date()) ? hhmm(e.sv) : new Date(e.sv).toLocaleDateString('es', {weekday:'short'}) + ' ' + hhmm(e.sv)) + (cloudOk >= e.sv ? '' : ' · en el teléfono') : 'Guardar día';
+    });
+  }
   document.addEventListener('visibilitychange', ()=>{
     if(document.visibilityState === 'visible') cloudSync();
     else { try { const p = localPayload(); p.at = Date.now(); if(cloudTimer){ clearTimeout(cloudTimer); cloudTimer = null; fetch(CLOUD_URL, {method:'PUT', body: JSON.stringify(JSON.stringify(p)), keepalive:true}); } } catch(e){} }
@@ -432,14 +546,15 @@
   function saveState(s){ stamp('s', loadState(), s); localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); cloudSoon(); }
   function loadWeights(){ try { return JSON.parse(localStorage.getItem(WEIGHT_KEY)) || {}; } catch(e){ return {}; } }
   function saveWeights(w){ stamp('w', loadWeights(), w); localStorage.setItem(WEIGHT_KEY, JSON.stringify(w)); cloudSoon(); }
-  function setCheck(id, v){ const s = loadState(); s[id] = v; saveState(s); }
-  function setVal(id, v){ const w = loadWeights(); w[id] = v; saveWeights(w); }
+  function setCheck(id, v){ const s = loadState(); s[id] = v; saveState(s); snapAll(); }
+  function setVal(id, v){ const w = loadWeights(); w[id] = v; saveWeights(w); snapAll(); renderSave(); }
 
   /* new week (Monday) -> checkboxes, short-day switches, pulses and weekend minutes start empty; weights and speeds stay */
   function mondayKey(){ const d = new Date(); const k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
   function weekRollover(){
     const s = loadState(), wk = mondayKey();
     if(s._wk === wk) return;
+    if(s._wk) snapAll(s._wk);   /* archive last week before the boxes clear */
     if(s._wk !== undefined || Object.keys(s).length){
       Object.keys(s).forEach(k=>{ if(k !== '_wk') s[k] = false; });
       const w = loadWeights(); let ch = false;
@@ -543,6 +658,7 @@
           const t = el('table'); const tr = el('tr', 'phase-row cardio');
           tr.innerHTML = '<td class="chk"><input type="checkbox" class="aux" data-id="cv' + D.d + '"></td><td class="ex"><span class="ex-name">Caminata o bici</span><span class="ex-rest">minutos</span></td><td class="sr">min</td><td class="wt"><input class="cv-input" type="text" inputmode="numeric" data-wid="cv' + D.d + '_m" placeholder="30"></td>';
           t.appendChild(tr); body.appendChild(t);
+          body.appendChild(saveRow(D));
         }
       } else {
         const opts = el('div', 'dayopts');
@@ -559,6 +675,7 @@
         t.append(secRow('Opcional · si te sobra tiempo', 'optsec'), ...exRows(D.opt, '+', 'opt'));
         t.append(...phaseRows('d' + D.d + '_stretch', STRETCH[D.kind], 'stretch'));
         body.appendChild(t);
+        body.appendChild(saveRow(D));
       }
       card.appendChild(body);
       root.appendChild(card);
@@ -573,11 +690,12 @@
     });
   }
 
+  function saveRow(D){ const r = el('div', 'saverow'), b = el('button', 'savebtn', 'Guardar día'); b.type = 'button'; b.dataset.save = D.d; b.addEventListener('click', ()=> saveDay(D, b)); r.appendChild(b); return r; }
   function applyState(){
     const s = loadState();
     document.querySelectorAll('#days input[type=checkbox]').forEach(cb=>{ cb.checked = !!s[cb.dataset.id]; const tr = cb.closest('tr'); if(tr) tr.classList.toggle('done', cb.checked); });
     DAYS.forEach(D=>{ const c = document.getElementById('day' + D.d); if(c && !D.rest) c.classList.toggle('short', !!s['short' + D.d]); });
-    updateProgress(); renderWeek();
+    updateProgress(); renderWeek(); renderSave();
   }
   function applyWeights(){
     const w = loadWeights();
@@ -607,13 +725,63 @@
     });
     const sets = {}; Object.keys(MG).forEach(k=> sets[k] = 0);
     Object.keys(EX).forEach(id=>{ if(s[id]) Object.keys(EX[id].mg).forEach(k=> sets[k] += EX[id].s); });
-    const dots = DAYS.filter(D=>!D.rest).map(D=>{ const L = lifts(D, s), n = L.filter(id=>s[id]).length; return '<span class="wd ' + (n === L.length ? 'ok' : n ? 'half' : '') + '">' + D.name.slice(0,1) + '</span>'; }).join('');
+    const dots = DAYS.filter(D=>!D.rest).map(D=>{ const L = lifts(D, s), n = L.filter(id=>s[id]).length, any = dayItems(D).some(id=>s[id]); return '<span class="wd ' + (n === L.length ? 'ok' : any ? 'half' : '') + '">' + D.name.slice(0,1) + '</span>'; }).join('');
     const pct = Math.min(100, eq / 80 * 100);   /* Nov 25: his realistic goal is 4 × 10 vigorous min = 80 moderate-equivalent; 150 is a bonus, not a failure line */
     box.innerHTML = '<b class="wt">Esta semana</b><span class="wdots">' + dots + '</span>' +
       '<span class="wcv">Cardio <b>' + Math.round(eq) + '</b> / 80 min' + (eq >= 150 ? ' · 150 ✓' : eq >= 80 ? ' ✓' : '') + '</span>' +
       '<div class="wbar"><span style="width:' + pct + '%"></span></div>' +
-      '<div class="chips">' + Object.keys(MG).map(k=>'<span class="chip' + (sets[k] >= 10 ? ' ok' : sets[k] >= 4 ? ' mid' : '') + '">' + MG[k] + ' <b>' + sets[k] + '</b></span>').join('') + '</div>';
+      '<div class="chips">' + Object.keys(MG).map(k=>'<span class="chip' + (sets[k] >= 10 ? ' ok' : sets[k] >= 4 ? ' mid' : '') + '">' + MG[k] + ' <b>' + sets[k] + '</b></span>').join('') + '</div>' +
+      '<button class="wlink" type="button" onclick="openProg()">Ver progreso</button>';
   }
+
+  /* ---------- Progreso (Nov 29): weeks (days + cardio) and each exercise's weight over time, from the history ---------- */
+  function cardioOf(e, D){ if(!e.s.includes('cv' + e.d)) return 0; if(D.rest) return parseFloat(e.cv.m) || 30; const p = parseFloat(String(e.cv.p || '').replace(',', '.')); return p && p * 6 >= ZONE.vig ? 20 : 10; }
+  function kg(v){ const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; }
+  function fmtKg(n){ return (Math.round(n * 10) / 10).toString().replace('.', ','); }
+  function spark(vals){
+    if(vals.length < 2) return '';
+    const W = 90, H = 26, lo = Math.min(...vals), hi = Math.max(...vals), sp = hi - lo || 1;
+    const pts = vals.map((v, i)=> (i * W / (vals.length - 1)).toFixed(1) + ',' + (H - 3 - (v - lo) / sp * (H - 6)).toFixed(1)).join(' ');
+    return '<svg class="spk" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+  }
+  function shortDate(str){ return pday(str).toLocaleDateString('es', {day:'numeric', month:'short'}).replace('.', ''); }
+  function renderProg(){
+    snapAll();
+    const hh = loadHist(), keys = Object.keys(hh).filter(k=> !hh[k].x).sort(), byD = {}; DAYS.forEach(D=> byD[D.d] = D);
+    const weeks = {};
+    keys.forEach(k=>{
+      const e = hh[k], D = byD[e.d]; if(!D) return;
+      const x = pday(k); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); const wk = ymd(x);
+      const W = weeks[wk] = weeks[wk] || {days:{}, cv:0, n:0};
+      W.cv += cardioOf(e, D);
+      if(!D.rest){ const L = [D.A, D.B, D.C[0]].concat(e.sh || !D.C[1] ? [] : [D.C[1]]), n = L.filter(id=> e.s.includes(id)).length;
+        W.days[D.d] = n === L.length ? 'ok' : e.s.length || Object.keys(e.w).length ? 'half' : ''; if(n) W.n++; }
+    });
+    const wks = Object.keys(weeks).sort().reverse().slice(0, 8);
+    const cur = weeks[loadState()._wk] || {cv:0, n:0};
+    let html = '<div class="pstats"><div><b>' + cur.n + '</b><span>días con pesas<br>esta semana</span></div><div><b>' + Math.round(cur.cv) + '</b><span>min de cardio<br>esta semana</span></div></div>';
+    html += '<h3>Semanas</h3>';
+    html += wks.length ? '<div class="pweeks">' + wks.map(wk=>{ const W = weeks[wk];
+      return '<div class="pwk"><span class="pwd">' + shortDate(wk) + '</span><span class="wdots">' + DAYS.filter(D=>!D.rest).map(D=>'<span class="wd ' + (W.days[D.d] || '') + '">' + D.name.slice(0,1) + '</span>').join('') + '</span><span class="pcv">' + Math.round(W.cv) + ' min</span></div>'; }).join('') + '</div>'
+      : '<p class="pempty">Marca lo que haces cada día y aquí aparece.</p>';
+    html += '<h3>Pesos</h3>';
+    const wNow = loadWeights();
+    DAYS.filter(D=>!D.rest).forEach(D=>{
+      html += '<div class="pday">' + D.name + ' · ' + D.focus + '</div>';
+      dayLifts(D).forEach(id=>{
+        const ser = keys.filter(k=> hh[k].w && hh[k].w[id] !== undefined).map(k=>({k, v:kg(hh[k].w[id])})).filter(o=> o.v !== null);
+        const last = ser.length ? ser[ser.length - 1].v : kg(wNow[id] || '');
+        const diff = ser.length >= 2 ? last - ser[0].v : 0;
+        html += '<div class="pex"><span class="pn">' + esc(EX[id].n) + (ser.length >= 2 ? '<small>desde ' + shortDate(ser[0].k) + '</small>' : '') + '</span>' + spark(ser.map(o=>o.v)) +
+          '<span class="pv">' + (last === null ? '—' : fmtKg(last) + ' kg') + (diff ? '<small class="' + (diff > 0 ? 'up' : 'down') + '">' + (diff > 0 ? '+' : '') + fmtKg(diff) + '</small>' : '') + '</span></div>';
+      });
+    });
+    document.getElementById('progBody').innerHTML = html;
+  }
+  function openProg(){ if(location.hash !== '#progreso') location.hash = 'progreso'; else showProg(); }
+  function closeProg(){ if(location.hash === '#progreso') history.back(); else showProg(); }
+  function showProg(){ const on = location.hash === '#progreso', sh = document.getElementById('prog'); if(on) renderProg(); sh.hidden = !on; document.body.classList.toggle('sheet-open', on); if(on) sh.scrollTop = 0; }
+  window.addEventListener('hashchange', showProg);
 
   let timerInterval = null;
   function loadTimer(){ try { return JSON.parse(localStorage.getItem(TIMER_KEY)) || {running:false, startedAt:null, elapsed:0}; } catch(e){ return {running:false, startedAt:null, elapsed:0}; } }
@@ -653,6 +821,8 @@
   applyWeights();
   renderTimer();
   markToday();
+  snapAll();
+  showProg();
   cloudSync();
 </script>
 </body>
