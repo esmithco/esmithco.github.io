@@ -553,6 +553,47 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .stog{border-color:rgba(255,255,255,.25)!important;color:#A6D96F!important}
   .tabs,#repTabs{background:rgba(0,0,0,.28)!important;border-color:rgba(255,255,255,.08)!important}
   .tabs button{color:rgba(255,255,255,.75)!important}.tabs button[aria-selected="true"],.tabs button.on{color:#fff!important}
+  /* Nov 29 ("a little more elegant, less like Lichess; more minimal — no text when not needed; no scrolling; cards darker, too
+     transparent now"): denser dark cards, a deeper walnut board, quiet header, hidden explanations, compact mistake rows */
+  :root{--card:rgba(20,13,9,.58);--card-bd:rgba(255,255,255,.06);--sq-light:#D4AE84;--sq-dark:#7E5233}
+  .card,.coach,.end,.kpi,.chart,.sync,.tile,.lrow,.anbar,.guide,.hchip,.pfam,.rprev,.repmap,.ostat,.oplanall,.pathc,.weakbtn,.crow,.unit,.pguard,.expbar,.lfam,.hero{background:var(--card)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #prompt,#fb,#why{background:rgba(20,13,9,.62)!important}
+  .coach .crow,.coach .card{background:rgba(255,255,255,.035)!important}
+  .board{box-shadow:0 0 0 1px rgba(0,0,0,.6),0 10px 28px rgba(0,0,0,.55)!important}
+  .sq.l .cf,.sq.l .cr{color:#8A5E3A!important}.sq.d .cf,.sq.d .cr{color:#E9CFA8!important}
+  .sq.last{box-shadow:inset 0 0 0 999px rgba(240,200,90,.45)!important}
+  /* fewer words */
+  #s-home .hero p[data-t="todayMix"],#s-weak>p.small,#s-learn>p.small,.mkh+p.small,.mkwk,.spk{display:none!important}
+  .gtitle{font:800 1.05rem var(--f-display);color:#fff;margin-bottom:4px}.gline{font-size:1rem!important;font-weight:600!important;color:var(--muted)}
+  .sfhelp{font-size:.8rem!important;margin-top:2px!important}
+  /* quiet exercise header: small round buttons */
+  .trhead{gap:6px!important}
+  .trhead .small-btn{padding:6px 10px!important;font-size:.85rem!important;border-radius:999px!important;min-width:34px}
+  #bPrevEx{font-size:1.1rem!important;line-height:1}
+  /* mistakes screen: compact rows so all six fit */
+  #s-weak .mkrow{padding:9px 10px!important;gap:10px!important}
+  #s-weak .mkrow b{font-size:.95rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  #s-weak .mkrow small{font-size:.74rem!important;line-height:1.25}
+  #s-weak .mkrow .ci{width:30px!important;height:30px!important;font-size:1rem!important}
+  #s-weak .mktr{margin-top:1px!important}#s-weak .mktr small{font-size:.72rem!important}
+  #s-weak .mkrow .bar2{margin-top:4px!important;height:4px!important}
+  #s-weak .coach.crit{padding:10px!important}
+  #s-weak .mkh{font-size:1rem!important;margin:0 0 6px!important}
+  #bWeakGo{padding:12px!important;font-size:.98rem!important}
+  #s-home .hero{background:var(--card)!important;display:flex!important;flex-direction:column!important;gap:8px!important;padding:18px 16px!important}
+  #s-home .hero #bToday{order:9;width:100%;align-self:stretch!important;padding:15px!important;font-size:1.15rem!important;margin-top:6px}
+  #s-home .hero h2{font-size:1.45rem!important}
+  #s-home .weakbtn{padding:16px 14px!important}
+  #s-home .hchip{padding:12px 6px!important}
+  #s-weak .mkrow{padding:8px 10px!important}#s-weak .mkrow small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  #s-weak .coach.crit{margin-top:8px!important}#s-weak .crit .mkrow+.mkrow{margin-top:6px}
+  #s-weak details.mkmore{margin-top:6px!important}#s-weak details.mkmore>summary{padding:6px 2px!important}
+  #s-weak .mkh{display:none!important}
+  #s-weak .crit .mkrow{margin:0!important;padding:6px 10px!important;min-height:0!important}#s-weak .crit .mkrow+.mkrow{margin-top:5px!important}
+  #s-weak .mkrow b{font-size:.9rem!important;line-height:1.2!important}#s-weak .mkrow .ct{gap:1px!important}
+  #s-weak .mkrow .ci{width:26px!important;height:26px!important;font-size:.9rem!important}
+  #s-weak .mkrow .bar2{margin-top:3px!important;height:3px!important}
+  #bWeakGo{padding:10px!important;margin:0!important}#s-weak{gap:8px!important}
 </style>
 </head>
 <body>
@@ -708,7 +749,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=118"></script>
+<script src="textos.js?v=120"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=18"></script>
 <script src="planes_aperturas.js?v=10"></script>
@@ -726,6 +767,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=1"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=163"></script>
+<script src="app.js?v=165"></script>
 </body>
 </html>

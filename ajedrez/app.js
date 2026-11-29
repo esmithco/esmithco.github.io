@@ -133,7 +133,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=163;
+var APP_VER=165;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -680,9 +680,9 @@ function renderWeakScr(){
   var el=$('weakList');if(!el)return;var R=weakRank();
   $('bWeakGo').onclick=function(){startSession(weakItems().items,'weak')};
   var js=S.drill.judge,cs=S.drill.conv,thrown=(window.CONV||[]).filter(function(r){return r[4]}).length,ts=S.drill.trade,me=window.MYERR;
-  var mkRows=mkOrder().map(function(k,i){if(k==='g'){var fs=freeSt();return '<button class="crow critrow mkrow" data-mk="g" type="button"><span class="ci">💰</span><span class="ct"><b>'+(i+1)+'. '+esc(t('mk_g'))+'</b><small>'+(me&&me.n.g?t('mkCount',me.n.g)+' · ':'')+t('sfLvl',fs.lvl)+' · '+SAFE_SEC[fs.lvl]+' s</small>'+trendHtml('g')+'<span class="bar2"><span style="width:'+Math.round((fs.lvl-1)/(SAFE_SEC.length-2)*100)+'%"></span></span></span><span class="go">›</span></button>'}
-    if(k==='w'){var cv=S.drill.conv||{};return '<button class="crow critrow mkrow" data-mk="w" type="button"><span class="ci">🏁</span><span class="ct"><b>'+(i+1)+'. '+esc(t('mk_w'))+'</b><small>'+(me&&me.n.w?t('mkCount',me.n.w)+' · ':'')+t('mkAcc',Math.round(mkMastery('w')*100))+'</small>'+trendHtml('w')+'<span class="bar2"><span style="width:'+Math.round(mkMastery('w')*100)+'%"></span></span></span><span class="go">›</span></button>'}
-    var st=safeSt(k);return '<button class="crow critrow mkrow" data-mk="'+k+'" type="button"><span class="ci">'+MKI[k]+'</span><span class="ct"><b>'+(i+1)+'. '+esc(t('mk_'+k))+'</b><small>'+(me&&me.n[k]?t('mkCount',me.n[k])+' · ':'')+t('sfLvl',st.lvl)+' · '+SAFE_SEC[st.lvl]+' s</small>'+trendHtml(k)+'<span class="bar2"><span style="width:'+Math.round((st.lvl-1)/(SAFE_SEC.length-2)*100)+'%"></span></span></span><span class="go">›</span></button>'}).join('');
+  var mkRows=mkOrder().map(function(k,i){if(k==='g'){var fs=freeSt();return '<button class="crow critrow mkrow" data-mk="g" type="button"><span class="ci">💰</span><span class="ct"><b>'+(i+1)+'. '+esc(t('mk_g'))+'</b><small>'+(me&&me.n.g?t('mkCount',me.n.g)+' · ':'')+trendShort('g')+'</small><span class="bar2"><span style="width:'+Math.round((fs.lvl-1)/(SAFE_SEC.length-2)*100)+'%"></span></span></span><span class="go">›</span></button>'}
+    if(k==='w'){var cv=S.drill.conv||{};return '<button class="crow critrow mkrow" data-mk="w" type="button"><span class="ci">🏁</span><span class="ct"><b>'+(i+1)+'. '+esc(t('mk_w'))+'</b><small>'+(me&&me.n.w?t('mkCount',me.n.w)+' · ':'')+trendShort('w')+'</small><span class="bar2"><span style="width:'+Math.round(mkMastery('w')*100)+'%"></span></span></span><span class="go">›</span></button>'}
+    var st=safeSt(k);return '<button class="crow critrow mkrow" data-mk="'+k+'" type="button"><span class="ci">'+MKI[k]+'</span><span class="ct"><b>'+(i+1)+'. '+esc(t('mk_'+k))+'</b><small>'+(me&&me.n[k]?t('mkCount',me.n[k])+' · ':'')+trendShort(k)+'</small><span class="bar2"><span style="width:'+Math.round((st.lvl-1)/(SAFE_SEC.length-2)*100)+'%"></span></span></span><span class="go">›</span></button>'}).join('');
   el.innerHTML='<h3 class="mkh">'+t('mkTitle')+'</h3>'+(me?'<p class="small">'+t('mkFrom',me.games)+'</p>':'')+'<p class="small mkwk">'+t('mkTrk',Object.keys(S.games).filter(function(u){return S.games[u].mk&&S.games[u].date>((window.MYERR&&MYERR.to)||0)&&monKey(S.games[u].date)===monKey(now()/1000)}).length,Object.keys(S.tq||{}).length)+'</p>'+mkRows+'<details class="mkmore"><summary>'+t('mkMore')+'</summary>'+(window.TRADES?'<button class="crow critrow" id="bTrade" type="button"><span class="ci">⚖</span><span class="ct"><b>'+t('trT')+'</b><small>'+t('trRow')+(ts&&ts.tot?' · '+t('jTot',ts.tot):'')+'</small></span><span class="go">›</span></button>':'')+'<button class="crow critrow" id="bJudge" type="button"><span class="ci">🤔</span><span class="ct"><b>'+t('jT')+'</b><small>'+t('jRow')+(js&&js.tot?' · '+t('jTot',js.tot):'')+'</small></span><span class="go">›</span></button>'+(WEAKL.sac?(function(){var pr=weakProg('sac');return '<button class="crow critrow" id="bSac" type="button"><span class="ci">💥</span><span class="ct"><b>'+t('wt_sac')+'</b><small>'+t('sacRow',pr.ok,pr.n)+'</small></span><span class="go">›</span></button>'})():'')+(WEAKL.pind?(function(){var pr=weakProg('pind');return '<button class="crow critrow" id="bPind" type="button"><span class="ci">📌</span><span class="ct"><b>'+t('wt_pind')+'</b><small>'+t('pindRow',pr.ok,pr.n)+'</small></span><span class="go">›</span></button>'})():'')+R.map(function(o,i){var k=o.k,pr=weakProg(k),sub,pct;
     if(k==='calc'){var ct=calcTrend();sub=t('calcLvl',calcLvl())+(ct?' · '+t('calcAvg',ct.last):'')+(o.timeouts?' · '+t('wTimeouts',o.timeouts):'');pct=(calcLvl()-1)/4*100}
     else{sub=t('wSub',pr.cards,pr.ok,pr.n);pct=Math.round(pr.ok/Math.max(1,pr.n)*100)}
@@ -1969,7 +1969,7 @@ function calcPool(lvl,att){
    seconds per position, board hidden — and the clock starts only on "¡Listo!". */
 function readyGate(title,line,secs,fn){
   anOff();$('boardwrap').hidden=true;$('fb').innerHTML='';$('fb').className='feedback';$('trBody').classList.remove('answered');
-  $('prompt').innerHTML='<div class="op">'+kindPill('idea',esc(title))+'</div><div class="bigq">'+line+'</div>'+(secs?'<p class="gsecs">⏱ '+t('gateSecs',secs)+'</p>':'');
+  $('prompt').innerHTML='<div class="gtitle">'+esc(title)+'</div><div class="bigq gline">'+line+'</div>'+(secs?'<p class="gsecs">⏱ '+t('gateSecs',secs)+'</p>':'');
   var ch=$('choices');ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn primary gatego" id="bGo" type="button">'+t('gateGo')+'</button>';
   $('bGo').onclick=function(){ch.innerHTML='';ch.hidden=true;$('boardwrap').hidden=false;fn()};
 }
@@ -2224,7 +2224,7 @@ function loadAlarm(){
   cur.alarm={fen0:r[0],prev:r[1],me:new Chess(r[0]).turn(),n:0,N:N,alarms:0,list:[],hist:[],tm:[],t0:now(),over:false};
   setBar(null,false);setBtns({});readyGate(t('alT'),t('alGate',N,mmss(N*20)),'',alarmStart);
 }
-function alarmHead(){var A=cur.alarm;return '<div class="op">'+kindPill('idea',t('alT'))+' <span class="counter">'+t('alCount',A.n,A.N)+' · 🚨 '+A.alarms+'</span></div><div class="bigq">'+(A.lastOpp?'<span class="sfopp">'+t('sfOpp','<b class="mono">'+esc(A.lastOpp)+'</b>')+'</span> ':'')+t('alQ')+'</div>'}
+function alarmHead(){var A=cur.alarm;return '<div class="op"><span class="counter">'+t('alCount',A.n,A.N)+' · 🚨 '+A.alarms+'</span></div><div class="bigq">'+(A.lastOpp?'<span class="sfopp">'+t('sfOpp','<b class="mono">'+esc(A.lastOpp)+'</b>')+'</span> ':'')+t('alQ')+'</div>'}
 function alarmStart(){
   var A=cur.alarm;anOff();cur.answered=false;$('trBody').classList.remove('answered');$('why').hidden=true;
   A.lastOpp=lastSanTo(A.prev,A.fen0);A.fenCur=A.fen0;Engine.init();$('fb').className='feedback';$('fb').textContent='';
@@ -2340,7 +2340,7 @@ function loadSafe(){
   cur.safe={list:list,n:0,ok:0,total:list.length,t0:now(),sec:SAFE_SEC[st.lvl],lvl:st.lvl,times:[],k:K};setBar(null,false);setBtns({});
   readyGate((K?t('mk_'+K):t('sfT'))+' · '+t('sfLvl',st.lvl),(K?'<span class="mkrule">'+MKI[K]+' '+t('mr_'+K)+'</span><br>':'')+t('sfGate'),String(cur.safe.sec),safeNext);
 }
-function safeHead(){var F=cur.safe;return '<div class="op">'+kindPill('idea',F.k?t('mk_'+F.k):t('sfT'))+' <span class="counter">'+Math.min(F.n+1,F.total)+'/'+F.total+' · ✓ '+F.ok+'</span></div>'}
+function safeHead(){var F=cur.safe;return '<div class="op"><span class="counter">'+Math.min(F.n+1,F.total)+'/'+F.total+' · ✓ '+F.ok+'</span></div>'}
 function safeNext(){
   var F=cur.safe;if(F.n>=F.total){safeEnd();return}
   var r=F.list[F.n],fen=r[0],me=new Chess(fen).turn();seenPuz('sf:'+fen+r[2]);
@@ -2468,7 +2468,7 @@ function loadFree(){
   cur.free={list:list,n:0,ok:0,total:list.length,t0:now(),sec:SAFE_SEC[st.lvl],lvl:st.lvl,times:[]};setBar(null,false);setBtns({});
   readyGate(t('frT')+' · '+t('sfLvl',st.lvl),'<span class="mkrule">'+MKI.g+' '+t('mr_g')+'</span><br>'+t('frGate'),String(cur.free.sec),freeNext);
 }
-function freeHead(){var F=cur.free;return '<div class="op">'+kindPill('idea',t('frT'))+' <span class="counter">'+Math.min(F.n+1,F.total)+'/'+F.total+' · ✓ '+F.ok+'</span></div>'}
+function freeHead(){var F=cur.free;return '<div class="op"><span class="counter">'+Math.min(F.n+1,F.total)+'/'+F.total+' · ✓ '+F.ok+'</span></div>'}
 function freeNext(){
   var F=cur.free;if(F.n>=F.total){freeEnd();return}
   var r=F.list[F.n],fen=r[0],me=new Chess(fen).turn(),myPos0=F.n;seenPuz('fr:'+fen);
@@ -2802,6 +2802,9 @@ function mkTrend(k){var W=mkWeeks(),ix={i:1,d:2,m:3,f:4,w:5,g:7}[k],cw=monKey(no
   var pg=0,pc=0;prev.forEach(function(x){pg+=W[x][0];pc+=W[x][ix]});var cur_=W[cw]||[0,0,0,0,0,0,0,0];
   var bars=ks.slice(-6).map(function(x){return W[x][0]?W[x][ix]/W[x][0]:0});
   return {g:cur_[0],c:cur_[ix],rate:cur_[0]?cur_[ix]/cur_[0]*10:null,before:pg?pc/pg*10:null,bars:bars,last:ks.slice(-6).map(function(x){return x===cw})}}
+/* one short line for the compact rows: "3,2 cada 10 (antes 5,3) ✅" */
+function trendShort(k){var T=mkTrend(k),f=function(v){return v==null?'–':(Math.round(v*10)/10).toLocaleString(LANG)};
+  if(T.g<3)return t('mkFew2');return t('mkShort',f(T.rate),f(T.before))+(T.before!=null&&T.rate!=null?(T.rate<T.before*0.8?' ✅':T.rate>T.before*1.2?' ⚠️':''):'')}
 function trendHtml(k){var T=mkTrend(k),mx=Math.max.apply(null,T.bars.concat([0.01]));
   var spk='<span class="spk">'+T.bars.map(function(v,i){return '<i class="'+(T.last[i]?'now':'')+'" style="height:'+Math.max(6,Math.round(v/mx*100))+'%"></i>'}).join('')+'</span>';
   var f=function(v){return v==null?'–':(Math.round(v*10)/10).toLocaleString(LANG)};
