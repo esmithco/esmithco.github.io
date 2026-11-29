@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Elige un diseño</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#2a2a2a;color:#eee;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;padding:16px}
+  h1{font-size:1.2rem;margin:0 0 4px;font-weight:700}
+  .note{color:#aaa;font-size:.85rem;margin:0 0 16px}
+  .grid{display:grid;grid-template-columns:1fr;gap:18px}
+  @media (min-width:700px){.grid{grid-template-columns:repeat(2,300px)}}
+  @media (min-width:1300px){.grid{grid-template-columns:repeat(4,300px)}}
+  .opt h2{font-size:1rem;margin:0 0 8px;font-weight:700;color:#fff}
+  .opt h2 small{font-weight:500;color:#aaa;margin-left:6px}
+  /* a phone-sized screen, themed by variables */
+  .ph{border-radius:26px;padding:16px 14px 14px;background:var(--bg);color:var(--ink);font-family:var(--font);display:flex;flex-direction:column;gap:10px;min-height:640px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .top{display:flex;justify-content:space-between;align-items:center}
+  .top b{font-size:1.15rem;font-weight:var(--tw);letter-spacing:-.01em}
+  .lang{font-size:.7rem;font-weight:700;padding:5px 9px;border-radius:99px;border:1px solid var(--line);color:var(--ink)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+  .today{text-align:center}
+  .today b{display:block;font-size:1.15rem;font-weight:var(--tw)}
+  .today span{display:block;color:var(--muted);font-size:.8rem;margin:4px 0 12px}
+  .btn{display:block;width:100%;text-align:center;padding:12px;border-radius:12px;font-weight:700;font-size:.95rem}
+  .btn.p{background:var(--acc);color:var(--acc-ink)}
+  .btn.s{background:var(--sec);color:var(--ink);border:1px solid var(--line);margin-top:8px}
+  .row{display:flex;align-items:center;gap:10px}
+  .row .t{flex:1}.row .t b{display:block;font-size:.95rem;font-weight:650}.row .t small{color:var(--muted);font-size:.75rem}
+  .bar{height:4px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;width:22%;background:var(--acc)}
+  .go{color:var(--muted)}
+  /* mini board */
+  .board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1/1;border-radius:6px;overflow:hidden}
+  .sq{display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1}
+  .sq.l{background:var(--sql)}.sq.d{background:var(--sqd)}
+  .sq.last{box-shadow:inset 0 0 0 99px var(--last)}
+  .pw{color:#fff;text-shadow:0 0 1px #000,0 0 1px #000,0 1px 1px #000}.pb{color:#111}
+  /* a repertoire section, with LESS colour: neutral title, plain numbers */
+  .sec b{font-size:.98rem;font-weight:650}
+  .stats{color:var(--muted);font-size:.8rem;margin:4px 0 10px}
+  .stats em{font-style:normal;color:var(--ink);font-weight:600}
+  .dots{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--acc)}.dots i.n{background:var(--line)}
+  .tabs{display:flex;gap:16px;font-size:.75rem;color:var(--muted);justify-content:space-around;padding-top:8px;border-top:1px solid var(--line);margin-top:auto}
+  .tabs .on{color:var(--tabon);font-weight:700}
+</style>
+</head>
+<body>
+<h1>Elige un diseño</h1>
+<p class="note">Los cuatro tienen poco color, letras legibles y títulos normales (sin mayúsculas gigantes). Dime "el 1", "el 2"…</p>
+<div class="grid" id="grid"></div>
+<script>
+var T=[
+ {n:'1 · Grafito',d:'oscuro, un toque turquesa, tablero gris piedra',v:{bg:'#111315',card:'#1B1E22',sec:'#23272C',line:'rgba(255,255,255,.08)',ink:'#F1F2F4',muted:'#8B9098',acc:'#2DD4BF','acc-ink':'#04201C',sql:'#DCDFD9',sqd:'#7D8981',last:'rgba(45,212,191,.35)',tabon:'#2DD4BF',r:'16px',tw:'700',font:'-apple-system,system-ui,sans-serif'}},
+ {n:'2 · Blanco y negro',d:'monocromo, sin colores, tablero negro y blanco',v:{bg:'#0B0B0C',card:'#161618',sec:'#1F1F22',line:'rgba(255,255,255,.09)',ink:'#F5F5F5',muted:'#8E8E93',acc:'#F5F5F5','acc-ink':'#0B0B0C',sql:'#E9E9E6',sqd:'#5C5C5E',last:'rgba(255,255,255,.28)',tabon:'#FFFFFF',r:'14px',tw:'700',font:'-apple-system,system-ui,sans-serif'}},
+ {n:'3 · Verde bosque',d:'verde muy oscuro, detalle dorado suave, tablero verde',v:{bg:'#0E1612',card:'#16211B',sec:'#1D2A23',line:'rgba(255,255,255,.08)',ink:'#EEF2EC',muted:'#8FA096',acc:'#C9B27A','acc-ink':'#1A140A',sql:'#E7EBDD',sqd:'#6E8C6F',last:'rgba(201,178,122,.40)',tabon:'#C9B27A',r:'16px',tw:'700',font:'-apple-system,system-ui,sans-serif'}},
+ {n:'4 · Claro',d:'blanco cálido, negro como acento, tablero madera suave',v:{bg:'#F4F3EF',card:'#FFFFFF',sec:'#F0EFEA',line:'rgba(0,0,0,.08)',ink:'#1C1C1E',muted:'#6E6E73',acc:'#1C1C1E','acc-ink':'#FFFFFF',sql:'#EAD9BF',sqd:'#B08A64',last:'rgba(28,28,30,.18)',tabon:'#1C1C1E',r:'16px',tw:'700',font:'-apple-system,system-ui,sans-serif'}}
+];
+/* a few pieces so the board looks like a game */
+var P={'a8':'♜','e8':'♚','f8':'♝','h8':'♜','a7':'♟','b7':'♟','f7':'♟','g7':'♟','h7':'♟','c6':'♞','e6':'♟','d5':'♟','f6':'♞','d4':'♙','f4':'♗','e3':'♙','c3':'♙','f3':'♘','a2':'♙','b2':'♙','f2':'♙','g2':'♙','h2':'♙','a1':'♖','d1':'♕','e1':'♔','h1':'♖'};
+function board(){var h='';for(var r=8;r>=1;r--)for(var f=0;f<8;f++){var sq='abcdefgh'[f]+r,pc=P[sq]||'',w=!!pc&&'♙♘♗♖♕♔'.indexOf(pc)>=0;
+  h+='<div class="sq '+((f+r)%2?'l':'d')+(sq==='f6'||sq==='g8'?' last':'')+'"><span class="'+(w?'pw':'pb')+'">'+(w?'♟♞♝♜♛♚'['♙♘♗♖♕♔'.indexOf(pc)]:pc)+'</span></div>'}return '<div class="board">'+h+'</div>'}
+document.getElementById('grid').innerHTML=T.map(function(o){var st=Object.keys(o.v).map(function(k){return '--'+k+':'+o.v[k]}).join(';');
+ return '<div class="opt"><h2>'+o.n+'<small>'+o.d+'</small></h2><div class="ph" style="'+st+'">'+
+  '<div class="top"><b>Mi entrenador</b><span class="lang">EN</span></div>'+
+  '<div class="card today"><b>Práctica de hoy</b><span>6 ejercicios · 11 min</span><div class="btn p">Empezar</div></div>'+
+  '<div class="card"><div class="row"><div class="t"><b>Arregla tus errores</b><small>1º: Ibas ganando y se te escapa</small><div class="bar"><i></i></div></div><span class="go">›</span></div></div>'+
+  board()+
+  '<div class="card sec"><b>La Clásica</b><div class="stats">37 partidas · <em>14</em> ganadas · <em>22</em> perdidas</div><div class="dots">'+'<i></i>'.repeat(10)+'<i class="n"></i>'.repeat(8)+'</div><div class="btn p">Continuar</div><div class="btn s">Ver las 18 líneas</div></div>'+
+  '<div class="tabs"><span class="on">Hoy</span><span>Repertorio</span><span>Aprender</span><span>Progreso</span></div>'+
+ '</div></div>'}).join('');
+</script>
+</body>
+</html>
