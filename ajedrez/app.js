@@ -122,7 +122,7 @@ function analyse(fen,ms){var c=new Chess(fen);
   return Engine.go(fen,ms||800).then(function(r){return r?{s:r.score,pv:uciPv(fen,r.pv||[])}:null})}
 
 /* ---------- board ---------- */
-var APP_VER=147;
+var APP_VER=148;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2111,7 +2111,7 @@ function convNext(){
          verdict used the deep offline eval (+4.0). Seed the deep numbers so the bar shows the same value as the verdict. */
       try{var fa=B.chess.fen();AN.ev[fen]={w:toW(r[1],me),pv:r[3].split(' ')};if(isBest)AN.ev[fa]={w:toW(r[1],me),pv:r[3].split(' ').slice(1)};else if(after!=null&&after!==300)AN.ev[fa]={w:toW(after,me),pv:pv||[]}}catch(e){}
       var bestTxt=ok&&!r[10]?(isBest?' '+t('cvIsBest'):' '+t('cvBestWas','<b class="mono">'+esc(r[2])+'</b>',evalTxt(r[1]))):'';
-      pauseReview(fen,[mv.san].concat(pv||[]).slice(0,6),ok,(ok?'✓ '+(r[10]?t('cvOkB'):t('cvOk',evalTxt(after)))+bestTxt:'✗ '+(r[10]?t('cvBadB','<b class="mono">'+esc(r[2])+'</b>'):t('cvBad',evalTxt(after),'<b class="mono">'+esc(r[2])+'</b>')))+(r[9]?' <span class="small">'+t('cvGame','<b class="mono">'+esc(r[9])+'</b>')+'</span>':''),(ok&&isBest)||!ba?[]:[ba],convNext,why)};
+      pauseReview(fen,[mv.san].concat(pv||[]).slice(0,6),ok,(ok?'✓ '+(r[10]?t('cvOkB'):t('cvOk',evalTxt(after)))+bestTxt:'✗ '+(r[10]?t('cvBadB','<b class="mono">'+esc(r[2])+'</b>'):t('cvBad',evalTxt(after),'<b class="mono">'+esc(r[2])+'</b>')))+(r[9]?' <span class="small">'+t('cvGame','<b class="mono">'+esc(r[9])+'</b>')+'</span>':''),(ok&&isBest)||!ba?[]:[ba],convNext,why);if(!ok&&!r[10]&&r[3])try{convWhy(fen,mv.san,r,me)}catch(e){}};
     if(mv.san.replace(/[+#]/g,'')===r[2].replace(/[+#]/g,'')||(r[11]&&B.chess.in_checkmate())){fin(true,r[1],r[3].split(' ').slice(1));return}
     if((r[6]||[]).indexOf(mv.san)>=0){fin(true,300,null);return}
     $('fb').className='feedback';$('fb').textContent=t('thinking');
@@ -2120,6 +2120,50 @@ function convNext(){
   };
   var myPos=C.n;dclkStart(C.sec||25,function(){if(!cur||cur.conv!==C||C.n!==myPos||cur.answered)return;B.locked=true;B.onMove=null;C.n++;C.secs.push(C.sec);dlog(C.fast?'convfast':'conv',fen,false,C.sec,1,'');var ba=arrowFor(fen,r[2],'#0E9488');
     pauseReview(fen,r[3].split(' '),false,'⏱ '+t('cvTime','<b class="mono">'+esc(r[2])+'</b>'),ba?[ba]:[],convNext,'')});
+}
+/* Nov 29 (his screenshot in Remata: Kf8 vs the best Kd8 — "the engine makes the same moves either way, it's the same position over and
+   over, what's the point?"): "🔍 ¿Por qué es peor?" finds the opponent's move that ONLY works because of his move. Both lines are played
+   with the SAME moves — his plan taken from the stored best line, the opponent's replies from the engine in HIS line — and at each
+   opponent move w we check the best-move line: if w is fine against his move but a mistake (>= 2 pawns) against the best move, w is the
+   difference (Kf8 … Bxd4 axb7! — with Kd8 the king stops the pawn: Kc7). Up to 3 rounds, 1.6 s per engine look. */
+var WHYMS=1600;   /* 0.8 s looks were too noisy here (Kf8 −1.1 / Kd8 +3.2 vs +0.6 / +7 at depth 22) */
+function whyWorse(fen0,his,bestPv,me,cb,prog){
+  var A=new Chess(fen0),Bb=new Chess(fen0);if(!A.move(his,{sloppy:true})||!Bb.move(bestPv[0],{sloppy:true})){cb(null);return}
+  var mine=[his],best=[bestPv[0]],k=0,plan=bestPv.filter(function(x,i){return i>0&&i%2===0});
+  (function round(){
+    if(k>=3){cb(null);return}
+    if(prog)prog(k+1);var wm,eMine;
+    analyse(A.fen(),WHYMS).then(function(ra){if(!ra||!ra.pv||!ra.pv[0])throw 0;wm=ra.pv[0];eMine=-ra.s;return analyse(Bb.fen(),WHYMS)})
+    .then(function(rb0){if(!rb0)throw 0;var eBest0=-rb0.s,same=rb0.pv&&rb0.pv[0]===wm,tb=new Chess(Bb.fen());if(!tb.move(wm,{sloppy:true}))throw 0;
+      if(same)return {same:true};   /* the opponent's best move against the good move too: not the difference */
+      return analyse(tb.fen(),WHYMS).then(function(rb){return {rb:rb,eBest0:eBest0}})})
+    .then(function(o){
+      /* wm is fine against his move but a mistake against the best move -> that is the difference */
+      if(!o.same&&o.rb&&o.rb.s-o.eBest0>=200&&o.rb.s-eMine>=250){cb({w:wm,mine:mine.concat([wm]),best:best.concat([wm].concat(o.rb.pv&&o.rb.pv[0]?[o.rb.pv[0]]:[])),answer:o.rb.pv&&o.rb.pv[0]||''});return}
+      var p=plan[k];if(!p||!A.move(wm,{sloppy:true})||!Bb.move(wm,{sloppy:true})||!A.move(p,{sloppy:true})||!Bb.move(p,{sloppy:true})){cb(null);return}
+      mine.push(wm,p);best.push(wm,p);k++;round()})
+    .catch(function(){cb(null)});
+  })();
+}
+function convWhy(fen,his,r,me){
+  var ch=$('choices'),keep=ch.innerHTML,flip=me==='b',bestPv=r[3].split(' ');
+  var restore=function(){anOff();setBoard(fen,flip);var ba=arrowFor(fen,r[2],'#0E9488');B.arrows=ba?[ba]:[];drawBoard();ch.innerHTML=keep;ch.hidden=false;wire()};
+  var wire=function(){var nb=$('bPauseNext');if(nb){var old=cur.revNext;nb.onclick=function(){anOff();cur.answered=false;cur.inPause=false;$('trBody').classList.remove('answered');B.onMove=null;B.arrows=[];$('why').hidden=true;convNext();dclkResume()}}
+    var wb=$('bCvWhy');if(wb)wb.onclick=go};
+  var go=function(){anOff();$('guide').hidden=true;ch.hidden=true;$('fb').className='feedback';$('fb').innerHTML='🔍 '+t('cvWhySearch');
+    var prog=function(k){$('fb').innerHTML='🔍 '+t('cvWhySearch')+' <span class="small">('+t('cvStep',k)+')</span>'};
+    whyWorse(fen,his,bestPv,me,function(res){
+      if(!res){$('fb').className='feedback';$('fb').innerHTML=t('cvWhyNone','<b class="mono">'+esc(his)+'</b>');ch.hidden=false;ch.innerHTML='<button class="btn" id="cvL1" type="button">▶ '+t('cvMine')+'</button><button class="btn" id="cvL2" type="button">▶ '+t('cvBestL')+'</button><button class="btn primary" id="cvBk" type="button">↩</button>';
+        $('cvL1').onclick=function(){ch.hidden=true;lineShow(fen,[his],me,flip,function(){ch.hidden=false},true)};
+        $('cvL2').onclick=function(){ch.hidden=true;lineShow(fen,bestPv.slice(0,6),me,flip,function(){ch.hidden=false},true)};$('cvBk').onclick=restore;return}
+      lineShow(fen,res.mine,me,flip,function(){
+        $('fb').className='feedback bad';$('fb').innerHTML='<b>'+t('cvWhyFound','<span class="mono">'+esc(his)+'</span>','<span class="mono">'+esc(res.w)+'</span>')+'</b>';
+        ch.hidden=false;ch.classList.add('grid');ch.innerHTML='<button class="btn" id="cvB2" type="button">▶ '+t('cvWhyBestBtn',esc(r[2]))+'</button><button class="btn primary" id="cvBk" type="button">↩ '+t('cvBackEx')+'</button>';
+        $('cvBk').onclick=restore;
+        $('cvB2').onclick=function(){ch.hidden=true;lineShow(fen,res.best,me,flip,function(){
+          $('fb').className='feedback good';$('fb').innerHTML='<b>'+t('cvWhyBestEnd','<span class="mono">'+esc(r[2])+'</span>','<span class="mono">'+esc(res.w)+'</span>',res.answer?'<span class="mono">'+esc(res.answer)+'</span>':'—')+'</b>';
+          ch.hidden=false;ch.innerHTML='<button class="btn primary" id="cvBk" type="button">↩ '+t('cvBackEx')+'</button>';$('cvBk').onclick=restore},true)}},true)},prog)};
+  ch.insertAdjacentHTML('afterbegin','<button class="btn" id="bCvWhy" type="button">🔍 '+t('cvWhyBtn')+'</button>');keep=ch.innerHTML;wire();
 }
 function convEnd(){dclkStop();
   var C=cur.conv,sec=Math.round((now()-C.t0)/1000),s=S.drill.conv||(S.drill.conv={best:0,bestT:0,runs:0});s.runs++;addTot('conv',C.ok);if(C.ok>s.best){s.best=C.ok;s.bestT=sec}
@@ -2314,11 +2358,11 @@ function safeNext(){
 
 /* play a line on the board: each move slides in with sound, one short sentence + the material count in #fb; stops once a loss is done
    and the trades are over; done(resultText) at the end. Used by the safety drill review and the alarm game. */
-function lineShow(fen,moves,me,flip,done){
+function lineShow(fen,moves,me,flip,done,all){
   setBoard(fen,flip);B.locked=true;var c=B.chess,b0=bal(c,me),i=0,prevTo=null,tok=(B.animTok=(B.animTok||0)+1);
   (function step(){if(B.animTok!==tok)return;
     var mv=i<moves.length&&!c.game_over()?new Chess(c.fen()).move(moves[i],{sloppy:true}):null;
-    if(mv&&i>1&&bal(c,me)-b0<=-1&&!mv.captured)mv=null;
+    if(mv&&!all&&i>1&&bal(c,me)-b0<=-1&&!mv.captured)mv=null;
     if(!mv){var r=bal(c,me)-b0;done(c.in_checkmate()?(c.turn()===me?t('stMated'):t('stMate')):r<=-1?t('stLose',matTxt(r)):r>=1?t('stWin',matTxt(r)):t('stEven'));return}
     animSq(mv.from,mv.to,300,function(){if(B.animTok!==tok)return;var mine=c.turn()===me,legal=c.moves().length,before=c.fen(),m=c.move(moves[i],{sloppy:true});
       B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';B.arrows=[];drawBoard();snd(sndFor(m));
