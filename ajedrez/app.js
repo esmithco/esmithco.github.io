@@ -133,7 +133,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=171;
+var APP_VER=172;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3110,6 +3110,8 @@ document.addEventListener('visibilitychange',function(){if(!cloudOn())return;
   if(document.hidden)cloudPush(true);else if(now()-clPulled>60000)cloudPull()});
 
 /* ---------- start ---------- */
+/* Nov 29 ("put the time closer to the board — up there it's far away"): the drill clock lives right above the board, on the right */
+(function(){var c=$('dclk'),bw=$('boardwrap');if(!c||!bw)return;var row=document.createElement('div');row.id='clkrow';bw.parentNode.insertBefore(row,bw);row.appendChild(c)})();
 applyStatic();B.chess=new Chess();drawBoard();boot();
 /* updates: check for a new version on start and whenever the app comes back; when the new one takes over, reload once (unless mid-exercise) */
 if('serviceWorker' in navigator&&location.protocol==='https:'){

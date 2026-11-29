@@ -698,6 +698,11 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .sq.l .cf,.sq.l .cr{color:#779556!important}.sq.d .cf,.sq.d .cr{color:#EBECD0!important}
   .clock.low{background:#C62828!important;color:#fff!important;animation:clkpulse 1s ease-in-out infinite}
   @keyframes clkpulse{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.45)}50%{box-shadow:0 0 0 6px rgba(198,40,40,0)}}
+  #clkrow{display:flex;justify-content:flex-end;width:100%;max-width:min(calc(100vh - 170px),760px);align-self:center;order:5}
+  #clkrow:has(.clock[hidden]){display:none}
+  #clkrow .clock{font-size:1.35rem;padding:4px 12px;border-radius:8px}
+  @media (min-width:980px){.tleft:has(#clkrow .clock:not([hidden])) .boardwrap,.tleft #clkrow{max-width:min(calc(100vh - 215px),760px)}}
+  @media (max-width:979px){#clkrow{order:3;width:min(100vw,calc(100svh - 250px));max-width:none;padding:0 4px;margin:0 0 -6px}}
 </style>
 </head>
 <body>
@@ -870,6 +875,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=1"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=171"></script>
+<script src="app.js?v=172"></script>
 </body>
 </html>
