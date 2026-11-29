@@ -133,7 +133,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=159;
+var APP_VER=160;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -517,7 +517,7 @@ function buildToday(n){
      line every other day. Everything else stays in Aprender / weak spots for when he wants it. (Old mix: git history, daily v:23.) */
   /* later the same day ("those concepts go out of my mind when I'm playing… they need to become automatic"): the second safety round
      became a game with the alarm — the habit drilled, then used for 10 moves in a row */
-  var mq=cardQueue('mine'),al=window.SAFE?[{t:'alarm',n:10}]:[],cvw=window.CONV?[S.seenLesson.f_conv?null:{t:'ftheory',f:'conv'},{t:'drill',f:'conv',n:3}]:[];   /* + his #1 mistake: a won game slipping away */
+  var mq=spreadCards(cardQueue('mine')),al=window.SAFE?[{t:'alarm',n:10}]:[],cvw=window.CONV?[S.seenLesson.f_conv?null:{t:'ftheory',f:'conv'},{t:'drill',f:'conv',n:3}]:[];   /* + his #1 mistake: a won game slipping away */
   var frd=window.FREE?[S.seenLesson.f_free?null:{t:'ftheory',f:'free'},{t:'drill',f:'free',n:6}]:[];   /* + his pieces' control: a free piece he could take */
   var it=sfi.concat(frd,cvw,al,[C(mq[o]),C(mq[o+1])],[dd%2?L(pickL[n>1?1:0]||pickL[0]):null]).filter(Boolean);
   while(it.length>4&&estSec(it)>720)it.splice(it.length-1,1);
@@ -643,7 +643,7 @@ function weakItems(){
 function renderWeak(){
   var b=$('bWeak');if(!b)return;var R=weakRank();
   var k1=mkOrder()[0],me=window.MYERR;$('weakSub').textContent=k1?t('weakJob3',t('mk_'+k1),me&&me.n[k1]||0):t('weakJob');
-  var pc=!k1?0:k1==='g'?Math.round((freeSt().lvl-1)/(SAFE_SEC.length-2)*100):k1==='w'?Math.min(100,Math.round(((S.drill.conv||{}).tot||0)/60*100)):Math.round((safeSt(k1).lvl-1)/(SAFE_SEC.length-2)*100);$('weakBar').style.width=pc+'%';
+  var ks=mkOrder(),pc=ks.length?Math.round(ks.reduce(function(a,k){return a+mkMastery(k)},0)/ks.length*100):0;$('weakBar').style.width=pc+'%';
   b.onclick=function(){go('weak')};
 }
 /* ---------- Course (Nov 19, "something like weak spots, but to go through Aprender, which I don't usually open") ----------
@@ -681,7 +681,7 @@ function renderWeakScr(){
   $('bWeakGo').onclick=function(){startSession(weakItems().items,'weak')};
   var js=S.drill.judge,cs=S.drill.conv,thrown=(window.CONV||[]).filter(function(r){return r[4]}).length,ts=S.drill.trade,me=window.MYERR;
   var mkRows=mkOrder().map(function(k,i){if(k==='g'){var fs=freeSt();return '<button class="crow critrow mkrow" data-mk="g" type="button"><span class="ci">💰</span><span class="ct"><b>'+(i+1)+'. '+esc(t('mk_g'))+'</b><small>'+(me&&me.n.g?t('mkCount',me.n.g)+' · ':'')+t('sfLvl',fs.lvl)+' · '+SAFE_SEC[fs.lvl]+' s</small>'+trendHtml('g')+'<span class="bar2"><span style="width:'+Math.round((fs.lvl-1)/(SAFE_SEC.length-2)*100)+'%"></span></span></span><span class="go">›</span></button>'}
-    if(k==='w'){var cv=S.drill.conv||{};return '<button class="crow critrow mkrow" data-mk="w" type="button"><span class="ci">🏁</span><span class="ct"><b>'+(i+1)+'. '+esc(t('mk_w'))+'</b><small>'+(me&&me.n.w?t('mkCount',me.n.w)+' · ':'')+t('mkSolved',cv.tot||0)+'</small>'+trendHtml('w')+'<span class="bar2"><span style="width:'+Math.min(100,Math.round((cv.tot||0)/60*100))+'%"></span></span></span><span class="go">›</span></button>'}
+    if(k==='w'){var cv=S.drill.conv||{};return '<button class="crow critrow mkrow" data-mk="w" type="button"><span class="ci">🏁</span><span class="ct"><b>'+(i+1)+'. '+esc(t('mk_w'))+'</b><small>'+(me&&me.n.w?t('mkCount',me.n.w)+' · ':'')+t('mkAcc',Math.round(mkMastery('w')*100))+'</small>'+trendHtml('w')+'<span class="bar2"><span style="width:'+Math.round(mkMastery('w')*100)+'%"></span></span></span><span class="go">›</span></button>'}
     var st=safeSt(k);return '<button class="crow critrow mkrow" data-mk="'+k+'" type="button"><span class="ci">'+MKI[k]+'</span><span class="ct"><b>'+(i+1)+'. '+esc(t('mk_'+k))+'</b><small>'+(me&&me.n[k]?t('mkCount',me.n[k])+' · ':'')+t('sfLvl',st.lvl)+' · '+SAFE_SEC[st.lvl]+' s</small>'+trendHtml(k)+'<span class="bar2"><span style="width:'+Math.round((st.lvl-1)/(SAFE_SEC.length-2)*100)+'%"></span></span></span><span class="go">›</span></button>'}).join('');
   el.innerHTML='<h3 class="mkh">'+t('mkTitle')+'</h3>'+(me?'<p class="small">'+t('mkFrom',me.games)+'</p>':'')+'<p class="small mkwk">'+t('mkTrk',Object.keys(S.games).filter(function(u){return S.games[u].mk&&S.games[u].date>((window.MYERR&&MYERR.to)||0)&&monKey(S.games[u].date)===monKey(now()/1000)}).length,Object.keys(S.tq||{}).length)+'</p>'+mkRows+'<details class="mkmore"><summary>'+t('mkMore')+'</summary>'+(window.TRADES?'<button class="crow critrow" id="bTrade" type="button"><span class="ci">⚖</span><span class="ct"><b>'+t('trT')+'</b><small>'+t('trRow')+(ts&&ts.tot?' · '+t('jTot',ts.tot):'')+'</small></span><span class="go">›</span></button>':'')+'<button class="crow critrow" id="bJudge" type="button"><span class="ci">🤔</span><span class="ct"><b>'+t('jT')+'</b><small>'+t('jRow')+(js&&js.tot?' · '+t('jTot',js.tot):'')+'</small></span><span class="go">›</span></button>'+(WEAKL.sac?(function(){var pr=weakProg('sac');return '<button class="crow critrow" id="bSac" type="button"><span class="ci">💥</span><span class="ct"><b>'+t('wt_sac')+'</b><small>'+t('sacRow',pr.ok,pr.n)+'</small></span><span class="go">›</span></button>'})():'')+(WEAKL.pind?(function(){var pr=weakProg('pind');return '<button class="crow critrow" id="bPind" type="button"><span class="ci">📌</span><span class="ct"><b>'+t('wt_pind')+'</b><small>'+t('pindRow',pr.ok,pr.n)+'</small></span><span class="go">›</span></button>'})():'')+R.map(function(o,i){var k=o.k,pr=weakProg(k),sub,pct;
     if(k==='calc'){var ct=calcTrend();sub=t('calcLvl',calcLvl())+(ct?' · '+t('calcAvg',ct.last):'')+(o.timeouts?' · '+t('wTimeouts',o.timeouts):'');pct=(calcLvl()-1)/4*100}
@@ -766,10 +766,17 @@ function renderCoach(){
 /* Nov 25 ("it says 4 of 49 — do I have 4 or 49? then it says 1/48 and gives me problems that are not my mistakes"): the tile shows ONE number —
    his own cards to solve right now — and the session is exactly those cards (no bank puzzles after them). Cards he got wrong today come
    back tomorrow ("+N mañana"); when nothing is left to solve, due reviews of solved cards; else "al día". */
+/* Nov 29 ("Mis errores / Castiga: a lot of repeated positions"): 98 of his 142 own-mistake cards come from games with 2+ cards, a median
+   of 4 plies apart — almost the same position, often back to back. A session now takes ONE card per moment of a game (cards of the same
+   game within 5 plies wait until that one is solved) and never two cards of the same game in a row; the button counts exactly that. */
+function spreadCards(L){var by={},out=[];L.forEach(function(c){var g=(c.games||['?'])[0],n=(c.line||[]).length,arr=by[g]||(by[g]=[]);
+    if(arr.some(function(m){return Math.abs(m-n)<=5}))return;arr.push(n);out.push(c)});
+  var res=[],last=null;while(out.length){var i=out.findIndex(function(c){return (c.games||['?'])[0]!==last});if(i<0)i=0;var c=out.splice(i,1)[0];res.push(c);last=(c.games||['?'])[0]}
+  return res}
 function tileState(kind){var sn=S.seen||{},rec=now()-20*36e5,cs=cardsOf(kind),fresh=function(c){return (sn[c.id]||0)<rec};
-  var todo=cs.filter(function(c){return c.last!==1}),nowL=cardQueue(kind).filter(function(c){return c.last!==1}),
-      rev=cardQueue(kind).filter(function(c){return c.last===1});
-  return {now:nowL,later:todo.length-nowL.length,rev:rev}}
+  var todo=cs.filter(function(c){return c.last!==1}),q=cardQueue(kind),nowAll=q.filter(function(c){return c.last!==1}),nowL=spreadCards(nowAll),
+      rev=spreadCards(q.filter(function(c){return c.last===1}));
+  return {now:nowL,later:todo.length-nowAll.length,rev:rev}}
 function fmtCount(kind){var es=LANG==='es',st=tileState(kind);
   if(st.now.length)return '<strong>'+st.now.length+'</strong>'+(es?'por resolver':'to solve')+(st.later?'<small>+'+st.later+(es?' mañana':' tomorrow')+'</small>':'');
   if(st.rev.length)return '<strong>'+st.rev.length+'</strong>'+(es?'para repasar':'to review');
@@ -1394,15 +1401,15 @@ function peekOff(){if(!PEEK)return;var p=PEEK;PEEK=null;B.chess=new Chess(p.fen)
 function peek(gi){var x=GLOSS[gi],pos=x&&glossPos(x);if(!pos)return;if(PEEK)peekOff();
   PEEK={fen:B.chess.fen(),flip:B.flip,marks:B.marks,arrows:B.arrows,rings:B.rings,badges:B.badges,locked:B.locked,onMove:B.onMove,hidden:$('boardwrap').hidden};
   $('boardwrap').hidden=false;B.chess=new Chess(pos.fen);B.flip=pos.flip;B.marks={};B.badges={};B.rings={};(x.r||'').split(' ').filter(Boolean).forEach(function(q){B.rings[q]='g'});
-  B.arrows=[];if(x.a){var a=x.a.split(' ');B.arrows=[{from:a[0],to:a[1],c:'#7C3AED'}]}B.locked=true;B.onMove=null;drawBoard();
+  B.arrows=[];if(x.a){var a=x.a.split(' ');B.arrows=[{from:a[0],to:a[1],c:'#9C5A24'}]}B.locked=true;B.onMove=null;drawBoard();
   var pb=document.createElement('button');pb.id='peekBar';pb.type='button';pb.className='peekbar';pb.textContent='👀 '+t('peekT');pb.onclick=function(ev){ev.stopPropagation();peekOff()};$('boardwrap').appendChild(pb);
   $('boardwrap').scrollIntoView({block:'nearest',behavior:'smooth'})}
 function chessTap(txt){if(PEEK)peekOff();if(!B||!B.chess||$('boardwrap').hidden)return;var rings={},arrows=[],m=null,sqs=txt.match(/[a-h][1-8]/g)||[];
   if(sqs.length>1){sqs.forEach(function(q){rings[q]='g'})}   /* a chain: all its squares at once */
   else{try{var c=new Chess(B.chess.fen());m=c.move(txt,{sloppy:true});if(!m){var f=B.chess.fen().split(' ');f[1]=f[1]==='w'?'b':'w';f[3]='-';var c2=new Chess();if(c2.load(f.join(' ')))m=c2.move(txt,{sloppy:true})}}catch(e){}
-    if(m){arrows=[{from:m.from,to:m.to,c:'#7C3AED'}];rings[m.to]='g'}else if(sqs[0])rings[sqs[0]]='g'}
+    if(m){arrows=[{from:m.from,to:m.to,c:'#9C5A24'}];rings[m.to]='g'}else if(sqs[0])rings[sqs[0]]='g'}
   B.rings=Object.assign({},B.rings||{},rings);if(arrows.length)B.arrows=(B.arrows||[]).concat(arrows);drawBoard();
-  clearTimeout(CL_T);CL_T=setTimeout(function(){if(PEEK)return;B.rings={};B.arrows=(B.arrows||[]).filter(function(a){return a.c!=='#7C3AED'});drawBoard()},4000)}
+  clearTimeout(CL_T);CL_T=setTimeout(function(){if(PEEK)return;B.rings={};B.arrows=(B.arrows||[]).filter(function(a){return a.c!=='#9C5A24'});drawBoard()},4000)}
 document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('.cl');if(!el)return;ev.stopPropagation();ev.preventDefault();if(el.hasAttribute('data-g'))peek(+el.getAttribute('data-g'));else chessTap(el.getAttribute('data-c'))},true);
 function repFinish(){
   var R=cur.rep,st=repState(lineId(R.op,R.i));gradeObj(st,R.err===0);st.at=now();
@@ -1628,7 +1635,7 @@ function drillEnd(){dclkStop();
 
 /* ---------- strategy: "find the plan" (quiet moves from his own games) + commentator vocabulary ---------- */
 VOCAB.forEach(function(q){if(q.id.indexOf('v_')!==0)q.id='v_'+q.id});
-var OPTC=['#2563EB','#E8730C','#7C3AED'];
+var OPTC=['#2563EB','#E8730C','#9C5A24'];
 /* progress that the daily also feeds: every solved position counts toward its drill / lesson in Aprender */
 var GOAL={free:200,alarm:200,safe:300,coord:100,sqname:100,nota:40,flash:40,rush:60,defend:40,game:50,calc:100,judge:80,conv:60,trade:60};
 function addTot(id,n){var s=S.drill[id]||(S.drill[id]={best:0,bestT:0,runs:0});s.tot=(s.tot||0)+(n||0)}
@@ -2308,6 +2315,12 @@ var SAFE_SEC=[0,20,14,10,7,5,4];
 var MK=['i','d','m','f'],MKI={i:'👀',d:'🧱',m:'🎯',f:'⚔️',w:'🏁',g:'💰'};
 function safeSt(k){var id=k?'safe_'+k:'safe',s=S.drill[id]||(S.drill[id]={best:0,bestT:0,runs:0});if(!s.lvl)s.lvl=1;return s}
 /* w = a won position thrown away in one move (his #1: 193 times in 406 games) — trained by Remata (conv), not by the safety drill */
+/* Nov 29 ("why is the repeated-mistakes bar almost complete? I have a lot to learn"): it showed Remata positions DONE (60 of a goal
+   of 60). Each mistake's bar now = how well: its speed-ladder level (1..6 → 0..100 %), and for 'w' the share right in his last 20
+   Remata positions (dlog); the home bar = the average of all of them. */
+function mkMastery(k){
+  if(k==='w'){var L=(S.dlog||[]).filter(function(e){return e[1]==='conv'||e[1]==='convfast'}).slice(-20);return L.length?L.reduce(function(a,e){return a+e[3]},0)/L.length:0}
+  var st=k==='g'?freeSt():safeSt(k);return (st.lvl-1)/(SAFE_SEC.length-2)}
 function mkOrder(){var me=window.MYERR,ks=MK.filter(function(k){return (window.SAFE||[]).some(function(r){return r[3]===k})}).concat(window.CONV?['w']:[]).concat(window.FREE?['g']:[]);
   return ks.sort(function(a,b){return ((me&&me.n[b])||0)-((me&&me.n[a])||0)})}
 function loadSafe(){
@@ -2868,14 +2881,14 @@ function lineChart(pts,opt){ /* pts: [[x,y]] */
   var d=pts.map(function(p,i){return (i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)}).join('');
   var lab=function(y){return '<text x="2" y="'+(Y(y)+4)+'" font-size="9" fill="#8A94A3">'+Math.round(y)+'</text><line x1="'+P+'" x2="'+W+'" y1="'+Y(y)+'" y2="'+Y(y)+'" stroke="#E3E7EF"/>'};
   var last=pts[pts.length-1];
-  return '<svg viewBox="0 0 '+W+' '+H+'" role="img">'+lab(y0)+lab(y1)+lab((y0+y1)/2)+'<path d="'+d+'" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linejoin="round"/>'+
-    '<circle cx="'+X(last[0])+'" cy="'+Y(last[1])+'" r="3.5" fill="#7C3AED"/>'+(opt&&opt.xl?opt.xl.map(function(l){return '<text x="'+X(l[0])+'" y="'+(H-4)+'" font-size="9" fill="#8A94A3" text-anchor="middle">'+l[1]+'</text>'}).join(''):'')+'</svg>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img">'+lab(y0)+lab(y1)+lab((y0+y1)/2)+'<path d="'+d+'" fill="none" stroke="#9C5A24" stroke-width="2.2" stroke-linejoin="round"/>'+
+    '<circle cx="'+X(last[0])+'" cy="'+Y(last[1])+'" r="3.5" fill="#9C5A24"/>'+(opt&&opt.xl?opt.xl.map(function(l){return '<text x="'+X(l[0])+'" y="'+(H-4)+'" font-size="9" fill="#8A94A3" text-anchor="middle">'+l[1]+'</text>'}).join(''):'')+'</svg>';
 }
 function barChart(rows,fmtV,color){ /* rows: [[label,value,sub]] */
   if(!rows.length)return '<p class="small">'+t('noData')+'</p>';
   var W=320,H=130,bw=Math.min((W-10)/rows.length,46),x0=(W-bw*rows.length)/2,mx=Math.max.apply(0,rows.map(function(r){return r[1]}))||1;
   return '<svg viewBox="0 0 '+W+' '+H+'" role="img">'+rows.map(function(r,i){var h=(r[1]/mx)*(H-34),x=x0+i*bw;
-    return '<rect x="'+(x+bw*.18)+'" y="'+(H-18-h)+'" width="'+(bw*.64)+'" height="'+h+'" rx="3" fill="'+(color||'#7C3AED')+'"/>'+
+    return '<rect x="'+(x+bw*.18)+'" y="'+(H-18-h)+'" width="'+(bw*.64)+'" height="'+h+'" rx="3" fill="'+(color||'#9C5A24')+'"/>'+
       '<text x="'+(x+bw/2)+'" y="'+(H-21-h)+'" font-size="9" text-anchor="middle" fill="#172033">'+fmtV(r[1])+'</text>'+
       '<text x="'+(x+bw/2)+'" y="'+(H-5)+'" font-size="8.5" text-anchor="middle" fill="#8A94A3">'+r[0]+'</text>'}).join('')+'</svg>';
 }
