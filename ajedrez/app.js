@@ -121,8 +121,19 @@ function analyse(fen,ms){var c=new Chess(fen);
   if(c.in_draw()||c.in_stalemate())return Promise.resolve({s:0,pv:[]});
   return Engine.go(fen,ms||800).then(function(r){return r?{s:r.score,pv:uciPv(fen,r.pv||[])}:null})}
 
+/* Nov 29 ("for this app I need everything to be the same: an easy way to see that a move is good or bad, and the bar needs to show it"):
+   ONE source for every number he sees — the phone's engine, the same 1.5 s look for every position (LV cache) — used by the bar, the
+   move labels and the live judging (before AND after the move measured the same way; it used to compare a deep stored number with a
+   quick look, so the bar dropped even after good moves). One label scale on the moved piece's square and next to the bar number:
+   ✓ Mejor / ✓ Buena (< 5 win-% points lost) · ?! Imprecisión (5-10) · ? Error (10-20) · ?? Error grave (>= 20). */
+var LIVEMS=1500,LV={},LVN=[];
+function lv(fen){if(LV[fen])return Promise.resolve(LV[fen]);return analyse(fen,LIVEMS).then(function(r){if(r){LV[fen]=r;LVN.push(fen);if(LVN.length>400)delete LV[LVN.shift()]}return r})}
+/* before and after a move, same look: {b: before (mover's view), a: after (mover's view), pv: their best line after} */
+function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then(function(a){return {b:b?b.s:null,a:a?-a.s:null,pv:a&&a.pv?a.pv:[]}})})}
+function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
+var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=151;
+var APP_VER=152;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -173,7 +184,7 @@ function drawBoard(){
   for(var vr=0;vr<8;vr++)for(var vf=0;vf<8;vf++){
     var f=B.flip?7-vf:vf,r=B.flip?vr:7-vr,n='abcdefgh'[f]+(r+1);var pc=B.chess?B.chess.get(n):null;
     var cls='sq '+((f+r)%2?'l':'d')+(B.marks[n]?' '+B.marks[n]:'')+(B.sel===n?' sel':'')+(B.drag&&B.drag.from===n?' drag-from':'');
-    var inner=pc?piece(pc):'';if(B.rings&&B.rings[n])cls+=' gring-'+B.rings[n];if(B.badges&&B.badges[n])inner+='<span class="gbadge">'+B.badges[n]+'</span>';
+    var inner=pc?piece(pc):'';if(B.q&&B.q.sq===n)inner+='<span class="qbadge q-'+B.q.c+'">'+QSYM[B.q.c]+'</span>';if(B.rings&&B.rings[n])cls+=' gring-'+B.rings[n];if(B.badges&&B.badges[n])inner+='<span class="gbadge">'+B.badges[n]+'</span>';
     if(HINTS&&B.targets.indexOf(n)>=0)inner+=pc?'<span class="ring"></span>':'<span class="dot"></span>';
     if(vr===7)inner+='<span class="cf">'+'abcdefgh'[f]+'</span>';if(vf===0)inner+='<span class="cr">'+(r+1)+'</span>';
     h+='<div class="'+cls+'" data-sq="'+n+'">'+inner+'</div>';
@@ -219,7 +230,7 @@ function endDrag(e){if(!B.drag)return;var d=B.drag;B.drag=null;var to=e&&e.type=
   if(to===d.from&&d.wasSel&&!d.moved){B.sel=null;B.targets=[]}drawBoard()}
 boardEl.addEventListener('pointerup',endDrag);boardEl.addEventListener('pointercancel',endDrag);
 function setBoard(fen,flip,lastSan,prevFen){
-  B.chess=new Chess(fen);B.flip=flip;B.sel=null;B.targets=[];B.marks={};B.arrows=[];B.drag=null;B.onTap=null;B.badges={};B.rings={};
+  B.chess=new Chess(fen);B.flip=flip;B.sel=null;B.targets=[];B.marks={};B.arrows=[];B.drag=null;B.onTap=null;B.badges={};B.rings={};B.q=null;
   if(lastSan&&prevFen){var m=new Chess(prevFen).move(lastSan,{sloppy:true});if(m){B.marks[m.from]='last';B.marks[m.to]='last'}}
   drawBoard();
 }
@@ -897,17 +908,17 @@ function onCardMove(mv){
   if((c.alts||[]).indexOf(mv.san)>=0){B.marks[mv.to]='ok';drawBoard();cardResult(true,mv.san,cur.ref,null);return}
   if(c.kind==='mine'&&mv.san===c.played&&c.pvBad){B.marks[mv.to]='bad';drawBoard();cardResult(false,mv.san,c.s1,c.pvBad);return}
   $('fb').className='feedback';$('fb').textContent=t('checking',mv.san);
-  analyse(B.chess.fen(),1800).then(function(r){
-    if(!r){B.marks[mv.to]='bad';drawBoard();cardResult(false,mv.san,null,null);return}
-    var s=-r.s,drop=wp(cur.ref)-wp(s);
-    B.marks[mv.to]=drop<8?'ok':'bad';drawBoard();cardResult(drop<8,mv.san,s,r.pv);
+  liveBA(fen0,B.chess.fen()).then(function(x){
+    if(x.a==null||x.b==null){B.marks[mv.to]='bad';drawBoard();cardResult(false,mv.san,null,null);return}
+    var drop=wp(x.b)-wp(x.a);cur.refLive=x.b;
+    B.marks[mv.to]=drop<8?'ok':'bad';drawBoard();cardResult(drop<8,mv.san,x.a,x.pv);
   });
 }
 function cardResult(ok,san,sAfter,pvAfter){
   var c=cur.card,col=c.side,fen0=cur.fen,best=c.best;
   var first=!(c.reps>0);gradeObj(c,ok);
   if(ok&&first&&(c.box||0)<2){c.box=2;c.due=now()+DAYS[2]*864e5-36e5;save()}   /* Nov 25: right the first time = done for now (back in 3 days, after the new ones) */
-  var drop=sAfter==null?30:Math.max(0,wp(cur.ref)-wp(sAfter));
+  var drop=sAfter==null?30:Math.max(0,wp(cur.refLive!=null?cur.refLive:cur.ref)-wp(sAfter));
   if(sAfter!=null)setBar(toW(sAfter,col));
   var msg=san==='—'?t('bestWas',esc(best)):ok?(san===best?t('correct','<span class="mono">'+esc(san)+'</span>'):t('alsoGood','<span class="mono">'+esc(san)+'</span>','<span class="mono">'+esc(best)+'</span>'))
     :(c.kind==='mine'&&san===c.played?t('wrongPlayed','<span class="mono">'+esc(san)+'</span>'):t('wrong','<span class="mono">'+esc(san)+'</span>'))+' '+t('bestWas',esc(best))+' '+t('again');
@@ -1015,7 +1026,7 @@ function guideRender(){
   drawBoard();
 }
 function anRender(keepArrows){
-  var c=anChess(AN.i),arr=keepArrows?B.arrows:[];B.chess=c;B.sel=null;B.targets=[];B.marks={};B.arrows=arr;B.drag=null;
+  var c=anChess(AN.i),arr=keepArrows?B.arrows:[];B.chess=c;B.sel=null;B.targets=[];B.marks={};B.arrows=arr;B.drag=null;B.q=null;
   var h=c.history({verbose:true}),last=h[h.length-1];if(last){B.marks[last.from]='last';B.marks[last.to]='last'}
   B.locked=cur&&!cur.answered?AN.i!==AN.base:false;$('anCont').hidden=!!(cur&&(!cur.answered||cur.noCont));
   drawBoard();anList();
@@ -1045,14 +1056,17 @@ function anEval(){
   var c=anChess(AN.i),fen=c.fen(),tok=++AN.tok,side=c.turn();
   var prevFen=AN.i>0?anChess(AN.i-1).fen():null,lastSan=AN.i>0?AN.moves[AN.i-1]:null;
   $('anEval').innerHTML=t('thinking');
-  var get=function(f){return AN.ev[f]?Promise.resolve(AN.ev[f]):analyse(f,1200).then(function(r){if(r){var cc=new Chess(f);AN.ev[f]={w:toW(r.s,cc.turn()),pv:r.pv}}return AN.ev[f]})};
+  var get=function(f){return lv(f).then(function(r){return r?{w:toW(r.s,new Chess(f).turn()),pv:r.pv}:null})};
   get(fen).then(function(e){
     if(tok!==AN.tok||!e)return;setBar(e.w);
-    var h='';
+    var h='';if(e.pv&&e.pv.length){h+=t('engineBest',pvText(fen,e.pv,4))}
     if(AN.i===AN.base&&cur&&cur.answered){$('anEval').innerHTML='';return}
-    if(e.pv&&e.pv.length){var a=arrowFor(fen,e.pv[0],'#2563EB');B.arrows=a?[a]:[];drawBoard();h+=t('engineBest',pvText(fen,e.pv,4))}
-    if(!prevFen||AN.i<=AN.base||AN.i<=(AN.known||0)){$('anEval').innerHTML=h;return}
-    get(prevFen).then(function(p){if(tok!==AN.tok||!p)return;var mover=side==='w'?'b':'w',d=mover==='w'?wp(p.w)-wp(e.w):wp(-p.w)-wp(-e.w);if(AN.good[fen]||(p.pv&&p.pv[0]&&sameMove(prevFen,p.pv[0],lastSan)))d=0;
+    if(e.pv&&e.pv.length){var a=arrowFor(fen,e.pv[0],'#2563EB');B.arrows=a?[a]:[];drawBoard()}
+    if(!prevFen){$('anEval').innerHTML=h;return}
+    get(prevFen).then(function(p){if(tok!==AN.tok||!p)return;var mover=side==='w'?'b':'w',d=mover==='w'?wp(p.w)-wp(e.w):wp(-p.w)-wp(-e.w);
+      var isBest=!!(AN.good[fen]||(p.pv&&p.pv[0]&&sameMove(prevFen,p.pv[0],lastSan)));if(isBest)d=0;
+      var q=qOf(Math.max(0,d),isBest),lm=c.history({verbose:true}).pop();if(lm){B.q={sq:lm.to,c:q};drawBoard()}
+      $('evtxt').textContent=$('evtxt').textContent+' · '+t('q_'+q);
       $('anEval').innerHTML=chip(lastSan,Math.max(0,d),mover==='w'?e.w:-e.w)+' '+h});
   });
 }
@@ -1884,18 +1898,18 @@ function gameNext(){
       if(mv.san===c.best||(c.alts||[]).indexOf(mv.san)>=0){fin(true);return}
       if(mv.san===c.played){fin(false);return}
       $('fb').className='feedback';$('fb').textContent=t('thinking');
-      analyse(B.chess.fen(),1200).then(function(r){fin(r?wp(-r.s)>=wp(c.s0)-8:false)});return}
+      liveBA(fen,B.chess.fen()).then(function(x){fin(x.a!=null&&x.b!=null&&wp(x.a)>=wp(x.b)-8)});return}
     if(x.type==='good'){var g=x.r,gm='<b class="mono">'+esc(g[2])+'</b>',ga=arrowFor(fen,g[2],'#0E9488'),gwhy=fold(t('stBest',esc(g[2])),story(fen,g[3].split(' '),me,5)),
         gfin=function(ok,pv){done(ok,ok?'✓ '+(g[7]?t('gameSacOk',gm,'<b class="mono">'+esc(g[8])+'</b>'):t('gameGoodOk',gm)):'✗ '+(g[7]?t('gameSacBad',gm,'<b class="mono">'+esc(g[8])+'</b>'):t('gameGoodBad',gm)),ok?[]:(ga?[ga]:[]),ok?g[3].split(' '):[mv.san].concat(pv||[]),gwhy)};
       if(mv.san===g[2]||(g[6]||[]).indexOf(mv.san)>=0){gfin(true);return}
       $('fb').className='feedback';$('fb').textContent=t('thinking');
-      analyse(B.chess.fen(),1500).then(function(r){gfin(r?wp(-r.s)>=wp(g[1])-6:false,r&&r.pv?r.pv.slice(0,4):null)});return}
+      liveBA(fen,B.chess.fen()).then(function(x){gfin(x.a!=null&&x.b!=null&&wp(x.a)>=wp(x.b)-6,x.pv.slice(0,4))});return}
     /* quiet: ask the engine whether his move keeps the position */
     var q=x.p,st=stratById(x.tag),bestA=arrowFor(fen,q.best,'#0E9488');
     if(mv.san===q.best){done(true,'✓ '+t('gameQuietBest',esc(tt(st.t))),[],q.pv,fold(t('stPlan',esc(q.best)),story(fen,q.pv,me,4)));return}
     $('fb').className='feedback';$('fb').textContent=t('thinking');
-    analyse(B.chess.fen(),1200).then(function(r){var mine=r?-r.s:q.s,ok3=wp(mine)>=wp(q.s)-7,ev=evalTxt(mine);
-      done(ok3,ok3?'✓ '+t('gameQuietOk2',ev,'<b class="mono">'+esc(q.best)+'</b>',esc(tt(st.t))):'✗ '+t('gameQuietBad',ev,evalTxt(q.s),'<b class="mono">'+esc(q.best)+'</b>',esc(tt(st.t))),bestA?[bestA]:[],null,fold(t('stPlan',esc(q.best)),story(fen,q.pv,me,4)))});
+    liveBA(fen,B.chess.fen()).then(function(x){var mine=x.a==null?q.s:x.a,bef=x.b==null?q.s:x.b,ok3=wp(mine)>=wp(bef)-7,ev=evalTxt(mine);   /* same quick look before and after (it compared a deep stored number with a quick look) */
+      done(ok3,ok3?'✓ '+t('gameQuietOk2',ev,'<b class="mono">'+esc(q.best)+'</b>',esc(tt(st.t))):'✗ '+t('gameQuietBad',ev,evalTxt(bef),'<b class="mono">'+esc(q.best)+'</b>',esc(tt(st.t))),bestA?[bestA]:[],null,fold(t('stPlan',esc(q.best)),story(fen,q.pv,me,4)))});
   };
   var myPos=G.n;dclkStart(45,function(){if(!cur||cur.game!==G||G.n!==myPos||cur.answered)return;B.locked=true;B.onMove=null;G.n++;var T='⏱ '+t('timeOut')+' ';
     /* Nov 27 (his screenshot: the clock hit 0:00.0 on a 'Tus partidas' position and the screen stayed empty — no solution, no Next):
@@ -2113,7 +2127,7 @@ function convNext(){
       try{var fa=B.chess.fen();AN.ev[fen]={w:toW(bestEv,me),pv:r[3].split(' ')};if(isBest)AN.ev[fa]={w:toW(bestEv,me),pv:bd&&bd[1]?bd[1].split(' '):r[3].split(' ').slice(1)};else if(after!=null&&after!==300)AN.ev[fa]={w:toW(after,me),pv:pv||[]}}catch(e){}
       var asGood=!isBest&&deep&&after!=null&&bestEv-after<=30,quick=!isBest&&!deep&&after!==300;
       var bestTxt=ok&&!r[10]?(isBest?' '+t('cvIsBest'):asGood?' '+t('cvAsGood','<b class="mono">'+esc(r[2])+'</b>',evalTxt(bestEv)):' '+t('cvBestWas','<b class="mono">'+esc(r[2])+'</b>',evalTxt(bestEv))):'';
-      if(quick)bestTxt+=' <span class="small">('+t('cvQuick')+')</span>';
+      
       pauseReview(fen,[mv.san].concat(pv||[]).slice(0,6),ok,(ok?'✓ '+(r[10]?t('cvOkB'):t('cvOk',evalTxt(after)))+bestTxt:'✗ '+(r[10]?t('cvBadB','<b class="mono">'+esc(r[2])+'</b>'):t('cvBad',evalTxt(after),'<b class="mono">'+esc(r[2])+'</b>')))+(r[9]?' <span class="small">'+t('cvGame','<b class="mono">'+esc(r[9])+'</b>')+'</span>':''),(ok&&isBest)||!ba?[]:[ba],convNext,why);if(!ok&&!r[10]&&r[3])try{convWhy(fen,mv.san,r,me)}catch(e){}};
     /* Nov 29 (his screenshot: Nh4 — in the good-moves list — got a fixed "+3.0" while the bar showed the phone's quick +0.6; at depth 20
        it is +3.56): listed moves now use their stored depth-18 eval and line (r[12], tools/conv_evals.py), for the verdict AND the bar */
@@ -2123,7 +2137,7 @@ function convNext(){
     if((r[6]||[]).indexOf(mv.san)>=0){fin(true,300,null);return}
     $('fb').className='feedback';$('fb').textContent=t('thinking');
     /* Nov 23: still clearly winning (>= +2) counts — it used to demand +3, so safe moves that kept +2.5 were marked wrong */
-    analyse(B.chess.fen(),1500).then(function(a){var mine=a?-a.s:0;fin(mine>=200,mine,a&&a.pv?a.pv.slice(0,5):null)});
+    liveBA(fen,B.chess.fen()).then(function(x){var mine=x.a==null?0:x.a;fin(mine>=200||(x.b!=null&&wp(x.b)-wp(mine)<6),mine,x.pv.slice(0,5))});
   };
   var myPos=C.n;dclkStart(C.sec||25,function(){if(!cur||cur.conv!==C||C.n!==myPos||cur.answered)return;B.locked=true;B.onMove=null;C.n++;C.secs.push(C.sec);dlog(C.fast?'convfast':'conv',fen,false,C.sec,1,'');var ba=arrowFor(fen,r[2],'#0E9488');
     pauseReview(fen,r[3].split(' '),false,'⏱ '+t('cvTime','<b class="mono">'+esc(r[2])+'</b>'),ba?[ba]:[],convNext,'')});
@@ -2705,14 +2719,14 @@ var EXP=null;
 function expOpen(){
   if(EXP||!cur||$('boardwrap').hidden||!B.chess)return;
   var pre=!cur.answered;if(pre)cur.first=false;TRK.stop=true;
-  EXP={chess:B.chess,fen:B.chess.fen(),flip:B.flip,marks:B.marks,arrows:B.arrows,locked:B.locked,onMove:B.onMove,onTap:B.onTap,badges:B.badges,rings:B.rings,
+  EXP={chess:B.chess,fen:B.chess.fen(),flip:B.flip,marks:B.marks,arrows:B.arrows,locked:B.locked,onMove:B.onMove,onTap:B.onTap,badges:B.badges,rings:B.rings,q:B.q,
     clock:DCLK.run,bar:!$('evalbar').hidden,me:B.flip?'b':'w',pre:pre,tok:0,best:null};
   if(EXP.clock)dclkPause();
-  B.chess=new Chess(EXP.fen);B.locked=false;B.onTap=null;B.onMove=function(){expShow()};B.badges={};B.rings={};B.marks={};B.arrows=[];B.sel=null;B.targets=[];
+  B.chess=new Chess(EXP.fen);B.locked=false;B.onTap=null;B.onMove=function(){expShow()};B.badges={};B.rings={};B.marks={};B.arrows=[];B.sel=null;B.targets=[];B.q=null;
   $('s-train').classList.add('exploring');$('expBar').hidden=false;expShow();
 }
 function expShow(){
-  var E=EXP;if(!E)return;var c=B.chess,tok=++E.tok,fen=c.fen();E.best=null;B.arrows=[];drawBoard();
+  var E=EXP;if(!E)return;var c=B.chess,tok=++E.tok,fen=c.fen();E.best=null;B.arrows=[];B.q=null;drawBoard();
   $('expBar').innerHTML='<div class="exhead">🔍 '+t('exTitle')+'</div><div class="exrow"><span id="expEval" class="exeval">…</span><span id="expBest"></span></div>'+
     '<div class="exbtns"><button class="btn" id="expUndo" type="button"'+(c.history().length?'':' disabled')+'>◀</button><button class="btn" id="expPlay" type="button" disabled>▶ '+t('exBest')+'</button><button class="btn" id="expReset" type="button"'+(c.history().length?'':' disabled')+'>⟲</button></div>'+
     '<button class="btn primary exclose" id="expClose" type="button">↩ '+t('exClose')+'</button>'+(E.pre?'<p class="small">'+t('exPre')+'</p>':'');
@@ -2722,15 +2736,20 @@ function expShow(){
   $('expPlay').onclick=function(){var b=E.best;if(!b)return;var mv=new Chess(fen).move(b,{sloppy:true});if(!mv)return;$('expPlay').disabled=true;
     animSq(mv.from,mv.to,260,function(){if(EXP!==E)return;var m=c.move(b,{sloppy:true});if(!m)return;B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';snd(sndFor(m));expShow()})};
   if(c.game_over()){$('expEval').textContent=c.in_checkmate()?(c.turn()===E.me?t('stMated'):t('stMate')):'=';setBar(null,false);return}
-  analyse(fen,900).then(function(r){if(EXP!==E||E.tok!==tok||!r)return;var side=c.turn();setBar(toW(r.s,side));
+  lv(fen).then(function(r){if(EXP!==E||E.tok!==tok||!r)return;var side=c.turn();setBar(toW(r.s,side));
     var mine=side===E.me?r.s:-r.s;$('expEval').textContent=evalTxt(mine);
+    /* the same label as everywhere for the move that led here (same quick look before and after) */
+    var h=c.history({verbose:true}),lm=h[h.length-1];
+    if(lm){var pf=(function(){var x=new Chess(E.fen);h.slice(0,-1).forEach(function(m){x.move(m.san)});return x.fen()})();
+      lv(pf).then(function(p){if(EXP!==E||E.tok!==tok||!p)return;var d=Math.max(0,wp(p.s)-wp(-r.s)),isB=p.pv&&p.pv[0]&&sameMove(pf,p.pv[0],lm.san),q=qOf(isB?0:d,isB);
+        B.q={sq:lm.to,c:q};drawBoard();$('expEval').textContent=evalTxt(mine)+' · '+t('q_'+q);$('evtxt').textContent+=' · '+t('q_'+q)})}
     var best=r.pv&&r.pv[0];if(!best)return;E.best=best;var a=arrowFor(fen,best,'#0E9488');B.arrows=a?[a]:[];drawBoard();
     $('expBest').innerHTML=t('exBestIs','<b class="mono">'+esc(best)+'</b>')+(r.pv.length>1?' <span class="small mono">'+esc(r.pv.slice(1,4).join(' '))+'</span>':'');
     $('expPlay').disabled=false});
 }
 function expClose(){
   var E=EXP;if(!E)return;EXP=null;
-  B.chess=E.chess;B.flip=E.flip;B.marks=E.marks;B.arrows=E.arrows;B.locked=E.locked;B.onMove=E.onMove;B.onTap=E.onTap;B.badges=E.badges;B.rings=E.rings;B.sel=null;B.targets=[];
+  B.chess=E.chess;B.flip=E.flip;B.marks=E.marks;B.arrows=E.arrows;B.locked=E.locked;B.onMove=E.onMove;B.onTap=E.onTap;B.badges=E.badges;B.rings=E.rings;B.q=E.q;B.sel=null;B.targets=[];
   $('s-train').classList.remove('exploring');$('expBar').hidden=true;$('expBar').innerHTML='';if(!E.bar)setBar(null,false);drawBoard();if(E.clock)dclkResume();
 }
 function expDrop(){if(!EXP)return;EXP=null;$('s-train').classList.remove('exploring');$('expBar').hidden=true;$('expBar').innerHTML=''}   /* leaving the item: just drop it */
