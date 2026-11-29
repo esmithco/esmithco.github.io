@@ -122,7 +122,7 @@ function analyse(fen,ms){var c=new Chess(fen);
   return Engine.go(fen,ms||800).then(function(r){return r?{s:r.score,pv:uciPv(fen,r.pv||[])}:null})}
 
 /* ---------- board ---------- */
-var APP_VER=148;
+var APP_VER=149;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2214,10 +2214,12 @@ function onAlarmMove(mv){
     var sa=-r.s,bad=isBad(r);
     if(bad){A.alarms++;var tb=null;try{tb=teachBad(fenB,san,r.pv,A.me)}catch(e){}
       var rep=r.pv[0],ra=rep?arrowFor(c.fen(),rep,'#C0392B'):null,ma=arrowFor(fenB,san,'#64748B');
-      var why=tb&&tb.txt?tb.txt:t('alLose',sanH(san),rep?sanH(rep):'');
+      var why=tb&&tb.txt?tb.txt:'';
+      if(!why){var cm=new Chess(fenB);cm.move(san,{sloppy:true});if(rep)cm.move(rep,{sloppy:true});var mt0=rep?mateIn1For(cm.fen(),A.me==='w'?'b':'w'):null;
+        why=mt0?t('alMateThr',sanH(san),sanH(rep),sanH(mt0)):t('alEval',sanH(san),rep?sanH(rep):'',evalTxt(A.s),evalTxt(sa))}
       A.list.push({fen:fenB,san:san,rep:rep||'',why:why});
       c.undo();B.marks={};B.arrows=[ma,ra].filter(Boolean);drawBoard();A.here=(A.here||0)+1;
-      A.badLine={fen:fenB,moves:[san].concat((r.pv||[]).slice(0,5)),arrows:B.arrows.slice()};
+      A.badLine={fen:fenB,moves:[san].concat((r.pv||[]).slice(0,5)),arrows:B.arrows.slice(),s:sa};
       A.alarmHtml='🚨 <b>'+t('alAlarm')+'</b> '+why+' '+t('alAgain');
       $('prompt').innerHTML=alarmHead();alarmFb();
       B.locked=false;dclkResume();return}
@@ -2242,7 +2244,7 @@ function alarmWatch(){
   var A=cur.alarm,L=A&&A.badLine;if(!L||A.watching||A.over)return;A.watching=true;dclkPause();
   lineShow(L.fen,L.moves,A.me,A.me==='b',function(res){if(cur.alarm!==A||A.over)return;$('fb').className='feedback bad';
     $('fb').innerHTML='<b>'+res+'</b><div class="albtns"><button class="btn small-btn primary" id="bAlBack" type="button">↩ '+t('alBack')+'</button></div>';
-    $('bAlBack').onclick=function(){A.watching=false;if(cur.alarm!==A||A.over)return;setBoard(L.fen,A.me==='b');B.arrows=L.arrows.slice();drawBoard();alarmFb();B.locked=false;dclkResume()}});
+    $('bAlBack').onclick=function(){A.watching=false;if(cur.alarm!==A||A.over)return;setBoard(L.fen,A.me==='b');B.arrows=L.arrows.slice();drawBoard();alarmFb();B.locked=false;dclkResume()}},false,{before:A.s,after:L.s});
 }
 function alarmHint(){
   var A=cur.alarm;if(!A||A.over||A.hinting)return;A.hinting=true;var b=$('bAlHint');if(b)b.disabled=true;
@@ -2358,12 +2360,20 @@ function safeNext(){
 
 /* play a line on the board: each move slides in with sound, one short sentence + the material count in #fb; stops once a loss is done
    and the trades are over; done(resultText) at the end. Used by the safety drill review and the alarm game. */
-function lineShow(fen,moves,me,flip,done,all){
+/* Nov 29 (his screenshot: "it says I win a pawn, but I'm about to be checkmated"): a line's result also looks for a mate threat and,
+   when the problem is not material, uses the engine evaluation instead of the material count */
+function mateIn1For(fen,side){try{var c=new Chess(flipTurn(fen,side)),ms=c.moves();for(var i=0;i<ms.length;i++){c.move(ms[i]);var m=c.in_checkmate();c.undo();if(m)return ms[i]}}catch(e){}return null}
+function lineShow(fen,moves,me,flip,done,all,ev){
   setBoard(fen,flip);B.locked=true;var c=B.chess,b0=bal(c,me),i=0,prevTo=null,tok=(B.animTok=(B.animTok||0)+1);
   (function step(){if(B.animTok!==tok)return;
     var mv=i<moves.length&&!c.game_over()?new Chess(c.fen()).move(moves[i],{sloppy:true}):null;
     if(mv&&!all&&i>1&&bal(c,me)-b0<=-1&&!mv.captured)mv=null;
-    if(!mv){var r=bal(c,me)-b0;done(c.in_checkmate()?(c.turn()===me?t('stMated'):t('stMate')):r<=-1?t('stLose',matTxt(r)):r>=1?t('stWin',matTxt(r)):t('stEven'));return}
+    if(!mv){var r=bal(c,me)-b0,opp=me==='w'?'b':'w';
+      if(c.in_checkmate()){done(c.turn()===me?t('stMated'):t('stMate'));return}
+      var mt=mateIn1For(c.fen(),opp),thr=mt?' '+t('stMateThreat','<span class="mono">'+esc(mt)+'</span>'):'';
+      /* the material does not explain it: say what the evaluation says (advantage gone, or lost) */
+      if(ev&&ev.before!=null&&ev.after!=null&&ev.before-ev.after>=150&&r>-1){done((ev.after<=-250?t('stLostPos',evalTxt(ev.after)):t('stAdvGone',evalTxt(ev.before),evalTxt(ev.after)))+thr);return}
+      done((r<=-1?t('stLose',matTxt(r)):r>=1?t('stWin',matTxt(r)):t('stEven'))+thr);return}
     animSq(mv.from,mv.to,300,function(){if(B.animTok!==tok)return;var mine=c.turn()===me,legal=c.moves().length,before=c.fen(),m=c.move(moves[i],{sloppy:true});
       B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';B.arrows=[];drawBoard();snd(sndFor(m));
       var d='';try{d=describe(before,m,c,mine,legal,prevTo)}catch(e){}prevTo=m.captured?m.to:null;var r=bal(c,me)-b0;
