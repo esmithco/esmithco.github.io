@@ -116,11 +116,11 @@
   }
 </style>
 <title>Mi entrenador de ajedrez</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%233B2A1F'/%3E%3Crect x='5' y='5' width='90' height='90' rx='20' fill='none' stroke='%2381B64C' stroke-width='3'/%3E%3Ctext x='50' y='74' font-family='serif' font-size='66' fill='%23F4E8D0' text-anchor='middle'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="icon-180.png?v=2">
-<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2315181B'/%3E%3Crect x='5' y='5' width='90' height='90' rx='20' fill='none' stroke='%232DD4BF' stroke-width='3'/%3E%3Ctext x='50' y='74' font-family='serif' font-size='66' fill='%23F2F3F5' text-anchor='middle'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
+<link rel="manifest" href="manifest.webmanifest?v=4">
 
-<meta name="theme-color" content="#3A2A1F">
+<meta name="theme-color" content="#0F1113">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -594,6 +594,45 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #s-weak .mkrow .ci{width:26px!important;height:26px!important;font-size:.9rem!important}
   #s-weak .mkrow .bar2{margin-top:3px!important;height:3px!important}
   #bWeakGo{padding:10px!important;margin:0!important}#s-weak{gap:8px!important}
+  /* ===== Graphite theme (Nov 29, "too much like Chess.com — something more like my style: elegant, minimalistic, other colours,
+     maybe a green / black-and-white / grey board"; he showed a dark minimal app mock-up with one cyan accent) =====
+     smooth graphite page, solid dark-grey cards with a hairline border, white text, ONE accent (turquoise) for what matters, lighter
+     titles, a stone-grey board with a sage tint. Overrides the wood blocks above (kept for history). */
+  :root{--bg:#0F1113;--surface:#1A1D21;--ink:#F2F3F5;--muted:#8D939C;--faint:#5E646D;--line:rgba(255,255,255,.07);
+    --accent:#2DD4BF;--accent-rgb:45,212,191;--accent-soft:rgba(45,212,191,.12);--accent-ink:#04201C;
+    --green:#2DD4BF;--green-hi:#3EE0CB;--green-dk:#1A9E8E;--card:#1A1D21;--card-bd:rgba(255,255,255,.07);
+    --sq-light:#DCDFD9;--sq-dark:#7D8981;--good:#2DD4BF;--bad:#F87171;--blue:#60A5FA}
+  body{background:radial-gradient(900px 520px at 50% -12%,rgba(45,212,191,.07),transparent 60%),linear-gradient(180deg,#14171A,#0D0F11)!important;background-attachment:fixed!important}
+  .card,.coach,.end,.kpi,.chart,.sync,.tile,.lrow,.anbar,.guide,.hchip,.pfam,.rprev,.repmap,.ostat,.oplanall,.pathc,.weakbtn,.crow,.unit,.pguard,.expbar,.lfam,.hero,#s-home .hero{
+    background:var(--card)!important;border:1px solid var(--card-bd)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:16px!important}
+  .coach .crow,.coach .card{background:#21252A!important;border-color:rgba(255,255,255,.05)!important}
+  #prompt,#fb,#why{background:#1A1D21!important;border:1px solid var(--card-bd)!important;border-radius:16px!important}
+  #prompt:empty,#fb:empty{background:none!important;border:0!important}
+  h1,h2,h3,.bigq,.toptitle,.mkh,.weakbtn b,.unit h3,.ideaT,.uhead,.end h2,.chart h3,.tile b,.gtitle{font-weight:700!important;letter-spacing:-.02em!important}
+  /* one accent: turquoise primary, quiet secondary */
+  .btn{background:#24282D!important;border:1px solid rgba(255,255,255,.06)!important;color:#F2F3F5!important;box-shadow:none!important}
+  .btn.primary,#bNext,.gatego,.pathnext,#s-home .hero #bToday,#s-home .hero .btn{background:var(--accent)!important;border:0!important;color:var(--accent-ink)!important;text-shadow:none!important;box-shadow:0 6px 18px rgba(45,212,191,.22)!important;font-weight:700!important;border-radius:14px!important}
+  .btn.primary:active,#bNext:active{transform:translateY(1px);box-shadow:0 3px 10px rgba(45,212,191,.2)!important}
+  .bar2,.progress{background:rgba(255,255,255,.07)!important}
+  .bar2 span,.progress span,#weakBar,#hTodayBar{background:var(--accent)!important}
+  .pill{background:var(--accent-soft)!important;color:var(--accent)!important}
+  .feedback.good{color:#5EEAD4!important}.feedback.bad{color:#FCA5A5!important}
+  .sfopp{color:#FBBF77!important}.mkrule{color:#FCD9A8!important}.exhead{color:var(--accent)!important}
+  .stog{color:var(--accent)!important}.spk i.now{background:var(--accent)!important}
+  a{color:var(--accent)}
+  /* frame */
+  .tabbar{background:rgba(13,15,17,.96)!important;border-top:1px solid rgba(255,255,255,.06)!important}
+  .tabbar button{color:#6E747D!important}.tabbar button[aria-current="page"]{color:var(--accent)!important;background:none!important}
+  .lang,.close{background:#1A1D21!important;border:1px solid rgba(255,255,255,.08)!important;color:#F2F3F5!important}
+  .clock{background:#1A1D21!important;color:#F2F3F5!important;border:1px solid rgba(255,255,255,.08)}
+  .evalbar{background:#0D0F11!important;border-color:rgba(255,255,255,.08)!important}
+  .tabs,#repTabs{background:#1A1D21!important}
+  #s-train.exploring .exbtns{background:rgba(15,17,19,.96)!important;border:1px solid rgba(255,255,255,.08)}
+  /* stone-grey board with a sage tint */
+  .board{box-shadow:0 10px 30px rgba(0,0,0,.5)!important}
+  .sq.l .cf,.sq.l .cr{color:#7D8981!important}.sq.d .cf,.sq.d .cr{color:#E6E8E3!important}
+  .sq.last{box-shadow:inset 0 0 0 999px rgba(45,212,191,.32)!important}
+  .crow .ci{background:#24282D!important}
 </style>
 </head>
 <body>
@@ -766,6 +805,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=1"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=166"></script>
+<script src="app.js?v=167"></script>
 </body>
 </html>

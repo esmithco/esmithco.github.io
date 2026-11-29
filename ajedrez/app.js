@@ -133,7 +133,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=166;
+var APP_VER=167;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1401,15 +1401,15 @@ function peekOff(){if(!PEEK)return;var p=PEEK;PEEK=null;B.chess=new Chess(p.fen)
 function peek(gi){var x=GLOSS[gi],pos=x&&glossPos(x);if(!pos)return;if(PEEK)peekOff();
   PEEK={fen:B.chess.fen(),flip:B.flip,marks:B.marks,arrows:B.arrows,rings:B.rings,badges:B.badges,locked:B.locked,onMove:B.onMove,hidden:$('boardwrap').hidden};
   $('boardwrap').hidden=false;B.chess=new Chess(pos.fen);B.flip=pos.flip;B.marks={};B.badges={};B.rings={};(x.r||'').split(' ').filter(Boolean).forEach(function(q){B.rings[q]='g'});
-  B.arrows=[];if(x.a){var a=x.a.split(' ');B.arrows=[{from:a[0],to:a[1],c:'#81B64C'}]}B.locked=true;B.onMove=null;drawBoard();
+  B.arrows=[];if(x.a){var a=x.a.split(' ');B.arrows=[{from:a[0],to:a[1],c:'#2DD4BF'}]}B.locked=true;B.onMove=null;drawBoard();
   var pb=document.createElement('button');pb.id='peekBar';pb.type='button';pb.className='peekbar';pb.textContent='👀 '+t('peekT');pb.onclick=function(ev){ev.stopPropagation();peekOff()};$('boardwrap').appendChild(pb);
   $('boardwrap').scrollIntoView({block:'nearest',behavior:'smooth'})}
 function chessTap(txt){if(PEEK)peekOff();if(!B||!B.chess||$('boardwrap').hidden)return;var rings={},arrows=[],m=null,sqs=txt.match(/[a-h][1-8]/g)||[];
   if(sqs.length>1){sqs.forEach(function(q){rings[q]='g'})}   /* a chain: all its squares at once */
   else{try{var c=new Chess(B.chess.fen());m=c.move(txt,{sloppy:true});if(!m){var f=B.chess.fen().split(' ');f[1]=f[1]==='w'?'b':'w';f[3]='-';var c2=new Chess();if(c2.load(f.join(' ')))m=c2.move(txt,{sloppy:true})}}catch(e){}
-    if(m){arrows=[{from:m.from,to:m.to,c:'#81B64C'}];rings[m.to]='g'}else if(sqs[0])rings[sqs[0]]='g'}
+    if(m){arrows=[{from:m.from,to:m.to,c:'#2DD4BF'}];rings[m.to]='g'}else if(sqs[0])rings[sqs[0]]='g'}
   B.rings=Object.assign({},B.rings||{},rings);if(arrows.length)B.arrows=(B.arrows||[]).concat(arrows);drawBoard();
-  clearTimeout(CL_T);CL_T=setTimeout(function(){if(PEEK)return;B.rings={};B.arrows=(B.arrows||[]).filter(function(a){return a.c!=='#81B64C'});drawBoard()},4000)}
+  clearTimeout(CL_T);CL_T=setTimeout(function(){if(PEEK)return;B.rings={};B.arrows=(B.arrows||[]).filter(function(a){return a.c!=='#2DD4BF'});drawBoard()},4000)}
 document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('.cl');if(!el)return;ev.stopPropagation();ev.preventDefault();if(el.hasAttribute('data-g'))peek(+el.getAttribute('data-g'));else chessTap(el.getAttribute('data-c'))},true);
 function repFinish(){
   var R=cur.rep,st=repState(lineId(R.op,R.i));gradeObj(st,R.err===0);st.at=now();
@@ -1635,7 +1635,7 @@ function drillEnd(){dclkStop();
 
 /* ---------- strategy: "find the plan" (quiet moves from his own games) + commentator vocabulary ---------- */
 VOCAB.forEach(function(q){if(q.id.indexOf('v_')!==0)q.id='v_'+q.id});
-var OPTC=['#2563EB','#E8730C','#81B64C'];
+var OPTC=['#2563EB','#E8730C','#2DD4BF'];
 /* progress that the daily also feeds: every solved position counts toward its drill / lesson in Aprender */
 var GOAL={free:200,alarm:200,safe:300,coord:100,sqname:100,nota:40,flash:40,rush:60,defend:40,game:50,calc:100,judge:80,conv:60,trade:60};
 function addTot(id,n){var s=S.drill[id]||(S.drill[id]={best:0,bestT:0,runs:0});s.tot=(s.tot||0)+(n||0)}
@@ -2884,14 +2884,14 @@ function lineChart(pts,opt){ /* pts: [[x,y]] */
   var d=pts.map(function(p,i){return (i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)}).join('');
   var lab=function(y){return '<text x="2" y="'+(Y(y)+4)+'" font-size="9" fill="#8A94A3">'+Math.round(y)+'</text><line x1="'+P+'" x2="'+W+'" y1="'+Y(y)+'" y2="'+Y(y)+'" stroke="#E3E7EF"/>'};
   var last=pts[pts.length-1];
-  return '<svg viewBox="0 0 '+W+' '+H+'" role="img">'+lab(y0)+lab(y1)+lab((y0+y1)/2)+'<path d="'+d+'" fill="none" stroke="#81B64C" stroke-width="2.2" stroke-linejoin="round"/>'+
-    '<circle cx="'+X(last[0])+'" cy="'+Y(last[1])+'" r="3.5" fill="#81B64C"/>'+(opt&&opt.xl?opt.xl.map(function(l){return '<text x="'+X(l[0])+'" y="'+(H-4)+'" font-size="9" fill="#8A94A3" text-anchor="middle">'+l[1]+'</text>'}).join(''):'')+'</svg>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img">'+lab(y0)+lab(y1)+lab((y0+y1)/2)+'<path d="'+d+'" fill="none" stroke="#2DD4BF" stroke-width="2.2" stroke-linejoin="round"/>'+
+    '<circle cx="'+X(last[0])+'" cy="'+Y(last[1])+'" r="3.5" fill="#2DD4BF"/>'+(opt&&opt.xl?opt.xl.map(function(l){return '<text x="'+X(l[0])+'" y="'+(H-4)+'" font-size="9" fill="#8A94A3" text-anchor="middle">'+l[1]+'</text>'}).join(''):'')+'</svg>';
 }
 function barChart(rows,fmtV,color){ /* rows: [[label,value,sub]] */
   if(!rows.length)return '<p class="small">'+t('noData')+'</p>';
   var W=320,H=130,bw=Math.min((W-10)/rows.length,46),x0=(W-bw*rows.length)/2,mx=Math.max.apply(0,rows.map(function(r){return r[1]}))||1;
   return '<svg viewBox="0 0 '+W+' '+H+'" role="img">'+rows.map(function(r,i){var h=(r[1]/mx)*(H-34),x=x0+i*bw;
-    return '<rect x="'+(x+bw*.18)+'" y="'+(H-18-h)+'" width="'+(bw*.64)+'" height="'+h+'" rx="3" fill="'+(color||'#81B64C')+'"/>'+
+    return '<rect x="'+(x+bw*.18)+'" y="'+(H-18-h)+'" width="'+(bw*.64)+'" height="'+h+'" rx="3" fill="'+(color||'#2DD4BF')+'"/>'+
       '<text x="'+(x+bw/2)+'" y="'+(H-21-h)+'" font-size="9" text-anchor="middle" fill="#172033">'+fmtV(r[1])+'</text>'+
       '<text x="'+(x+bw/2)+'" y="'+(H-5)+'" font-size="8.5" text-anchor="middle" fill="#8A94A3">'+r[0]+'</text>'}).join('')+'</svg>';
 }
