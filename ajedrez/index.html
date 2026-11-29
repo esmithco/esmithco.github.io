@@ -702,7 +702,9 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #clkrow:has(.clock[hidden]){display:none}
   #clkrow .clock{font-size:1.35rem;padding:4px 12px;border-radius:8px}
   @media (min-width:980px){.tleft:has(#clkrow .clock:not([hidden])) .boardwrap,.tleft #clkrow{max-width:min(calc(100vh - 215px),760px)}}
-  @media (max-width:979px){#clkrow{order:3;width:min(100vw,calc(100svh - 250px));max-width:none;padding:0 4px;margin:0 0 -6px}}
+  @media (max-width:979px){#clkrow{order:3;width:min(100vw,calc(100svh - 250px));max-width:none;padding:0 4px;margin:0 0 2px}}
+  /* Nov 29 ("the analyse button is too close to ‹ and Terminar, I could tap the wrong one"): clear space on both sides of 🔍 */
+  #s-train .trhead #bExplore{margin:0 22px 0 14px!important}
 </style>
 </head>
 <body>
@@ -875,6 +877,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=1"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=172"></script>
+<script src="app.js?v=173"></script>
 </body>
 </html>
