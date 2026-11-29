@@ -766,6 +766,17 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .sect{font-size:.9rem;font-weight:650;color:var(--muted);text-align:center;margin:20px 0 8px}
   @media (min-width:980px){#repTabs,#repCards,#repHead,#s-rep>#bRepLearn,#s-rep>.row{max-width:600px;margin-left:auto!important;margin-right:auto!important}#s-rep>#bRepLearn{display:block}}
   #s-rep>.row #bRepGo,#s-rep>.row #bRepEx,#s-rep>.row #bRepQuiz{grid-column:auto!important;padding:11px 4px!important;font-size:clamp(.76rem,3.7vw,.92rem)!important;border-radius:12px!important}
+  /* Nov 29 (his screenshot: bubble + "⟲ Ejercicio" + "🤖 ¿Cómo sigue?" + two line buttons + "Explicación escrita completa" + Siguiente —
+     "too many things under the board; I have the analyser, I don't need ¿Cómo sigue?; why does it say Ejercicio?"):
+     the analysis-bar buttons are gone, the written explanation only appears when "Leer más" opens it, 🔍 sits at the bottom */
+  #anBar{display:none!important}
+  @media (max-width:979px){
+    #why:has(>details:not([open])){display:none!important}
+    #s-train>#bExplore{position:fixed;left:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:41;width:54px;height:54px;border-radius:14px!important;padding:0!important;margin:0;display:flex;align-items:center;justify-content:center;background:var(--card)!important;color:var(--ink)!important;border:0!important;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 6px 16px rgba(0,0,0,.12)!important}
+    #s-train>#bExplore[hidden],#s-train:not(:has(#trBody.answered))>#bExplore,#s-train.exploring>#bExplore{display:none!important}
+    #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #bNext:not([hidden]),#s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #choices .pathnext{left:80px!important}
+    #s-train:has(#trBody.answered) #trBody{padding-bottom:76px}
+  }
 </style>
 </head>
 <body>
@@ -924,7 +935,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=126"></script>
+<script src="textos.js?v=127"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=18"></script>
 <script src="planes_aperturas.js?v=10"></script>
@@ -942,6 +953,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=1"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=177"></script>
+<script src="app.js?v=178"></script>
 </body>
 </html>

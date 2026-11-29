@@ -133,7 +133,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=177;
+var APP_VER=178;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -971,7 +971,7 @@ function cardResult(ok,san,sAfter,pvAfter){
 }
 function showWhy(list){if(!list.length)return;$('why').hidden=false;var body='<ul>'+list.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>';
   /* phones: folded, the coach bubble above the board is the main explanation */
-  $('why').innerHTML=window.innerWidth<980?'<details><summary>📖 '+t('gReadAll')+'</summary>'+body+'</details>':'<h3>'+t('why')+'</h3>'+body;if(AN.on)guideRender()}
+  $('why').innerHTML=window.innerWidth<980?'<details><summary>'+t('gReadAll')+'</summary>'+body+'</details>':'<h3>'+t('why')+'</h3>'+body;if(AN.on)guideRender()}
 /* ---------- analysis board: step through any line yourself (◀ ▶), and after answering move freely with live engine ---------- */
 var INIT=new Chess().fen();
 var AN={on:false,start:INIT,moves:[],i:0,base:0,tok:0,ev:{},good:{}};
@@ -1031,7 +1031,7 @@ function guideRender(){
   else h='<div class="gtxt"><span class="gic">▶</span><span>'+esc(AN.i<AN.base?t('gBefore'):t('gStart'))+'</span></div>';
   /* Nov 24 ("the arrows move because of the text"): the ◀ ▶ row goes on TOP of the bubble, so the text below never pushes it */
   h='<div class="gnav"><button class="btn" id="gPrev" type="button"'+(AN.i<=0?' disabled':'')+'>◀</button><span class="small">'+(n>0&&k>=0?k+' / '+n:'')+'</span><button class="btn primary" id="gNext" type="button"'+(AN.i>=AN.moves.length?' disabled':'')+'>▶</button>'+
-     ($('why')&&!$('why').hidden&&$('why').innerHTML?'<button class="btn" id="gRead" type="button">📖 '+t('gRead')+'</button>':'')+'</div>'+h;
+     ($('why')&&!$('why').hidden&&$('why').innerHTML?'<button class="btn" id="gRead" type="button">'+t('gRead')+'</button>':'')+'</div>'+h;
   el.innerHTML=h;el.hidden=false;
   $('gPrev').onclick=function(){$('anPrev').click()};$('gNext').onclick=function(){$('anNext').click()};
   if($('gRead'))$('gRead').onclick=function(){var w=$('why'),d=w.querySelector('details');if(d)d.open=true;w.scrollIntoView({behavior:'smooth',block:'start'})};
@@ -2894,6 +2894,10 @@ function expClose(){
 function expDrop(){if(!EXP)return;EXP=null;$('s-train').classList.remove('exploring');$('expBar').hidden=true;$('expBar').innerHTML=''}   /* leaving the item: just drop it */
 $('bExplore').onclick=function(){if(EXP)expClose();else expOpen()};
 /* the 🔍 button only shows while a board is on screen */
+/* Nov 29 ("I prefer the magnifier somewhere else — not everything up at the top"): on phones 🔍 lives at the bottom, left of Siguiente,
+   and only once the exercise is answered (before that it would give the answer away) */
+(function(){var bx=$('bExplore');if(!bx)return;bx.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
+  if(window.innerWidth<980)$('s-train').appendChild(bx)})();
 (function(){var bw=$('boardwrap'),bx=$('bExplore');var upd=function(){bx.hidden=!!bw.hidden};upd();try{new MutationObserver(upd).observe(bw,{attributes:true,attributeFilter:['hidden']})}catch(e){}})();
 function later2(f,ms){setTimeout(f,ms)}
 function analyzePending(){
