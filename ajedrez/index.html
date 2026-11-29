@@ -84,6 +84,15 @@
   .almat{font-weight:700;margin-left:4px}
   .sfwhich{margin:4px 0;font-weight:600;text-align:center}
   .sfwhy{display:block;margin-top:6px;color:#1e2631;font-weight:500}
+  /* free analysis mode (🔍): hide the exercise UI, show the analysis bar */
+  #s-train.exploring #prompt,#s-train.exploring #fb,#s-train.exploring #choices,#s-train.exploring #guide,#s-train.exploring #anBar,#s-train.exploring #why,#s-train.exploring #demoBar,#s-train.exploring #bNext,#s-train.exploring #sideBadge{display:none!important}
+  #s-train.exploring #bExplore{background:#0E9488;color:#fff}
+  .expbar{order:5;margin-top:8px;display:flex;flex-direction:column;gap:8px}
+  .exhead{font-weight:600;font-size:.9rem;color:#0f766e}
+  .exrow{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .exeval{font:700 1.25rem ui-monospace,Menlo,monospace;min-width:3.5em}
+  .exbtns{display:grid;grid-template-columns:auto 1fr auto;gap:8px}
+  .exclose{width:100%}
 </style>
 <title>Taller de Aperturas</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%237C3AED'/%3E%3Ctext x='50' y='74' font-family='serif' font-size='66' fill='%23ffffff' text-anchor='middle'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
@@ -482,7 +491,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(124,58,237,.16),trans
 
   <!-- TRAINER (shared by every exercise type) -->
   <section class="screen" id="s-train" hidden>
-    <div class="trhead"><button class="btn small-btn" id="bPrevEx" type="button" data-t="bPrevEx"></button><div class="progress"><span id="trProg"></span></div><span class="small" id="trCount"></span><span class="clock" id="dclk" hidden></span><button class="btn small-btn" id="bFinish" type="button" data-t="bFinish"></button></div>
+    <div class="trhead"><button class="btn small-btn" id="bPrevEx" type="button" data-t="bPrevEx"></button><div class="progress"><span id="trProg"></span></div><span class="small" id="trCount"></span><span class="clock" id="dclk" hidden></span><button class="btn small-btn" id="bExplore" type="button" aria-label="Analizar">🔍</button><button class="btn small-btn" id="bFinish" type="button" data-t="bFinish"></button></div>
     <div id="trBody" class="screen">
       <div class="tcol tleft">
       <div class="sidebadge" id="sideBadge"></div>
@@ -492,6 +501,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(124,58,237,.16),trans
         <div class="bwrap"><div class="board" id="board" aria-label="Tablero"></div><svg class="arrows" id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg><div class="ranks" id="ranks"></div><div class="files" id="files"></div></div>
       </div>
       <div class="line" id="line"></div>
+      <div class="expbar" id="expBar" hidden></div>
       <div class="row" id="demoBar" hidden><button class="btn" id="bDemoPrev">◀</button><button class="btn" id="bDemoNext">▶</button><button class="btn" id="bDemoPlay" data-t="bDemoPlay"></button></div>
       </div>
       <div class="tcol tright">
@@ -607,7 +617,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(124,58,237,.16),trans
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=108"></script>
+<script src="textos.js?v=109"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=18"></script>
 <script src="planes_aperturas.js?v=10"></script>
@@ -624,6 +634,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(124,58,237,.16),trans
 <script src="seguras.js?v=4"></script>
 <script src="conv.js?v=3"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=149"></script>
+<script src="app.js?v=150"></script>
 </body>
 </html>

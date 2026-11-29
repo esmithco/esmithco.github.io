@@ -122,7 +122,7 @@ function analyse(fen,ms){var c=new Chess(fen);
   return Engine.go(fen,ms||800).then(function(r){return r?{s:r.score,pv:uciPv(fen,r.pv||[])}:null})}
 
 /* ---------- board ---------- */
-var APP_VER=149;
+var APP_VER=150;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -777,7 +777,7 @@ function fitIntro(){var db=$('demoBar'),demo=db&&!db.hidden;if(innerWidth>979||!
   /* Nov 27: also on the line demo ("I can't see the board": the fixed ◀ ▶ bar covered it) — the board shrinks to end above that bar */
   var top=bw.getBoundingClientRect().top+scrollY,avail=innerHeight-top-(demo?db.offsetHeight+80:150),w=bw.getBoundingClientRect().width;
   if(avail<w)bw.style.setProperty('max-width',Math.max(200,Math.round(avail))+'px','important')}
-function renderItem(){
+function renderItem(){expDrop();
   if(PEEK)peekOff();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
   if(X.i>=X.items.length){endSession();return}
   $('boardwrap').style.removeProperty('max-width');setTimeout(fitIntro,80);$('s-train').classList.remove('msgonly');
@@ -2443,7 +2443,7 @@ function tradeEnd(){dclkStop();
   anOff();B.locked=true;B.onMove=null;T.done=true;$('choices').hidden=true;$('fb').className='feedback '+(T.ok>=T.total*.7?'good':'bad');$('fb').innerHTML=t('drillRes',T.ok,T.total,mmss(sec))+' · '+t('trCountRes',T.cnt||0,T.total);itemDone(T.total>0&&T.ok>=T.total*.7);setBtns({next:true});
 }
 /* "Finish": first tap ends the running drill (shows its result), otherwise it ends the session with a summary */
-$('bFinish').onclick=function(){closeItemTime();
+$('bFinish').onclick=function(){if(EXP)expClose();closeItemTime();
   if(!cur||!$('trEnd').hidden){go(X.back||'home');return}
   stopTimers();
   if(cur.rush&&!cur.rush.ended){cur.rush.ended=true;cur.rush.stopped=true;cur.rush.tok++;rushEnd();return}
@@ -2670,7 +2670,7 @@ function trackOne(url){
     analyse(fens[k],600).then(function(x){ev[k]=x||{s:0,pv:[]};k++;setTimeout(step,0)}).catch(function(){TRK.busy=false});
   })();
 }
-function trackTick(){if(TRK.busy||running||document.hidden||!S.tq)return;if(cur&&((cur.alarm&&!cur.alarm.over)||(cur.play&&!cur.play.over)))return;
+function trackTick(){if(TRK.busy||running||document.hidden||!S.tq||EXP)return;if(cur&&((cur.alarm&&!cur.alarm.over)||(cur.play&&!cur.play.over)))return;
   var ks=Object.keys(S.tq);if(!ks.length)return;ks.sort(function(a,b){return ((S.games[b]||{}).date||0)-((S.games[a]||{}).date||0)});trackOne(ks[0])}
 setInterval(trackTick,15000);
 function monKey(ts){var d=new Date(ts*1000);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return dkey(d)}
@@ -2689,6 +2689,47 @@ function trendHtml(k){var T=mkTrend(k),mx=Math.max.apply(null,T.bars.concat([0.0
   var f=function(v){return v==null?'–':(Math.round(v*10)/10).toLocaleString(LANG)};
   var txt=T.g<3?t('mkFew',T.g):t('mkWeekT',f(T.rate),f(T.before))+(T.before!=null&&T.rate!=null?(T.rate<T.before*0.8?' ✅':T.rate>T.before*1.2?' ⚠️':''):'');
   return '<span class="mktr">'+spk+'<small>'+txt+'</small></span>'}
+/* Nov 29 ("a button, all the time, to keep playing the way I thought, with the engine's arrows, at any point of any exercise — to compare
+   with what I can see"): 🔍 in the trainer header turns the board into a FREE analysis board. Both sides move freely; after every move
+   the engine (0.9 s) shows the best move as a teal arrow + the evaluation from his side; ▶ La mejor plays it, ◀ takes back, ⟲ goes back
+   to the exercise position, "Volver al ejercicio" restores everything exactly (board object, handlers, marks, clock). Opened before
+   answering it shows the answer, so the exercise stops counting as first-try (cur.first = false) and says so. */
+var EXP=null;
+function expOpen(){
+  if(EXP||!cur||$('boardwrap').hidden||!B.chess)return;
+  var pre=!cur.answered;if(pre)cur.first=false;TRK.stop=true;
+  EXP={chess:B.chess,fen:B.chess.fen(),flip:B.flip,marks:B.marks,arrows:B.arrows,locked:B.locked,onMove:B.onMove,onTap:B.onTap,badges:B.badges,rings:B.rings,
+    clock:DCLK.run,bar:!$('evalbar').hidden,me:B.flip?'b':'w',pre:pre,tok:0,best:null};
+  if(EXP.clock)dclkPause();
+  B.chess=new Chess(EXP.fen);B.locked=false;B.onTap=null;B.onMove=function(){expShow()};B.badges={};B.rings={};B.marks={};B.arrows=[];B.sel=null;B.targets=[];
+  $('s-train').classList.add('exploring');$('expBar').hidden=false;expShow();
+}
+function expShow(){
+  var E=EXP;if(!E)return;var c=B.chess,tok=++E.tok,fen=c.fen();E.best=null;B.arrows=[];drawBoard();
+  $('expBar').innerHTML='<div class="exhead">🔍 '+t('exTitle')+'</div><div class="exrow"><span id="expEval" class="exeval">…</span><span id="expBest"></span></div>'+
+    '<div class="exbtns"><button class="btn" id="expUndo" type="button"'+(c.history().length?'':' disabled')+'>◀</button><button class="btn" id="expPlay" type="button" disabled>▶ '+t('exBest')+'</button><button class="btn" id="expReset" type="button"'+(c.history().length?'':' disabled')+'>⟲</button></div>'+
+    '<button class="btn primary exclose" id="expClose" type="button">↩ '+t('exClose')+'</button>'+(E.pre?'<p class="small">'+t('exPre')+'</p>':'');
+  $('expUndo').onclick=function(){if(!c.history().length)return;c.undo();B.marks={};expShow()};
+  $('expReset').onclick=function(){B.chess=new Chess(E.fen);B.marks={};expShow()};
+  $('expClose').onclick=expClose;
+  $('expPlay').onclick=function(){var b=E.best;if(!b)return;var mv=new Chess(fen).move(b,{sloppy:true});if(!mv)return;$('expPlay').disabled=true;
+    animSq(mv.from,mv.to,260,function(){if(EXP!==E)return;var m=c.move(b,{sloppy:true});if(!m)return;B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';snd(sndFor(m));expShow()})};
+  if(c.game_over()){$('expEval').textContent=c.in_checkmate()?(c.turn()===E.me?t('stMated'):t('stMate')):'=';setBar(null,false);return}
+  analyse(fen,900).then(function(r){if(EXP!==E||E.tok!==tok||!r)return;var side=c.turn();setBar(toW(r.s,side));
+    var mine=side===E.me?r.s:-r.s;$('expEval').textContent=evalTxt(mine);
+    var best=r.pv&&r.pv[0];if(!best)return;E.best=best;var a=arrowFor(fen,best,'#0E9488');B.arrows=a?[a]:[];drawBoard();
+    $('expBest').innerHTML=t('exBestIs','<b class="mono">'+esc(best)+'</b>')+(r.pv.length>1?' <span class="small mono">'+esc(r.pv.slice(1,4).join(' '))+'</span>':'');
+    $('expPlay').disabled=false});
+}
+function expClose(){
+  var E=EXP;if(!E)return;EXP=null;
+  B.chess=E.chess;B.flip=E.flip;B.marks=E.marks;B.arrows=E.arrows;B.locked=E.locked;B.onMove=E.onMove;B.onTap=E.onTap;B.badges=E.badges;B.rings=E.rings;B.sel=null;B.targets=[];
+  $('s-train').classList.remove('exploring');$('expBar').hidden=true;$('expBar').innerHTML='';if(!E.bar)setBar(null,false);drawBoard();if(E.clock)dclkResume();
+}
+function expDrop(){if(!EXP)return;EXP=null;$('s-train').classList.remove('exploring');$('expBar').hidden=true;$('expBar').innerHTML=''}   /* leaving the item: just drop it */
+$('bExplore').onclick=function(){if(EXP)expClose();else expOpen()};
+/* the 🔍 button only shows while a board is on screen */
+(function(){var bw=$('boardwrap'),bx=$('bExplore');var upd=function(){bx.hidden=!!bw.hidden};upd();try{new MutationObserver(upd).observe(bw,{attributes:true,attributeFilter:['hidden']})}catch(e){}})();
 function later2(f,ms){setTimeout(f,ms)}
 function analyzePending(){
   if(running)return;var ids=Object.keys(S.pend||{}).filter(function(k){return S.games[k]}).sort(function(a,b){return (S.games[b].date||0)-(S.games[a].date||0)}).slice(0,15);
