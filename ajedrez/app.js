@@ -1,4 +1,4 @@
-/* Taller de Aperturas — all app logic. Static, no build: chess.js (0.10.3 API) + Stockfish in a Web Worker. */
+/* Mi entrenador (was 'Taller de Aperturas') — all app logic. Static, no build: chess.js (0.10.3 API) + Stockfish in a Web Worker. */
 (function(){
 'use strict';
 var KEY='taller-aperturas.v2', LKEY='taller-aperturas.lang';
@@ -133,7 +133,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=165;
+var APP_VER=166;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -545,7 +545,7 @@ function route(){
   if(s!=='train')stopTimers();
   if(LISTS[s]){quickSession(s);return}
   SCREENS.forEach(function(x){$('s-'+x).hidden=x!==s});
-  $('tabbar').hidden=s==='train';$('bClose').hidden=s!=='train'&&s!=='data'&&s!=='weak';$('bSite').hidden=!$('bClose').hidden;
+  $('tabbar').hidden=s==='train';$('bClose').hidden=s!=='train'&&s!=='data'&&s!=='weak';
   $('topTitle').textContent=s==='train'?'':s==='home'?t('title'):t(TABS[s]);
   document.querySelectorAll('#tabbar button').forEach(function(b){if(b.getAttribute('data-tab')===s)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   if(s==='home')renderHome();if(s==='rep')renderRep(h[1]);if(s==='learn')renderLearn();if(s==='progress')renderProgress();
