@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=207;
+var APP_VER=208;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -819,7 +819,10 @@ function startSession(items,src,from){X.endless=false;X.started=now();X.snap=pro
 function closeItemTime(){if(cur&&cur.logI!=null&&S.log&&S.log[cur.logI]&&cur.t0){S.log[cur.logI][3]=Math.min(300,Math.round((now()-cur.t0)/1000));S.log[cur.logI][4]=1;cur.logI=null;save()}}
 /* Nov 25 ("I don't want to scroll… use the space"): on theory screens (text + example board) the board shrinks so text, board,
    example caption and the Next button all fit on the phone screen. Exercises keep a fixed board size (no jumping). */
-function fitIntro(){var db=$('demoBar'),demo=db&&!db.hidden;if(innerWidth>979||!cur||!cur.it||!(/theory$/.test(cur.it.t)||demo))return;var bw=$('boardwrap');if(!bw||bw.hidden)return;
+function barTop(){var pr=$('fixProbe');if(!pr){pr=document.createElement('div');pr.id='fixProbe';pr.setAttribute('aria-hidden','true');
+    pr.style.cssText='position:fixed;left:0;width:1px;height:54px;bottom:calc(12px + env(safe-area-inset-bottom));visibility:hidden;pointer-events:none';document.body.appendChild(pr)}return pr.getBoundingClientRect().top}
+function fitIntro(){var db=$('demoBar'),demo=db&&!db.hidden,intro=cur&&cur.lintro;if(innerWidth>979||!cur||!cur.it||!(/theory$/.test(cur.it.t)||demo||intro))return;var bw=$('boardwrap');if(!bw||bw.hidden)return;
+  if(intro&&!demo){var av=Math.floor(barTop()-10-bw.getBoundingClientRect().top),w0=bw.getBoundingClientRect().width;if(av<w0)bw.style.setProperty('max-width',Math.max(200,av)+'px','important');return}   /* Nov 30: the line intro's board ends above the bottom bar */
   /* Nov 27: also on the line demo ("I can't see the board": the fixed ◀ ▶ bar covered it) — the board shrinks to end above that bar */
   var top=bw.getBoundingClientRect().top+scrollY,avail=innerHeight-top-(demo?db.offsetHeight+80:150),w=bw.getBoundingClientRect().width;
   if(avail<w)bw.style.setProperty('max-width',Math.max(200,Math.round(avail))+'px','important')}
@@ -1165,19 +1168,23 @@ $('bShow').onclick=function(){if(!cur||cur.answered)return;cur.first=false;
 var REP_OK=7; /* max win-probability drop that still counts as "fine" */
 function bookMap(op){var m={};REP[op].lines.forEach(function(l,i){if(l.off)return;var c=new Chess();for(var p=0;p<l.moves.length;p++){var k=posKey(c.fen());if(!m[k])m[k]={i:i,ply:p};c.move(l.moves[p],{sloppy:true})}});return m}
 function lineFamily(op,i){var g=planOf(op,i);if(!g)return '';var sib=g.g.filter(function(j){return j!==i&&REP[op].lines[j]&&!REP[op].lines[j].off}),sa=sameAs(op,i);
-  return '<div class="lfam"><p>🧭 <b>'+esc(tt(g.t))+'</b></p><p class="og">'+esc(tt(g.goal))+'</p>'+
-    (sa.length?'<p class="lsame">🔗 '+t('repSame',sa.slice(0,3).map(function(j){return '<b>'+esc(tt(REP[op].lines[j].name))+'</b>'}).join(', '))+'</p>':'')+
+  return '<div class="lfam"><p><b>'+esc(tt(g.t))+'</b></p><p class="og">'+esc(tt(g.goal))+'</p>'+
+    (sa.length?'<p class="lsame">'+t('repSame',sa.slice(0,3).map(function(j){return '<b>'+esc(tt(REP[op].lines[j].name))+'</b>'}).join(', '))+'</p>':'')+
     (sib.length?'<p class="lsib">'+t('repSib',sib.length+1)+'</p>':'')+(REP[op].lines[i].video?'<p>'+vidBtn(REP[op].lines[i].video)+'</p>':(g.vid&&g.vid[0]?'<p>'+vidBtn(g.vid[0])+'</p>':''))+'</div>'}
 /* Nov 23 ("at the start it says nothing, I play, and then you say something"): first the line, its plan and its connections; then he plays */
 function lineIntro(op,i,fn){
   var o=REP[op],l=o.lines[i],e=lineEnd(l);anOff();$('trBody').classList.remove('answered');$('fb').innerHTML='';$('fb').className='feedback';$('demoBar').hidden=true;
   setBoard(new Chess().fen(),o.side==='b');B.locked=true;B.onMove=null;   /* Nov 24: no spoiler — the end position used to be on the board before he played */
   var k=l.kind==='trap'?'trap':l.kind==='punish'?'punish':'rep';
+  /* Nov 30 (his screenshot: "the buttons are too low, I can't see them"): Ver la línea | Empezar sit in the fixed bottom bar, the board
+     shrinks to end above it (fitIntro), the exercises are a small link in the card, and the plan box has no emojis */
   $('prompt').innerHTML='<div class="op">'+kindPill(k,esc(tt(o.name)))+'</div><div class="bigq">'+esc(tt(l.name))+'</div>'+lineFamily(op,i)+
-    '';
-  var ch=$('choices');ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn primary gatego" id="bGo" type="button">'+t('repStart')+'</button><button class="btn" id="bWatch" type="button">👀 '+t('watchBtn')+'</button><button class="btn" id="bLineEx" type="button">'+t('lposBtn')+'</button>';setBtns({});
-  $('bLineEx').onclick=function(){X.items.splice(X.i+1,0,{t:'lineex'});var it=lposItems(op,i,6);X.items.splice.apply(X.items,[X.i+1,1].concat(it));X.i++;renderItem()};
-  $('bGo').onclick=function(){ch.innerHTML='';ch.hidden=true;fn()};$('bWatch').onclick=function(){watchLine(op,i)};
+    '<button class="linkbtn" id="bLineEx" type="button">'+t('lposBtn')+' ›</button>';
+  var ch=$('choices');ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn" id="bWatch" type="button">'+t('watchBtnS')+'</button><button class="btn primary gatego" id="bGo" type="button">'+t('repStart')+'</button>';setBtns({});
+  cur.lintro=true;setTimeout(fitIntro,60);
+  var leave=function(){cur.lintro=false;$('boardwrap').style.removeProperty('max-width')};
+  $('bLineEx').onclick=function(){leave();X.items.splice(X.i+1,0,{t:'lineex'});var it=lposItems(op,i,6);X.items.splice.apply(X.items,[X.i+1,1].concat(it));X.i++;renderItem()};
+  $('bGo').onclick=function(){leave();ch.innerHTML='';ch.hidden=true;fn()};$('bWatch').onclick=function(){leave();watchLine(op,i)};
 }
 function loadLine(op,i,played,stopAt){
   var o=REP[op],l=o.lines[i];
