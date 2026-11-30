@@ -796,6 +796,9 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .guide .gnav .ginfo{width:36px;height:36px;min-width:36px!important;padding:0!important;border-radius:50%!important;font-family:Georgia,serif!important;font-style:italic;font-weight:700;font-size:1rem!important;flex:none;margin-left:auto}
   .gchips+.ginfo{margin-left:0}
   #trBody:has(#guide:not([hidden]) .gchip) #bBad,#trBody:has(#guide:not([hidden]) .gchip) #bGood,#trBody:has(#guide:not([hidden]) .gchip) #bYours{display:none!important}
+  /* ¿Está segura?: a right answer replaces the question, in green (Nov 29) */
+  #prompt .bigq.sfok{color:var(--accent);font-weight:600;font-size:.94rem!important;line-height:1.28}#prompt .bigq.sfok .sfreal{font-size:.78rem;font-weight:400;color:var(--muted)}#prompt .bigq.sfok b{color:inherit;font-size:1em}
+  #prompt .bigq.sfok .sfwhy{font-size:.8rem;line-height:1.3;margin-top:2px;font-weight:400}#prompt .bigq.sfok .sfwhy b{color:inherit}
 </style>
 </head>
 <body>
@@ -972,6 +975,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=1"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=179"></script>
+<script src="app.js?v=185"></script>
 </body>
 </html>

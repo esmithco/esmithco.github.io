@@ -133,7 +133,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=179;
+var APP_VER=185;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -802,7 +802,7 @@ function fitIntro(){var db=$('demoBar'),demo=db&&!db.hidden;if(innerWidth>979||!
   var top=bw.getBoundingClientRect().top+scrollY,avail=innerHeight-top-(demo?db.offsetHeight+80:150),w=bw.getBoundingClientRect().width;
   if(avail<w)bw.style.setProperty('max-width',Math.max(200,Math.round(avail))+'px','important')}
 function renderItem(){expDrop();
-  if(PEEK)peekOff();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
+  if(PEEK)peekOff();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('prompt').style.minHeight='';$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
   if(X.i>=X.items.length){endSession();return}
   $('boardwrap').style.removeProperty('max-width');setTimeout(fitIntro,80);$('s-train').classList.remove('msgonly');
   $('trBody').classList.remove('answered');  var it=X.items[X.i];cur={it:it,answered:false,first:true,t0:now()};$('bPrevEx').disabled=X.i===0;
@@ -2374,9 +2374,9 @@ function loadSafe(){
   cur.safe={list:list,n:0,ok:0,total:list.length,t0:now(),sec:SAFE_SEC[st.lvl],lvl:st.lvl,times:[],k:K};setBar(null,false);setBtns({});
   readyGate((K?t('mk_'+K):t('sfT'))+' · '+t('sfLvl',st.lvl),(K?'<span class="mkrule">'+MKI[K]+' '+t('mr_'+K)+'</span><br>':'')+t('sfGate'),String(cur.safe.sec),safeNext);
 }
-function safeHead(){var F=cur.safe;return '<div class="op"><span class="counter">'+Math.min(F.n+1,F.total)+'/'+F.total+' · ✓ '+F.ok+'</span></div>'}
+function safeHead(d){var F=cur.safe;return '<div class="op"><span class="counter">'+Math.min(F.n+1-(d||0),F.total)+'/'+F.total+' · ✓ '+F.ok+'</span></div>'}
 function safeNext(){
-  var F=cur.safe;if(F.n>=F.total){safeEnd();return}
+  var F=cur.safe;$('prompt').style.minHeight='';if(F.n>=F.total){safeEnd();return}
   var r=F.list[F.n],fen=r[0],me=new Chess(fen).turn();seenPuz('sf:'+fen+r[2]);
   anOff();cur.answered=false;$('trBody').classList.remove('answered');$('fb').innerHTML='';$('fb').className='feedback';$('why').hidden=true;
   /* Nov 28 ("in a real game I don't have arrows"): the move is only written, like the move in his head; arrows come with the answer */
@@ -2408,9 +2408,11 @@ function safeNext(){
       h=(ok?'✓ ':'✗ ')+h+(r[7]?' '+t('sfReal'):'')}
     else{h=ok?'✓ '+t('sfOkS',mv):'✗ '+t('sfWasS',mv);if(sq&&sq!=='safe'&&sq!=='—'){B.marks={};B.marks[sq]='ok'}}
     if(sq==='—')h='⏱ '+h;
-    if(ok){$('choices').hidden=true;$('fb').className='feedback good';$('fb').innerHTML=h;B.arrows=arr;drawBoard();
+    if(ok){   /* Nov 29 ("when I choose correctly that a piece is safe, I don't see the message"): it was written under the board (#fb) for
+         0.7 s, where his eyes never are. Now it replaces the question, in green, and stays long enough to read. */
+      $('choices').hidden=true;$('fb').innerHTML='';$('fb').className='feedback';var pr=$('prompt'),ph=pr.offsetHeight;pr.innerHTML=safeHead(1)+'<div class="bigq sfok">'+h.replace(' '+t('sfReal'),' <span class="sfreal">'+t('sfReal')+'</span>')+'</div>';pr.style.minHeight=ph+'px';B.arrows=arr;drawBoard();
       cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves,ok:true,html:h,arrows:arr.slice(),why:'',flip:B.flip});cur.revNext=safeNext;
-      var tk=F;setTimeout(function(){if(cur&&cur.safe===tk&&!tk.done){B.marks={};safeNext()}},r[3]==='s'?700:1500)}
+      var tk=F;setTimeout(function(){if(cur&&cur.safe===tk&&!tk.done){B.marks={};safeNext()}},r[3]==='s'?1400:2200)}
     else{   /* fixed board: the move (blue) and what punishes it (red); "▶ Ver qué pasa" plays it; no analysis bar, no eval */
       var hh=h+(r[3]==='s'?'<span class="sfwhy">'+safeWhy(fen,r[2])+'</span>':'')+'<span class="mkrule">'+(MKI[r[3]]?MKI[r[3]]+' '+t('mr_'+r[3]):'· '+t('sfRule'))+'</span>';
       cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves,ok:false,html:hh,arrows:arr.slice(),why:'',flip:B.flip});cur.revNext=safeNext;
@@ -2502,9 +2504,9 @@ function loadFree(){
   cur.free={list:list,n:0,ok:0,total:list.length,t0:now(),sec:SAFE_SEC[st.lvl],lvl:st.lvl,times:[]};setBar(null,false);setBtns({});
   readyGate(t('frT')+' · '+t('sfLvl',st.lvl),'<span class="mkrule">'+MKI.g+' '+t('mr_g')+'</span><br>'+t('frGate'),String(cur.free.sec),freeNext);
 }
-function freeHead(){var F=cur.free;return '<div class="op"><span class="counter">'+Math.min(F.n+1,F.total)+'/'+F.total+' · ✓ '+F.ok+'</span></div>'}
+function freeHead(d){var F=cur.free;return '<div class="op"><span class="counter">'+Math.min(F.n+1-(d||0),F.total)+'/'+F.total+' · ✓ '+F.ok+'</span></div>'}
 function freeNext(){
-  var F=cur.free;if(F.n>=F.total){freeEnd();return}
+  var F=cur.free;$('prompt').style.minHeight='';if(F.n>=F.total){freeEnd();return}
   var r=F.list[F.n],fen=r[0],me=new Chess(fen).turn(),myPos0=F.n;seenPuz('fr:'+fen);
   anOff();cur.answered=false;$('trBody').classList.remove('answered');$('fb').innerHTML='';$('fb').className='feedback';$('why').hidden=true;
   $('prompt').innerHTML=freeHead()+'<div class="bigq">&nbsp;</div>';$('choices').hidden=true;
@@ -2518,11 +2520,12 @@ function freeNext(){
       dlog('free:'+r[2],fen,ok,Math.round(dt),sq==='—',sq);
       var arr=[],h,moves=[];
       if(r[2]==='g'){var a=arrowFor(fen,r[4],'#0E9488');if(a)arr.push(a);moves=[r[4]];B.marks={};B.marks[r[3]]='ok';
-        h=(ok?'✓ ':'✗ ')+t(ok?'frYes':'frWas','<b class="mono">'+esc(r[4])+'</b>')+'<span class="sfwhy">'+freeWhy(fen,r[3])+'</span>'+(r[6]?' '+t('frReal'):'')}
+        h=(ok?'✓ ':'✗ ')+t(ok?'frYes':'frWas','<b class="mono">'+esc(r[4])+'</b>')+'<span class="sfwhy">'+freeWhy(fen,r[3])+(r[6]?' '+t('frReal'):'')+'</span>'}
       else{h=ok?'✓ '+t('frNoneOk'):'✗ '+t('frNoneWas');if(sq&&sq!=='none'&&sq!=='—'){B.marks={};B.marks[sq]='bad';h+='<span class="sfwhy">'+freeWhy(fen,sq)+'</span>'}}
       if(sq==='—')h='⏱ '+h;
-      if(ok){ch.hidden=true;$('fb').className='feedback good';$('fb').innerHTML=h;B.arrows=arr;drawBoard();
-        var tk=F;setTimeout(function(){if(cur&&cur.free===tk&&!tk.done){B.marks={};freeNext()}},r[2]==='n'?700:1500);return}
+      if(ok){   /* Nov 29: the right answer replaces the question (it flashed under the board, unseen), same box height */
+        ch.hidden=true;$('fb').innerHTML='';$('fb').className='feedback';var pr=$('prompt'),ph=pr.offsetHeight;pr.innerHTML=freeHead(1)+'<div class="bigq sfok">'+h.replace(' '+t('frReal'),' <span class="sfreal">'+t('frReal')+'</span>')+'</div>';pr.style.minHeight=ph+'px';B.arrows=arr;drawBoard();
+        var tk=F;setTimeout(function(){if(cur&&cur.free===tk&&!tk.done){B.marks={};freeNext()}},r[2]==='n'?1400:2400);return}
       $('trBody').classList.add('answered');setBoard(fen,me==='b');B.locked=true;B.arrows=arr;if(r[2]==='g'){B.marks={};B.marks[r[3]]='ok'}drawBoard();
       $('fb').className='feedback bad';$('fb').innerHTML=h+'<span class="mkrule">'+MKI.g+' '+t('mr_g')+'</span>';
       ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn primary" id="frNext" type="button">'+t('flashNextR')+'</button>';tapLock($('frNext'));$('frNext').onclick=function(){B.marks={};B.arrows=[];freeNext()};
