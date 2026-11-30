@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=215;
+var APP_VER=216;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -827,7 +827,7 @@ function fitIntro(){var db=$('demoBar'),demo=db&&!db.hidden,intro=cur&&cur.lintr
   var top=bw.getBoundingClientRect().top+scrollY,avail=innerHeight-top-(demo?db.offsetHeight+80:150),w=bw.getBoundingClientRect().width;
   if(avail<w)bw.style.setProperty('max-width',Math.max(200,Math.round(avail))+'px','important')}
 function renderItem(){expDrop();
-  if(PEEK)peekOff();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('prompt').style.minHeight='';$('choices').classList.remove('fixbar');var pin=$('bPlanIn');if(pin)pin.remove();$('choices').classList.remove('four');$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
+  if(PEEK)peekOff();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('trBody').classList.remove('drillrev');$('prompt').style.minHeight='';$('choices').classList.remove('fixbar');var pin=$('bPlanIn');if(pin)pin.remove();$('choices').classList.remove('four');$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
   if(X.i>=X.items.length){endSession();return}
   $('boardwrap').style.removeProperty('max-width');setTimeout(fitIntro,80);$('s-train').classList.remove('msgonly');
   $('trBody').classList.remove('answered');  var it=X.items[X.i];cur={it:it,answered:false,first:true,t0:now()};$('bPrevEx').disabled=X.i===0;
@@ -885,7 +885,7 @@ function itemDone(ok){
    their solution — before going to the previous item; (2) a next-button ignores taps for 0.7 s after it appears (tapLock). */
 function tapLock(el){if(!el)return;el.disabled=true;setTimeout(function(){el.disabled=false},700)}
 function keepRevs(){if(cur&&cur.revs&&cur.revs.length&&cur.it&&cur.it.t==='drill'&&!cur.past){X.revs=X.revs||{};X.revs[X.i]=cur.revs}}
-function showRev(i){var r=cur.revs[i];if(!r)return;cur.revI=i;dclkPause();cur.answered=true;anOff();$('trBody').classList.add('answered');
+function showRev(i){var r=cur.revs[i];if(!r)return;cur.revI=i;dclkPause();cur.answered=true;anOff();$('trBody').classList.add('answered');$('trBody').classList.add('drillrev');
   setBoard(r.fen,r.flip);anSet(r.fen,r.moves,Math.min(1,r.moves.length),0);B.onMove=anMove;if(r.arrows&&r.arrows.length){B.arrows=r.arrows;drawBoard()}
   $('fb').className='feedback '+(r.ok?'good':'bad');$('fb').innerHTML='<span class="pill revp">'+t('revPast',i+1,cur.revs.length)+'</span> '+r.html;
   if(r.why){$('why').innerHTML='';showWhy([r.why])}else $('why').hidden=true;
@@ -894,7 +894,7 @@ function showRev(i){var r=cur.revs[i];if(!r)return;cur.revI=i;dclkPause();cur.an
   $('bRevNext').onclick=function(){
     if(!last){showRev(i+1);return}
     if(cur.past){X.i++;saveDaily();renderItem();return}
-    anOff();cur.answered=false;cur.revI=null;cur.inPause=false;$('trBody').classList.remove('answered');B.onMove=null;B.arrows=[];$('why').hidden=true;
+    anOff();cur.answered=false;cur.revI=null;cur.inPause=false;$('trBody').classList.remove('answered');$('trBody').classList.remove('drillrev');B.onMove=null;B.arrows=[];$('why').hidden=true;
     if(cur.revNext)cur.revNext();dclkResume()};
 }
 $('bPrevEx').onclick=function(){
@@ -1962,13 +1962,13 @@ function defNext(){
 }
 /* shared pause after an answer: pieces stay, analysis bar on, threat/answer arrows, "Next ▶" */
 function pauseReview(fen,moves,ok,html,arrows,next,why){
-  dclkPause();cur.answered=true;cur.inPause=true;cur.revI=null;cur.revArrows=(arrows||[]).slice();cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves.slice(),ok:ok,html:html,arrows:(arrows||[]).slice(),why:why,flip:B.flip});cur.revNext=next;$('bPrevEx').disabled=false;
+  dclkPause();cur.answered=true;cur.inPause=true;cur.revI=null;cur.revArrows=(arrows||[]).slice();$('trBody').classList.add('drillrev');cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves.slice(),ok:ok,html:html,arrows:(arrows||[]).slice(),why:why,flip:B.flip});cur.revNext=next;$('bPrevEx').disabled=false;
   $('trBody').classList.add('answered');if(why){$('why').innerHTML='';showWhy([why])}else{$('why').hidden=true}anSet(fen,moves,Math.min(1,moves.length),0);B.onMove=anMove;
   if(arrows&&arrows.length){B.arrows=arrows;drawBoard()}
   $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML=html+' <span class="small">'+t('flashReview')+'</span>';
   var ch=$('choices');ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn primary" id="bPauseNext">'+t('flashNextR')+'</button>';
   tapLock($('bPauseNext'));
-  $('bPauseNext').onclick=function(){anOff();cur.answered=false;cur.inPause=false;$('trBody').classList.remove('answered');B.onMove=null;B.arrows=[];$('why').hidden=true;next();dclkResume()};
+  $('bPauseNext').onclick=function(){anOff();cur.answered=false;cur.inPause=false;$('trBody').classList.remove('answered');$('trBody').classList.remove('drillrev');B.onMove=null;B.arrows=[];$('why').hidden=true;next();dclkResume()};
 }
 /* Game mode: no hints at all. A mix of positions — a threat against you, a tactic for you, or nothing special (a quiet move from his own games).
    He is told nothing; he has to find out what is going on, like in a real game. */
