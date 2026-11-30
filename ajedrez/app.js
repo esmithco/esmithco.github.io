@@ -66,7 +66,7 @@ function connectFromLink(){var h=location.hash;if(h.indexOf('#connect=')!==0)ret
 function boot(){connectFromLink();
   var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
   if(raw){try{S=JSON.parse(raw)}catch(e){S=blank()}}
-  upgrade();applyRule();try{seedCdone();markAllDone();save()}catch(e){}
+  upgrade();applyRule();try{seedCdone();markAllDone();seedBseen();save()}catch(e){}
   fetch('datos.json?v=14',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(D){
     DATA.stats=D.stats||{};
     if(!S.base||S.base<(D.base||0)){mergeBase(D);save()}
@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=210;
+var APP_VER=212;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -447,7 +447,7 @@ var UCC={};function cardChoice(c){var k=c.id||'';if(!k)return realChoice(fenOf(c
 function usable(c){return !c.hide&&visOf(c)!=='deep'&&!(c.kind==='mine'&&(c.s0||0)<-100)&&(!c.line||cardChoice(c))}
 function cardsOf(kind){return Object.keys(S.cards).map(function(k){return S.cards[k]}).filter(function(c){return c.kind===kind&&usable(c)})}
 function prio(c){return (c.rep?1e6:0)+(c.kind==='punish'?(c.mat>=1?2e5:0)+(c.missed?1e5:0):(c.trap?2e5:0)+(c.sev==='blunder'?1e5:0))+(c.count||1)*5e4+(c.date||0)/1e5}
-function dueList(kind,onlyRep){var sn=S.seen||{},rec=now()-20*36e5;
+function dueList(kind,onlyRep){var sn=seenView(),rec=now()-20*36e5;
   return cardsOf(kind).filter(function(c){return (c.due||0)<=now()&&(!onlyRep||c.rep)}).map(function(c){return {c:c,k:((sn[c.id]||0)>rec?100:0)+((c.reps||0)>0?0:10)-Math.min(9,prio(c)/10)+Math.random()*4}})
     .sort(function(a,b){return a.k-b.k}).map(function(x){return x.c})}
 /* Nov 25 ("I do the same mistakes over and over instead of continuing; if I did it right, move on"): his 7 'Mis errores' cards today were
@@ -633,9 +633,9 @@ function weakProg(k){var l=WEAKL[k],n=l?l.p.length:0,ok=l?l.p.filter(function(p)
 /* bank puzzles for a theme: due reviews first, then new ones near his level (target rating rises as he solves more of the theme) */
 function weakPuz(k,max){var l=WEAKL[k];if(!l)return [];var pr=weakProg(k),tgt=1050+Math.min(400,pr.ok*4),cap=1550+Math.min(150,pr.ok);
   /* Nov 23 ("the same exercise over and over, I already know the answer"): bank puzzles are never repeated — only ones he has never seen */
-  var sn=S.seen||{},due=[],fresh=l.p.filter(function(p){return !S.puz[p.id]&&!sn[p.id]&&p.r<=cap}).sort(function(a,b){return Math.abs(a.r-tgt)-Math.abs(b.r-tgt)+(Math.random()-.5)*120});
+  var sn=seenView(),due=[],fresh=l.p.filter(function(p){return !S.puz[p.id]&&!sn[p.id]&&p.r<=cap}).sort(function(a,b){return Math.abs(a.r-tgt)-Math.abs(b.r-tgt)+(Math.random()-.5)*120});
   return due.slice(0,Math.ceil(max/2)).concat(fresh).slice(0,max).sort(function(a,b){return a.r-b.r}).map(function(p){return {t:'puz',l:'w_'+k,id:p.id}})}
-function weakCardItems(k,max){var sn=S.seen||{},rec=now()-20*36e5;return weakCards(k).filter(function(c){return (c.last!==1||(c.due||0)<=now())&&(c.due||0)<=now()+6*36e5&&(sn[c.id]||0)<rec}).sort(function(a,b){return (a.last===1?1:0)-(b.last===1?1:0)||Math.random()-.5}).slice(0,max).map(function(c){return {t:'card',id:c.id}})}
+function weakCardItems(k,max){var sn=seenView(),rec=now()-20*36e5;return weakCards(k).filter(function(c){return (c.last!==1||(c.due||0)<=now())&&(c.due||0)<=now()+6*36e5&&(sn[c.id]||0)<rec}).sort(function(a,b){return (a.last===1?1:0)-(b.last===1?1:0)||Math.random()-.5}).slice(0,max).map(function(c){return {t:'card',id:c.id}})}
 function weakTheme(k){
   if(k==='calc')return [S.seenLesson.f_calc?null:{t:'ftheory',f:'calc'},{t:'drill',f:'calc',n:6}].filter(Boolean);
   var c=[],p=weakPuz(k,10),o=[],i=0,j=0;while(i<c.length||j<p.length){if(j<p.length)o.push(p[j++]);if(j<p.length)o.push(p[j++]);if(i<c.length)o.push(c[i++])}return o}
@@ -1352,7 +1352,7 @@ function vidUrl(v){return 'https://www.youtube.com/watch?v='+v.v+(v.t?'&t='+v.t+
 function vidBtn(v){return '';/* Nov 24: he finds the video buttons unnecessary */return v?'<a class="btn vidb" href="'+vidUrl(v)+'" target="_blank" rel="noopener">▶ '+t('vidSee',mmss(v.t||0))+'</a>':''}
 /* "Castiga en la apertura" (Nov 23, his idea): the moment an opponent goes wrong in one of his lines; he plays the punishing move */
 function opunList(){var o=[];Object.keys(REP).forEach(function(op){REP[op].lines.forEach(function(l,i){if(!l.off&&typeof l.key==='number')o.push({op:op,i:i,l:l,id:'op:'+op+':'+i})})});return o}
-function opunPick(n){var sn=S.seen||{},rec=now()-20*36e5;S.opun=S.opun||{};
+function opunPick(n){var sn=seenView(),rec=now()-20*36e5;S.opun=S.opun||{};
   return opunList().map(function(x){var st=S.opun[x.id];return {x:x,k:(st&&(st.due||0)>now()?100:0)+((sn[x.id]||0)>rec?50:0)+(st?st.box||0:-1)+Math.random()}}).sort(function(a,b){return a.k-b.k}).slice(0,n).map(function(o){return {t:'opun',op:o.x.op,i:o.x.i}})}
 function loadOPun(op,i){
   var o=REP[op],l=REP[op].lines[i],k=l.key,id='op:'+op+':'+i,pre=l.moves.slice(0,k),fen=fenOf(pre),want=l.moves[k];seenPuz(id);
@@ -1416,7 +1416,7 @@ function pathNow(op){var seq=linePath(op);for(var k=0;k<seq.length;k++)if(!S.rep
 function pathNext(op,i){var seq=linePath(op),k=seq.indexOf(i);return k>=0&&k<seq.length-1?seq[k+1]:null}
 /* Nov 24 (his idea, like Lotus Chess): POSITION EXERCISES — a position from the middle of one of his lines, right after the
    opponent's move: "what do you play here?". No need to replay from move 1. */
-function lposItems(op,li,n){var o=REP[op],side=o.side,c=[],sn=S.seen||{};
+function lposItems(op,li,n){var o=REP[op],side=o.side,c=[],sn=seenView();
   var lines=li!=null?[li]:linePath(op).filter(function(i){return !!S.rep[lineId(op,i)]});if(li==null&&lines.length<2)lines=linePath(op);
   lines.forEach(function(i){var l=o.lines[i];l.moves.forEach(function(_,p){if(p>=2&&(p%2===0)===(side==='w'))c.push({t:'lpos',op:op,i:i,ply:p})})});
   return freshFirst(c,function(x){return 'lp:'+x.op+':'+x.i+':'+x.ply}).slice(0,n)}
@@ -1792,14 +1792,21 @@ function planAnswer(i){
 /* drill pools: course puzzles + the drill banks in debiles.js (d_*), positions NOT seen in the last 7 days first (Nov 19: "you always show me the same mate") */
 var DBANK={mate1:'d_mate1',hanging:'d_hang',fork:'d_fork',backrank:'d_back',mate2:'d_mate2'};
 /* Nov 22 ("I'm seeing repeated exercises"): order any pool unseen-first; things seen in the last 7 days go last, oldest-seen first */
-function freshFirst(arr,key){var sn=S.seen||{};return arr.map(function(x){var t=sn[key(x)]||0;return {x:x,k:t?1e13+t:Math.random()}}).sort(function(a,b){return a.k-b.k}).map(function(o){return o.x})}
+function freshFirst(arr,key){var sn=seenView();return arr.map(function(x){var t=sn[key(x)]||0;return {x:x,k:t?1e13+t:Math.random()}}).sort(function(a,b){return a.k-b.k}).map(function(o){return o.x})}
 /* Nov 23: every drill position he answers is kept (type, position, right?, seconds, timed out?, his move) so his practice can be reviewed */
 function dlog(type,fen,ok,sec,to,san){S.dlog=S.dlog||[];S.dlog.push([now(),type,fen.split(' ').slice(0,4).join(' '),ok?1:0,sec,to?1:0,san||'']);if(S.dlog.length>600)S.dlog=S.dlog.slice(-600)}
-function seenPuz(id){if(!id)return;S.seen=S.seen||{};S.seen[id]=now();var k=Object.keys(S.seen);if(k.length>4000){k.sort(function(a,b){return S.seen[a]-S.seen[b]}).slice(0,1000).forEach(function(x){delete S.seen[x]})}}
+/* Nov 30 ("I still see exercises that repeat; I've said it many times"): what he has seen lived only on each device (S.seen, local,
+   pruned at 4000) and Remata let a position back after 7 days — the installed app and the browser showed each other's positions again.
+   S.bseen {hash: hour} is synced (union, max), every seenPuz stamps it, and seenView() answers lookups from both. */
+function hkey(k){var h=2166136261;for(var i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+var SVP=null;function seenView(){if(SVP)return SVP;SVP=new Proxy({},{get:function(_,k){if(typeof k!=='string')return undefined;var a=(S.seen||{})[k]||0,b=((S.bseen||{})[hkey(k)]||0)*36e5;return Math.max(a,b)||undefined}});return SVP}
+function seedBseen(){S.bseen=S.bseen||{};Object.keys(S.seen||{}).forEach(function(k){var h=hkey(k),v=Math.floor(S.seen[k]/36e5);if((S.bseen[h]||0)<v)S.bseen[h]=v})}
+function seenPuz(id){if(!id)return;S.seen=S.seen||{};S.seen[id]=now();S.bseen=S.bseen||{};S.bseen[hkey(id)]=Math.floor(now()/36e5);
+  var bk=Object.keys(S.bseen);if(bk.length>9000){bk.sort(function(a,b){return S.bseen[a]-S.bseen[b]}).slice(0,1500).forEach(function(x){delete S.bseen[x]})}var k=Object.keys(S.seen);if(k.length>4000){k.sort(function(a,b){return S.seen[a]-S.seen[b]}).slice(0,1000).forEach(function(x){delete S.seen[x]})}}
 function puzPool(ids,maxR){var o=[];CURSO.lessons.forEach(function(l){if(ids.indexOf(l.id)>=0)l.p.forEach(function(p){if(p.r<=maxR)o.push({l:l,p:p})})});
   ids.forEach(function(id){var b=DBANK[id],L=b&&weakL(b);if(L)L.p.forEach(function(p){if(p.r<=maxR)o.push({l:L,p:p})})});
   /* Nov 23: anything already shown (ever) goes after every unseen puzzle, oldest-seen first */
-  var sn=S.seen||{};o.forEach(function(x){var t=sn[x.p.id];x.k=t?1+t/1e13:Math.random()});return o.sort(function(a,b){return a.k-b.k})}
+  var sn=seenView();o.forEach(function(x){var t=sn[x.p.id];x.k=t?1+t/1e13:Math.random()});return o.sort(function(a,b){return a.k-b.k})}
 function afterFirst(p){var c=new Chess(p.fen);var m=c.move(p.m[0],{sloppy:true});return {c:c,m:m}}
 /* Flash */
 function loadFlash(){
@@ -2198,14 +2205,14 @@ function judgeEnd(){dclkStop();
 /* Nov 23 (his idea, and the data agreed: 0 of 11 'sin tiempo' runs passed): the no-time drill is a LADDER —
    level 1 = the obvious move with seconds (free piece / mate / Lichess hanging + mate-in-1 banks), level 2 = winning positions from his games
    with several safe moves, level 3 = the real thing (moments he threw away). 2 perfect runs = up, half or more wrong = down. */
-function convBasic(N){var sn=S.seen||{},o=[];['d_hang','d_mate1'].forEach(function(k){(window.WEAKDB&&WEAKDB[k]||[]).forEach(function(r){if(r[3]>1300)return;var mv=r[2].split(' ');o.push({r:r,mv:mv,mate:k==='d_mate1'})})});
+function convBasic(N){var sn=seenView(),o=[];['d_hang','d_mate1'].forEach(function(k){(window.WEAKDB&&WEAKDB[k]||[]).forEach(function(r){if(r[3]>1300)return;var mv=r[2].split(' ');o.push({r:r,mv:mv,mate:k==='d_mate1'})})});
   return o.map(function(x){return {x:x,k:((sn['cv:'+x.r[0]]||0)?1+(sn['cv:'+x.r[0]]/1e13):Math.random())}}).sort(function(a,b){return a.k-b.k}).slice(0,N).map(function(o){var x=o.x,c=new Chess(x.r[1]);c.move(x.mv[0],{sloppy:true});
     return [c.fen(),999,x.mv[1],x.mv.slice(1).join(' '),0,0,[x.mv[1]],null,x.r[1],null,1,x.mate?1:0]})}
 function lastSanTo(prev,fen){try{var c=new Chess(prev),k=fen.split(' ')[0],ms=c.moves();for(var i=0;i<ms.length;i++){c.move(ms[i]);if(c.fen().split(' ')[0]===k)return ms[i];c.undo()}}catch(e){}return null}
 function loadConv(){
-  var fast=cur.it&&cur.it.f==='convfast',N=(cur.it&&cur.it.n)||6,sn=S.seen||{},wk=now()-7*864e5,dc0=S.drill.conv||{},lvl=fast?(dc0.flvl||1):0;
+  var fast=cur.it&&cur.it.f==='convfast',N=(cur.it&&cur.it.n)||6,sn=seenView(),wk=now()-7*864e5,dc0=S.drill.conv||{},lvl=fast?(dc0.flvl||1):0;
   var src=(window.CONV||[]).filter(function(r){return lvl===2?(r[6]||[]).length>=3&&!r[4]:lvl===3?(r[4]||(r[6]||[]).length<=2):true});
-  var rows=lvl===1?convBasic(N):src.map(function(r){return {r:r,k:((sn['cv:'+r[0]]||0)>wk?10:0)+(fast?(r[7]!=null&&r[7]<90?0:4):(r[4]?0:2))+Math.random()*3}}).sort(function(a,b){return a.k-b.k}).slice(0,N).map(function(x){return x.r});
+  var rows=lvl===1?convBasic(N):src.map(function(r){return {r:r,k:((sn['cv:'+r[0]]||0)?10+((sn['cv:'+r[0]]||0)/1e13):0)+(fast?(r[7]!=null&&r[7]<90?0:4):(r[4]?0:2))+Math.random()*3}}).sort(function(a,b){return a.k-b.k}).slice(0,N).map(function(x){return x.r});
   /* Nov 23 review (0 of 11 'Remata sin tiempo' runs passed, 1 of 8 Remata): the fast clock now adapts (starts 15 s, 8-20 s) */
   var dc=S.drill.conv||(S.drill.conv={best:0,bestT:0,runs:0}),sec=fast?(dc.fsec||15):25;
   cur.conv={list:rows,n:0,ok:0,total:rows.length,t0:now(),fast:fast,sec:sec,secs:[],lvl:lvl};setBar(null,false);setBtns({});
@@ -2442,7 +2449,7 @@ function loadSafe(){
   var by={s:[],m:[],i:[],d:[],f:[]};freshFirst(rows,key).forEach(function(r){if(by[r[3]]&&realChoice(r[0]))by[r[3]].push(r)});
   /* Nov 28: the mix follows HIS real blunders (156 games): a knight or the queen takes the piece in ~half of them (21 of 45 free pieces;
      bishops/rooks 17, pawns/king 7). The bank alone has only 34 % knight/queen captures, so half of the lost pieces are taken by those two. */
-  var nq=function(r){return /^[NQ]/.test(r[5])?0:1},pick=function(arr,n){arr.sort(function(a,b){var sa=(S.seen||{})[key(a)]?1:0,sb=(S.seen||{})[key(b)]?1:0;return (sa-sb)||(b[7]-a[7])});
+  var nq=function(r){return /^[NQ]/.test(r[5])?0:1},pick=function(arr,n){arr.sort(function(a,b){var sa=seenView()[key(a)]?1:0,sb=seenView()[key(b)]?1:0;return (sa-sb)||(b[7]-a[7])});
     var A=arr.filter(function(r){return !nq(r)}),Bq=arr.filter(nq),k=Math.round(n/2),o=A.slice(0,k);return o.concat(Bq.slice(0,n-o.length))};
   var list;
   if(K){   /* one mistake: 60 % positions where that mistake loses a piece, the rest safe moves that LOOK like it (r[9] = the kind they imitate) */
@@ -2579,7 +2586,7 @@ function freeWhy(fen,sq){try{var c=new Chess(fen),me=c.turn(),opp=me==='w'?'b':'
 function loadFree(){
   var N=(cur.it&&cur.it.n)||12,st=freeSt(),key=function(r){return 'fr:'+r[0]};
   var g=[],n=[];freshFirst(window.FREE||[],key).forEach(function(r){(r[2]==='g'?g:n).push(r)});
-  g.sort(function(a,b){var sa=(S.seen||{})[key(a)]?1:0,sb=(S.seen||{})[key(b)]?1:0;return (sa-sb)||(b[6]-a[6])});   /* his real misses first */
+  g.sort(function(a,b){var sa=seenView()[key(a)]?1:0,sb=seenView()[key(b)]?1:0;return (sa-sb)||(b[6]-a[6])});   /* his real misses first */
   var list=g.slice(0,Math.round(N*.6));list=list.concat(n.slice(0,N-list.length)).sort(function(){return Math.random()-.5});
   cur.free={list:list,n:0,ok:0,total:list.length,t0:now(),sec:SAFE_SEC[st.lvl],lvl:st.lvl,times:[]};setBar(null,false);setBtns({});
   readyGate(t('frT')+' · '+t('sfLvl',st.lvl),'<span class="mkrule">'+MKI.g+' '+t('mr_g')+'</span><br>'+t('frGate'),String(cur.free.sec),freeNext);
@@ -2629,8 +2636,8 @@ function freeEnd(){dclkStop();
   itemDone(pct>=.8);setBtns({next:true});
 }
 function loadTrade(){
-  var N=(cur.it&&cur.it.n)||6,sn=S.seen||{},wk=now()-7*864e5;
-  var rows=(window.TRADES||[]).map(function(r){return {r:r,k:((sn['tr:'+r[0]]||0)>wk?10:0)+(r[2]>1500?3:0)+Math.random()*3}}).sort(function(a,b){return a.k-b.k}).slice(0,N).map(function(x){return x.r});
+  var N=(cur.it&&cur.it.n)||6,sn=seenView(),wk=now()-7*864e5;
+  var rows=(window.TRADES||[]).map(function(r){return {r:r,k:((sn['tr:'+r[0]]||0)?10+((sn['tr:'+r[0]]||0)/1e13):0)+(r[2]>1500?3:0)+Math.random()*3}}).sort(function(a,b){return a.k-b.k}).slice(0,N).map(function(x){return x.r});
   cur.trade={list:rows,n:0,ok:0,total:rows.length,t0:now()};setBar(null,false);setBtns({});readyGate(t('trT'),t('trQ'),'45',tradeNext);
 }
 function tradeNext(){
@@ -2723,7 +2730,7 @@ function lessonItems(l,max){
   var o=[];if(!S.seenLesson[l.id])o.push({t:'theory',l:l.id});
   return o.concat(ps.map(function(p){return {t:'puz',l:l.id,id:p.id}}));
 }
-function reviewPuz(n){var o=[],sn=S.seen||{},old=now()-3*864e5;CURSO.lessons.forEach(function(l){l.p.forEach(function(p){var s=S.puz[p.id];if(s&&s.lapses&&(s.due||0)<=now()&&(sn[p.id]||0)<old)o.push({t:'puz',l:l.id,id:p.id})})});return o.slice(0,n)}
+function reviewPuz(n){var o=[],sn=seenView(),old=now()-3*864e5;CURSO.lessons.forEach(function(l){l.p.forEach(function(p){var s=S.puz[p.id];if(s&&s.lapses&&(s.due||0)<=now()&&(sn[p.id]||0)<old)o.push({t:'puz',l:l.id,id:p.id})})});return o.slice(0,n)}
 function renderLearn(){
   try{renderCourse()}catch(e){}
   var h='<div class="unit"><h3>'+t('unitFund')+'</h3>'+FUND.map(function(f){var sub;
@@ -3157,7 +3164,7 @@ function payload(){
   Object.keys(S.cards).forEach(function(k){var c=S.cards[k];if(c.src==='app')app[k]=c;else if(c.reps)cards[k]=prog(c)});
   Object.keys(S.games).forEach(function(k){if(S.games[k].src==='app')games[k]=S.games[k]});
   var m=function(o){var r={};Object.keys(o||{}).forEach(function(k){r[k]=prog(o[k])});return r};
-  return {v:1,at:now(),user:S.user,cards:cards,appCards:app,games:games,rep:m(S.rep),ideas:m(S.ideas),puz:m(S.puz),tech:m(S.tech),quiz:m(S.quiz),plan:m(S.plan),opun:m(S.opun),dlog:(S.dlog||[]).slice(-400),pathReset:S.pathReset||{},cdone:S.cdone||{},drill:S.drill,
+  return {v:1,at:now(),user:S.user,cards:cards,appCards:app,games:games,rep:m(S.rep),ideas:m(S.ideas),puz:m(S.puz),tech:m(S.tech),quiz:m(S.quiz),plan:m(S.plan),opun:m(S.opun),dlog:(S.dlog||[]).slice(-400),pathReset:S.pathReset||{},cdone:S.cdone||{},bseen:S.bseen||{},drill:S.drill,
     seenLesson:S.seenLesson,log:S.log,daily:S.daily,streak:S.streak,days:S.days,lastSync:S.lastSync};
 }
 function newer(a,b){return (a.reps||0)>(b.reps||0)||((a.reps||0)===(b.reps||0)&&(a.due||0)>(b.due||0))}
@@ -3168,6 +3175,7 @@ function mergeProgress(R){
   Object.keys(R.appCards||{}).forEach(function(k){var c=R.appCards[k],l=S.cards[k];if(!l){if(c.kind==='mine'?isMistake(c.s0,c.s1):isPunish(c.s0,c.s1))S.cards[k]=c;return}
     if(newer(c,l)){l.box=c.box;l.due=c.due;l.reps=c.reps;l.lapses=c.lapses;l.last=c.last||0}});
   S.cdone=S.cdone||{};Object.keys(R.cdone||{}).forEach(function(k){if((R.cdone[k]||0)>(S.cdone[k]||0))S.cdone[k]=R.cdone[k]});
+  S.bseen=S.bseen||{};Object.keys(R.bseen||{}).forEach(function(k){if((R.bseen[k]||0)>(S.bseen[k]||0))S.bseen[k]=R.bseen[k]});
   Object.keys(R.games||{}).forEach(function(k){if(!S.games[k])S.games[k]=R.games[k];else if(R.games[k].mk&&!S.games[k].mk){S.games[k].mk=R.games[k].mk;S.games[k].mkAt=R.games[k].mkAt;if(S.tq)delete S.tq[k]}});
   Object.keys(R.cards||{}).forEach(function(k){var c=S.cards[k],r=R.cards[k];if(c&&newer(r,c)){c.box=r.box;c.due=r.due;c.reps=r.reps;c.lapses=r.lapses;c.last=r.last||0}});
   Object.keys(R.drill||{}).forEach(function(k){var a=S.drill[k],r=R.drill[k];
