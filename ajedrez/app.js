@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=222;
+var APP_VER=223;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1431,8 +1431,16 @@ function pathNext(op,i){var seq=linePath(op),k=seq.indexOf(i);return k>=0&&k<seq
    opponent's move: "what do you play here?". No need to replay from move 1. */
 function lposItems(op,li,n){var o=REP[op],side=o.side,c=[],sn=seenView();
   var lines=li!=null?[li]:linePath(op).filter(function(i){return !!S.rep[lineId(op,i)]});if(li==null&&lines.length<2)lines=linePath(op);
-  lines.forEach(function(i){var l=o.lines[i];l.moves.forEach(function(_,p){if(p>=2&&(p%2===0)===(side==='w'))c.push({t:'lpos',op:op,i:i,ply:p})})});
+  /* Nov 30 ("it always asks the second move, which is always the bishop — that makes no sense unless Bf4 would be wrong there"): a move
+     that his repertoire plays at that move number in ≥ 70 % of the lines is routine and is not asked, unless it is the line's
+     punishing move; where the line does something else than the routine move, it is asked (that is the thing to remember) */
+  var rt=lposRoutine(op);
+  lines.forEach(function(i){var l=o.lines[i];l.moves.forEach(function(m,p){if(p>=2&&(p%2===0)===(side==='w')&&(l.key===p||rt[p]!==m.replace(/[+#]/g,'')))c.push({t:'lpos',op:op,i:i,ply:p})})});
   return freshFirst(c,function(x){return 'lp:'+x.op+':'+x.i+':'+x.ply}).slice(0,n)}
+var LPR={};function lposRoutine(op){if(LPR[op])return LPR[op];var cnt={},tot={},out={};
+  REP[op].lines.forEach(function(l){if(l.off)return;l.moves.forEach(function(m,p){var k=m.replace(/[+#]/g,'');cnt[p]=cnt[p]||{};cnt[p][k]=(cnt[p][k]||0)+1;tot[p]=(tot[p]||0)+1})});
+  Object.keys(cnt).forEach(function(p){var best=null,bn=0;Object.keys(cnt[p]).forEach(function(k){if(cnt[p][k]>bn){bn=cnt[p][k];best=k}});if(tot[p]>=4&&bn/tot[p]>=.7)out[p]=best});
+  return LPR[op]=out}
 function loadLPos(op,i,ply){
   var o=REP[op],l=o.lines[i],pre=l.moves.slice(0,ply),fen=fenOf(pre),want=l.moves[ply],tries=0;seenPuz('lp:'+op+':'+i+':'+ply);
   setBoard(fen,o.side==='b',pre[pre.length-1],fenOf(pre.slice(0,-1)));setBar(null,false);B.locked=false;
