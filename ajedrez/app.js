@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=218;
+var APP_VER=219;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1013,7 +1013,7 @@ function showWhy(list){if(!list.length)return;$('why').hidden=false;var body='<u
 /* ---------- analysis board: step through any line yourself (◀ ▶), and after answering move freely with live engine ---------- */
 var INIT=new Chess().fen();
 var AN={on:false,start:INIT,moves:[],i:0,base:0,tok:0,ev:{},good:{}};
-function anSet(start,moves,i,base){AN.known=moves.length;AN.on=true;AN.start=start;AN.moves=moves.slice();AN.i=Math.max(0,Math.min(i,AN.moves.length));AN.base=base==null?AN.i:base;$('anBar').hidden=false;$('line').hidden=true;anRender()}
+function anSet(start,moves,i,base){AN.known=moves.length;AN.i_moved=false;AN.on=true;AN.start=start;AN.moves=moves.slice();AN.i=Math.max(0,Math.min(i,AN.moves.length));AN.base=base==null?AN.i:base;$('anBar').hidden=false;$('line').hidden=true;anRender()}
 /* Nov 20 ("the bar says mate in 1, so counting is easy"): the eval bar never shows before he answers — every new position starts hidden */
 function anOff(){AN.on=false;AN.tok++;setBar(null,false);$('anBar').hidden=true;if($('guide'))$('guide').hidden=true;B.badges={};B.rings={};$('anStory').innerHTML='';$('line').hidden=false;$('anEval').innerHTML=''}
 function anChess(n){var c=new Chess(AN.start);for(var k=0;k<n&&k<AN.moves.length;k++){if(!c.move(AN.moves[k],{sloppy:true}))break}return c}
@@ -1121,7 +1121,7 @@ $('anNext').onclick=function(){if(AN.i<AN.moves.length){AN.i++;anRender()}};
 $('anLast').onclick=function(){AN.i=AN.moves.length;anRender()};
 $('anBase').onclick=function(){AN.i=AN.base;anRender()};
 /* a move on the board while analysing (after the exercise is answered) */
-function anMove(mv){$('anStory').innerHTML='';AN.known=Math.min(AN.known||0,AN.i);AN.moves=AN.moves.slice(0,AN.i).concat([mv.san]);AN.i++;anRender()}
+function anMove(mv){AN.i_moved=true;$('anStory').innerHTML='';   /* Nov 30 ("I kept moving pieces after a line and can't go back"): the flag that brings ◀ ▶ back was never set */AN.known=Math.min(AN.known||0,AN.i);AN.moves=AN.moves.slice(0,AN.i).concat([mv.san]);AN.i++;anRender()}
 function sameMove(f,a,b){try{var x=new Chess(f).move(a,{sloppy:true}),y=new Chess(f).move(b,{sloppy:true});return !!(x&&y&&x.from===y.from&&x.to===y.to&&(x.promotion||'')===(y.promotion||''))}catch(e){return false}}
 function anEval(){
   var c=anChess(AN.i),fen=c.fen(),tok=++AN.tok,side=c.turn();
