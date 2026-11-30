@@ -92,6 +92,10 @@ function flipTurn(fen,col){var p=fen.split(' ');p[1]=col;p[3]='-';return p.join(
 /* material for `col` after playing the engine line from `fen` until the captures stop (4 plies, then while the last move was a capture, max 8) */
 function settleBal(fen,pv,col){var c=new Chess(fen),i=0,last=null;pv=pv||[];
   while(i<pv.length&&i<8&&(i<4||(last&&last.captured))){var m=c.move(pv[i],{sloppy:true});if(!m)break;last=m;i++}return bal(c,col)}
+var ALMS=1500,ALPRE=3000;   /* the alarm: 3 s on the position he is thinking about (runs while he thinks), 1.5 s after his move, 3 s to confirm (it was 0.7 s; at 1.5 s the phone engine still flagged an equal move, Bf2) */
+function pcsBal(c,col){var s=0;c.board().forEach(function(r){r.forEach(function(p){if(p&&p.type!=='p')s+=(p.color===col?1:-1)*VAL[p.type]})});return s}
+function settlePcs(fen,pv,col){var c=new Chess(fen),i=0,last=null;pv=pv||[];
+  while(i<pv.length&&i<8&&(i<4||(last&&last.captured))){var m=c.move(pv[i],{sloppy:true});if(!m)break;last=m;i++}return pcsBal(c,col)}
 /* the same, but only finishing a trade in progress (captures only): for counting the material at the end of a game */
 function capBal(fen,pv,col){var c=new Chess(fen);pv=pv||[];for(var i=0;i<pv.length&&i<6;i++){var m=c.move(pv[i],{sloppy:true});if(!m)break;if(!m.captured){c.undo();break}}return bal(c,col)}
 function matTxt(d){d=Math.abs(d);return d>=8?t('mat9'):d>=5?t('mat5'):d>=3?t('mat3'):d===2?t('mat2'):t('mat1')}
@@ -138,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=203;
+var APP_VER=206;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2307,10 +2311,11 @@ function alarmStart(){
   var A=cur.alarm;anOff();cur.answered=false;$('trBody').classList.remove('answered');$('why').hidden=true;
   A.lastOpp=lastSanTo(A.prev,A.fen0);A.fenCur=A.fen0;Engine.init();$('fb').className='feedback';$('fb').textContent='';
   /* their move slides in first; the board unlocks only when it has landed AND the engine has looked at the position */
-  var look=analyse(A.fen0,700),landed=new Promise(function(res){oppMoveIn(A.prev,A.lastOpp,A.fen0,A.me==='b',function(){B.locked=true;B.onMove=onAlarmMove;$('prompt').innerHTML=alarmHead();res()})});
+  var look=analyse(A.fen0,ALPRE),landed=new Promise(function(res){oppMoveIn(A.prev,A.lastOpp,A.fen0,A.me==='b',function(){B.locked=true;B.onMove=onAlarmMove;$('prompt').innerHTML=alarmHead();res()})});
   $('prompt').innerHTML=alarmHead().replace(/<div class="bigq">[\s\S]*<\/div>$/,'<div class="bigq">&nbsp;</div>');
-  Promise.all([look,landed]).then(function(v){var r=v[0];if(cur.alarm!==A||A.over)return;if(!r){alarmEnd('noeng');return}
-    A.s=r.s;B.locked=false;A.tTurn=now();
+  A.pre={fen:A.fen0,p:look};
+  Promise.all([Engine.init(),landed]).then(function(v){if(cur.alarm!==A||A.over)return;if(!v[0]){alarmEnd('noeng');return}
+    B.locked=false;A.tTurn=now();
     dclkStart(A.N*20,function(){if(cur.alarm===A&&!A.over)alarmEnd('time')})});
 }
 function onAlarmMove(mv){
@@ -2321,10 +2326,19 @@ function onAlarmMove(mv){
   /* Nov 30 (his screenshot: "0 alarms, but I lost two pawns easily"): it only rang for a drop of 1.5 pawns AND 10 win-% points, so a pawn
      given away (−1), then another, never rang — and when he is far ahead the win-% hardly moves. Now it also rings when the engine line
      after his move takes material for good (counted once the captures stop) and his move is clearly worse than the best (≥ 0.7). */
-  var b0=bal(new Chess(fenB),A.me),lossOf=function(r){return settleBal(c.fen(),r.pv,A.me)-b0};
-  var isBad=function(r){var sa=-r.s,sb=A.s;return (sa<=-9000&&sb>-9000)||(sb-sa>=150&&wp(sb)-wp(sa)>=10)||(sb-sa>=70&&lossOf(r)<=-1)};
-  /* a good sacrifice must not ring: the quick look (0.7 s) can miss a deep idea, so a bad verdict is confirmed with a 2.5 s look first */
-  analyse(c.fen(),700).then(function(r){if(!r||!isBad(r)||cur.alarm!==A||A.over)return r;return analyse(c.fen(),2500).then(function(r2){return r2||r})}).then(function(r){
+  /* Nov 30, later (his screenshot: a fork cost him a rook and nothing rang; his synced moves show why): Rd1 dropped him from +1.7 to 0
+     (Stockfish depth 18) but the alarm compared a 0.7 s look AFTER his move with a 0.7 s look made one move EARLIER, on another position.
+     Now the position he is thinking about is analysed while he thinks (1.5 s, A.pre), the position after his move the same way, and the
+     two are compared; the engine's own move never rings. It also rings when the line costs him a more valuable piece (a rook for a
+     bishop: -2 in pieces) even if pawns come back, as in cxb4 … Bb5+ Nxb5 Rxd1+. */
+  var b0=bal(new Chess(fenB),A.me),p0=pcsBal(new Chess(fenB),A.me),afterFen=c.fen(),isBest=false;
+  var lossOf=function(r){return settleBal(afterFen,r.pv,A.me)-b0},pcsLossOf=function(r){return settlePcs(afterFen,r.pv,A.me)-p0};
+  var isBad=function(r){if(isBest)return false;var sa=-r.s,sb=A.s;return (sa<=-9000&&sb>-9000)||(sb-sa>=150&&wp(sb)-wp(sa)>=10)||(sb-sa>=70&&(lossOf(r)<=-1||pcsLossOf(r)<=-2))};
+  var preP=(A.pre&&A.pre.fen===fenB)?A.pre.p:analyse(fenB,ALPRE);
+  /* a good sacrifice must not ring: a bad verdict is confirmed with a 2.5 s look first */
+  Promise.all([preP,analyse(afterFen,ALMS)]).then(function(v){var rb=v[0],r=v[1];
+    if(rb){A.s=rb.s;isBest=!!(rb.pv&&rb.pv[0]&&sameMove(fenB,rb.pv[0],san))}else if(A.s==null)A.s=0;
+    if(!r||!isBad(r)||cur.alarm!==A||A.over)return r;return analyse(afterFen,ALPRE).then(function(r2){return r2||r})}).then(function(r){
     if(cur.alarm!==A||A.over)return;if(!r){alarmEnd('noeng');return}
     var sa=-r.s,bad=isBad(r);
     dlog('alarm',fenB,!bad,Math.round((now()-A.tTurn)/1000),0,san);
@@ -2332,6 +2346,7 @@ function onAlarmMove(mv){
       var rep=r.pv[0],ra=rep?arrowFor(c.fen(),rep,'#C0392B'):null,ma=arrowFor(fenB,san,'#64748B');
       var why=tb&&tb.txt?tb.txt:'',lo=lossOf(r);
       if(!why&&lo<=-1)why=t('alLose',sanH(san),matTxt(lo));
+      if(!why&&pcsLossOf(r)<=-2)why=t('alLoseQ',sanH(san));
       if(!why){var cm=new Chess(fenB);cm.move(san,{sloppy:true});if(rep)cm.move(rep,{sloppy:true});var mt0=rep?mateIn1For(cm.fen(),A.me==='w'?'b':'w'):null;
         why=mt0?t('alMateThr',sanH(san),sanH(rep),sanH(mt0)):t('alEval',sanH(san),rep?sanH(rep):'',evalTxt(A.s),evalTxt(sa))}
       A.list.push({fen:fenB,san:san,rep:rep||'',why:why});
@@ -2346,7 +2361,7 @@ function onAlarmMove(mv){
      animSq(mm.from,mm.to,260,function(){if(cur.alarm!==A||A.over)return;var m=c.move(rep2,{sloppy:true});if(!m){alarmEnd('done');return}A.hist.push(m.san);A.lastOpp=m.san;
       B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';drawBoard();snd(sndFor(m));
       if(c.in_checkmate()){alarmEnd('lost');return}if(c.in_stalemate()||c.in_draw()){alarmEnd('draw');return}
-      A.s=sa;A.fenCur=c.fen();if(A.s<=-900){alarmEnd('lostpos');return}
+      A.s=sa;A.fenCur=c.fen();A.pre={fen:A.fenCur,p:analyse(A.fenCur,ALPRE)};if(A.s<=-900){alarmEnd('lostpos');return}
       $('prompt').innerHTML=alarmHead();$('fb').textContent='';B.locked=false;A.tTurn=now();dclkResume()})},250);
   });
 }
