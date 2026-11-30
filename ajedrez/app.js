@@ -138,7 +138,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=188;
+var APP_VER=189;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -450,11 +450,16 @@ function dueList(kind,onlyRep){var sn=S.seen||{},rec=now()-20*36e5;
    all reviews of cards he had already solved, while 15 were never tried — due reviews used to come before new ones. Now the queue is:
    cards he got WRONG last time (back after ~20 h) -> cards never tried (most important first) -> only then reviews of solved cards.
    'todo' = not solved yet (never tried or wrong last time): solving one takes it off the count at once. */
-function cardQueue(kind){var sn=S.seen||{},rec=now()-20*36e5,cs=cardsOf(kind),fresh=function(c){return (sn[c.id]||0)<rec};
+/* Nov 30 ("I already did the mistakes and punish exercises and I keep getting the same exercises, the same games, over and over"): with
+   his real progress, 'Castiga' offered 24 = 14 new + 10 he had missed (back every ~20 h), many from games he had already practised. Now:
+   NEW cards first, then the ones he missed (back after 3 days, not 20 h), never more than 2 cards of one game per session, and reviews of
+   cards he already solved only when he asks for them (a button on the 'nothing left' card). */
+function cardQueue(kind,withRev){var sn=S.seen||{},rec=now()-20*36e5,cs=cardsOf(kind),fresh=function(c){return (sn[c.id]||0)<rec};
   var wrong=cs.filter(function(c){return (c.reps||0)>0&&c.last!==1&&(c.due||0)<=now()&&fresh(c)}).sort(function(){return Math.random()-.5});
   var nw=cs.filter(function(c){return !(c.reps>0)&&fresh(c)}).sort(function(a,b){return prio(b)-prio(a)+(Math.random()-.5)*5e4});
-  var rev=cs.filter(function(c){return (c.reps||0)>0&&c.last===1&&(c.due||0)<=now()&&fresh(c)}).sort(function(a,b){return (a.box||0)-(b.box||0)||Math.random()-.5});
-  return wrong.concat(nw,rev)}
+  var rev=withRev?cs.filter(function(c){return (c.reps||0)>0&&c.last===1&&(c.due||0)<=now()&&fresh(c)}).sort(function(a,b){return (a.box||0)-(b.box||0)||Math.random()-.5}):[];
+  return nw.concat(wrong,rev)}
+function perGame(L,n){var k={};return L.filter(function(c){var g=(c.games||['?'])[0];k[g]=(k[g]||0)+1;return k[g]<=n})}
 function counts(kind){var cs=cardsOf(kind),due=0,nw=0,todo=0;cs.forEach(function(c){if((c.reps||0)===0)nw++;else if((c.due||0)<=now())due++;if(c.last!==1)todo++});return {due:due,nw:nw,all:cs.length,todo:todo}}
 
 /* repertoire */
@@ -522,7 +527,7 @@ function buildToday(n){
      line every other day. Everything else stays in Aprender / weak spots for when he wants it. (Old mix: git history, daily v:23.) */
   /* later the same day ("those concepts go out of my mind when I'm playing… they need to become automatic"): the second safety round
      became a game with the alarm — the habit drilled, then used for 10 moves in a row */
-  var mq=spreadCards(cardQueue('mine')),al=window.SAFE?[{t:'alarm',n:10}]:[],cvw=window.CONV?[S.seenLesson.f_conv?null:{t:'ftheory',f:'conv'},{t:'drill',f:'conv',n:3}]:[];   /* + his #1 mistake: a won game slipping away */
+  var mq=spreadCards(cardQueue('mine').filter(function(c){return c.last!==1})),al=window.SAFE?[{t:'alarm',n:10}]:[],cvw=window.CONV?[S.seenLesson.f_conv?null:{t:'ftheory',f:'conv'},{t:'drill',f:'conv',n:3}]:[];   /* + his #1 mistake: a won game slipping away */
   var frd=window.FREE?[S.seenLesson.f_free?null:{t:'ftheory',f:'free'},{t:'drill',f:'free',n:6}]:[];   /* + his pieces' control: a free piece he could take */
   var it=sfi.concat(frd,cvw,al,[C(mq[o]),C(mq[o+1])],[dd%2?L(pickL[n>1?1:0]||pickL[0]):null]).filter(Boolean);
   while(it.length>4&&estSec(it)>720)it.splice(it.length-1,1);
@@ -720,7 +725,7 @@ function renderHome(){
   syncStreak();$('hStreak').textContent=S.streak.n>0?'🔥 '+t(S.streak.n===1?'streak1':'streak',S.streak.n):'';
   var cm=counts('mine'),cp=counts('punish');
   /* small home buttons: just the number (or ✓) */
-  var chipN=function(k){var st=tileState(k);return st.now.length?'<strong>'+st.now.length+'</strong>':st.rev.length?'<strong>'+st.rev.length+'</strong>':'<strong>✓</strong>'};
+  var chipN=function(k){var st=tileState(k);return st.now.length?'<strong>'+st.now.length+'</strong>':'<strong>✓</strong>'};
   $('tMineN').innerHTML=chipN('mine');$('tPunN').innerHTML=chipN('punish');
   if(!running&&!$('syncStatus').textContent)$('syncStatus').textContent=S.lastSync?t('lastSync',new Date(S.lastSync).toLocaleDateString(LANG)):t('syncHint');
 }
@@ -779,13 +784,14 @@ function spreadCards(L){var by={},out=[];L.forEach(function(c){var g=(c.games||[
   var res=[],last=null;while(out.length){var i=out.findIndex(function(c){return (c.games||['?'])[0]!==last});if(i<0)i=0;var c=out.splice(i,1)[0];res.push(c);last=(c.games||['?'])[0]}
   return res}
 function tileState(kind){var sn=S.seen||{},rec=now()-20*36e5,cs=cardsOf(kind),fresh=function(c){return (sn[c.id]||0)<rec};
-  var todo=cs.filter(function(c){return c.last!==1}),q=cardQueue(kind),nowAll=q.filter(function(c){return c.last!==1}),nowL=spreadCards(nowAll),
+  var todo=cs.filter(function(c){return c.last!==1}),q=cardQueue(kind,true),nowAll=q.filter(function(c){return c.last!==1}),nowL=spreadCards(nowAll),
       rev=spreadCards(q.filter(function(c){return c.last===1}));
-  return {now:nowL,later:todo.length-nowAll.length,rev:rev}}
+  return {now:nowL,nw:nowL.filter(function(c){return !(c.reps>0)}).length,later:todo.length-nowAll.length,rev:rev}}
 function fmtCount(kind){var es=LANG==='es',st=tileState(kind);
-  if(st.now.length)return '<strong>'+st.now.length+'</strong>'+(es?'por resolver':'to solve')+(st.later?'<small>+'+st.later+(es?' mañana':' tomorrow')+'</small>':'');
-  if(st.rev.length)return '<strong>'+st.rev.length+'</strong>'+(es?'para repasar':'to review');
-  return '<strong>✓</strong>'+(es?'al día':'all done')+(st.later?'<small>'+st.later+(es?' vuelven mañana':' back tomorrow')+'</small>':'')}
+  var rt=st.now.length-st.nw;
+  if(st.nw)return '<strong>'+st.nw+'</strong>'+(es?'nuevos':'new')+(rt?'<small>+'+rt+(es?' para repetir':' to retry')+'</small>':'');
+  if(rt)return '<strong>'+rt+'</strong>'+(es?'para repetir':'to retry');
+  return '<strong>✓</strong>'+(es?'al día':'all done')+(st.later?'<small>'+st.later+(es?' vuelven otro día':' back another day')+'</small>':'')}
 $('bToday').onclick=function(){
   var d=dailyNow();if(d.done){buildToday((d.n||1)+1);d=S.daily}
   startSession(d.items,'today',d.idx);
@@ -820,12 +826,14 @@ function renderItem(){expDrop();
   else if(it.t==='msg'&&(it.k==='noMine'||it.k==='noPun')){
     /* Nov 25 (his screenshot: a 'nothing left' notice dressed as a session, with an empty bar, 1/1, Anterior, Terminar and Siguiente):
        a plain card — the message, a button to the OTHER tile when it has cards to solve, and Volver */
-    $('s-train').classList.add('msgonly');$('boardwrap').hidden=true;var oth=it.k==='noMine'?'punish':'mine',os=tileState(oth),on=os.now.length||os.rev.length;
+    $('s-train').classList.add('msgonly');$('boardwrap').hidden=true;var me0=it.k==='noMine'?'mine':'punish',oth=it.k==='noMine'?'punish':'mine',os=tileState(oth),on=os.now.length,rv=tileState(me0).rev.length;
     $('prompt').innerHTML='<div class="bigq">'+t(it.k+'T')+'</div><p class="lend">'+t(it.k+'D',esc(it.n||''))+'</p><div class="row msgbtns">'+
-      (on?'<button class="btn primary" id="bMsgOther" type="button">'+t(oth==='punish'?'tPun':'tMine')+': '+on+' '+t(os.now.length?'toSolve':'toReview')+' ▶</button>':'')+
+      (on?'<button class="btn primary" id="bMsgOther" type="button">'+t(oth==='punish'?'tPun':'tMine')+': '+on+' '+t('toSolve')+' ▶</button>':'')+
+      (rv?'<button class="btn" id="bMsgRev" type="button">'+t('revSolved',rv)+'</button>':'')+
       '<button class="btn" id="bMsgBack" type="button">'+t('backHome')+'</button></div>';
     cur.answered=true;setBtns({});
     if($('bMsgOther'))$('bMsgOther').onclick=function(){$('s-train').classList.remove('msgonly');quickSession(oth)};
+    if($('bMsgRev'))$('bMsgRev').onclick=function(){$('s-train').classList.remove('msgonly');quickSession(me0,true)};
     $('bMsgBack').onclick=function(){$('s-train').classList.remove('msgonly');X.items=[];go('home')}}
   else if(it.t==='msg'){$('boardwrap').hidden=true;$('prompt').innerHTML='<div class="bigq">'+t(it.k+'T')+'</div><p class="lend">'+t(it.k+'D',esc(it.n||''))+'</p>';cur.answered=true;setBtns({next:true})}
   else if(it.t==='lpos'){if(!REP[it.op]||!REP[it.op].lines[it.i]){skip();return}loadLPos(it.op,it.i,it.ply)}
@@ -934,8 +942,9 @@ function onCardMove(mv){
 }
 function cardResult(ok,san,sAfter,pvAfter){
   var c=cur.card,col=c.side,fen0=cur.fen,best=c.best;
-  var first=!(c.reps>0);gradeObj(c,ok);
+  var first=!(c.reps>0);gradeObj(c,ok);if(!ok){c.due=now()+3*864e5;save()}
   if(ok&&first&&(c.box||0)<2){c.box=2;c.due=now()+DAYS[2]*864e5-36e5;save()}   /* Nov 25: right the first time = done for now (back in 3 days, after the new ones) */
+  if(ok){var g0=(c.games||['?'])[0],n0=(c.line||[]).length;cardsOf(c.kind).forEach(function(o){if(o!==c&&(o.games||['?'])[0]===g0&&Math.abs((o.line||[]).length-n0)<=5&&o.best===c.best&&o.last!==1){o.box=c.box;o.due=c.due;o.reps=(o.reps||0)+1;o.last=1}});save()}   /* Nov 30: the same exercise twice (same game moment, same answer) */
   var drop=sAfter==null?30:Math.max(0,wp(cur.refLive!=null?cur.refLive:cur.ref)-wp(sAfter));
   var msg=san==='—'?t('bestWas',esc(best)):ok?(san===best?t('correct','<span class="mono">'+esc(san)+'</span>'):t('alsoGood','<span class="mono">'+esc(san)+'</span>','<span class="mono">'+esc(best)+'</span>'))
     :(c.kind==='mine'&&san===c.played?t('wrongPlayed','<span class="mono">'+esc(san)+'</span>'):t('wrong','<span class="mono">'+esc(san)+'</span>'))+' '+t('bestWas',esc(best))+' '+t('again');
@@ -1565,10 +1574,10 @@ $('bRepGo').onclick=function(){
 /* ---------- mistakes / punish: straight into 10 exercises, no lists ---------- */
 /* Nov 19: the tiles run through the WHOLE list — due cards first, then the rest (not seen in the last 20 h, shuffled), then the recent ones.
    He stops with ✕ whenever he wants; every 10 right answers a small 🎉 note. */
-function quickSession(kind){
+function quickSession(kind,rev){
   /* Nov 25: only HIS cards (the Nov 23 bank puzzles after them confused him: "these are not my mistakes"). Unsolved first; if none, due reviews. */
-  var st=tileState(kind),L=st.now.length?st.now:st.rev;
-  if(!L.length){startSession([{t:'msg',k:kind==='punish'?'noPun':'noMine',n:st.later?(LANG==='es'?st.later+' que fallaste vuelven mañana.':st.later+' you missed come back tomorrow.'):''}],kind);X.back='home';return}
+  var st=tileState(kind),L=rev?st.rev:perGame(st.now,2);
+  if(!L.length){startSession([{t:'msg',k:kind==='punish'?'noPun':'noMine',kind:kind,n:st.later?(LANG==='es'?st.later+' que fallaste vuelven otro día.':st.later+' you missed come back another day.'):''}],kind);X.back='home';return}
   startSession(L.map(function(c){return {t:'card',id:c.id}}),kind);X.back='home';X.endless=true;
 }
 
@@ -2420,20 +2429,17 @@ function safeNext(){
       h=(ok?'✓ ':'✗ ')+h+(r[7]?' '+t('sfReal'):'')}
     else{h=ok?'✓ '+t('sfOkS',mv):'✗ '+t('sfWasS',mv);if(sq&&sq!=='safe'&&sq!=='—'){B.marks={};B.marks[sq]='ok'}}
     if(sq==='—')h='⏱ '+h;
-    if(ok){   /* Nov 29 ("when I choose correctly that a piece is safe, I don't see the message"): it was written under the board (#fb) for
-         0.7 s, where his eyes never are. Now it replaces the question, in green, and stays long enough to read. */
-      $('choices').hidden=true;$('fb').innerHTML='';$('fb').className='feedback';var pr=$('prompt'),ph=pr.offsetHeight;pr.innerHTML=safeHead(1)+'<div class="bigq sfok">'+h.replace(' '+t('sfReal'),' <span class="sfreal">'+t('sfReal')+'</span>')+'</div>';pr.style.minHeight=ph+'px';B.arrows=arr;drawBoard();
-      cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves,ok:true,html:h,arrows:arr.slice(),why:'',flip:B.flip});cur.revNext=safeNext;
-      var tk=F;setTimeout(function(){if(cur&&cur.safe===tk&&!tk.done){B.marks={};safeNext()}},r[3]==='s'?1400:2200)}
-    else{   /* fixed board: the move (blue) and what punishes it (red); "▶ Ver qué pasa" plays it; no analysis bar, no eval */
-      var hh=h+(r[3]==='s'?'<span class="sfwhy">'+safeWhy(fen,r[2])+'</span>':'')+'<span class="mkrule">'+(MKI[r[3]]?MKI[r[3]]+' '+t('mr_'+r[3]):'· '+t('sfRule'))+'</span>';
-      cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves,ok:false,html:hh,arrows:arr.slice(),why:'',flip:B.flip});cur.revNext=safeNext;
-      var show=function(){setBoard(fen,me==='b');B.locked=true;B.arrows=arr.slice();if(r[3]!=='s'){B.marks={};B.marks[r[4]]='bad'}drawBoard();$('fb').className='feedback bad';$('fb').innerHTML=hh;
-        ch.hidden=false;ch.classList.add('grid');ch.innerHTML='<button class="btn" id="sfWatch" type="button">▶ '+t(r[3]==='s'?'sfWatchS':'sfWatch')+'</button><button class="btn primary" id="sfNext" type="button">'+t('flashNextR')+'</button>';
-        tapLock($('sfNext'));$('sfNext').onclick=function(){B.marks={};B.arrows=[];safeNext()};
-        $('sfWatch').onclick=function(){ch.hidden=true;lineShow(fen,moves,me,me==='b',function(res){$('fb').className='feedback bad';$('fb').innerHTML='<b>'+res+'</b>';ch.hidden=false;ch.innerHTML='<button class="btn" id="sfAgain" type="button">↩ '+t('sfAgain')+'</button><button class="btn primary" id="sfNext2" type="button">'+t('flashNextR')+'</button>';
-          $('sfAgain').onclick=show;$('sfNext2').onclick=function(){B.marks={};B.arrows=[];safeNext()}})}};
-      $('trBody').classList.add('answered');show()}   /* the habit question in the verdict itself (the folded text is not read on phones) */
+    /* Nov 30 ("when I do it okay I see it for a few seconds; I want to stay there until I touch a button, maybe I want to see the board"):
+       a right answer no longer moves on by itself — right and wrong get the same fixed review (green / red), "Ver qué pasa" and Siguiente */
+    var hh=h+(r[3]==='s'?'<span class="sfwhy">'+safeWhy(fen,r[2])+'</span>':'')+(ok?'':'<span class="mkrule">'+(MKI[r[3]]?MKI[r[3]]+' '+t('mr_'+r[3]):'· '+t('sfRule'))+'</span>');
+    var cls='feedback '+(ok?'good':'bad');
+    cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves,ok:ok,html:hh,arrows:arr.slice(),why:'',flip:B.flip});cur.revNext=safeNext;
+    var show=function(){setBoard(fen,me==='b');B.locked=true;B.arrows=arr.slice();if(r[3]!=='s'){B.marks={};B.marks[r[4]]='bad'}drawBoard();$('fb').className=cls;$('fb').innerHTML=hh;
+      ch.hidden=false;ch.classList.add('grid');ch.innerHTML='<button class="btn" id="sfWatch" type="button">▶ '+t(r[3]==='s'?'sfWatchS':'sfWatch')+'</button><button class="btn primary" id="sfNext" type="button">'+t('flashNextR')+'</button>';
+      tapLock($('sfNext'));$('sfNext').onclick=function(){B.marks={};B.arrows=[];safeNext()};
+      $('sfWatch').onclick=function(){ch.hidden=true;lineShow(fen,moves,me,me==='b',function(res){$('fb').className=cls;$('fb').innerHTML='<b>'+res+'</b>';ch.hidden=false;ch.innerHTML='<button class="btn" id="sfAgain" type="button">↩ '+t('sfAgain')+'</button><button class="btn primary" id="sfNext2" type="button">'+t('flashNextR')+'</button>';
+        $('sfAgain').onclick=show;$('sfNext2').onclick=function(){B.marks={};B.arrows=[];safeNext()}})}};
+    $('trBody').classList.add('answered');show();   /* the habit question in the verdict itself (the folded text is not read on phones) */
   };
   var ask=function(){if(cur.answered)return;B.onTap=null;B.locked=true;ch.classList.add('grid');
       ch.innerHTML='<button class="btn primary" id="sfSafe" type="button">✓ '+t('sfSafe')+'</button><button class="btn" id="sfLose" type="button">✗ '+t('sfLose')+'</button>';
@@ -2535,11 +2541,9 @@ function freeNext(){
         h=(ok?'✓ ':'✗ ')+t(ok?'frYes':'frWas','<b class="mono">'+esc(r[4])+'</b>')+'<span class="sfwhy">'+freeWhy(fen,r[3])+(r[6]?' '+t('frReal'):'')+'</span>'}
       else{h=ok?'✓ '+t('frNoneOk'):'✗ '+t('frNoneWas');if(sq&&sq!=='none'&&sq!=='—'){B.marks={};B.marks[sq]='bad';h+='<span class="sfwhy">'+freeWhy(fen,sq)+'</span>'}}
       if(sq==='—')h='⏱ '+h;
-      if(ok){   /* Nov 29: the right answer replaces the question (it flashed under the board, unseen), same box height */
-        ch.hidden=true;$('fb').innerHTML='';$('fb').className='feedback';var pr=$('prompt'),ph=pr.offsetHeight;pr.innerHTML=freeHead(1)+'<div class="bigq sfok">'+h.replace(' '+t('frReal'),' <span class="sfreal">'+t('frReal')+'</span>')+'</div>';pr.style.minHeight=ph+'px';B.arrows=arr;drawBoard();
-        var tk=F;setTimeout(function(){if(cur&&cur.free===tk&&!tk.done){B.marks={};freeNext()}},r[2]==='n'?1400:2400);return}
+      /* Nov 30: right answers stay too, until he taps Siguiente (same fixed review as a miss, in green) */
       $('trBody').classList.add('answered');setBoard(fen,me==='b');B.locked=true;B.arrows=arr;if(r[2]==='g'){B.marks={};B.marks[r[3]]='ok'}drawBoard();
-      $('fb').className='feedback bad';$('fb').innerHTML=h+'<span class="mkrule">'+MKI.g+' '+t('mr_g')+'</span>';
+      $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML=h+(ok?'':'<span class="mkrule">'+MKI.g+' '+t('mr_g')+'</span>');
       ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn primary" id="frNext" type="button">'+t('flashNextR')+'</button>';tapLock($('frNext'));$('frNext').onclick=function(){B.marks={};B.arrows=[];freeNext()};
     };
     var ask=function(){if(cur.answered)return;B.onTap=null;B.locked=true;ch.classList.add('grid');

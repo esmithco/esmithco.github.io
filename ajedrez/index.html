@@ -822,6 +822,11 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #s-train:has(#bNext:not([hidden])) #trBody,#s-train:has(#choices .pathnext) #trBody,#s-train:has(#demoBar:not([hidden])) #trBody{padding-bottom:calc(62px + env(safe-area-inset-bottom))!important}
   }
   .almatend{font-weight:500;font-size:.92em}
+  /* Nov 30 ("the board could be bigger"): in his installed app the exercise board already fills the width (390 px), but the opening
+     pictures were small — the hub cards' boards 104 → 140 px, the opening page's board 250 → up to 340 px when the screen is tall enough */
+  .opcard{grid-template-columns:140px 1fr 14px}
+  .opcard .opb{width:140px;height:140px}
+  .ophero .opbig{width:clamp(250px,calc(100svh - 500px),340px)!important;max-width:100%}
 </style>
 </head>
 <body>
@@ -980,7 +985,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=129"></script>
+<script src="textos.js?v=130"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=18"></script>
 <script src="planes_aperturas.js?v=10"></script>
@@ -998,6 +1003,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=1"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=188"></script>
+<script src="app.js?v=189"></script>
 </body>
 </html>
