@@ -856,6 +856,15 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     .wrap:has(#s-train:not([hidden])){padding-top:calc(env(safe-area-inset-top) + 20px)!important}
     .wrap:has(#s-train:not([hidden])) .topbar{top:calc(env(safe-area-inset-top) + 20px)!important}
   }
+  @media (max-width:979px){
+    #navfix{position:fixed;left:66px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:42;display:flex;gap:6px}
+    #navfix[hidden],#s-train.exploring #navfix{display:none!important}
+    #navfix .btn{width:44px;min-width:44px!important;height:54px;padding:0!important;margin:0;font-size:1.1rem}
+    #guide .gnav:empty{display:none}
+    #s-train:has(>#navfix:not([hidden])) .tright>.row.rowfix,#s-train:has(>#navfix:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo),#s-train:has(>#navfix:not([hidden])) #choices.fixbar,#s-train:has(>#navfix:not([hidden])) #choices .pathnext,#s-train:has(>#navfix:not([hidden])) #bNext:not([hidden]){left:166px!important}
+    #s-train:has(>#navfix:not([hidden]))>#bExplore{width:44px!important}
+    #s-train:has(>#navfix:not([hidden])) #choices>.btn,#s-train:has(>#navfix:not([hidden])) .tright>.row.rowfix>.btn{padding-left:4px!important;padding-right:4px!important;font-size:.92rem!important}
+  }
   #guide .lsbody{display:block;flex:1 1 auto;min-width:0}#guide .lsbody .almat{margin-left:4px}
   #guide .lsadd{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#guide .lsadd .btn{flex:1 1 auto;padding:9px 12px;font-size:.92rem}
   /* Nov 30 ("the board could be bigger"): in his installed app the exercise board already fills the width (390 px), but the opening
@@ -1039,6 +1048,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=2"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=220"></script>
+<script src="app.js?v=222"></script>
 </body>
 </html>

@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=220;
+var APP_VER=222;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1015,7 +1015,7 @@ var INIT=new Chess().fen();
 var AN={on:false,start:INIT,moves:[],i:0,base:0,tok:0,ev:{},good:{}};
 function anSet(start,moves,i,base){AN.known=moves.length;AN.i_moved=false;AN.on=true;AN.start=start;AN.moves=moves.slice();AN.i=Math.max(0,Math.min(i,AN.moves.length));AN.base=base==null?AN.i:base;$('anBar').hidden=false;$('line').hidden=true;anRender()}
 /* Nov 20 ("the bar says mate in 1, so counting is easy"): the eval bar never shows before he answers — every new position starts hidden */
-function anOff(){AN.on=false;AN.tok++;setBar(null,false);$('anBar').hidden=true;if($('guide'))$('guide').hidden=true;B.badges={};B.rings={};$('anStory').innerHTML='';$('line').hidden=false;$('anEval').innerHTML=''}
+function anOff(){AN.on=false;AN.tok++;if($('navfix'))$('navfix').hidden=true;setBar(null,false);$('anBar').hidden=true;if($('guide'))$('guide').hidden=true;B.badges={};B.rings={};$('anStory').innerHTML='';$('line').hidden=false;$('anEval').innerHTML=''}
 function anChess(n){var c=new Chess(AN.start);for(var k=0;k<n&&k<AN.moves.length;k++){if(!c.move(AN.moves[k],{sloppy:true}))break}return c}
 /* ---------- Coach bubble (Nov 19, "too much text, square names and numbers; I don't see text that is elsewhere; show it on the board") ----------
    After he answers, a bubble right above the board explains the line one move at a time, in one short sentence with an icon,
@@ -1083,7 +1083,14 @@ function guideRender(){
 }
 /* Nov 30 (his screenshot: the bubble's sentence was cut in half with empty space below it): on phones the bubble may grow down to the
    fixed Siguiente bar — measured, because the space differs between a 390×667 browser and the 390×844 installed app (home-indicator area) */
-function fitGuide(){var el=$('guide');if(!el||el.hidden)return;if(innerWidth>979){el.style.maxHeight='';return}
+/* Nov 30 ("◀ ▶ can go on the same line as Siguiente and the magnifier — only 4 buttons"): on phones, once answered, the bubble's ◀ ▶
+   move into a fixed strip between the magnifier and the bottom bar (#navfix); the bubble keeps only its text */
+function navFix(){var nf=$('navfix');if(!nf){nf=document.createElement('div');nf.id='navfix';nf.hidden=true;$('s-train').appendChild(nf)}
+  var g=$('guide'),p=g&&(g.querySelector('#gPrev')||g.querySelector('#lsPrev')),n=g&&(g.querySelector('#gNext')||g.querySelector('#lsNext'));
+  if(g&&!g.hidden&&!p&&!n&&nf.children.length)return;   /* already moved (the observer fires after the move) */
+  if(innerWidth>979||!g||g.hidden||!p||!n||!$('trBody').classList.contains('answered')||$('s-train').classList.contains('exploring')){if(!p||!n||!g||g.hidden)nf.hidden=true;return}
+  nf.innerHTML='';nf.appendChild(p);nf.appendChild(n);nf.hidden=false}
+function fitGuide(){var el=$('guide');if(!el||el.hidden){var nf0=$('navfix');if(nf0)nf0.hidden=true;return}navFix();if(innerWidth>979){el.style.maxHeight='';return}
   var pr=$('fixProbe');if(!pr){pr=document.createElement('div');pr.id='fixProbe';pr.setAttribute('aria-hidden','true');
     pr.style.cssText='position:fixed;left:0;width:1px;height:54px;bottom:calc(12px + env(safe-area-inset-bottom));visibility:hidden;pointer-events:none';document.body.appendChild(pr)}
   var cs=getComputedStyle(el),ex=cs.boxSizing==='border-box'?0:(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0);
