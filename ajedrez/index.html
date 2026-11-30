@@ -799,6 +799,29 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   /* ¿Está segura?: a right answer replaces the question, in green (Nov 29) */
   #prompt .bigq.sfok{color:var(--accent);font-weight:600;font-size:.94rem!important;line-height:1.28}#prompt .bigq.sfok .sfreal{font-size:.78rem;font-weight:400;color:var(--muted)}#prompt .bigq.sfok b{color:inherit;font-size:1em}
   #prompt .bigq.sfok .sfwhy{font-size:.8rem;line-height:1.3;margin-top:2px;font-weight:400}#prompt .bigq.sfok .sfwhy b{color:inherit}
+  /* Nov 30 (his screenshots): (1) the magnifier sat on top of in-flow Next buttons — every drill Next in #choices now sits fixed at the
+     bottom like #bNext, beside the magnifier; (2) the free-analysis bar covered "Volver" — Volver moved to the panel's top, the bottom bar
+     is plain (not green), the paused clock is hidden (its space kept so the board stays still); (3) the bottom reserve counts the iPhone's
+     home-indicator area (env(safe-area-inset-bottom), 34 px in the installed app) */
+  .exhead{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--ink)!important;font-size:.95rem}
+  .expbar .exclose{width:auto!important;flex:none;padding:8px 14px!important;font-size:.92rem!important;background:var(--accent)!important;color:#fff!important;border:0!important;border-radius:99px!important}
+  .exrow .exeval{font-size:1.1rem}
+  #s-train.exploring #clkrow{display:none!important}
+  @media (max-width:979px){
+    #s-train.exploring .expbar{padding-bottom:12px!important}
+    #s-train.exploring #trBody{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+    #s-train.exploring #expUndo,#s-train.exploring #expReset{font-size:1.35rem!important;line-height:1;padding:10px 0!important}
+    #s-train.exploring .exbtns{grid-template-columns:64px 1fr 64px}
+    #s-train.exploring .exbtns .btn{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--card-bd)!important;box-shadow:none!important}
+    #s-train.exploring .exbtns .btn:disabled{opacity:.4}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext):not([hidden]){position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;margin:0}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext) .btn{padding:14px 10px;font-size:1rem;margin:0;min-height:54px}
+    #bNext:not([hidden]){min-height:54px}
+    #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext){left:80px}
+    #s-train:has(#choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext):not([hidden])) #trBody,
+    #s-train:has(#bNext:not([hidden])) #trBody,#s-train:has(#choices .pathnext) #trBody,#s-train:has(#demoBar:not([hidden])) #trBody{padding-bottom:calc(62px + env(safe-area-inset-bottom))!important}
+  }
+  .almatend{font-weight:500;font-size:.92em}
 </style>
 </head>
 <body>
@@ -957,7 +980,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=128"></script>
+<script src="textos.js?v=129"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=18"></script>
 <script src="planes_aperturas.js?v=10"></script>
@@ -975,6 +998,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=1"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=185"></script>
+<script src="app.js?v=188"></script>
 </body>
 </html>

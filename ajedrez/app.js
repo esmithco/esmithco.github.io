@@ -89,6 +89,11 @@ function pvText(fen,pv,n){var c=new Chess(fen),num=+fen.split(' ')[5],o='';n=Mat
 function uciToSan(fen,u){if(!u)return null;var c=new Chess(fen);var m=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});return m?m.san:null}
 function uciPv(fen,list){var c=new Chess(fen),o=[];for(var i=0;i<list.length&&i<8;i++){var u=list[i];var m=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});if(!m)break;o.push(m.san)}return o}
 function flipTurn(fen,col){var p=fen.split(' ');p[1]=col;p[3]='-';return p.join(' ')}
+/* material for `col` after playing the engine line from `fen` until the captures stop (4 plies, then while the last move was a capture, max 8) */
+function settleBal(fen,pv,col){var c=new Chess(fen),i=0,last=null;pv=pv||[];
+  while(i<pv.length&&i<8&&(i<4||(last&&last.captured))){var m=c.move(pv[i],{sloppy:true});if(!m)break;last=m;i++}return bal(c,col)}
+/* the same, but only finishing a trade in progress (captures only): for counting the material at the end of a game */
+function capBal(fen,pv,col){var c=new Chess(fen);pv=pv||[];for(var i=0;i<pv.length&&i<6;i++){var m=c.move(pv[i],{sloppy:true});if(!m)break;if(!m.captured){c.undo();break}}return bal(c,col)}
 function matTxt(d){d=Math.abs(d);return d>=8?t('mat9'):d>=5?t('mat5'):d>=3?t('mat3'):d===2?t('mat2'):t('mat1')}
 function outcome(fen,pv,col,n){var c=new Chess(fen),b0=bal(c,col);for(var i=0;i<Math.min(n||6,pv.length);i++){if(!c.move(pv[i],{sloppy:true}))break}return {delta:bal(c,col)-b0,mate:c.in_checkmate()}}
 
@@ -133,7 +138,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=185;
+var APP_VER=188;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2273,7 +2278,11 @@ function onAlarmMove(mv){
   if(c.in_checkmate()){A.n++;A.hist.push(san);alarmEnd('mate');return}
   if(c.in_stalemate()||c.in_draw()){A.n++;A.hist.push(san);alarmEnd('draw');return}
   $('fb').className='feedback';$('fb').textContent=t('thinking');
-  var isBad=function(r){var sa=-r.s,sb=A.s;return (sa<=-9000&&sb>-9000)||(sb-sa>=150&&wp(sb)-wp(sa)>=10)};
+  /* Nov 30 (his screenshot: "0 alarms, but I lost two pawns easily"): it only rang for a drop of 1.5 pawns AND 10 win-% points, so a pawn
+     given away (−1), then another, never rang — and when he is far ahead the win-% hardly moves. Now it also rings when the engine line
+     after his move takes material for good (counted once the captures stop) and his move is clearly worse than the best (≥ 0.7). */
+  var b0=bal(new Chess(fenB),A.me),lossOf=function(r){return settleBal(c.fen(),r.pv,A.me)-b0};
+  var isBad=function(r){var sa=-r.s,sb=A.s;return (sa<=-9000&&sb>-9000)||(sb-sa>=150&&wp(sb)-wp(sa)>=10)||(sb-sa>=70&&lossOf(r)<=-1)};
   /* a good sacrifice must not ring: the quick look (0.7 s) can miss a deep idea, so a bad verdict is confirmed with a 2.5 s look first */
   analyse(c.fen(),700).then(function(r){if(!r||!isBad(r)||cur.alarm!==A||A.over)return r;return analyse(c.fen(),2500).then(function(r2){return r2||r})}).then(function(r){
     if(cur.alarm!==A||A.over)return;if(!r){alarmEnd('noeng');return}
@@ -2281,7 +2290,8 @@ function onAlarmMove(mv){
     dlog('alarm',fenB,!bad,Math.round((now()-A.tTurn)/1000),0,san);
     if(bad){A.alarms++;var tb=null;try{tb=teachBad(fenB,san,r.pv,A.me)}catch(e){}
       var rep=r.pv[0],ra=rep?arrowFor(c.fen(),rep,'#C0392B'):null,ma=arrowFor(fenB,san,'#64748B');
-      var why=tb&&tb.txt?tb.txt:'';
+      var why=tb&&tb.txt?tb.txt:'',lo=lossOf(r);
+      if(!why&&lo<=-1)why=t('alLose',sanH(san),matTxt(lo));
       if(!why){var cm=new Chess(fenB);cm.move(san,{sloppy:true});if(rep)cm.move(rep,{sloppy:true});var mt0=rep?mateIn1For(cm.fen(),A.me==='w'?'b':'w'):null;
         why=mt0?t('alMateThr',sanH(san),sanH(rep),sanH(mt0)):t('alEval',sanH(san),rep?sanH(rep):'',evalTxt(A.s),evalTxt(sa))}
       A.list.push({fen:fenB,san:san,rep:rep||'',why:why});
@@ -2291,7 +2301,7 @@ function onAlarmMove(mv){
       $('prompt').innerHTML=alarmHead();alarmFb();
       B.locked=false;dclkResume();return}
     A.n++;A.here=0;A.badLine=null;A.tm.push((now()-A.tTurn)/1000);A.hist.push(san);B.arrows=[];
-    var rep2=r.pv[0];if(!rep2||A.n>=A.N){A.s=sa;alarmEnd('done');return}
+    var rep2=r.pv[0];if(!rep2||A.n>=A.N){A.s=sa;A.matEnd=capBal(c.fen(),r.pv,A.me);alarmEnd('done');return}
     setTimeout(function(){if(cur.alarm!==A||A.over)return;var mm=new Chess(c.fen()).move(rep2,{sloppy:true});if(!mm){alarmEnd('done');return}
      animSq(mm.from,mm.to,260,function(){if(cur.alarm!==A||A.over)return;var m=c.move(rep2,{sloppy:true});if(!m){alarmEnd('done');return}A.hist.push(m.san);A.lastOpp=m.san;
       B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';drawBoard();snd(sndFor(m));
@@ -2328,6 +2338,8 @@ function alarmEnd(why){
   addTot('alarm',Math.max(0,A.n-A.alarms));st.h=(st.h||[]).concat([[today(),A.n,A.alarms,Math.round(avg)]]).slice(-60);save();
   var msg=(why==='time'?'⏱ '+t('timeOut')+' ':'')+(why==='mate'?'♚ '+t('alMate')+' ':'')+(why==='lost'||why==='lostpos'?t('alLost')+' ':'')+
     t('alRes',A.n,A.alarms,Math.round(avg))+' '+(clean?'✅ '+t('alClean',st.streak):A.alarms?t('alSome'):'');
+  var md=(A.matEnd!=null?A.matEnd:bal(B.chess,A.me))-bal(new Chess(A.fen0),A.me);
+  msg+='<br><span class="almatend">'+(md===0?t('alMatEq'):t(md<0?'alMatLost':'alMatWon',(md>0?'+':'−')+Math.abs(md),Math.abs(md)===1?t('alMat1'):t('alMatN',Math.abs(md))))+'</span>';
   $('prompt').innerHTML=alarmHead();$('fb').className='feedback '+(clean?'good':'bad');$('fb').innerHTML=msg;
   if(A.list.length)showWhy(['<p><b>'+t('alList')+'</b></p><ul class="ideaB">'+A.list.map(function(x){return '<li><b class="mono">'+esc(x.san)+'</b>'+(x.rep?' → <b class="mono">'+esc(x.rep)+'</b>':'')+'</li>'}).join('')+'</ul><p class="small">'+t('sfRule')+'</p>']);
   itemDone(clean);anOff();$('guide').hidden=true;setBtns({next:true});   /* no analysis bar here: summary + the list + Next */
@@ -2871,10 +2883,11 @@ function expOpen(){
 }
 function expShow(){
   var E=EXP;if(!E)return;var c=B.chess,tok=++E.tok,fen=c.fen();E.best=null;B.arrows=[];B.q=null;drawBoard();
-  $('expBar').innerHTML='<div class="exhead">🔍 '+t('exTitle')+'</div><div class="exrow"><span id="expEval" class="exeval">…</span><span id="expBest"></span></div>'+
-    '<div class="exbtns"><button class="btn" id="expUndo" type="button"'+(c.history().length?'':' disabled')+'>◀</button><button class="btn primary" id="expPlay" type="button" disabled>▶ '+t('exBest')+'</button><button class="btn" id="expReset" type="button"'+(c.history().length!==E.base?'':' disabled')+'>⟲</button></div>'+
-    '<div class="small expos">'+expPos(c,E)+'</div>'+
-    '<button class="btn primary exclose" id="expClose" type="button">↩ '+t('exClose')+'</button>'+(E.pre?'<p class="small">'+t('exPre')+'</p>':'');
+  /* Nov 30 (his screenshot: the fixed ◀ ▶ bar covered "Volver al ejercicio", and the green "▶ Siguiente (la mejor)" looked like the exercise's
+     green Siguiente in the same spot): Volver sits at the top of the panel; ◀ ▶ ⟲ at the bottom are plain (not green) and ▶ says "La mejor" */
+  $('expBar').innerHTML='<div class="exhead"><span>'+t('exTitle')+'</span><button class="btn exclose" id="expClose" type="button">↩ '+t('exClose')+'</button></div><div class="exrow"><span id="expEval" class="exeval">…</span><span id="expBest"></span></div>'+
+    '<div class="small expos">'+expPos(c,E)+'</div>'+(E.pre?'<p class="small">'+t('exPre')+'</p>':'')+
+    '<div class="exbtns"><button class="btn" id="expUndo" type="button" aria-label="◀"'+(c.history().length?'':' disabled')+'>◀</button><button class="btn" id="expPlay" type="button" disabled>▶ '+t('exBest')+'</button><button class="btn" id="expReset" type="button" aria-label="⟲"'+(c.history().length!==E.base?'':' disabled')+'><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button></div>';
   $('expUndo').onclick=function(){if(!c.history().length)return;c.undo();B.marks={};var h=c.history({verbose:true}).pop();if(h){B.marks[h.from]='last';B.marks[h.to]='last'}expShow()};
   $('expReset').onclick=function(){var X=new Chess();if(!X.load_pgn(E.pgn0))X=new Chess(E.fen);B.chess=X;B.marks={};var h=X.history({verbose:true}).pop();if(h){B.marks[h.from]='last';B.marks[h.to]='last'}expShow()};
   $('expClose').onclick=expClose;
@@ -2899,6 +2912,7 @@ function expClose(){
   var E=EXP;if(!E)return;EXP=null;
   B.chess=E.chess;B.flip=E.flip;B.marks=E.marks;B.arrows=E.arrows;B.locked=E.locked;B.onMove=E.onMove;B.onTap=E.onTap;B.badges=E.badges;B.rings=E.rings;B.q=E.q;B.sel=null;B.targets=[];
   $('s-train').classList.remove('exploring');$('expBar').hidden=true;$('expBar').innerHTML='';if(!E.bar)setBar(null,false);drawBoard();if(E.clock)dclkResume();
+  [$('bNext')].concat([].slice.call($('choices').querySelectorAll('.btn.primary'))).forEach(function(b){if(b&&!b.hidden&&!b.disabled)tapLock(b)});
 }
 function expDrop(){if(!EXP)return;EXP=null;$('s-train').classList.remove('exploring');$('expBar').hidden=true;$('expBar').innerHTML=''}   /* leaving the item: just drop it */
 $('bExplore').onclick=function(){if(EXP)expClose();else expOpen()};
