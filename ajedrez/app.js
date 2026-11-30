@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=227;
+var APP_VER=229;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -825,9 +825,9 @@ function barTop(){var pr=$('fixProbe');if(!pr){pr=document.createElement('div');
 function fitIntro(){var db=$('demoBar'),demo=db&&!db.hidden,intro=cur&&cur.lintro;if(innerWidth>979||!cur||!cur.it||!(/theory$/.test(cur.it.t)||demo||intro))return;var bw=$('boardwrap');if(!bw||bw.hidden)return;
   if(intro&&!demo){var av=Math.floor(barTop()-10-bw.getBoundingClientRect().top),w0=bw.getBoundingClientRect().width;if(av<w0)bw.style.setProperty('max-width',Math.max(200,av)+'px','important');return}   /* Nov 30: the line intro's board ends above the bottom bar */
   /* Nov 27: also on the line demo ("I can't see the board": the fixed ◀ ▶ bar covered it) — the board shrinks to end above that bar */
-  var top=bw.getBoundingClientRect().top+scrollY,avail=innerHeight-top-(demo?db.offsetHeight+80:150),w=bw.getBoundingClientRect().width;
+  var top=bw.getBoundingClientRect().top+scrollY,avail=demo?Math.floor(barTop()-22-96-bw.getBoundingClientRect().top):innerHeight-top-150,w=bw.getBoundingClientRect().width;
   if(avail<w)bw.style.setProperty('max-width',Math.max(200,Math.round(avail))+'px','important')}
-function renderItem(){expDrop();$('s-train').classList.remove('exploring');
+function renderItem(){expDrop();$('s-train').classList.remove('exploring');$('trBody').classList.remove('indemo');
   if(PEEK)peekOff();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('trBody').classList.remove('drillrev');$('prompt').style.minHeight='';$('choices').classList.remove('fixbar');var pin=$('bPlanIn');if(pin)pin.remove();$('choices').classList.remove('four');$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
   if(X.i>=X.items.length){endSession();return}
   $('boardwrap').style.removeProperty('max-width');setTimeout(fitIntro,80);$('s-train').classList.remove('msgonly');
@@ -1242,11 +1242,15 @@ function demoShow(){
   $('fb').className='feedback';$('fb').innerHTML=D.ply>0?'<span class="mono">'+esc(l.moves[D.ply-1])+'</span>'+(n?' — <span class="'+who+'n">'+chessLinks(esc(tt(n)))+'</span>':''):'';
   var lo=D.learn?D.from:0,hi=D.learn?D.to:l.moves.length;$('bDemoPrev').disabled=D.ply<=lo;$('bDemoNext').disabled=D.ply>=hi;
   $('bDemoPlay').classList.toggle('primary',D.ply>=hi);$('bDemoPlay').disabled=D.learn&&D.ply<hi;
-  var dg=planOf(D.op,D.i);if(D.ply>=l.moves.length&&dg){guideNote('<b>'+t('opNow')+'</b> '+esc(tt(dg.goal))+'','plan');if($('gPlan'))$('gPlan').onclick=function(){planGo(D.op,dg.k)}}else $('guide').hidden=true;
+  /* Nov 30 (his screenshot: at the end of a demo the move note + the plan bubble slid under the ◀ ▶ bar): one note block of fixed
+     height (scrolls inside), the plan appended to it, the bubble hidden, the board sized to leave that block above the bar */
+  var dg=planOf(D.op,D.i);$('guide').hidden=true;$('trBody').classList.add('indemo');
+  if(D.ply>=l.moves.length&&dg)$('fb').insertAdjacentHTML('beforeend',($('fb').innerHTML?'<br>':'')+'<b>'+t('opNow')+'</b> '+esc(tt(dg.goal)));
+  setTimeout(fitIntro,0);
 }
 $('bDemoPrev').onclick=function(){var D=cur&&cur.demo;if(D&&D.ply>(D.learn?D.from:0)){D.ply--;demoShow()}};
 $('bDemoNext').onclick=function(){var D=cur&&cur.demo;if(D&&D.ply<(D.learn?D.to:D.l.moves.length)){D.ply++;demoShow()}};
-$('bDemoPlay').onclick=function(){if(!cur||!cur.demo)return;var D=cur.demo;cur.demo=null;$('demoBar').hidden=true;$('fb').innerHTML='';$('note').innerHTML='';$('bDemoPlay').disabled=false;$('bDemoPlay').textContent=t('bDemoPlay');$('boardwrap').style.removeProperty('max-width');/* Nov 27: the demo's smaller board stayed small while playing */loadLine(D.op,D.i,true,D.learn?D.to:0)};
+$('bDemoPlay').onclick=function(){if(!cur||!cur.demo)return;var D=cur.demo;cur.demo=null;$('demoBar').hidden=true;$('trBody').classList.remove('indemo');$('fb').innerHTML='';$('note').innerHTML='';$('bDemoPlay').disabled=false;$('bDemoPlay').textContent=t('bDemoPlay');$('boardwrap').style.removeProperty('max-width');/* Nov 27: the demo's smaller board stayed small while playing */loadLine(D.op,D.i,true,D.learn?D.to:0)};
 
 /* which variation is this? final position of a line, pick its name among lines of the same opening */
 function loadName(op,i){
