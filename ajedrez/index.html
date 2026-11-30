@@ -822,6 +822,14 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #s-train:has(#bNext:not([hidden])) #trBody,#s-train:has(#choices .pathnext) #trBody,#s-train:has(#demoBar:not([hidden])) #trBody{padding-bottom:calc(62px + env(safe-area-inset-bottom))!important}
   }
   .almatend{font-weight:500;font-size:.92em}
+  /* Nov 30 (his screenshot, Remata review: "look at all those buttons" — ¿Por qué es peor? stacked on top of Siguiente in the fixed
+     bar and covered the coach's text): the fixed bottom bar is always ONE row, short labels; the paused clock hides once he has answered
+     (its space stays, so the board does not move) */
+  @media (max-width:979px){
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext):not([hidden]){display:flex!important;flex-direction:row!important;gap:8px;align-items:stretch}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext)>*{flex:1 1 0;min-width:0;width:auto!important;margin:0!important;white-space:nowrap}
+    #s-train:has(#trBody.answered) #dclk{visibility:hidden}
+  }
   /* Nov 30 ("the board could be bigger"): in his installed app the exercise board already fills the width (390 px), but the opening
      pictures were small — the hub cards' boards 104 → 140 px, the opening page's board 250 → up to 340 px when the screen is tall enough */
   .opcard{grid-template-columns:140px 1fr 14px}
@@ -985,7 +993,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=131"></script>
+<script src="textos.js?v=132"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=18"></script>
 <script src="planes_aperturas.js?v=10"></script>
@@ -1003,6 +1011,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=2"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=194"></script>
+<script src="app.js?v=195"></script>
 </body>
 </html>

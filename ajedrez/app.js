@@ -138,7 +138,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=194;
+var APP_VER=195;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2247,8 +2247,8 @@ function convWhy(fen,his,r,me){
   var restore=function(){anOff();setBoard(fen,flip);var ba=arrowFor(fen,r[2],'#0E9488');B.arrows=ba?[ba]:[];drawBoard();ch.innerHTML=keep;ch.hidden=false;wire()};
   var wire=function(){var nb=$('bPauseNext');if(nb){var old=cur.revNext;nb.onclick=function(){anOff();cur.answered=false;cur.inPause=false;$('trBody').classList.remove('answered');B.onMove=null;B.arrows=[];$('why').hidden=true;convNext();dclkResume()}}
     var wb=$('bCvWhy');if(wb)wb.onclick=go};
-  var go=function(){anOff();$('guide').hidden=true;ch.hidden=true;$('fb').className='feedback';$('fb').innerHTML='🔍 '+t('cvWhySearch');
-    var prog=function(k){$('fb').innerHTML='🔍 '+t('cvWhySearch')+' <span class="small">('+t('cvStep',k)+')</span>'};
+  var go=function(){anOff();$('guide').hidden=true;ch.hidden=true;$('fb').className='feedback';$('fb').innerHTML=t('cvWhySearch');
+    var prog=function(k){$('fb').innerHTML=t('cvWhySearch')+' <span class="small">('+t('cvStep',k)+')</span>'};
     whyWorse(fen,his,bestPv,me,function(res){
       if(!res){$('fb').className='feedback';$('fb').innerHTML=t('cvWhyNone','<b class="mono">'+esc(his)+'</b>');ch.hidden=false;ch.innerHTML='<button class="btn" id="cvL1" type="button">▶ '+t('cvMine')+'</button><button class="btn" id="cvL2" type="button">▶ '+t('cvBestL')+'</button><button class="btn primary" id="cvBk" type="button">↩</button>';
         $('cvL1').onclick=function(){ch.hidden=true;lineShow(fen,[his],me,flip,function(){ch.hidden=false},true)};
@@ -2260,7 +2260,7 @@ function convWhy(fen,his,r,me){
         $('cvB2').onclick=function(){ch.hidden=true;lineShow(fen,res.best,me,flip,function(){
           $('fb').className='feedback good';$('fb').innerHTML='<b>'+t('cvWhyBestEnd','<span class="mono">'+esc(r[2])+'</span>','<span class="mono">'+esc(res.w)+'</span>',res.answer?'<span class="mono">'+esc(res.answer)+'</span>':'—')+'</b>';
           ch.hidden=false;ch.innerHTML='<button class="btn primary" id="cvBk" type="button">↩ '+t('cvBackEx')+'</button>';$('cvBk').onclick=restore},true)}},true)},prog)};
-  ch.insertAdjacentHTML('afterbegin','<button class="btn" id="bCvWhy" type="button">🔍 '+t('cvWhyBtn')+'</button>');keep=ch.innerHTML;wire();
+  ch.insertAdjacentHTML('afterbegin','<button class="btn" id="bCvWhy" type="button">'+t('cvWhyBtnS')+'</button>');keep=ch.innerHTML;wire();
 }
 function convEnd(){dclkStop();
   var C=cur.conv,sec=Math.round((now()-C.t0)/1000),s=S.drill.conv||(S.drill.conv={best:0,bestT:0,runs:0});s.runs++;addTot('conv',C.ok);if(C.ok>s.best){s.best=C.ok;s.bestT=sec}
