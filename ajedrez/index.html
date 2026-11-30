@@ -780,7 +780,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #s-train #clkrow{width:min(100vw,calc(100svh - 341px))}
     #s-train,#s-train #trBody{padding-bottom:0!important}
     #s-train:has(#bNext:not([hidden])) #trBody,#s-train:has(#choices .pathnext) #trBody,#s-train:has(#demoBar:not([hidden])) #trBody,#s-train.exploring #trBody{padding-bottom:62px!important}
-    #guide{max-height:112px;overflow-y:auto}
+    #guide{max-height:112px;overflow-y:auto}   /* the JS (fitGuide) lets it grow down to the fixed bottom bar */
   }
   /* Nov 29 ("everything should stay without scrolling"): line chips + (i) inside the bubble's ◀ ▶ row */
   .guide .gnav{flex-wrap:nowrap}
@@ -985,7 +985,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=130"></script>
+<script src="textos.js?v=131"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=18"></script>
 <script src="planes_aperturas.js?v=10"></script>
@@ -1003,6 +1003,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=2"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=189"></script>
+<script src="app.js?v=192"></script>
 </body>
 </html>

@@ -66,7 +66,7 @@ function connectFromLink(){var h=location.hash;if(h.indexOf('#connect=')!==0)ret
 function boot(){connectFromLink();
   var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
   if(raw){try{S=JSON.parse(raw)}catch(e){S=blank()}}
-  upgrade();applyRule();
+  upgrade();applyRule();try{seedCdone()}catch(e){}
   fetch('datos.json?v=13',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(D){
     DATA.stats=D.stats||{};
     if(!S.base||S.base<(D.base||0)){mergeBase(D);save()}
@@ -138,7 +138,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=189;
+var APP_VER=192;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -454,11 +454,18 @@ function dueList(kind,onlyRep){var sn=S.seen||{},rec=now()-20*36e5;
    his real progress, 'Castiga' offered 24 = 14 new + 10 he had missed (back every ~20 h), many from games he had already practised. Now:
    NEW cards first, then the ones he missed (back after 3 days, not 20 h), never more than 2 cards of one game per session, and reviews of
    cards he already solved only when he asks for them (a button on the 'nothing left' card). */
-function cardQueue(kind,withRev){var sn=S.seen||{},rec=now()-20*36e5,cs=cardsOf(kind),fresh=function(c){return (sn[c.id]||0)<rec};
-  var wrong=cs.filter(function(c){return (c.reps||0)>0&&c.last!==1&&(c.due||0)<=now()&&fresh(c)}).sort(function(){return Math.random()-.5});
-  var nw=cs.filter(function(c){return !(c.reps>0)&&fresh(c)}).sort(function(a,b){return prio(b)-prio(a)+(Math.random()-.5)*5e4});
-  var rev=withRev?cs.filter(function(c){return (c.reps||0)>0&&c.last===1&&(c.due||0)<=now()&&fresh(c)}).sort(function(a,b){return (a.box||0)-(b.box||0)||Math.random()-.5}):[];
-  return nw.concat(wrong,rev)}
+/* Nov 30, later ("I've been doing the same exercises over and over in Mis errores and Castiga. If I don't have more, okay, but stop it:
+   I don't even analyse, I already know the answer"): every card is shown ONCE. S.cdone {cardId: time} = shown anywhere (the tiles, the
+   daily, Game mode, Tus partidas, the judge drill), synced and merged as a union, so the installed app and the browser agree. The tiles
+   and the daily only offer cards never shown; everything else waits in "Repasar los que ya hiciste", which he opens only if he wants. */
+function cardShown(c){if(!c||!c.id)return;S.cdone=S.cdone||{};S.cdone[c.id]=now()}
+function isDone(c){return (c.reps||0)>0||!!(S.cdone&&S.cdone[c.id])}
+function notDoneFirst(arr){var cd=S.cdone||{};return arr.map(function(c){var t=cd[c.id]||((c.reps||0)>0?1:0);return {c:c,k:t?1e13+t:Math.random()}}).sort(function(a,b){return a.k-b.k}).map(function(o){return o.c})}
+function seedCdone(){S.cdone=S.cdone||{};Object.keys(S.seen||{}).forEach(function(k){var id=k.indexOf('j:')===0?k.slice(2):k;if(S.cards[id]&&!S.cdone[id])S.cdone[id]=S.seen[k]})}
+function cardQueue(kind,withRev){var cs=cardsOf(kind);
+  var nw=cs.filter(function(c){return !isDone(c)}).sort(function(a,b){return prio(b)-prio(a)+(Math.random()-.5)*5e4});
+  var rev=withRev?cs.filter(isDone).sort(function(a,b){return (a.last===1?1:0)-(b.last===1?1:0)||Math.random()-.5}):[];   /* missed ones first */
+  return nw.concat(rev)}
 function perGame(L,n){var k={};return L.filter(function(c){var g=(c.games||['?'])[0];k[g]=(k[g]||0)+1;return k[g]<=n})}
 function counts(kind){var cs=cardsOf(kind),due=0,nw=0,todo=0;cs.forEach(function(c){if((c.reps||0)===0)nw++;else if((c.due||0)<=now())due++;if(c.last!==1)todo++});return {due:due,nw:nw,all:cs.length,todo:todo}}
 
@@ -485,10 +492,10 @@ function buildToday(n){
     return (an-bn)||((a.st&&a.st.box||0)-(b.st&&b.st.box||0))||(bk-ak)});
   var trapL=lines.filter(function(x){return x.l.kind!=='main'})[0];
   var pickL=[];if(trapL)pickL.push(trapL);lines.forEach(function(x){if(pickL.length<2&&pickL.indexOf(x)<0)pickL.push(x)});
-  var mine=dueList('mine',true);if(mine.length<4)mine=mine.concat(cardQueue('mine').filter(function(c){return mine.indexOf(c)<0}));
+  var mine=dueList('mine',true).filter(function(c){return !isDone(c)});if(mine.length<4)mine=mine.concat(cardQueue('mine').filter(function(c){return mine.indexOf(c)<0}));
   /* weak-spot themes are trained on their own screen: keep the daily different */
   var wtop=weakRank().filter(function(x){return x.k!=='calc'}).slice(0,2).map(function(x){return x.k});mine=mine.filter(function(c){return wtop.indexOf(cardWk(c))<0});
-  var pun=dueList('punish',true).filter(function(c){return c.mat>=1});if(pun.length<2)pun=pun.concat(cardQueue('punish').filter(function(c){return pun.indexOf(c)<0}));
+  var pun=dueList('punish',true).filter(function(c){return c.mat>=1&&!isDone(c)});if(pun.length<2)pun=pun.concat(cardQueue('punish').filter(function(c){return pun.indexOf(c)<0}));
   var idea=IDEAS.filter(function(x){var s=S.ideas[x.id];return !s})[0]||IDEAS.filter(function(x){var s=S.ideas[x.id];return s&&(s.due||0)<=now()})[0];
   var L=function(x){return x?{t:'line',op:x.op,i:x.i}:null},C=function(c){return c?{t:'card',id:c.id}:null};
   var seen=seenLines(),nq=seen.length>=3?seen[Math.floor(Math.random()*seen.length)]:null;
@@ -783,15 +790,11 @@ function spreadCards(L){var by={},out=[];L.forEach(function(c){var g=(c.games||[
     if(arr.some(function(m){return Math.abs(m-n)<=5}))return;arr.push(n);out.push(c)});
   var res=[],last=null;while(out.length){var i=out.findIndex(function(c){return (c.games||['?'])[0]!==last});if(i<0)i=0;var c=out.splice(i,1)[0];res.push(c);last=(c.games||['?'])[0]}
   return res}
-function tileState(kind){var sn=S.seen||{},rec=now()-20*36e5,cs=cardsOf(kind),fresh=function(c){return (sn[c.id]||0)<rec};
-  var todo=cs.filter(function(c){return c.last!==1}),q=cardQueue(kind,true),nowAll=q.filter(function(c){return c.last!==1}),nowL=spreadCards(nowAll),
-      rev=spreadCards(q.filter(function(c){return c.last===1}));
-  return {now:nowL,nw:nowL.filter(function(c){return !(c.reps>0)}).length,later:todo.length-nowAll.length,rev:rev}}
+function tileState(kind){var cs=cardsOf(kind),nowL=spreadCards(cardQueue(kind)),rev=cs.filter(isDone);
+  return {now:nowL,nw:nowL.length,later:0,rev:spreadCards(notDoneFirst(rev).reverse())}}
 function fmtCount(kind){var es=LANG==='es',st=tileState(kind);
-  var rt=st.now.length-st.nw;
-  if(st.nw)return '<strong>'+st.nw+'</strong>'+(es?'nuevos':'new')+(rt?'<small>+'+rt+(es?' para repetir':' to retry')+'</small>':'');
-  if(rt)return '<strong>'+rt+'</strong>'+(es?'para repetir':'to retry');
-  return '<strong>✓</strong>'+(es?'al día':'all done')+(st.later?'<small>'+st.later+(es?' vuelven otro día':' back another day')+'</small>':'')}
+  if(st.nw)return '<strong>'+st.nw+'</strong>'+(es?'nuevos':'new');
+  return '<strong>✓</strong>'+(es?'al día':'all done')}
 $('bToday').onclick=function(){
   var d=dailyNow();if(d.done){buildToday((d.n||1)+1);d=S.daily}
   startSession(d.items,'today',d.idx);
@@ -912,7 +915,7 @@ function seedDeep(c,fen){try{
 }catch(e){}}
 /* card: own mistake or punish */
 function loadCard(c){
-  seenPuz(c.id);
+  seenPuz(c.id);cardShown(c);
   var fen=fenOf(c.line),prev=c.line.length?fenOf(c.line.slice(0,-1)):null;
   setBoard(fen,c.side==='b',c.line[c.line.length-1],prev);
   var ref=c.kind==='mine'?c.s0:c.s1;cur.fen=fen;cur.ref=ref;
@@ -944,7 +947,7 @@ function cardResult(ok,san,sAfter,pvAfter){
   var c=cur.card,col=c.side,fen0=cur.fen,best=c.best;
   var first=!(c.reps>0);gradeObj(c,ok);if(!ok){c.due=now()+3*864e5;save()}
   if(ok&&first&&(c.box||0)<2){c.box=2;c.due=now()+DAYS[2]*864e5-36e5;save()}   /* Nov 25: right the first time = done for now (back in 3 days, after the new ones) */
-  if(ok){var g0=(c.games||['?'])[0],n0=(c.line||[]).length;cardsOf(c.kind).forEach(function(o){if(o!==c&&(o.games||['?'])[0]===g0&&Math.abs((o.line||[]).length-n0)<=5&&o.best===c.best&&o.last!==1){o.box=c.box;o.due=c.due;o.reps=(o.reps||0)+1;o.last=1}});save()}   /* Nov 30: the same exercise twice (same game moment, same answer) */
+  if(ok){var g0=(c.games||['?'])[0],n0=(c.line||[]).length;cardsOf(c.kind).forEach(function(o){if(o!==c&&(o.games||['?'])[0]===g0&&Math.abs((o.line||[]).length-n0)<=5&&o.best===c.best&&o.last!==1){o.box=c.box;o.due=c.due;o.reps=(o.reps||0)+1;o.last=1;cardShown(o)}});save()}   /* Nov 30: the same exercise twice (same game moment, same answer) */
   var drop=sAfter==null?30:Math.max(0,wp(cur.refLive!=null?cur.refLive:cur.ref)-wp(sAfter));
   var msg=san==='—'?t('bestWas',esc(best)):ok?(san===best?t('correct','<span class="mono">'+esc(san)+'</span>'):t('alsoGood','<span class="mono">'+esc(san)+'</span>','<span class="mono">'+esc(best)+'</span>'))
     :(c.kind==='mine'&&san===c.played?t('wrongPlayed','<span class="mono">'+esc(san)+'</span>'):t('wrong','<span class="mono">'+esc(san)+'</span>'))+' '+t('bestWas',esc(best))+' '+t('again');
@@ -1055,8 +1058,15 @@ function guideRender(){
   el.innerHTML=h;el.hidden=false;el.querySelectorAll('[data-ln]').forEach(function(b){b.onclick=function(){$(b.getAttribute('data-ln')).click()}});
   $('gPrev').onclick=function(){$('anPrev').click()};$('gNext').onclick=function(){$('anNext').click()};
   if($('gRead'))$('gRead').onclick=function(){var w=$('why'),d=w.querySelector('details');if(d)d.open=true;w.scrollIntoView({behavior:'smooth',block:'start'})};
-  drawBoard();
+  drawBoard();fitGuide();
 }
+/* Nov 30 (his screenshot: the bubble's sentence was cut in half with empty space below it): on phones the bubble may grow down to the
+   fixed Siguiente bar — measured, because the space differs between a 390×667 browser and the 390×844 installed app (home-indicator area) */
+function fitGuide(){var el=$('guide');if(!el||el.hidden)return;if(innerWidth>979){el.style.maxHeight='';return}
+  var pr=$('fixProbe');if(!pr){pr=document.createElement('div');pr.id='fixProbe';pr.setAttribute('aria-hidden','true');
+    pr.style.cssText='position:fixed;left:0;width:1px;height:54px;bottom:calc(12px + env(safe-area-inset-bottom));visibility:hidden;pointer-events:none';document.body.appendChild(pr)}
+  var avail=pr.getBoundingClientRect().top-8-el.getBoundingClientRect().top;el.style.maxHeight=Math.max(72,Math.floor(avail))+'px'}   /* tight screens: it scrolls inside rather than push the page */
+window.addEventListener('resize',function(){try{fitGuide()}catch(e){}});
 function anRender(keepArrows){
   var c=anChess(AN.i),arr=keepArrows?B.arrows:[];B.chess=c;B.sel=null;B.targets=[];B.marks={};B.arrows=arr;B.drag=null;B.q=null;
   var h=c.history({verbose:true}),last=h[h.length-1];if(last){B.marks[last.from]='last';B.marks[last.to]='last'}
@@ -1577,7 +1587,7 @@ $('bRepGo').onclick=function(){
 function quickSession(kind,rev){
   /* Nov 25: only HIS cards (the Nov 23 bank puzzles after them confused him: "these are not my mistakes"). Unsolved first; if none, due reviews. */
   var st=tileState(kind),L=rev?st.rev:perGame(st.now,2);
-  if(!L.length){startSession([{t:'msg',k:kind==='punish'?'noPun':'noMine',kind:kind,n:st.later?(LANG==='es'?st.later+' que fallaste vuelven otro día.':st.later+' you missed come back another day.'):''}],kind);X.back='home';return}
+  if(!L.length){startSession([{t:'msg',k:kind==='punish'?'noPun':'noMine',kind:kind,n:''}],kind);X.back='home';return}
   startSession(L.map(function(c){return {t:'card',id:c.id}}),kind);X.back='home';X.endless=true;
 }
 
@@ -1924,15 +1934,15 @@ function loadGame(){
     var N0=(cur.it&&cur.it.n)||8,sh0=function(a){return a.sort(function(){return Math.random()-.5})},M=[];
     var gAll=freshFirst((window.GOOD||[]).slice(),function(r){return 'gd:'+r[0]}),gSac=gAll.filter(function(r){return r[7]}),gOk=gAll.filter(function(r){return !r[7]});
     /* at least one sacrifice he missed per round (Nov 23: "a good sacrifice is really difficult to see") */
-    var goods=(gSac.length?[gSac[0]]:[]).concat(gOk).slice(0,Math.ceil(N0/2)).map(function(r){return {type:'good',r:r}});
-    var mines=freshFirst(cardsOf('mine').filter(function(c){return c.pvBad&&c.line&&c.line.length}),function(c){return c.id}).slice(0,N0-goods.length).map(function(c){return {type:'mine',c:c}});
+    var mines=cardsOf('mine').filter(function(c){return !isDone(c)&&c.pvBad&&c.line&&c.line.length}).sort(function(){return Math.random()-.5}).slice(0,Math.floor(N0/2)).map(function(c){return {type:'mine',c:c}});
+    var goods=(gSac.length?[gSac[0]]:[]).concat(gOk).slice(0,N0-mines.length).map(function(r){return {type:'good',r:r}});
     M=sh0(goods.concat(mines));cur.game={list:M,n:0,ok:0,total:M.length,t0:now()};setBar(null,false);setBtns({});readyGate(t('mgT'),t('mgQ'),'45',gameNext);return}
   var L=[],shuf=function(a){return a.sort(function(){return Math.random()-.5})};
   var N=(cur.it&&cur.it.n)||10,ND=Math.round(N*.3),NT=Math.round(N*.4),NQ=Math.max(1,N-ND-NT);
   var dp=puzPool(['mate1','hanging','backrank','fork'],1500),nd=0;for(var i=0;i<dp.length&&nd<ND;i++){var x=defMake(dp[i]);if(x){x.type='def';L.push(x);nd++}}
   puzPool(['hanging','fork','pin','skewer','discovered','backrank','mate1','mate2','trapped','defender','smothered'],1450).slice(0,NT).forEach(function(it){L.push({type:'tac',it:it})});
   /* the moment in his own games right before it fell apart (he asked: "show me the 1-2 moves that destroy everything") */
-  var mc=freshFirst(cardsOf('mine').filter(function(c){return visOf(c)!=='win'&&c.pvBad&&c.line&&c.line.length}),function(c){return c.id}).slice(0,Math.min(2,NQ-1));mc.forEach(function(c){L.push({type:'mine',c:c})});
+  var mc=cardsOf('mine').filter(function(c){return !isDone(c)&&visOf(c)!=='win'&&c.pvBad&&c.line&&c.line.length}).sort(function(){return Math.random()-.5}).slice(0,Math.min(2,NQ-1));mc.forEach(function(c){L.push({type:'mine',c:c})});
   var qs=[];Object.keys(PLANS).forEach(function(k){PLANS[k].forEach(function(p){qs.push({type:'quiet',p:p,tag:k})})});freshFirst(qs,function(q){return 'pl:'+q.p.fen}).slice(0,NQ-mc.length).forEach(function(q){L.push(q)});
   cur.game={list:shuf(L),n:0,ok:0,total:L.length,t0:now()};setBar(null,false);setBtns({});readyGate(t('gameT'),t('gateGame'),'45',gameNext);
 
@@ -1941,7 +1951,7 @@ function gameHead(){var G=cur.game;return '<div class="op">'+kindPill('idea',t('
 function gameNext(){
   var G=cur.game;if(G.n>=G.total){gameEnd();return}
   var x=G.list[G.n],fen,me,last=null,prev=null;anOff();cur.answered=false;$('choices').hidden=true;$('fb').innerHTML='';$('fb').className='feedback';
-  seenPuz(x.type==='def'?x.pid:x.type==='tac'?x.it.p.id:x.type==='quiet'?'pl:'+x.p.fen:x.type==='mine'?x.c.id:x.type==='good'?'gd:'+x.r[0]:null);  if(x.type==='def')fen=x.d.fen();else if(x.type==='quiet')fen=x.p.fen;else if(x.type==='good'){fen=x.r[0];prev=x.r[4]||null;last=prev?lastSanTo(prev,fen):null}else if(x.type==='mine'){fen=fenOf(x.c.line);last=x.c.line[x.c.line.length-1];prev=fenOf(x.c.line.slice(0,-1))}else{var a=afterFirst(x.it.p);fen=a.c.fen();last=a.m.san;prev=x.it.p.fen}
+  seenPuz(x.type==='def'?x.pid:x.type==='tac'?x.it.p.id:x.type==='quiet'?'pl:'+x.p.fen:x.type==='mine'?x.c.id:x.type==='good'?'gd:'+x.r[0]:null);if(x.type==='mine')cardShown(x.c);  if(x.type==='def')fen=x.d.fen();else if(x.type==='quiet')fen=x.p.fen;else if(x.type==='good'){fen=x.r[0];prev=x.r[4]||null;last=prev?lastSanTo(prev,fen):null}else if(x.type==='mine'){fen=fenOf(x.c.line);last=x.c.line[x.c.line.length-1];prev=fenOf(x.c.line.slice(0,-1))}else{var a=afterFirst(x.it.p);fen=a.c.fen();last=a.m.san;prev=x.it.p.fen}
   me=new Chess(fen).turn();setBoard(fen,me==='b',last,prev);
   $('prompt').innerHTML=gameHead()+'<div class="bigq">'+t('gameQ')+'</div><p class="small">'+sideTxt(me)+'</p>';
   B.locked=false;B.onMove=function(mv){B.locked=true;B.onMove=null;G.n++;
@@ -2094,7 +2104,7 @@ var JK={hanging:'mat',leftdef:'mat',material:'mat',badtrade:'mat',fork:'fork',pi
 var JL={hanging:'mat',fork:'fork',pin:'lines',skewer:'lines',discovered:'lines',backrank:'mate',mate2:'mate',mate3:'mate',anastasia:'mate',arabian:'mate',smothered:'mate',doublecheck:'mate',w_forkd:'fork',w_lines:'lines',w_matek:'mate'};
 function judgeCards(){return Object.keys(S.cards).map(function(k){return S.cards[k]}).filter(function(c){return c.kind==='mine'&&(!c.hide||c.jo)&&visOf(c)!=='win'&&c.pvBad&&c.line&&c.line.length&&(c.s0||0)>=-100})}
 function judgeList(N){
-  var sh=function(a){return a.sort(function(){return Math.random()-.5})},out=[],cs=freshFirst(judgeCards(),function(c){return 'j:'+c.id}),i;
+  var sh=function(a){return a.sort(function(){return Math.random()-.5})},out=[],cs=notDoneFirst(judgeCards()),i;
   var nBad=Math.round(N*.3),nGood=Math.max(1,Math.round(N*.15)),nPuz=Math.round(N*.25),nPos=Math.max(1,N-nBad-nGood-nPuz-1),nQG=N-nBad-nGood-nPuz-nPos;
   for(i=0;i<cs.length&&out.filter(function(x){return x.src==='card'}).length<nBad;i++){var c=cs[i],fen=fenOf(c.line),tb=teachBad(fen,c.played,c.pvBad,c.side),r=tb&&JK[tb.k];if(!r)continue;
     out.push({src:'card',fen:fen,san:c.played,bad:true,r:r,cont:c.pvBad,tb:tb,last:c.line[c.line.length-1],prev:fenOf(c.line.slice(0,-1)),me:c.side,c:c})}
@@ -2112,7 +2122,7 @@ function loadJudge(){var N=(cur.it&&cur.it.n)||8;cur.judge={list:judgeList(N),n:
 function judgeHead(){var J=cur.judge;return '<div class="op">'+kindPill('idea',t('jT'))+' <span class="counter">'+Math.min(J.n+1,J.total)+'/'+J.total+' · ✓ '+J.ok+'</span></div>'}
 function judgeNext(){
   var J=cur.judge;if(J.n>=J.total){judgeEnd();return}
-  var x=J.list[J.n];seenPuz(x.c?'j:'+x.c.id:x.src==='puz'?null:x.q?'pl:'+x.q.p.fen:null);if(x.src==='puz')seenPuz(x.p0);anOff();cur.answered=false;$('fb').innerHTML='';$('fb').className='feedback';$('why').hidden=true;
+  var x=J.list[J.n];if(x.c)cardShown(x.c);seenPuz(x.c?'j:'+x.c.id:x.src==='puz'?null:x.q?'pl:'+x.q.p.fen:null);if(x.src==='puz')seenPuz(x.p0);anOff();cur.answered=false;$('fb').innerHTML='';$('fb').className='feedback';$('why').hidden=true;
   setBoard(x.fen,x.me==='b',x.last||null,x.prev||null);B.locked=true;B.onMove=null;var ar=arrowFor(x.fen,x.san,'#2563EB');B.arrows=ar?[ar]:[];drawBoard();
   var ctx=x.src==='card'||x.src==='cardg'?t('jFromGame'):'';
   $('prompt').innerHTML=judgeHead()+'<div class="bigq">'+t('jQ','<b class="mono">'+esc(x.san)+'</b>')+'</div><p class="small">'+ctx+t('jHow')+'</p>';
@@ -3095,13 +3105,17 @@ function payload(){
   Object.keys(S.cards).forEach(function(k){var c=S.cards[k];if(c.src==='app')app[k]=c;else if(c.reps)cards[k]=prog(c)});
   Object.keys(S.games).forEach(function(k){if(S.games[k].src==='app')games[k]=S.games[k]});
   var m=function(o){var r={};Object.keys(o||{}).forEach(function(k){r[k]=prog(o[k])});return r};
-  return {v:1,at:now(),user:S.user,cards:cards,appCards:app,games:games,rep:m(S.rep),ideas:m(S.ideas),puz:m(S.puz),tech:m(S.tech),quiz:m(S.quiz),plan:m(S.plan),opun:m(S.opun),dlog:(S.dlog||[]).slice(-400),pathReset:S.pathReset||{},drill:S.drill,
+  return {v:1,at:now(),user:S.user,cards:cards,appCards:app,games:games,rep:m(S.rep),ideas:m(S.ideas),puz:m(S.puz),tech:m(S.tech),quiz:m(S.quiz),plan:m(S.plan),opun:m(S.opun),dlog:(S.dlog||[]).slice(-400),pathReset:S.pathReset||{},cdone:S.cdone||{},drill:S.drill,
     seenLesson:S.seenLesson,log:S.log,daily:S.daily,streak:S.streak,days:S.days,lastSync:S.lastSync};
 }
 function newer(a,b){return (a.reps||0)>(b.reps||0)||((a.reps||0)===(b.reps||0)&&(a.due||0)>(b.due||0))}
 function mergeProgress(R){
   if(!R||!R.v)return;
-  Object.keys(R.appCards||{}).forEach(function(k){var c=R.appCards[k];if(!S.cards[k]&&(c.kind==='mine'?isMistake(c.s0,c.s1):isPunish(c.s0,c.s1)))S.cards[k]=c});
+  /* Nov 30: a card the phone's own analysis created (fresh, never tried) used to win over the copy with his progress from the other device,
+     so solved cards came back as new. Now the newer progress wins for app cards too. */
+  Object.keys(R.appCards||{}).forEach(function(k){var c=R.appCards[k],l=S.cards[k];if(!l){if(c.kind==='mine'?isMistake(c.s0,c.s1):isPunish(c.s0,c.s1))S.cards[k]=c;return}
+    if(newer(c,l)){l.box=c.box;l.due=c.due;l.reps=c.reps;l.lapses=c.lapses;l.last=c.last||0}});
+  S.cdone=S.cdone||{};Object.keys(R.cdone||{}).forEach(function(k){if((R.cdone[k]||0)>(S.cdone[k]||0))S.cdone[k]=R.cdone[k]});
   Object.keys(R.games||{}).forEach(function(k){if(!S.games[k])S.games[k]=R.games[k];else if(R.games[k].mk&&!S.games[k].mk){S.games[k].mk=R.games[k].mk;S.games[k].mkAt=R.games[k].mkAt;if(S.tq)delete S.tq[k]}});
   Object.keys(R.cards||{}).forEach(function(k){var c=S.cards[k],r=R.cards[k];if(c&&newer(r,c)){c.box=r.box;c.due=r.due;c.reps=r.reps;c.lapses=r.lapses;c.last=r.last||0}});
   Object.keys(R.drill||{}).forEach(function(k){var a=S.drill[k],r=R.drill[k];
