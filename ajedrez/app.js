@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=212;
+var APP_VER=213;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1092,8 +1092,11 @@ window.addEventListener('resize',function(){try{fitGuide()}catch(e){}});
 (function(){var g=$('guide');if(!g)return;var f=function(){try{fitGuide()}catch(e){}};
   try{new MutationObserver(f).observe(g,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}catch(e){}
   if(window.ResizeObserver){var ro=new ResizeObserver(f);['fb','prompt','clkrow'].forEach(function(id){if($(id))ro.observe($(id))})}})();
+/* Nov 30 ("now the best move doesn't show"): in a drill review the green best-move arrow stays on the exercise position and right after
+   his move; the engine's blue arrow (their best reply) used to replace it a moment later, and the exercise position had none */
+function revKeep(){return !!(cur&&cur.answered&&cur.inPause&&cur.revArrows&&cur.revArrows.length&&AN.i<=AN.base+1)}
 function anRender(keepArrows){
-  var c=anChess(AN.i),arr=keepArrows?B.arrows:[];B.chess=c;B.sel=null;B.targets=[];B.marks={};B.arrows=arr;B.drag=null;B.q=null;
+  var c=anChess(AN.i),arr=keepArrows?B.arrows:(revKeep()?cur.revArrows.slice():[]);B.chess=c;B.sel=null;B.targets=[];B.marks={};B.arrows=arr;B.drag=null;B.q=null;
   var h=c.history({verbose:true}),last=h[h.length-1];if(last){B.marks[last.from]='last';B.marks[last.to]='last'}
   B.locked=cur&&!cur.answered?AN.i!==AN.base:false;$('anCont').hidden=!!(cur&&(!cur.answered||cur.noCont));
   drawBoard();anList();
@@ -1128,7 +1131,7 @@ function anEval(){
     if(tok!==AN.tok||!e)return;setBar(e.w);
     var h='';if(e.pv&&e.pv.length){h+=t('engineBest',pvText(fen,e.pv,4))}
     if(AN.i===AN.base&&cur&&cur.answered){$('anEval').innerHTML='';return}
-    if(e.pv&&e.pv.length){var a=arrowFor(fen,e.pv[0],'#2563EB');B.arrows=a?[a]:[];drawBoard()}
+    if(revKeep()){B.arrows=cur.revArrows.slice();drawBoard()}else if(e.pv&&e.pv.length){var a=arrowFor(fen,e.pv[0],'#2563EB');B.arrows=a?[a]:[];drawBoard()}
     if(!prevFen){$('anEval').innerHTML=h;return}
     get(prevFen).then(function(p){if(tok!==AN.tok||!p)return;var mover=side==='w'?'b':'w',d=mover==='w'?wp(p.w)-wp(e.w):wp(-p.w)-wp(-e.w);
       var isBest=!!(AN.good[fen]||(p.pv&&p.pv[0]&&sameMove(prevFen,p.pv[0],lastSan)));if(isBest)d=0;
@@ -1959,7 +1962,7 @@ function defNext(){
 }
 /* shared pause after an answer: pieces stay, analysis bar on, threat/answer arrows, "Next ▶" */
 function pauseReview(fen,moves,ok,html,arrows,next,why){
-  dclkPause();cur.answered=true;cur.inPause=true;cur.revI=null;cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves.slice(),ok:ok,html:html,arrows:(arrows||[]).slice(),why:why,flip:B.flip});cur.revNext=next;$('bPrevEx').disabled=false;
+  dclkPause();cur.answered=true;cur.inPause=true;cur.revI=null;cur.revArrows=(arrows||[]).slice();cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves.slice(),ok:ok,html:html,arrows:(arrows||[]).slice(),why:why,flip:B.flip});cur.revNext=next;$('bPrevEx').disabled=false;
   $('trBody').classList.add('answered');if(why){$('why').innerHTML='';showWhy([why])}else{$('why').hidden=true}anSet(fen,moves,Math.min(1,moves.length),0);B.onMove=anMove;
   if(arrows&&arrows.length){B.arrows=arrows;drawBoard()}
   $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML=html+' <span class="small">'+t('flashReview')+'</span>';
