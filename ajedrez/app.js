@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=224;
+var APP_VER=226;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -840,7 +840,7 @@ function renderItem(){expDrop();
     /* Nov 30: a daily built earlier may still hold a card he has seen since — skip it (only the review he asks for shows done cards) */
     if(X.src==='today'&&isDone(c)&&(S.cdone&&S.cdone[c.id]||0)<(X.started||0)&&!(c.reps>0&&(c.at||0)>=(X.started||0))){skip();return}
     cur.card=c;loadCard(c)}
-  else if(it.t==='line'){if(!REP[it.op]||!REP[it.op].lines[it.i]||REP[it.op].lines[it.i].off){skip();return}if(it.watch)watchLine(it.op,it.i);else loadLine(it.op,it.i)}
+  else if(it.t==='line'){if(!REP[it.op]||!REP[it.op].lines[it.i]||REP[it.op].lines[it.i].off){skip();return}if(it.watch)watchLine(it.op,it.i);else loadLine(it.op,it.i,!!it.again)}
   else if(it.t==='msg'&&(it.k==='noMine'||it.k==='noPun')){
     /* Nov 25 (his screenshot: a 'nothing left' notice dressed as a session, with an empty bar, 1/1, Anterior, Terminar and Siguiente):
        a plain card — the message, a button to the OTHER tile when it has cards to solve, and Volver */
@@ -1493,11 +1493,17 @@ function chessTap(txt){if(PEEK)peekOff();if(!B||!B.chess||$('boardwrap').hidden)
   clearTimeout(CL_T);CL_T=setTimeout(function(){if(PEEK)return;B.rings={};B.arrows=(B.arrows||[]).filter(function(a){return a.c!=='#2F5D46'});drawBoard()},4000)}
 document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('.cl');if(!el)return;ev.stopPropagation();ev.preventDefault();if(el.hasAttribute('data-g'))peek(+el.getAttribute('data-g'));else chessTap(el.getAttribute('data-c'))},true);
 function repFinish(){
-  var R=cur.rep,st=repState(lineId(R.op,R.i));gradeObj(st,R.err===0);st.at=now();
+  /* Nov 30 ("lines where I made mistakes let me go on to the next one — that's wrong"): a line counts as done only when played without
+     mistakes; with mistakes the only button is "Otra vez", which replays it right away (no intro) */
+  var R=cur.rep,st=repState(lineId(R.op,R.i));gradeObj(st,R.err===0);if(R.err===0)st.at=now();
+  var pin0=$('bPlanIn');if(pin0)pin0.remove();try{rowFix()}catch(e){}   /* the plan is in the bubble now; its button sat on top of Otra vez / Siguiente línea */
   $('line').innerHTML=moveLine(R.hist);
-  $('fb').className='feedback good';$('fb').innerHTML=(R.err?t('repDone'):t('repDoneClean'))+' '+t('repErrs',R.err);
+  $('fb').className='feedback '+(R.err?'bad':'good');$('fb').innerHTML=R.err?t('repAgain',R.err):t('repDoneClean')+' '+t('repErrs',R.err);
   var pg=planOf(R.op,R.i),sa=sameAs(R.op,R.i);if(pg){guideNote('<b>'+t('opNow')+'</b> '+esc(tt(pg.goal))+(R.l.video?' '+vidBtn(R.l.video):'')+(sa.length?'<br>🔗 '+t('repSame',sa.slice(0,2).map(function(j){return '<b>'+esc(tt(REP[R.op].lines[j].name))+'</b>'}).join(', ')):'')+'','plan');if($('gPlan'))$('gPlan').onclick=function(){planGo(R.op,pg.k)}}
   cur.fen=B.chess.fen();cur.anPath=function(){return {start:INIT,moves:R.hist,base:R.hist.length}};itemDone(R.err===0);
+  if(R.err){var cha=$('choices');cha.hidden=false;cha.classList.remove('grid');cha.innerHTML='<button class="btn primary pathnext" id="bLineAgain" type="button">↺ '+t('repAgainBtn')+'</button>';
+    tapLock($('bLineAgain'));$('bNext').hidden=true;cur.noCont=true;$('anCont').hidden=true;
+    $('bLineAgain').onclick=function(){X.items.splice(X.i+1,0,{t:'line',op:R.op,i:R.i,again:1});X.i++;renderItem()};return}
   var gcur=planOf(R.op,R.i),nx=X.src==='rep'&&X.i>=X.items.length-1?pathNext(R.op,R.i):null;if(nx!=null&&gcur&&planOf(R.op,nx)!==gcur){var gl=gcur.g.filter(function(j){var L=REP[R.op].lines[j];return L&&!L.off&&!pathDone(R.op,j)});nx=gl.length?gl[0]:nx}
   if(nx!=null){var g0=planOf(R.op,R.i),g1=planOf(R.op,nx),ch=$('choices');ch.hidden=false;ch.classList.remove('grid');
     ch.innerHTML='<button class="btn primary pathnext" id="bPathNext" type="button">'+t('pathNext')+'<small>'+esc(tt(REP[R.op].lines[nx].name))+(g1&&g1!==g0?' · '+t('pathNewPlan'):'')+'</small></button>';tapLock($('bPathNext'));$('bNext').hidden=true;cur.noCont=true;$('anCont').hidden=true;/* Nov 27 (his screenshot: two big purple buttons, Siguiente línea + Siguiente): only one next button, in Siguiente's place */
