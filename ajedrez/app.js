@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=219;
+var APP_VER=220;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2964,9 +2964,9 @@ function expShow(){
   var E=EXP;if(!E)return;var c=B.chess,tok=++E.tok,fen=c.fen();E.best=null;B.arrows=[];B.q=null;drawBoard();
   /* Nov 30 (his screenshot: the fixed ◀ ▶ bar covered "Volver al ejercicio", and the green "▶ Siguiente (la mejor)" looked like the exercise's
      green Siguiente in the same spot): Volver sits at the top of the panel; ◀ ▶ ⟲ at the bottom are plain (not green) and ▶ says "La mejor" */
-  $('expBar').innerHTML='<div class="exhead"><span>'+t('exTitle')+'</span><button class="btn exclose" id="expClose" type="button">↩ '+t('exClose')+'</button></div><div class="exrow"><span id="expEval" class="exeval">…</span><span id="expBest"></span></div>'+
+  $('expBar').innerHTML='<div class="exhead"><span>'+t('exTitle')+'</span><button class="btn exclose" id="expClose" type="button">✕ '+t('exCloseS')+'</button></div><div class="exrow"><span id="expEval" class="exeval">…</span><span id="expBest"></span></div>'+
     '<div class="small expos">'+expPos(c,E)+'</div>'+(E.pre?'<p class="small">'+t('exPre')+'</p>':'')+
-    '<div class="exbtns"><button class="btn" id="expUndo" type="button" aria-label="◀"'+(c.history().length?'':' disabled')+'>◀</button><button class="btn" id="expPlay" type="button" disabled>▶ '+t('exBest')+'</button><button class="btn" id="expReset" type="button" aria-label="⟲"'+(c.history().length!==E.base?'':' disabled')+'><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button></div>';
+    '<div class="exbtns"><button class="btn" id="expUndo" type="button" aria-label="◀"'+(c.history().length?'':' disabled')+'>◀</button><button class="btn" id="expPlay" type="button" aria-label="▶" disabled>▶</button><button class="btn" id="expReset" type="button" hidden></button></div>';   /* Nov 30 ("▶ doesn't need to say 'the best'; why two back buttons?"): ◀ ▶ only; the panel's ✕ Cerrar leaves */
   $('expUndo').onclick=function(){if(!c.history().length)return;c.undo();B.marks={};var h=c.history({verbose:true}).pop();if(h){B.marks[h.from]='last';B.marks[h.to]='last'}expShow()};
   $('expReset').onclick=function(){var X=new Chess();if(!X.load_pgn(E.pgn0))X=new Chess(E.fen);B.chess=X;B.marks={};var h=X.history({verbose:true}).pop();if(h){B.marks[h.from]='last';B.marks[h.to]='last'}expShow()};
   $('expClose').onclick=expClose;
