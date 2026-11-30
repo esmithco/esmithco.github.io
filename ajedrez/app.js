@@ -66,7 +66,7 @@ function connectFromLink(){var h=location.hash;if(h.indexOf('#connect=')!==0)ret
 function boot(){connectFromLink();
   var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
   if(raw){try{S=JSON.parse(raw)}catch(e){S=blank()}}
-  upgrade();applyRule();try{seedCdone()}catch(e){}
+  upgrade();applyRule();try{seedCdone();markAllDone();save()}catch(e){}
   fetch('datos.json?v=13',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(D){
     DATA.stats=D.stats||{};
     if(!S.base||S.base<(D.base||0)){mergeBase(D);save()}
@@ -138,7 +138,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=192;
+var APP_VER=194;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -461,6 +461,10 @@ function dueList(kind,onlyRep){var sn=S.seen||{},rec=now()-20*36e5;
 function cardShown(c){if(!c||!c.id)return;S.cdone=S.cdone||{};S.cdone[c.id]=now()}
 function isDone(c){return (c.reps||0)>0||!!(S.cdone&&S.cdone[c.id])}
 function notDoneFirst(arr){var cd=S.cdone||{};return arr.map(function(c){var t=cd[c.id]||((c.reps||0)>0?1:0);return {c:c,k:t?1e13+t:Math.random()}}).sort(function(a,b){return a.k-b.k}).map(function(o){return o.c})}
+/* Nov 30, third message ("how else can I tell you: you show me the same exercises over and over; look at my real data"): his synced data
+   has 673 card answers for ~175 usable cards, and the same positions were also served by Game mode, Tus partidas and the judge drill
+   without counting. So, once per device: every card that exists now counts as shown. Only cards from games analysed after this appear. */
+function markAllDone(){if(S.cdoneAll||!S.cards||!Object.keys(S.cards).length)return;S.cdone=S.cdone||{};var t=now();['mine','punish'].forEach(function(k){cardsOf(k).forEach(function(c){if(!S.cdone[c.id])S.cdone[c.id]=t})});S.cdoneAll=1}
 function seedCdone(){S.cdone=S.cdone||{};Object.keys(S.seen||{}).forEach(function(k){var id=k.indexOf('j:')===0?k.slice(2):k;if(S.cards[id]&&!S.cdone[id])S.cdone[id]=S.seen[k]})}
 function cardQueue(kind,withRev){var cs=cardsOf(kind);
   var nw=cs.filter(function(c){return !isDone(c)}).sort(function(a,b){return prio(b)-prio(a)+(Math.random()-.5)*5e4});
@@ -806,7 +810,7 @@ var X={items:[],i:0,src:'',ok:0,back:'home'};
 var cur=null,timers=[];
 function later(f,ms){var id=setTimeout(f,ms);timers.push(id);return id}
 function stopTimers(){if(typeof stopBar==='function')stopBar();timers.forEach(clearTimeout);timers=[]}
-function startSession(items,src,from){X.endless=false;X.snap=progSnap();X.items=items.slice();X.i=from||0;X.src=src;X.ok=0;X.back=src==='today'?'home':src==='ideas'?'learn':src==='rep'?'rep/'+repTab:src.split(':')[0];cur=null;go('train')}
+function startSession(items,src,from){X.endless=false;X.started=now();X.snap=progSnap();X.items=items.slice();X.i=from||0;X.src=src;X.ok=0;X.back=src==='today'?'home':src==='ideas'?'learn':src==='rep'?'rep/'+repTab:src.split(':')[0];cur=null;go('train')}
 /* when he leaves an exercise, store the whole time spent on it (answer + reading), so the daily plan fits his real pace */
 function closeItemTime(){if(cur&&cur.logI!=null&&S.log&&S.log[cur.logI]&&cur.t0){S.log[cur.logI][3]=Math.min(300,Math.round((now()-cur.t0)/1000));S.log[cur.logI][4]=1;cur.logI=null;save()}}
 /* Nov 25 ("I don't want to scroll… use the space"): on theory screens (text + example board) the board shrinks so text, board,
@@ -824,7 +828,10 @@ function renderItem(){expDrop();
   ['fb','why','choices','note'].forEach(function(id){$(id).innerHTML='';$(id).className=id==='fb'?'feedback':id;$(id).hidden=id!=='fb'});
   $('line').textContent='';$('trEnd').hidden=true;$('trBody').hidden=false;$('boardwrap').hidden=false;$('choices').classList.remove('grid');boardEl.classList.remove('nocoords');B.onMove=null;
   if(X.past===X.i&&X.revs&&X.revs[X.i]&&X.revs[X.i].length){X.past=null;cur.revs=X.revs[X.i];cur.past=true;cur.answered=true;setBtns({});showRev(cur.revs.length-1);return}
-  if(it.t==='card'){var c=S.cards[it.id];if(!c){skip();return}cur.card=c;loadCard(c)}
+  if(it.t==='card'){var c=S.cards[it.id];if(!c){skip();return}
+    /* Nov 30: a daily built earlier may still hold a card he has seen since — skip it (only the review he asks for shows done cards) */
+    if(X.src==='today'&&isDone(c)&&(S.cdone&&S.cdone[c.id]||0)<(X.started||0)&&!(c.reps>0&&(c.at||0)>=(X.started||0))){skip();return}
+    cur.card=c;loadCard(c)}
   else if(it.t==='line'){if(!REP[it.op]||!REP[it.op].lines[it.i]||REP[it.op].lines[it.i].off){skip();return}if(it.watch)watchLine(it.op,it.i);else loadLine(it.op,it.i)}
   else if(it.t==='msg'&&(it.k==='noMine'||it.k==='noPun')){
     /* Nov 25 (his screenshot: a 'nothing left' notice dressed as a session, with an empty bar, 1/1, Anterior, Terminar and Siguiente):
