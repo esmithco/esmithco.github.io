@@ -814,11 +814,11 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #s-train.exploring .exbtns{grid-template-columns:64px 1fr 64px}
     #s-train.exploring .exbtns .btn{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--card-bd)!important;box-shadow:none!important}
     #s-train.exploring .exbtns .btn:disabled{opacity:.4}
-    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext):not([hidden]){position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;margin:0}
-    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext) .btn{padding:14px 10px;font-size:1rem;margin:0;min-height:54px}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo):not([hidden]){position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;margin:0}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo) .btn{padding:14px 10px;font-size:1rem;margin:0;min-height:54px}
     #bNext:not([hidden]){min-height:54px}
-    #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext){left:80px}
-    #s-train:has(#choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext):not([hidden])) #trBody,
+    #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo){left:80px}
+    #s-train:has(#choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo):not([hidden])) #trBody,
     #s-train:has(#bNext:not([hidden])) #trBody,#s-train:has(#choices .pathnext) #trBody,#s-train:has(#demoBar:not([hidden])) #trBody{padding-bottom:calc(62px + env(safe-area-inset-bottom))!important}
   }
   .almatend{font-weight:500;font-size:.92em}
@@ -826,10 +826,27 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
      bar and covered the coach's text): the fixed bottom bar is always ONE row, short labels; the paused clock hides once he has answered
      (its space stays, so the board does not move) */
   @media (max-width:979px){
-    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext):not([hidden]){display:flex!important;flex-direction:row!important;gap:8px;align-items:stretch}
-    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext)>*{flex:1 1 0;min-width:0;width:auto!important;margin:0!important;white-space:nowrap}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo):not([hidden]){display:flex!important;flex-direction:row!important;gap:8px;align-items:stretch}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo)>*{flex:1 1 0;min-width:0;width:auto!important;margin:0!important;white-space:nowrap}
     #s-train:has(#trBody.answered) #dclk{visibility:hidden}
   }
+  /* Nov 30: the alarm's buttons use the same fixed bottom bar; lines play in the bubble (lineShow) with any extra buttons inside it */
+  @media (max-width:979px){
+    #s-train #choices.fixbar:not([hidden]){position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;margin:0;display:flex!important;flex-direction:row!important;gap:8px}
+    #s-train #choices.fixbar>*{flex:1 1 0;min-width:0;width:auto!important;margin:0!important;white-space:nowrap;padding:14px 10px;font-size:1rem;min-height:54px}
+    #s-train:has(#choices.fixbar:not([hidden])) #trBody{padding-bottom:calc(62px + env(safe-area-inset-bottom))!important}
+  }
+  @media (max-width:979px){
+    #s-train .tright>.row.rowfix{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;display:flex!important;flex-wrap:nowrap;gap:8px;margin:0;padding:0;justify-content:stretch}
+    #s-train .tright>.row.rowfix>.btn{flex:1 1 0;min-width:0;white-space:nowrap;min-height:54px;padding:12px 6px;font-size:.95rem;margin:0}
+    #s-train .tright>.row.rowfix #bNext{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;box-shadow:none;flex:1.4 1 0}
+    #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) .tright>.row.rowfix{left:80px}
+    #s-train:has(.tright>.row.rowfix) #trBody{padding-bottom:calc(62px + env(safe-area-inset-bottom))!important}
+    #s-train.exploring .tright>.row.rowfix,#s-train.msgonly .tright>.row.rowfix{display:none!important}
+  }
+  #choices.grid.four{grid-template-columns:repeat(4,1fr)!important}
+  #guide .lsbody{display:block;flex:1 1 auto;min-width:0}#guide .lsbody .almat{margin-left:4px}
+  #guide .lsadd{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#guide .lsadd .btn{flex:1 1 auto;padding:9px 12px;font-size:.92rem}
   /* Nov 30 ("the board could be bigger"): in his installed app the exercise board already fills the width (390 px), but the opening
      pictures were small — the hub cards' boards 104 → 140 px, the opening page's board 250 → up to 340 px when the screen is tall enough */
   .opcard{grid-template-columns:140px 1fr 14px}
@@ -1011,6 +1028,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=2"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=195"></script>
+<script src="app.js?v=203"></script>
 </body>
 </html>

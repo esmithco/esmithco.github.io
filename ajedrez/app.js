@@ -67,7 +67,7 @@ function boot(){connectFromLink();
   var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
   if(raw){try{S=JSON.parse(raw)}catch(e){S=blank()}}
   upgrade();applyRule();try{seedCdone();markAllDone();save()}catch(e){}
-  fetch('datos.json?v=13',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(D){
+  fetch('datos.json?v=14',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(D){
     DATA.stats=D.stats||{};
     if(!S.base||S.base<(D.base||0)){mergeBase(D);save()}
   }).catch(function(){}).then(function(){route();clStatus();cloudPull();
@@ -138,7 +138,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=195;
+var APP_VER=203;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -464,7 +464,7 @@ function notDoneFirst(arr){var cd=S.cdone||{};return arr.map(function(c){var t=c
 /* Nov 30, third message ("how else can I tell you: you show me the same exercises over and over; look at my real data"): his synced data
    has 673 card answers for ~175 usable cards, and the same positions were also served by Game mode, Tus partidas and the judge drill
    without counting. So, once per device: every card that exists now counts as shown. Only cards from games analysed after this appear. */
-function markAllDone(){if(S.cdoneAll||!S.cards||!Object.keys(S.cards).length)return;S.cdone=S.cdone||{};var t=now();['mine','punish'].forEach(function(k){cardsOf(k).forEach(function(c){if(!S.cdone[c.id])S.cdone[c.id]=t})});S.cdoneAll=1}
+function markAllDone(){if(S.cdoneAll||!S.cards||!Object.keys(S.cards).length)return;S.cdone=S.cdone||{};var t=now();['mine','punish'].forEach(function(k){cardsOf(k).forEach(function(c){if(!S.cdone[c.id]&&!c.rc)S.cdone[c.id]=t})});S.cdoneAll=1}   /* c.rc = checked/added on Nov 30 from his recent games: those stay new */
 function seedCdone(){S.cdone=S.cdone||{};Object.keys(S.seen||{}).forEach(function(k){var id=k.indexOf('j:')===0?k.slice(2):k;if(S.cards[id]&&!S.cdone[id])S.cdone[id]=S.seen[k]})}
 function cardQueue(kind,withRev){var cs=cardsOf(kind);
   var nw=cs.filter(function(c){return !isDone(c)}).sort(function(a,b){return prio(b)-prio(a)+(Math.random()-.5)*5e4});
@@ -820,7 +820,7 @@ function fitIntro(){var db=$('demoBar'),demo=db&&!db.hidden;if(innerWidth>979||!
   var top=bw.getBoundingClientRect().top+scrollY,avail=innerHeight-top-(demo?db.offsetHeight+80:150),w=bw.getBoundingClientRect().width;
   if(avail<w)bw.style.setProperty('max-width',Math.max(200,Math.round(avail))+'px','important')}
 function renderItem(){expDrop();
-  if(PEEK)peekOff();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('prompt').style.minHeight='';$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
+  if(PEEK)peekOff();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('prompt').style.minHeight='';$('choices').classList.remove('fixbar');var pin=$('bPlanIn');if(pin)pin.remove();$('choices').classList.remove('four');$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
   if(X.i>=X.items.length){endSession();return}
   $('boardwrap').style.removeProperty('max-width');setTimeout(fitIntro,80);$('s-train').classList.remove('msgonly');
   $('trBody').classList.remove('answered');  var it=X.items[X.i];cur={it:it,answered:false,first:true,t0:now()};$('bPrevEx').disabled=X.i===0;
@@ -905,7 +905,13 @@ $('bEndHome').onclick=function(){go(X.back||'home')};
 function setBtns(o){
   var map={hint:'bHint',show:'bShow',bad:'bBad',good:'bGood',next:'bNext',retry:'bRetry',scan:'bScan',yours:'bYours'};
   var wasHidden=$('bNext').hidden;Object.keys(map).forEach(function(k){$(map[k]).hidden=!o[k]});if(o.next&&wasHidden)tapLock($('bNext'));if(AN.on&&!$('guide').hidden)guideRender();
+  rowFix();
 }
+/* Nov 30 ("leave the buttons in a single place; I don't want to be clicking all over the screen"): on phones the trainer's button row
+   (Escanear · Pista · Ver respuesta · Otra vez · Siguiente) is the fixed bar at the bottom whenever one of its buttons shows — it used to
+   sit under the board and slide down each time a message appeared */
+function rowFix(){var row=document.querySelector('#s-train .tright>.row');if(!row)return;
+  var any=[].some.call(row.querySelectorAll('.btn'),function(b){return !b.hidden&&getComputedStyle(b).display!=='none'});row.classList.toggle('rowfix',any)}
 function kindPill(k,extra){var m={mine:['kMine','mist'],punish:['kPun','good'],rep:['kRep','rep'],name:['kName','rep'],puz:['kPuz','idea'],trap:['kTrap','blun'],idea:['kIdea','idea']}[k];
   return '<span class="pill '+m[1]+'">'+t(m[0])+'</span>'+(extra?' <span class="small">'+extra+'</span>':'')}
 function sideTxt(side){return ''}  /* the big badge above the board already says it */
@@ -1065,15 +1071,20 @@ function guideRender(){
   el.innerHTML=h;el.hidden=false;el.querySelectorAll('[data-ln]').forEach(function(b){b.onclick=function(){$(b.getAttribute('data-ln')).click()}});
   $('gPrev').onclick=function(){$('anPrev').click()};$('gNext').onclick=function(){$('anNext').click()};
   if($('gRead'))$('gRead').onclick=function(){var w=$('why'),d=w.querySelector('details');if(d)d.open=true;w.scrollIntoView({behavior:'smooth',block:'start'})};
-  drawBoard();fitGuide();
+  drawBoard();fitGuide();rowFix();
 }
 /* Nov 30 (his screenshot: the bubble's sentence was cut in half with empty space below it): on phones the bubble may grow down to the
    fixed Siguiente bar — measured, because the space differs between a 390×667 browser and the 390×844 installed app (home-indicator area) */
 function fitGuide(){var el=$('guide');if(!el||el.hidden)return;if(innerWidth>979){el.style.maxHeight='';return}
   var pr=$('fixProbe');if(!pr){pr=document.createElement('div');pr.id='fixProbe';pr.setAttribute('aria-hidden','true');
     pr.style.cssText='position:fixed;left:0;width:1px;height:54px;bottom:calc(12px + env(safe-area-inset-bottom));visibility:hidden;pointer-events:none';document.body.appendChild(pr)}
-  var avail=pr.getBoundingClientRect().top-8-el.getBoundingClientRect().top;el.style.maxHeight=Math.max(72,Math.floor(avail))+'px'}   /* tight screens: it scrolls inside rather than push the page */
+  var cs=getComputedStyle(el),ex=cs.boxSizing==='border-box'?0:(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0);
+  var avail=pr.getBoundingClientRect().top-8-el.getBoundingClientRect().top-ex;el.style.maxHeight=Math.max(48,Math.floor(avail))+'px'}   /* tight screens: it scrolls inside rather than push the page */
 window.addEventListener('resize',function(){try{fitGuide()}catch(e){}});
+/* any change of the bubble's content (notes, lines, coach steps) or of what sits above it re-fits it to the space left */
+(function(){var g=$('guide');if(!g)return;var f=function(){try{fitGuide()}catch(e){}};
+  try{new MutationObserver(f).observe(g,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}catch(e){}
+  if(window.ResizeObserver){var ro=new ResizeObserver(f);['fb','prompt','clkrow'].forEach(function(id){if($(id))ro.observe($(id))})}})();
 function anRender(keepArrows){
   var c=anChess(AN.i),arr=keepArrows?B.arrows:[];B.chess=c;B.sel=null;B.targets=[];B.marks={};B.arrows=arr;B.drag=null;B.q=null;
   var h=c.history({verbose:true}),last=h[h.length-1];if(last){B.marks[last.from]='last';B.marks[last.to]='last'}
@@ -1175,7 +1186,7 @@ function loadLine(op,i,played,stopAt){
   $('prompt').innerHTML='<div class="op">'+kindPill(k,esc(tt(o.name))+' · '+esc(tt(l.name)))+'</div>'+(l.kind==='trap'?t('pRepTrap'):l.kind==='punish'?t('pRepPunish'):t('pRep'))+' <span class="small">'+t('pRepExact')+'</span>';
   setBtns({hint:true,show:true});B.onMove=onRepMove;
   var pg0=planOf(op,i);if(pg0){guideNote(chessLinks(esc(tt(pg0.goal))),'plan');   /* Nov 24: the plan is one tap away inside the practice (no separate screen) */
-    var chp=$('choices');chp.hidden=false;chp.classList.remove('grid');chp.innerHTML='<button class="btn" id="bPlanIn" type="button">🧭 '+t('planIn')+'</button>';
+    var old0=$('bPlanIn');if(old0)old0.remove();var rowp=document.querySelector('#s-train .tright>.row');rowp.insertAdjacentHTML('afterbegin','<button class="btn" id="bPlanIn" type="button">'+t('planIn')+'</button>');rowFix();   /* Nov 30: in the bottom bar, no emoji */
     $('bPlanIn').onclick=function(){guideNote('<b>'+esc(tt(pg0.t))+'</b><br>'+chessLinks(esc(tt(pg0.goal)))+'<ul class="ideaB">'+tt(pg0.plan).map(function(x){return '<li>'+chessLinks(esc(x))+'</li>'}).join('')+'</ul>','plan')}}
   repStep();
 }
@@ -1228,7 +1239,8 @@ function loadName(op,i){
     $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML=ok?t('correct',esc(tt(l.name))):t('nameWas',esc(tt(l.name)));
     var keys=Object.keys(l.notes).map(Number).sort(function(a,b){return b-a});var k=keys.filter(function(x){return (x%2===0)===(o.side==='w')})[0];
     if(k!=null)showWhy(['<span class="mono">'+esc(l.moves[k])+'</span>: '+esc(tt(l.notes[String(k)]))]);
-    cur.anPath=function(){return {start:INIT,moves:l.moves,base:l.moves.length}};itemDone(ok);setBtns({next:true})}});
+    cur.anPath=function(){return {start:INIT,moves:l.moves,base:l.moves.length}};itemDone(ok);setBtns({next:true});
+    ch.hidden=true}});   /* Nov 30: the verdict above already names it; the 4 options spilled under the Siguiente bar */
   setBtns({});
 }
 function seenLines(){return allLines().filter(function(x){return !!x.st})}
@@ -1627,7 +1639,8 @@ function loadQuiz(q){
   ch.querySelectorAll('button').forEach(function(b){b.onclick=function(){if(cur.answered)return;var i=+b.getAttribute('data-i'),ok=i===q.a;
     b.classList.add(ok?'okb':'badb');if(!ok)ch.querySelector('[data-i="'+q.a+'"]').classList.add('okb');
     var s=S.quiz[q.id]||(S.quiz[q.id]={box:0,due:0});gradeObj(s,ok);
-    $('fb').className='feedback '+(ok?'good':'bad');if(q.op){$('fb').innerHTML=(ok?'✓ ':'✗ ')+chessLinks(esc(tt(q.w)))}else{$('fb').textContent=ok?'✓':'✗';showWhy([esc(tt(q.w))])}itemDone(ok);setBtns({next:true})}});
+    $('fb').className='feedback '+(ok?'good':'bad');if(q.op){$('fb').innerHTML=(ok?'✓ ':'✗ ')+chessLinks(esc(tt(q.w)))}else{$('fb').textContent=ok?'✓':'✗';showWhy([esc(tt(q.w))])}itemDone(ok);setBtns({next:true});
+    if(!$('boardwrap').hidden)ch.querySelectorAll('.opt').forEach(function(x){if(!x.classList.contains('okb')&&!x.classList.contains('badb'))x.hidden=true})}});   /* with a board: only the right (and his) answer stay, so nothing slides under the Siguiente bar */
   setBtns({});
 }
 /* a drill = one timed round */
@@ -2243,24 +2256,25 @@ function whyWorse(fen0,his,bestPv,me,cb,prog){
   })();
 }
 function convWhy(fen,his,r,me){
-  var ch=$('choices'),keep=ch.innerHTML,flip=me==='b',bestPv=r[3].split(' ');
-  var restore=function(){anOff();setBoard(fen,flip);var ba=arrowFor(fen,r[2],'#0E9488');B.arrows=ba?[ba]:[];drawBoard();ch.innerHTML=keep;ch.hidden=false;wire()};
-  var wire=function(){var nb=$('bPauseNext');if(nb){var old=cur.revNext;nb.onclick=function(){anOff();cur.answered=false;cur.inPause=false;$('trBody').classList.remove('answered');B.onMove=null;B.arrows=[];$('why').hidden=true;convNext();dclkResume()}}
-    var wb=$('bCvWhy');if(wb)wb.onclick=go};
-  var go=function(){anOff();$('guide').hidden=true;ch.hidden=true;$('fb').className='feedback';$('fb').innerHTML=t('cvWhySearch');
-    var prog=function(k){$('fb').innerHTML=t('cvWhySearch')+' <span class="small">('+t('cvStep',k)+')</span>'};
-    whyWorse(fen,his,bestPv,me,function(res){
-      if(!res){$('fb').className='feedback';$('fb').innerHTML=t('cvWhyNone','<b class="mono">'+esc(his)+'</b>');ch.hidden=false;ch.innerHTML='<button class="btn" id="cvL1" type="button">▶ '+t('cvMine')+'</button><button class="btn" id="cvL2" type="button">▶ '+t('cvBestL')+'</button><button class="btn primary" id="cvBk" type="button">↩</button>';
-        $('cvL1').onclick=function(){ch.hidden=true;lineShow(fen,[his],me,flip,function(){ch.hidden=false},true)};
-        $('cvL2').onclick=function(){ch.hidden=true;lineShow(fen,bestPv.slice(0,6),me,flip,function(){ch.hidden=false},true)};$('cvBk').onclick=restore;return}
-      lineShow(fen,res.mine,me,flip,function(){
-        $('fb').className='feedback bad';$('fb').innerHTML='<b>'+t('cvWhyFound','<span class="mono">'+esc(his)+'</span>','<span class="mono">'+esc(res.w)+'</span>')+'</b>';
-        ch.hidden=false;ch.classList.add('grid');ch.innerHTML='<button class="btn" id="cvB2" type="button">▶ '+t('cvWhyBestBtn',esc(r[2]))+'</button><button class="btn primary" id="cvBk" type="button">↩ '+t('cvBackEx')+'</button>';
-        $('cvBk').onclick=restore;
-        $('cvB2').onclick=function(){ch.hidden=true;lineShow(fen,res.best,me,flip,function(){
-          $('fb').className='feedback good';$('fb').innerHTML='<b>'+t('cvWhyBestEnd','<span class="mono">'+esc(r[2])+'</span>','<span class="mono">'+esc(res.w)+'</span>',res.answer?'<span class="mono">'+esc(res.answer)+'</span>':'—')+'</b>';
-          ch.hidden=false;ch.innerHTML='<button class="btn primary" id="cvBk" type="button">↩ '+t('cvBackEx')+'</button>';$('cvBk').onclick=restore},true)}},true)},prog)};
-  ch.insertAdjacentHTML('afterbegin','<button class="btn" id="bCvWhy" type="button">'+t('cvWhyBtnS')+'</button>');keep=ch.innerHTML;wire();
+  /* Nov 30 ("I hit a button to watch a line and then I can't go to the next exercise"): the search, its two lines and the answer all
+     stay in the bubble under the board; Siguiente never leaves the bottom bar, and ¿Por qué? turns into ↩ Volver in its own place */
+  var ch=$('choices'),flip=me==='b',bestPv=r[3].split(' '),busy=false,btn;
+  var alive=function(){return btn&&document.body.contains(btn)};
+  var bubble=function(html){var g=$('guide');g.innerHTML='<div class="gtxt"><div class="lsbody" id="lsTxt">'+html+'</div></div>';g.hidden=false;try{fitGuide()}catch(e){}};
+  var asWhy=function(){if(!alive())return;btn.textContent=t('cvWhyBtnS');btn.disabled=false;btn.onclick=go};
+  var restore=function(){B.animTok=(B.animTok||0)+1;anOff();setBoard(fen,flip);var ba=arrowFor(fen,r[2],'#0E9488');B.arrows=ba?[ba]:[];drawBoard();asWhy()};
+  var asBack=function(){if(!alive())return;btn.textContent='↩ '+t('cvBackEx');btn.disabled=false;btn.onclick=restore};
+  var go=function(){if(busy||!alive())return;busy=true;anOff();btn.disabled=true;bubble(t('cvWhySearch'));
+    var prog=function(k){if(alive())bubble(t('cvWhySearch')+' <span class="small">('+t('cvStep',k)+')</span>')};
+    whyWorse(fen,his,bestPv,me,function(res){busy=false;if(!alive())return;asBack();
+      if(!res){bubble(t('cvWhyNone','<b class="mono">'+esc(his)+'</b>')+'<div class="lsadd"><button class="btn" id="cvL1" type="button">▶ '+t('cvMine')+'</button><button class="btn" id="cvL2" type="button">▶ '+t('cvBestL')+'</button></div>');
+        $('cvL1').onclick=function(){lineShow(fen,[his],me,flip,function(){},true)};
+        $('cvL2').onclick=function(){lineShow(fen,bestPv.slice(0,6),me,flip,function(){},true)};return}
+      lineShow(fen,res.mine,me,flip,function(){if(!alive())return;
+        lsAdd('<b>'+t('cvWhyFound','<span class="mono">'+esc(his)+'</span>','<span class="mono">'+esc(res.w)+'</span>')+'</b> <button class="btn" id="cvB2" type="button">▶ '+t('cvWhyBestBtn',esc(r[2]))+'</button>');
+        $('cvB2').onclick=function(){lineShow(fen,res.best,me,flip,function(){if(!alive())return;
+          lsAdd('<b>'+t('cvWhyBestEnd','<span class="mono">'+esc(r[2])+'</span>','<span class="mono">'+esc(res.w)+'</span>',res.answer?'<span class="mono">'+esc(res.answer)+'</span>':'—')+'</b>')},true)}},true)},prog)};
+  ch.insertAdjacentHTML('afterbegin','<button class="btn" id="bCvWhy" type="button">'+t('cvWhyBtnS')+'</button>');btn=$('bCvWhy');asWhy();
 }
 function convEnd(){dclkStop();
   var C=cur.conv,sec=Math.round((now()-C.t0)/1000),s=S.drill.conv||(S.drill.conv={best:0,bestT:0,runs:0});s.runs++;addTot('conv',C.ok);if(C.ok>s.best){s.best=C.ok;s.bestT=sec}
@@ -2300,7 +2314,7 @@ function alarmStart(){
     dclkStart(A.N*20,function(){if(cur.alarm===A&&!A.over)alarmEnd('time')})});
 }
 function onAlarmMove(mv){
-  var A=cur.alarm;if(!A||A.over)return;B.locked=true;dclkPause();var c=B.chess,san=mv.san,fenB=A.fenCur;
+  var A=cur.alarm;if(!A||A.over)return;B.locked=true;dclkPause();var c=B.chess,san=mv.san,fenB=A.fenCur;$('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;
   if(c.in_checkmate()){A.n++;A.hist.push(san);alarmEnd('mate');return}
   if(c.in_stalemate()||c.in_draw()){A.n++;A.hist.push(san);alarmEnd('draw');return}
   $('fb').className='feedback';$('fb').textContent=t('thinking');
@@ -2340,14 +2354,17 @@ function onAlarmMove(mv){
    only way to save the bishop was to give a pawn, I didn't think of it"): after an alarm, "▶ Ver cómo pierdes" plays the engine line on
    the board (slide + sound, one short sentence + the material count per move, clock paused) and goes back to the position; after 2 alarms
    in the same position, "💡 Pista" says there is no free move here, shows the move that loses LEAST (green arrow) and what it costs. */
-function alarmFb(){var A=cur.alarm;$('fb').className='feedback bad';
-  $('fb').innerHTML=A.alarmHtml+'<div class="albtns"><button class="btn small-btn" id="bAlWatch" type="button">▶ '+t('alWatch')+'</button>'+(A.here>=2?'<button class="btn small-btn" id="bAlHint" type="button">💡 '+t('alHint')+'</button>':'')+'</div>';
+/* Nov 30 ("leave the buttons in a single place"): the alarm's buttons sit in the fixed bar at the bottom (like Siguiente everywhere),
+   the line plays in the bubble under the board; the alarm text stays above the board */
+function alarmBar(html){var ch=$('choices');ch.className='choices fixbar';ch.innerHTML=html;ch.hidden=false}
+function alarmFb(){var A=cur.alarm;$('fb').className='feedback bad';$('fb').innerHTML=A.alarmHtml;$('guide').hidden=true;
+  alarmBar('<button class="btn" id="bAlWatch" type="button">▶ '+t('alWatch')+'</button>'+(A.here>=2?'<button class="btn" id="bAlHint" type="button">'+t('alHint')+'</button>':''));
   $('bAlWatch').onclick=alarmWatch;if($('bAlHint'))$('bAlHint').onclick=alarmHint}
 function alarmWatch(){
   var A=cur.alarm,L=A&&A.badLine;if(!L||A.watching||A.over)return;A.watching=true;dclkPause();
-  lineShow(L.fen,L.moves,A.me,A.me==='b',function(res){if(cur.alarm!==A||A.over)return;$('fb').className='feedback bad';
-    $('fb').innerHTML='<b>'+res+'</b><div class="albtns"><button class="btn small-btn primary" id="bAlBack" type="button">↩ '+t('alBack')+'</button></div>';
-    $('bAlBack').onclick=function(){A.watching=false;if(cur.alarm!==A||A.over)return;setBoard(L.fen,A.me==='b');B.arrows=L.arrows.slice();drawBoard();alarmFb();B.locked=false;dclkResume()}},false,{before:A.s,after:L.s});
+  alarmBar('<button class="btn primary" id="bAlBack" type="button">↩ '+t('alBack')+'</button>');
+  $('bAlBack').onclick=function(){A.watching=false;B.animTok=(B.animTok||0)+1;if(cur.alarm!==A||A.over)return;setBoard(L.fen,A.me==='b');B.arrows=L.arrows.slice();drawBoard();alarmFb();B.locked=false;dclkResume()};
+  lineShow(L.fen,L.moves,A.me,A.me==='b',function(){},false,{before:A.s,after:L.s});
 }
 function alarmHint(){
   var A=cur.alarm;if(!A||A.over||A.hinting)return;A.hinting=true;var b=$('bAlHint');if(b)b.disabled=true;
@@ -2357,7 +2374,7 @@ function alarmHint(){
     $('fb').className='feedback';$('fb').innerHTML='💡 '+(loss<=-1?t('alHintLess','<b class="mono">'+esc(best)+'</b>',matTxt(loss)):t('alHintBest','<b class="mono">'+esc(best)+'</b>'))});
 }
 function alarmEnd(why){
-  var A=cur.alarm;if(!A||A.over)return;A.over=true;dclkStop();B.locked=true;B.onMove=null;
+  var A=cur.alarm;if(!A||A.over)return;A.over=true;dclkStop();B.locked=true;B.onMove=null;$('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;
   var st=alSt(),avg=A.tm.length?A.tm.reduce(function(a,b){return a+b},0)/A.tm.length:0,clean=A.alarms===0&&A.n>=Math.min(5,A.N)&&why!=='time';
   if(!A.n&&!A.alarms){$('prompt').innerHTML=alarmHead();$('fb').className='feedback';$('fb').textContent=t('alRes',0,0,0);anOff();setBtns({next:true});return}   /* stopped before playing: not a game */
   st.runs++;if(clean){st.clean++;st.streak=(st.streak||0)+1;st.bestStreak=Math.max(st.bestStreak||0,st.streak)}else st.streak=0;
@@ -2451,11 +2468,10 @@ function safeNext(){
     var hh=h+(r[3]==='s'?'<span class="sfwhy">'+safeWhy(fen,r[2])+'</span>':'')+(ok?'':'<span class="mkrule">'+(MKI[r[3]]?MKI[r[3]]+' '+t('mr_'+r[3]):'· '+t('sfRule'))+'</span>');
     var cls='feedback '+(ok?'good':'bad');
     cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves,ok:ok,html:hh,arrows:arr.slice(),why:'',flip:B.flip});cur.revNext=safeNext;
-    var show=function(){setBoard(fen,me==='b');B.locked=true;B.arrows=arr.slice();if(r[3]!=='s'){B.marks={};B.marks[r[4]]='bad'}drawBoard();$('fb').className=cls;$('fb').innerHTML=hh;
+    var show=function(){B.animTok=(B.animTok||0)+1;$('guide').hidden=true;setBoard(fen,me==='b');B.locked=true;B.arrows=arr.slice();if(r[3]!=='s'){B.marks={};B.marks[r[4]]='bad'}drawBoard();$('fb').className=cls;$('fb').innerHTML=hh;
       ch.hidden=false;ch.classList.add('grid');ch.innerHTML='<button class="btn" id="sfWatch" type="button">▶ '+t(r[3]==='s'?'sfWatchS':'sfWatch')+'</button><button class="btn primary" id="sfNext" type="button">'+t('flashNextR')+'</button>';
       tapLock($('sfNext'));$('sfNext').onclick=function(){B.marks={};B.arrows=[];safeNext()};
-      $('sfWatch').onclick=function(){ch.hidden=true;lineShow(fen,moves,me,me==='b',function(res){$('fb').className=cls;$('fb').innerHTML='<b>'+res+'</b>';ch.hidden=false;ch.innerHTML='<button class="btn" id="sfAgain" type="button">↩ '+t('sfAgain')+'</button><button class="btn primary" id="sfNext2" type="button">'+t('flashNextR')+'</button>';
-        $('sfAgain').onclick=show;$('sfNext2').onclick=function(){B.marks={};B.arrows=[];safeNext()}})}};
+      $('sfWatch').onclick=function(){var w=$('sfWatch');w.textContent='↩ '+t('sfBackQ');w.onclick=show;lineShow(fen,moves,me,me==='b',function(){})}};
     $('trBody').classList.add('answered');show();   /* the habit question in the verdict itself (the folded text is not read on phones) */
   };
   var ask=function(){if(cur.answered)return;B.onTap=null;B.locked=true;ch.classList.add('grid');
@@ -2475,12 +2491,16 @@ function safeNext(){
 /* Nov 29 (his screenshot: "it says I win a pawn, but I'm about to be checkmated"): a line's result also looks for a mate threat and,
    when the problem is not material, uses the engine evaluation instead of the material count */
 function mateIn1For(fen,side){try{var c=new Chess(flipTurn(fen,side)),ms=c.moves();for(var i=0;i<ms.length;i++){c.move(ms[i]);var m=c.in_checkmate();c.undo();if(m)return ms[i]}}catch(e){}return null}
+function lsAdd(html){var x=$('lsTxt');if(x){x.insertAdjacentHTML('beforeend','<div class="lsadd">'+html+'</div>');try{fitGuide()}catch(e){}}}
 function lineShow(fen,moves,me,flip,done,all,ev){
   /* Nov 29 ("I prefer to go move by move"): no autoplay — ▶ plays the next move (slide + sound + one sentence + ⚖), ◀ takes it back;
      after the last move (or once a loss is complete) done(result) shows the result */
-  setBoard(fen,flip);B.locked=true;var c=B.chess,b0=bal(c,me),i=0,tok=(B.animTok=(B.animTok||0)+1),texts=[],prevTos=[null];
-  var nav=function(msg){$('fb').className='feedback';$('fb').innerHTML=(msg||'▶ '+t('lsStart'))+'<div class="lsnav"><button class="btn" id="lsPrev" type="button"'+(i?'':' disabled')+'>◀</button><button class="btn primary" id="lsNext" type="button">▶</button></div>';
-    $('lsPrev').onclick=prev;$('lsNext').onclick=next};
+  /* Nov 30 ("I hit a button to watch a line and then I can't go to the next exercise"; "leave the buttons in a single place"): the line
+     plays in the coach bubble under the board — ◀ ▶ where they are in every other exercise — and never touches the verdict above or the
+     Siguiente bar below. done(result) runs after the result is written in the bubble; lsAdd(html) appends buttons to it. */
+  setBoard(fen,flip);B.locked=true;var c=B.chess,b0=bal(c,me),i=0,tok=(B.animTok=(B.animTok||0)+1),texts=[],prevTos=[null],ended=false;
+  var nav=function(msg){var g=$('guide');g.innerHTML='<div class="gnav"><button class="btn" id="lsPrev" type="button"'+(i?'':' disabled')+'>◀</button><span class="small">'+i+' / '+moves.length+'</span><button class="btn primary" id="lsNext" type="button"'+(ended?' disabled':'')+'>▶</button></div><div class="gtxt"><div class="lsbody" id="lsTxt">'+(msg||t('lsStart'))+'</div></div>';
+    g.hidden=false;$('lsPrev').onclick=prev;$('lsNext').onclick=next;try{fitGuide()}catch(e){}};
   var result=function(){var r=bal(c,me)-b0,opp=me==='w'?'b':'w';
     if(c.in_checkmate())return c.turn()===me?t('stMated'):t('stMate');
     var mt=mateIn1For(c.fen(),opp),thr=mt?' '+t('stMateThreat','<span class="mono">'+esc(mt)+'</span>'):'';
@@ -2489,14 +2509,14 @@ function lineShow(fen,moves,me,flip,done,all,ev){
   var next=function(){if(B.animTok!==tok)return;
     var mv=i<moves.length&&!c.game_over()?new Chess(c.fen()).move(moves[i],{sloppy:true}):null;
     if(mv&&!all&&i>1&&bal(c,me)-b0<=-1&&!mv.captured)mv=null;
-    if(!mv){done(result());return}
+    if(!mv){ended=true;var res=result();nav((i?texts[i-1]+'<br>':'')+'<b>'+res+'</b>');done(res);return}
     $('lsNext').disabled=true;
     animSq(mv.from,mv.to,260,function(){if(B.animTok!==tok)return;var mine=c.turn()===me,legal=c.moves().length,before=c.fen(),m=c.move(moves[i],{sloppy:true});
       B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';B.arrows=[];drawBoard();snd(sndFor(m));
       var d='';try{d=describe(before,m,c,mine,legal,prevTos[i])}catch(e){}prevTos[i+1]=m.captured?m.to:null;var r=bal(c,me)-b0;
       var tx='<b>'+(mine?t('calcYou'):t('calcOpp'))+': <span class="mono">'+esc(m.san)+'</span></b> '+d+' <span class="almat">⚖ '+(r>0?'+'+r:r<0?'−'+(-r):'=')+'</span>';
       texts[i]=tx;i++;nav(tx)})};
-  var prev=function(){if(B.animTok!==tok||!i)return;c.undo();i--;B.marks={};var h=c.history({verbose:true}).pop();if(h){B.marks[h.from]='last';B.marks[h.to]='last'}drawBoard();nav(i?texts[i-1]:null)};
+  var prev=function(){if(B.animTok!==tok||!i)return;ended=false;c.undo();i--;B.marks={};var h=c.history({verbose:true}).pop();if(h){B.marks[h.from]='last';B.marks[h.to]='last'}drawBoard();nav(i?texts[i-1]:null)};
   nav(null);
 }
 /* why a move is safe: who attacks its square, who guards it (counted, with the pieces) */
@@ -2595,7 +2615,7 @@ function tradeNext(){
   setBoard(fen,me==='b');B.locked=true;B.onMove=null;   /* Nov 20: no arrows on the captures — he finds them on the board from the notation, like in a game */
   $('prompt').innerHTML='<div class="op">'+kindPill('idea',t('trT'))+' <span class="counter">'+(T.n+1)+'/'+T.total+' · ✓ '+T.ok+'</span></div><div class="bigq">'+t('trQ')+'</div>';
   var ch=$('choices');ch.hidden=false;ch.classList.add('grid');
-  ch.innerHTML=opts.map(function(o){return '<button class="btn mono" data-s="'+esc(o[0])+'">'+esc(noMate(o[0]))+'</button>'}).join('');
+  ch.classList.remove('four');ch.innerHTML=opts.map(function(o){return '<button class="btn mono" data-s="'+esc(o[0])+'">'+esc(noMate(o[0]))+'</button>'}).join('');
   var pick=function(san){if(cur.answered)return;dclkPause();T.n++;var best=r[1][0],mine=r[1].filter(function(o){return o[0]===san})[0],ok=san===best[0];if(ok)T.ok++;
     var sg=function(v){return v>=99?t('trMate'):v>0?'+'+v:v<0?String(v).replace('-','−'):'='};
     /* Nov 20 fix: step 1 must NOT give the count away (he was told "+6" and then asked to count it) — numbers only after step 2 */
@@ -2613,7 +2633,7 @@ function tradeNext(){
     cand.forEach(function(v){if(ops.length<4&&ops.indexOf(v)<0&&v<99&&v>-9)ops.push(v)});ops.sort(function(a,b){return a-b});
     $('prompt').innerHTML='<div class="op">'+kindPill('idea',t('trT'))+'</div><div class="bigq">'+t('trCount','<b class="mono">'+esc(noMate(best[0]))+'</b>')+'</div><div class="cseq">'+line.map(function(m,i){return '<span class="cmv"><small>'+((i%2===0)?t('calcYou'):t('calcOpp'))+'</small> <b class="mono">'+esc(noMate(m))+'</b></span>'}).join(' → ')+'</div>';
     $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML=h;
-    ch.innerHTML=ops.map(function(v){return '<button class="btn mono" data-v="'+v+'">'+mk(v)+'</button>'}).join('');ch.hidden=false;ch.classList.add('grid');
+    ch.innerHTML=ops.map(function(v){return '<button class="btn mono" data-v="'+v+'">'+mk(v)+'</button>'}).join('');ch.hidden=false;ch.classList.add('grid');ch.classList.add('four');   /* Nov 30: one row of 4 short answers (+3, =, mate…) so they stay on screen */
     B.arrows=[];var ba0=arrowFor(fen,best[0],'#0E9488');if(ba0)B.arrows=[ba0];drawBoard();
     ch.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){var v=+b.getAttribute('data-v'),cok=v===val;if(cok)T.cnt=(T.cnt||0)+1;
       $('choices').hidden=true;var ba=arrowFor(fen,best[0],'#0E9488');
@@ -3081,7 +3101,7 @@ $('bPgn').onclick=function(){
 $('bBackup').onclick=function(){var tx=JSON.stringify(S);$('iBackup').value=tx;
   try{navigator.clipboard.writeText(tx).then(function(){$('bkStatus').textContent=t('bkCopied')},function(){$('iBackup').select();$('bkStatus').textContent=t('bkSelect')})}catch(e){$('iBackup').select()}};
 $('bRestore').onclick=function(){try{var o=JSON.parse($('iBackup').value);if(!o.cards||!o.games)throw 0;S=o;upgrade();save();$('bkStatus').textContent=t('bkRestored')}catch(e){$('bkStatus').textContent=t('bkBad')}};
-$('bBase').onclick=function(){fetch('datos.json?v=13',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(D){DATA.stats=D.stats||{};mergeBase(D);save();$('bkStatus').textContent=t('bkLoaded')}).catch(function(){$('bkStatus').textContent=t('bkNone')})};
+$('bBase').onclick=function(){fetch('datos.json?v=14',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(D){DATA.stats=D.stats||{};mergeBase(D);save();$('bkStatus').textContent=t('bkLoaded')}).catch(function(){$('bkStatus').textContent=t('bkNone')})};
 var armed=false;
 $('bReset').onclick=function(){if(!armed){armed=true;$('bReset').textContent=t('bkResetSure');setTimeout(function(){armed=false;$('bReset').textContent=t('bkReset')},4000);return}
   S=blank();save();armed=false;$('bReset').textContent=t('bkReset');$('bkStatus').textContent=t('bkWiped')};
