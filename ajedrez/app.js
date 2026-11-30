@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=216;
+var APP_VER=217;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -667,7 +667,8 @@ function weakItems(){
 }
 function renderWeak(){
   var b=$('bWeak');if(!b)return;var R=weakRank();
-  var k1=mkOrder()[0],me=window.MYERR;$('weakSub').textContent=k1?t('weakJob3',t('mk_'+k1),me&&me.n[k1]||0):t('weakJob');
+  /* Nov 30 ("it says 1º: Ibas ganando, as if I'd only do the first one"): the button opens all of them, so it says how many */
+  var ko=mkOrder();$('weakSub').textContent=ko.length?t('weakJob4',ko.length):t('weakJob');
   var ks=mkOrder(),pc=ks.length?Math.round(ks.reduce(function(a,k){return a+mkMastery(k)},0)/ks.length*100):0;$('weakBar').style.width=pc+'%';
   b.onclick=function(){go('weak')};
 }
