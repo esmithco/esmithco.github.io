@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=208;
+var APP_VER=209;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -686,7 +686,7 @@ function coursePath(){
     if(k%3===0&&ii<IDEAS.length)out.push({k:'idea',x:IDEAS[ii++]})});
   while(si<st.length)out.push({k:'s',s:st[si++]});while(ii<IDEAS.length)out.push({k:'idea',x:IDEAS[ii++]});
   return out}
-function stepDone(p){if(p.k==='l')return lessonProg(p.l).pct>=.6;if(p.k==='s')return planProg(p.s.id).pct>=.6;if(p.k==='tech'){var s=S.tech[p.x.id];return !!(s&&s.box>=2)}var q=S.ideas[p.x.id];return !!(q&&q.box>=2)}
+function stepDone(p){if(p.k==='l')return lessonProg(p.l).pct>=.6;if(p.k==='s')return planProg(p.s.id).pct>=.6;if(p.k==='tech'){var s=S.tech[p.x.id];return !!(s&&(s.box>=2||s.last===1))}var q=S.ideas[p.x.id];return !!(q&&(q.box>=2||q.last===1))}   /* solved once = the course moves on */
 function curStep(){var P=coursePath();return P.filter(function(p){return !stepDone(p)})[0]||P[0]}
 function stepName(p){return p.k==='l'?tt(p.l.t):p.k==='s'?tt(p.s.t):p.k==='tech'?tt(p.x.t):tt(p.x.t)}
 function stepProg(p){if(p.k==='l'){var q=lessonProg(p.l);return [q.ok,q.n]}if(p.k==='s'){var r=planProg(p.s.id);return [r.ok,r.n]}return [stepDone(p)?1:0,1]}
@@ -2719,7 +2719,7 @@ function lessonItems(l,max){
   var due=l.p.filter(function(p){var s=S.puz[p.id];return s&&(s.due||0)<=now()&&s.box<3}),fresh=l.p.filter(function(p){return !S.puz[p.id]});
   /* too easy lately (>85% first try) -> start a little higher in the lesson; struggling stays on the easiest ones */
   var lp=(S.log||[]).filter(function(e){return e[1]==='puz'}).slice(-15);if(lp.length>=10&&lp.filter(function(e){return e[2]}).length/lp.length>.85&&fresh.length>4)fresh=fresh.slice(2).concat(fresh.slice(0,2));
-  var ps=due.concat(fresh).slice(0,max||8);
+  var ps=fresh.concat(due).slice(0,max||8);   /* Nov 30 ("I stay on the same exercises"): new puzzles first, reviews only to fill */
   var o=[];if(!S.seenLesson[l.id])o.push({t:'theory',l:l.id});
   return o.concat(ps.map(function(p){return {t:'puz',l:l.id,id:p.id}}));
 }
