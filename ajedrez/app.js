@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=217;
+var APP_VER=218;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1092,7 +1092,7 @@ window.addEventListener('resize',function(){try{fitGuide()}catch(e){}});
 /* any change of the bubble's content (notes, lines, coach steps) or of what sits above it re-fits it to the space left */
 (function(){var g=$('guide');if(!g)return;var f=function(){try{fitGuide()}catch(e){}};
   try{new MutationObserver(f).observe(g,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}catch(e){}
-  if(window.ResizeObserver){var ro=new ResizeObserver(f);['fb','prompt','clkrow'].forEach(function(id){if($(id))ro.observe($(id))})}})();
+  if(window.ResizeObserver){var ro=new ResizeObserver(f);['fb','prompt','clkrow','evalbar','boardwrap'].forEach(function(id){if($(id))ro.observe($(id))})}})();
 /* Nov 30 ("now the best move doesn't show"): in a drill review the green best-move arrow stays on the exercise position and right after
    his move; the engine's blue arrow (their best reply) used to replace it a moment later, and the exercise position had none */
 function revKeep(){return !!(cur&&cur.answered&&cur.inPause&&cur.revArrows&&cur.revArrows.length&&AN.i<=AN.base+1)}
@@ -1135,7 +1135,9 @@ function anEval(){
     if(revKeep()){B.arrows=cur.revArrows.slice();drawBoard()}else if(e.pv&&e.pv.length){var a=arrowFor(fen,e.pv[0],'#2563EB');B.arrows=a?[a]:[];drawBoard()}
     if(!prevFen){$('anEval').innerHTML=h;return}
     get(prevFen).then(function(p){if(tok!==AN.tok||!p)return;var mover=side==='w'?'b':'w',d=mover==='w'?wp(p.w)-wp(e.w):wp(-p.w)-wp(-e.w);
-      var isBest=!!(AN.good[fen]||(p.pv&&p.pv[0]&&sameMove(prevFen,p.pv[0],lastSan)));if(isBest)d=0;
+      var isBest=!!(AN.good[fen]||(p.pv&&p.pv[0]&&sameMove(prevFen,p.pv[0],lastSan)));
+      /* Nov 30 (his screenshot: "✓ ¡Eso! e3" with a "?! Imprecisión" badge): a move of the opening line itself is never labelled */
+      if(!isBest&&cur&&cur.it&&/^(lpos|line|opun|name|oplan)$/.test(cur.it.t)&&AN.i<=(AN.known||0))isBest=true;if(isBest)d=0;
       var q=qOf(Math.max(0,d),isBest),lm=c.history({verbose:true}).pop();if(lm){B.q={sq:lm.to,c:q};drawBoard()}
       $('evtxt').textContent=$('evtxt').textContent+' · '+t('q_'+q);
       $('anEval').innerHTML=chip(lastSan,Math.max(0,d),mover==='w'?e.w:-e.w)+' '+h});
