@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=213;
+var APP_VER=215;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1065,16 +1065,16 @@ function guideRender(){
     h='<div class="gtxt '+st.who+'"><span class="gic">'+st.ic+'</span><span><small>'+t(st.who==='me'?'gYou':'gOpp')+' <b class="gsan mono">'+esc(mvTag)+'</b> '+mtag+'</small>'+esc(st.txt)+(res?'<b class="gres">'+esc(res)+'</b>':'')+'</span></div>'}
   else if(AN.i===AN.base&&cur.punMiss)h='<div class="gtxt"><span class="gic">⚔</span><span><b>'+esc(t('gHowPunish'))+'</b><small class="gsub">'+esc(t('gStart'))+'</small></span></div>';
   else if(AN.i>=AN.base&&cur.gk&&CONCEPT[cur.gk])h='<div class="gtxt"><span class="gic">📘</span><span><b>'+esc(tt(CONCEPT[cur.gk].t))+'</b> — '+esc(tt(CONCEPT[cur.gk].habit))+'<small class="gsub">'+esc(t('gStart'))+'</small></span></div>';
-  else h='<div class="gtxt"><span class="gic">▶</span><span>'+esc(AN.i<AN.base?t('gBefore'):t('gStart'))+'</span></div>';
+  else h='';   /* Nov 30 ("I don't want so many things that aren't needed"): no "Tap ▶ to see…" sentence */
   /* Nov 24 ("the arrows move because of the text"): the ◀ ▶ row goes on TOP of the bubble, so the text below never pushes it */
   /* Nov 29 ("everything should stay without scrolling"): the line buttons ("Ver qué pasa tras X" / "Ver la línea buena") become small chips in this
      row (the one being shown is filled) and "Leer más" a round (i), so the bubble needs no extra rows under it */
   var cur0=AN.moves.slice(AN.base).join(' '),chips=[['bBad',cur&&cur.badLine,cur&&cur.badLine?cur.badLine[0]:''],['bYours',cur&&cur.yourLine,cur&&cur.yourLine?cur.yourLine[0]:''],['bGood',cur&&cur.goodLine,t('gGoodS')]]
     .filter(function(c){return c[1]&&c[1].length&&$(c[0])&&!$(c[0]).hidden}).map(function(c){var on=cur0.indexOf(c[1].join(' '))===0;return '<button class="gchip'+(on?' on':'')+'" type="button" data-ln="'+c[0]+'">'+esc(c[2])+'</button>'}).join('');
   var nCh=(chips.match(/gchip/g)||[]).length;
-  h='<div class="gnav"><button class="btn" id="gPrev" type="button"'+(AN.i<=0?' disabled':'')+'>◀</button>'+(nCh>=3?'':'<span class="small">'+(n>0&&k>=0?k+' / '+n:'')+'</span>')+'<button class="btn primary" id="gNext" type="button"'+(AN.i>=AN.moves.length?' disabled':'')+'>▶</button>'+
+  h='<div class="gnav"><button class="btn" id="gPrev" type="button"'+(AN.i<=0?' disabled':'')+'>◀</button>'+'<button class="btn primary" id="gNext" type="button"'+(AN.i>=AN.moves.length?' disabled':'')+'>▶</button>'+
      (chips?'<span class="gchips">'+chips+'</span>':'')+
-     ($('why')&&!$('why').hidden&&$('why').innerHTML?'<button class="btn ginfo" id="gRead" type="button" aria-label="'+t('gRead')+'">i</button>':'')+'</div>'+h;
+     (!(cur&&cur.inPause)&&$('why')&&!$('why').hidden&&$('why').innerHTML?'<button class="btn ginfo" id="gRead" type="button" aria-label="'+t('gRead')+'">i</button>':'')+'</div>'+h;
   el.innerHTML=h;el.hidden=false;el.querySelectorAll('[data-ln]').forEach(function(b){b.onclick=function(){$(b.getAttribute('data-ln')).click()}});
   $('gPrev').onclick=function(){$('anPrev').click()};$('gNext').onclick=function(){$('anNext').click()};
   if($('gRead'))$('gRead').onclick=function(){var w=$('why'),d=w.querySelector('details');if(d)d.open=true;w.scrollIntoView({behavior:'smooth',block:'start'})};
@@ -2526,7 +2526,7 @@ function safeNext(){
 /* Nov 29 (his screenshot: "it says I win a pawn, but I'm about to be checkmated"): a line's result also looks for a mate threat and,
    when the problem is not material, uses the engine evaluation instead of the material count */
 function mateIn1For(fen,side){try{var c=new Chess(flipTurn(fen,side)),ms=c.moves();for(var i=0;i<ms.length;i++){c.move(ms[i]);var m=c.in_checkmate();c.undo();if(m)return ms[i]}}catch(e){}return null}
-function lsAdd(html){var x=$('lsTxt');if(x){x.insertAdjacentHTML('beforeend','<div class="lsadd">'+html+'</div>');try{fitGuide()}catch(e){}}}
+function lsAdd(html){var x=$('lsTxt');if(x){x.hidden=false;x.insertAdjacentHTML('beforeend','<div class="lsadd">'+html+'</div>');try{fitGuide()}catch(e){}}}
 function lineShow(fen,moves,me,flip,done,all,ev){
   /* Nov 29 ("I prefer to go move by move"): no autoplay — ▶ plays the next move (slide + sound + one sentence + ⚖), ◀ takes it back;
      after the last move (or once a loss is complete) done(result) shows the result */
@@ -2534,7 +2534,7 @@ function lineShow(fen,moves,me,flip,done,all,ev){
      plays in the coach bubble under the board — ◀ ▶ where they are in every other exercise — and never touches the verdict above or the
      Siguiente bar below. done(result) runs after the result is written in the bubble; lsAdd(html) appends buttons to it. */
   setBoard(fen,flip);B.locked=true;var c=B.chess,b0=bal(c,me),i=0,tok=(B.animTok=(B.animTok||0)+1),texts=[],prevTos=[null],ended=false;
-  var nav=function(msg){var g=$('guide');g.innerHTML='<div class="gnav"><button class="btn" id="lsPrev" type="button"'+(i?'':' disabled')+'>◀</button><span class="small">'+i+' / '+moves.length+'</span><button class="btn primary" id="lsNext" type="button"'+(ended?' disabled':'')+'>▶</button></div><div class="gtxt"><div class="lsbody" id="lsTxt">'+(msg||t('lsStart'))+'</div></div>';
+  var nav=function(msg){var g=$('guide');g.innerHTML='<div class="gnav"><button class="btn" id="lsPrev" type="button"'+(i?'':' disabled')+'>◀</button><button class="btn primary" id="lsNext" type="button"'+(ended?' disabled':'')+'>▶</button></div>'+(msg?'<div class="gtxt"><div class="lsbody" id="lsTxt">'+msg+'</div></div>':'<div class="lsbody" id="lsTxt" hidden></div>');
     g.hidden=false;$('lsPrev').onclick=prev;$('lsNext').onclick=next;try{fitGuide()}catch(e){}};
   var result=function(){var r=bal(c,me)-b0,opp=me==='w'?'b':'w';
     if(c.in_checkmate())return c.turn()===me?t('stMated'):t('stMate');
