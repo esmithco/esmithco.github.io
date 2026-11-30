@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=223;
+var APP_VER=224;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -193,7 +193,7 @@ function drawBoard(){
   for(var vr=0;vr<8;vr++)for(var vf=0;vf<8;vf++){
     var f=B.flip?7-vf:vf,r=B.flip?vr:7-vr,n='abcdefgh'[f]+(r+1);var pc=B.chess?B.chess.get(n):null;
     var cls='sq '+((f+r)%2?'l':'d')+(B.marks[n]?' '+B.marks[n]:'')+(B.sel===n?' sel':'')+(B.drag&&B.drag.from===n?' drag-from':'');
-    var inner=pc?piece(pc):'';if(B.q&&B.q.sq===n)inner+='<span class="qbadge q-'+B.q.c+'">'+QSYM[B.q.c]+'</span>';if(B.rings&&B.rings[n])cls+=' gring-'+B.rings[n];if(B.badges&&B.badges[n])inner+='<span class="gbadge">'+B.badges[n]+'</span>';
+    var inner=pc?piece(pc):'';if(B.q&&B.q.sq===n)inner+='<span class="qbadge q-'+B.q.c+'">'+QSYM[B.q.c]+'</span>';if(B.rings&&B.rings[n])cls+=' gring-'+B.rings[n];if(B.badges&&B.badges[n]&&!(B.q&&B.q.sq===n))inner+='<span class="gbadge">'+B.badges[n]+'</span>';   /* Nov 30 ("two icons on one pawn"): the move's ✓/?! badge wins */
     if(HINTS&&B.targets.indexOf(n)>=0)inner+=pc?'<span class="ring"></span>':'<span class="dot"></span>';
     if(vr===7)inner+='<span class="cf">'+'abcdefgh'[f]+'</span>';if(vf===0)inner+='<span class="cr">'+(r+1)+'</span>';
     h+='<div class="'+cls+'" data-sq="'+n+'">'+inner+'</div>';
