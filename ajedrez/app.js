@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=233;
+var APP_VER=235;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -889,6 +889,10 @@ function itemDone(ok){
    (1) every reviewed drill position is kept (cur.revs, X.revs per item) and ‹ Anterior steps back through them — same positions, with
    their solution — before going to the previous item; (2) a next-button ignores taps for 0.7 s after it appears (tapLock). */
 function tapLock(el){if(!el)return;el.disabled=true;setTimeout(function(){el.disabled=false},700)}
+/* Dec 1 ("I tapped Siguiente and it was as if I had answered the next exercise wrong"): a new question's answer buttons often appear exactly
+   where Siguiente was; they ignore taps for 0.4 s, so a double tap on Siguiente cannot answer the next position */
+(function(){var ch=$('choices');if(!ch||!window.MutationObserver)return;new MutationObserver(function(){if(!cur||cur.answered)return;
+  [].slice.call(ch.querySelectorAll('button')).forEach(function(b){if(b.disabled||b.dataset.ql)return;b.dataset.ql='1';b.disabled=true;setTimeout(function(){b.disabled=false;delete b.dataset.ql},400)})}).observe(ch,{childList:true})})();
 function keepRevs(){if(cur&&cur.revs&&cur.revs.length&&cur.it&&cur.it.t==='drill'&&!cur.past){X.revs=X.revs||{};X.revs[X.i]=cur.revs}}
 function showRev(i){var r=cur.revs[i];if(!r)return;cur.revI=i;dclkPause();cur.answered=true;anOff();$('trBody').classList.add('answered');$('trBody').classList.add('drillrev');
   setBoard(r.fen,r.flip);anSet(r.fen,r.moves,Math.min(1,r.moves.length),0);B.onMove=anMove;if(r.arrows&&r.arrows.length){B.arrows=r.arrows;drawBoard()}
@@ -1067,7 +1071,7 @@ function guideRender(){
     /* Nov 20: running material count from the exercise position ("I don't hold the pieces I'm taking") */
     var md=bal(anChess(AN.i),col)-bal(anChess(AN.base),col),mtag='<span class="gmat '+(md>0?'up':md<0?'down':'')+'">⚖ '+(md>0?'+'+md:md<0?String(md).replace('-','−'):'=')+'</span>';
     var pf=anChess(AN.i-1).fen().split(' '),mvTag=pf[5]+(pf[1]==='w'?'. ':'… ')+(m?m.san:'');
-    h='<div class="gtxt '+st.who+'"><span class="gic">'+st.ic+'</span><span><small>'+t(st.who==='me'?'gYou':'gOpp')+' <b class="gsan mono">'+esc(mvTag)+'</b> '+mtag+'</small>'+esc(st.txt)+(res?'<b class="gres">'+esc(res)+'</b>':'')+'</span></div>'}
+    h='<div class="gtxt '+st.who+'">'+(st.ic&&st.ic!=='·'?'<span class="gic">'+st.ic+'</span>':'')+'<span><small>'+t(st.who==='me'?'gYou':'gOpp')+' <b class="gsan mono">'+esc(mvTag)+'</b> '+mtag+'</small>'+esc(st.txt)+(res?'<b class="gres">'+esc(res)+'</b>':'')+'</span></div>'}
   else if(AN.i===AN.base&&cur.punMiss)h='<div class="gtxt"><span class="gic">⚔</span><span><b>'+esc(t('gHowPunish'))+'</b><small class="gsub">'+esc(t('gStart'))+'</small></span></div>';
   else if(AN.i>=AN.base&&cur.gk&&CONCEPT[cur.gk])h='<div class="gtxt"><span class="gic">📘</span><span><b>'+esc(tt(CONCEPT[cur.gk].t))+'</b> — '+esc(tt(CONCEPT[cur.gk].habit))+'<small class="gsub">'+esc(t('gStart'))+'</small></span></div>';
   else h='';   /* Nov 30 ("I don't want so many things that aren't needed"): no "Tap ▶ to see…" sentence */
@@ -2790,8 +2794,9 @@ function tradeNext(){
     var ops=val===99?[99]:[val,99],cand=(val===99?[3,5,2,0,1,4,6]:[val-3,val+3,val-2,0,val-6,val+1]).sort(function(){return Math.random()-.5});
     if(val!==99)cand.sort(function(a,b){return Math.abs(a-val)-Math.abs(b-val)});
     cand.forEach(function(v){if(ops.length<4&&ops.indexOf(v)<0&&v<99&&v>-9)ops.push(v)});ops.sort(function(a,b){return a-b});
-    $('prompt').innerHTML='<div class="op">'+kindPill('idea',t('trT'))+'</div><div class="bigq">'+t('trCount','<b class="mono">'+esc(noMate(best[0]))+'</b>')+'</div><div class="cseq">'+line.map(function(m,i){return '<span class="cmv"><small>'+((i%2===0)?t('calcYou'):t('calcOpp'))+'</small> <b class="mono">'+esc(noMate(m))+'</b></span>'}).join(' → ')+'</div>';
-    $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML=h;
+    /* Dec 1 audit (step 2 overflowed 390×667 by 18 px): the step-1 verdict moves into the question box (no pill, no separate box) */
+    $('prompt').innerHTML='<div class="trv '+(ok?'good':'bad')+'">'+h+'</div><div class="bigq">'+t('trCount','<b class="mono">'+esc(noMate(best[0]))+'</b>')+'</div><div class="cseq">'+line.map(function(m,i){return '<span class="cmv"><small>'+((i%2===0)?t('calcYou'):t('calcOpp'))+'</small> <b class="mono">'+esc(noMate(m))+'</b></span>'}).join(' → ')+'</div>';
+    $('fb').className='feedback';$('fb').innerHTML='';
     ch.innerHTML=ops.map(function(v){return '<button class="btn mono" data-v="'+v+'">'+mk(v)+'</button>'}).join('');ch.hidden=false;ch.classList.add('grid');ch.classList.add('four');   /* Nov 30: one row of 4 short answers (+3, =, mate…) so they stay on screen */
     B.arrows=[];var ba0=arrowFor(fen,best[0],'#0E9488');if(ba0)B.arrows=[ba0];drawBoard();
     ch.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){var v=+b.getAttribute('data-v'),cok=v===val;if(cok)T.cnt=(T.cnt||0)+1;
@@ -3081,7 +3086,11 @@ function expOpen(){
   if(!X||X.fen()!==EXP.fen)X=new Chess(EXP.fen);
   EXP.pgn0=X.pgn();EXP.base=X.history().length;EXP.hist0=X.history();
   B.chess=X;B.locked=false;B.onTap=null;B.onMove=function(){expShow()};B.badges={};B.rings={};B.marks={};B.arrows=[];B.sel=null;B.targets=[];B.q=null;
-  $('s-train').classList.add('exploring');$('expBar').hidden=false;expShow();
+  /* Dec 1 (his screenshot: "when I touch to move a piece everything shifts"): on phones the analysis panel takes the verdict's place ABOVE
+     the board and is stretched to that slot's height, so the board does not move */
+  var y0=$('boardwrap').getBoundingClientRect().top;
+  $('s-train').classList.add('exploring');$('expBar').hidden=false;$('expBar').style.minHeight='';expShow();
+  if(innerWidth<=979){var d=y0-$('boardwrap').getBoundingClientRect().top;if(d>0)$('expBar').style.minHeight=($('expBar').offsetHeight+d)+'px'}
 }
 function expShow(){
   var E=EXP;if(!E)return;var c=B.chess,tok=++E.tok,fen=c.fen();E.best=null;B.arrows=[];B.q=null;drawBoard();
@@ -3114,10 +3123,10 @@ function expPos(c,E){var h=c.history(),k=h.length-E.base,on=h.length<=E.hist0.le
 function expClose(){
   var E=EXP;if(!E)return;EXP=null;
   B.chess=E.chess;B.flip=E.flip;B.marks=E.marks;B.arrows=E.arrows;B.locked=E.locked;B.onMove=E.onMove;B.onTap=E.onTap;B.badges=E.badges;B.rings=E.rings;B.q=E.q;B.sel=null;B.targets=[];
-  $('s-train').classList.remove('exploring');$('expBar').hidden=true;$('expBar').innerHTML='';if(!E.bar)setBar(null,false);drawBoard();if(E.clock)dclkResume();
-  [$('bNext')].concat([].slice.call($('choices').querySelectorAll('.btn.primary'))).forEach(function(b){if(b&&!b.hidden&&!b.disabled)tapLock(b)});
+  $('s-train').classList.remove('exploring');$('expBar').hidden=true;$('expBar').innerHTML='';$('expBar').style.minHeight='';if(!E.bar)setBar(null,false);drawBoard();if(E.clock)dclkResume();
+  /* Dec 1: no tap-lock on Siguiente after closing (Cerrar is at the top now): the lock ate his tap and the next one hit the next exercise */
 }
-function expDrop(){if(!EXP)return;EXP=null;$('s-train').classList.remove('exploring');$('expBar').hidden=true;$('expBar').innerHTML=''}   /* leaving the item: just drop it */
+function expDrop(){if(!EXP)return;EXP=null;$('expBar').style.minHeight='';$('s-train').classList.remove('exploring');$('expBar').hidden=true;$('expBar').innerHTML=''}   /* leaving the item: just drop it */
 $('bExplore').onclick=function(){if(EXP)expClose();else expOpen()};
 /* the 🔍 button only shows while a board is on screen */
 /* Nov 29 ("I prefer the magnifier somewhere else — not everything up at the top"): on phones 🔍 lives at the bottom, left of Siguiente,

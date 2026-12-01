@@ -774,7 +774,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #why:has(>details:not([open])){display:none!important}
     #s-train>#bExplore{position:fixed;left:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:41;width:54px;height:54px;border-radius:14px!important;padding:0!important;margin:0;display:flex;align-items:center;justify-content:center;background:var(--card)!important;color:var(--ink)!important;border:0!important;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 6px 16px rgba(0,0,0,.12)!important}
     #s-train>#bExplore[hidden],#s-train:not(:has(#trBody.answered)):not(:has(#trBody.canexp))>#bExplore,#s-train.exploring>#bExplore{display:none!important}
-    #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #bNext:not([hidden]),#s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #choices .pathnext{left:80px!important}
+    #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #bNext:not([hidden]),#s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #choices .pathnext{left:78px!important}
     /* no page scroll: the board is sized so board + bubble end above the fixed [🔍][Siguiente] bar, before AND after answering (no jump) */
     #s-train #boardwrap{width:min(100vw,calc(100svh - 341px))!important}
     #s-train #clkrow{width:min(100vw,calc(100svh - 341px))}
@@ -807,8 +807,11 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .expbar .exclose{width:auto!important;flex:none;padding:8px 14px!important;font-size:.92rem!important;background:var(--accent)!important;color:#fff!important;border:0!important;border-radius:99px!important}
   .exrow .exeval{font-size:1.1rem}
   #s-train.exploring #clkrow{display:none!important}
+  /* Dec 1: while analysing, nothing of the exercise's bottom bar stays (it covered ◀ ▶), and on phones the panel sits above the board */
+  #s-train#s-train#s-train#s-train.exploring #choices,#s-train#s-train#s-train#s-train.exploring #bNext,#s-train#s-train#s-train#s-train.exploring .tright>.row.rowfix,#s-train#s-train#s-train#s-train.exploring #navfix,#s-train#s-train#s-train#s-train.exploring>#bExplore{display:none!important}
   @media (max-width:979px){
     #s-train.exploring .expbar{padding-bottom:12px!important}
+    #s-train.exploring #expBar{order:1;box-sizing:border-box}
     #s-train.exploring #trBody{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
     #s-train.exploring #expUndo,#s-train.exploring #expReset{font-size:1.35rem!important;line-height:1;padding:10px 0!important}
     #s-train.exploring .exbtns{grid-template-columns:1fr 1fr}
@@ -817,7 +820,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo):not([hidden]){position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;margin:0}
     #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo) .btn{padding:14px 10px;font-size:1rem;margin:0;min-height:54px}
     #bNext:not([hidden]){min-height:54px}
-    #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo){left:80px}
+    #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo){left:78px}
     #s-train:has(#choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo):not([hidden])) #trBody,
     #s-train:has(#bNext:not([hidden])) #trBody,#s-train:has(#choices .pathnext) #trBody,#s-train:has(#demoBar:not([hidden])) #trBody{padding-bottom:calc(62px + env(safe-area-inset-bottom))!important}
   }
@@ -842,8 +845,8 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #s-train .tright>.row.rowfix{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;display:flex!important;flex-wrap:nowrap;gap:8px;margin:0;padding:0;justify-content:stretch}
     #s-train .tright>.row.rowfix>.btn{flex:1 1 0;min-width:0;white-space:nowrap;min-height:54px;padding:12px 6px;font-size:.95rem;margin:0}
     #s-train .tright>.row.rowfix #bNext{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;box-shadow:none;flex:1.4 1 0}
-    #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) .tright>.row.rowfix{left:80px}
-    #s-train:has(#trBody.canexp):has(>#bExplore:not([hidden])) .tright>.row.rowfix{left:80px}   /* Nov 30: the magnifier during opening lines */
+    #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) .tright>.row.rowfix{left:78px}
+    #s-train:has(#trBody.canexp):has(>#bExplore:not([hidden])) .tright>.row.rowfix{left:78px}   /* Nov 30: the magnifier during opening lines */
     #s-train:has(.tright>.row.rowfix) #trBody{padding-bottom:calc(62px + env(safe-area-inset-bottom))!important}
     #s-train.exploring .tright>.row.rowfix,#s-train.msgonly .tright>.row.rowfix{display:none!important}
   }
@@ -860,11 +863,19 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     .wrap:has(#s-train:not([hidden])) .topbar{top:calc(env(safe-area-inset-top) + 20px)!important}
   }
   @media (max-width:979px){
-    #navfix{position:fixed;left:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:42;display:flex;gap:6px}
+    #navfix{position:fixed;left:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:42;display:flex;gap:8px}
+    /* Dec 1 ("geometrically perfect"): every bottom-bar button is 54 px high, 8 px apart, 16 px from the edges; ◀ ▶ look the same (plain), only the action (Siguiente) is filled */
+    #navfix .btn,#navfix .btn.primary{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--card-bd)!important;box-shadow:none!important}
+    #navfix .btn:disabled{opacity:.4}
+    #s-train #demoBar:not([hidden]){background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important;gap:8px!important}
+    #s-train #demoBar:not([hidden]) .btn{height:54px;min-height:54px;margin:0!important;padding:0 12px!important}
+    #s-train #demoBar:not([hidden]) #bDemoPrev,#s-train #demoBar:not([hidden]) #bDemoNext{width:54px;min-width:54px!important;padding:0!important;background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--card-bd)!important;box-shadow:none!important}
+    #s-train.exploring .exbtns{left:16px!important;right:16px!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;gap:8px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important}
+    #s-train.exploring .exbtns .btn{height:54px;min-height:54px;padding:0!important}
     #navfix[hidden],#s-train.exploring #navfix{display:none!important}
     #navfix .btn{width:54px;min-width:54px!important;height:54px;padding:0!important;margin:0;font-size:1.1rem}
     #guide .gnav:empty{display:none}
-    #s-train#s-train#s-train:has(>#navfix:not([hidden])) .tright>.row.rowfix,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo),#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices.fixbar,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices .pathnext,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #bNext:not([hidden]){left:138px!important}
+    #s-train#s-train#s-train:has(>#navfix:not([hidden])) .tright>.row.rowfix,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo),#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices.fixbar,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices .pathnext,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #bNext:not([hidden]){left:140px!important}
     /* Nov 30 (his screenshot: magnifier · ◀ · ▶ · Volver · Siguiente — "I don't like the distribution"): with ◀ ▶ at the bottom the magnifier
        steps aside (touching a piece opens the analysis), so the bar is ◀ · ▶ · Siguiente */
     #s-train#s-train#s-train:has(>#navfix:not([hidden]))>#bExplore{display:none!important}
@@ -880,6 +891,18 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .opcard{grid-template-columns:140px 1fr 14px}
   .opcard .opb{width:140px;height:140px}
   .ophero .opbig{width:clamp(250px,calc(100svh - 500px),340px)!important;max-width:100%}
+  /* Dec 1 audit ("geometrically perfect, remove what is not needed"): the tab bar keeps the same height on every screen; home chips and
+     Aprender units lose their colours (one accent); the data screen's checkboxes sit inline with their text */
+  .tabbar button svg{padding:2px 10px;width:44px;box-sizing:content-box;border-radius:10px}
+  #s-home #bAlarm.hchip,#s-home .hchip[data-go]{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--card-bd)!important}
+  #s-home .hchip::before{display:none}
+  .uhead>span:first-child::before{display:none}.uhead .chev{color:var(--muted)!important}
+  .unit h3::before{display:none}
+  #s-data label{display:flex;align-items:center;gap:10px}
+  #choices.grid>.btn{min-height:48px}
+  #choices.grid.four .btn{min-height:54px}
+  .cseq{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+  .trv{font-size:.92rem;margin-bottom:6px}.trv.good{color:var(--good,#2F5D46)}.trv.bad{color:#A9472F}
 </style>
 </head>
 <body>
@@ -1038,7 +1061,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=139"></script>
+<script src="textos.js?v=140"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=23"></script>
 <script src="planes_aperturas.js?v=13"></script>
@@ -1056,6 +1079,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=2"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=233"></script>
+<script src="app.js?v=235"></script>
 </body>
 </html>
