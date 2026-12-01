@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=231;
+var APP_VER=232;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -828,7 +828,7 @@ function fitIntro(){var db=$('demoBar'),demo=db&&!db.hidden,intro=cur&&cur.lintr
   var top=bw.getBoundingClientRect().top+scrollY,avail=demo?Math.floor(barTop()-22-96-bw.getBoundingClientRect().top):innerHeight-top-150,w=bw.getBoundingClientRect().width;
   if(avail<w)bw.style.setProperty('max-width',Math.max(200,Math.round(avail))+'px','important')}
 function renderItem(){expDrop();$('s-train').classList.remove('exploring');$('trBody').classList.remove('indemo');
-  if(PEEK)peekOff();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('trBody').classList.remove('drillrev','alwatch');$('prompt').style.minHeight='';$('choices').classList.remove('fixbar');var pin=$('bPlanIn');if(pin)pin.remove();$('choices').classList.remove('four');$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
+  if(PEEK)peekOff();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('trBody').classList.remove('drillrev','alwatch','canexp');$('prompt').style.minHeight='';$('choices').classList.remove('fixbar');var pin=$('bPlanIn');if(pin)pin.remove();$('choices').classList.remove('four');$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
   if(X.i>=X.items.length){endSession();return}
   $('boardwrap').style.removeProperty('max-width');setTimeout(fitIntro,80);$('s-train').classList.remove('msgonly');
   $('trBody').classList.remove('answered');  var it=X.items[X.i];cur={it:it,answered:false,first:true,t0:now()};$('bPrevEx').disabled=X.i===0;
@@ -1209,7 +1209,7 @@ function loadLine(op,i,played,stopAt){
   setBoard(new Chess().fen(),o.side==='b');setBar(null,false);
   var k=l.kind==='trap'?'trap':l.kind==='punish'?'punish':'rep'
   $('prompt').innerHTML='<div class="op">'+kindPill(k,esc(tt(o.name))+' · '+esc(tt(l.name)))+'</div>'+(l.kind==='trap'?t('pRepTrap'):l.kind==='punish'?t('pRepPunish'):t('pRep'))+' <span class="small">'+t('pRepExact')+'</span>';
-  setBtns({hint:true,show:true});B.onMove=onRepMove;
+  setBtns({hint:true,show:true});B.onMove=onRepMove;$('trBody').classList.add('canexp');
   var pg0=planOf(op,i);if(pg0){guideNote(chessLinks(esc(tt(pg0.goal))),'plan');   /* Nov 24: the plan is one tap away inside the practice (no separate screen) */
     var old0=$('bPlanIn');if(old0)old0.remove();var rowp=document.querySelector('#s-train .tright>.row');rowp.insertAdjacentHTML('afterbegin','<button class="btn" id="bPlanIn" type="button">'+t('planIn')+'</button>');rowFix();   /* Nov 30: in the bottom bar, no emoji */
     $('bPlanIn').onclick=function(){guideNote('<b>'+esc(tt(pg0.t))+'</b><br>'+chessLinks(esc(tt(pg0.goal)))+'<ul class="ideaB">'+tt(pg0.plan).map(function(x){return '<li>'+chessLinks(esc(x))+'</li>'}).join('')+'</ul>','plan')}}
@@ -3064,9 +3064,11 @@ function trendHtml(k){var T=mkTrend(k),mx=Math.max.apply(null,T.bars.concat([0.0
 var EXP=null;
 function expOpen(){
   if(EXP||!cur||$('boardwrap').hidden||!B.chess)return;
-  var pre=!cur.answered;if(pre)cur.first=false;TRK.stop=true;
+  /* Nov 30 ("the openings are long now: an analyse button to see whether another move, not the line's one, is also good"): in line
+     practice it opens before answering too, costs nothing, and shows no best move at the line's position (that would give the answer away) */
+  var line=!!(cur.it&&cur.it.t==='line'&&cur.rep&&!cur.answered),pre=!cur.answered&&!line;if(pre)cur.first=false;TRK.stop=true;
   EXP={chess:B.chess,fen:B.chess.fen(),flip:B.flip,marks:B.marks,arrows:B.arrows,locked:B.locked,onMove:B.onMove,onTap:B.onTap,badges:B.badges,rings:B.rings,q:B.q,
-    clock:DCLK.run,bar:!$('evalbar').hidden,me:B.flip?'b':'w',pre:pre,tok:0,best:null};
+    clock:DCLK.run,bar:!$('evalbar').hidden,me:B.flip?'b':'w',pre:pre,line:line,tok:0,best:null};
   if(EXP.clock)dclkPause();
   /* Nov 29 ("I also want to go back, so I can analyse better"): keep the moves that led here — the board's own history (cards carry the
      whole game), else the opponent's last move — so ◀ goes back as far as he wants; ▶ always plays the engine's best move from wherever he
@@ -3098,13 +3100,14 @@ function expShow(){
     if(lm){var pf=(function(){var x=new Chess();if(!x.load_pgn(c.pgn()))return null;x.undo();return x.fen()})();if(!pf)return;
       lv(pf).then(function(p){if(EXP!==E||E.tok!==tok||!p)return;var d=Math.max(0,wp(p.s)-wp(-r.s)),isB=p.pv&&p.pv[0]&&sameMove(pf,p.pv[0],lm.san),q=qOf(isB?0:d,isB);
         B.q={sq:lm.to,c:q};drawBoard();$('expEval').textContent=evalTxt(mine)+' · '+t('q_'+q);$('evtxt').textContent+=' · '+t('q_'+q)})}
+    if(E.line&&fen===E.fen){$('expBest').innerHTML='<span class="small">'+t('exLineHere')+'</span>';return}
     var best=r.pv&&r.pv[0];if(!best)return;E.best=best;var a=arrowFor(fen,best,'#0E9488');B.arrows=a?[a]:[];drawBoard();
     $('expBest').innerHTML=t('exBestIs','<b class="mono">'+esc(best)+'</b>')+(r.pv.length>1?' <span class="small mono">'+esc(r.pv.slice(1,4).join(' '))+'</span>':'');
     $('expPlay').disabled=false});
 }
 function expPos(c,E){var h=c.history(),k=h.length-E.base,on=h.length<=E.hist0.length&&h.every(function(m,i){return m===E.hist0[i]});
   if(on)return k===0?'📍 '+t('exHere'):'⏪ '+(k===-1?t('exBefore1'):t('exBefore',-k));   /* still on the real game path */
-  return '🔀 '+t('exNew')+(k>0?' · '+(k===1?t('exAfter1'):t('exAfter',k)):'')}
+  return '🔀 '+t(E.line?'exNewL':'exNew')+(k>0?' · '+(k===1?t('exAfter1'):t('exAfter',k)):'')}
 function expClose(){
   var E=EXP;if(!E)return;EXP=null;
   B.chess=E.chess;B.flip=E.flip;B.marks=E.marks;B.arrows=E.arrows;B.locked=E.locked;B.onMove=E.onMove;B.onTap=E.onTap;B.badges=E.badges;B.rings=E.rings;B.q=E.q;B.sel=null;B.targets=[];

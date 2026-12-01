@@ -773,7 +773,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   @media (max-width:979px){
     #why:has(>details:not([open])){display:none!important}
     #s-train>#bExplore{position:fixed;left:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:41;width:54px;height:54px;border-radius:14px!important;padding:0!important;margin:0;display:flex;align-items:center;justify-content:center;background:var(--card)!important;color:var(--ink)!important;border:0!important;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 6px 16px rgba(0,0,0,.12)!important}
-    #s-train>#bExplore[hidden],#s-train:not(:has(#trBody.answered))>#bExplore,#s-train.exploring>#bExplore{display:none!important}
+    #s-train>#bExplore[hidden],#s-train:not(:has(#trBody.answered)):not(:has(#trBody.canexp))>#bExplore,#s-train.exploring>#bExplore{display:none!important}
     #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #bNext:not([hidden]),#s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #choices .pathnext{left:80px!important}
     /* no page scroll: the board is sized so board + bubble end above the fixed [🔍][Siguiente] bar, before AND after answering (no jump) */
     #s-train #boardwrap{width:min(100vw,calc(100svh - 341px))!important}
@@ -843,6 +843,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #s-train .tright>.row.rowfix>.btn{flex:1 1 0;min-width:0;white-space:nowrap;min-height:54px;padding:12px 6px;font-size:.95rem;margin:0}
     #s-train .tright>.row.rowfix #bNext{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;box-shadow:none;flex:1.4 1 0}
     #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) .tright>.row.rowfix{left:80px}
+    #s-train:has(#trBody.canexp):has(>#bExplore:not([hidden])) .tright>.row.rowfix{left:80px}   /* Nov 30: the magnifier during opening lines */
     #s-train:has(.tright>.row.rowfix) #trBody{padding-bottom:calc(62px + env(safe-area-inset-bottom))!important}
     #s-train.exploring .tright>.row.rowfix,#s-train.msgonly .tright>.row.rowfix{display:none!important}
   }
@@ -1034,7 +1035,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=138"></script>
+<script src="textos.js?v=139"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=22"></script>
 <script src="planes_aperturas.js?v=12"></script>
@@ -1052,6 +1053,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=2"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=231"></script>
+<script src="app.js?v=232"></script>
 </body>
 </html>
