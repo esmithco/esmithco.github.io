@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=240;
+var APP_VER=241;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -550,10 +550,17 @@ function buildToday(n){
      became a game with the alarm — the habit drilled, then used for 10 moves in a row */
   var mq=spreadCards(cardQueue('mine').filter(function(c){return c.last!==1})),al=window.SAFE?[{t:'alarm',n:10}]:[],cvw=window.CONV?[S.seenLesson.f_keep?null:{t:'ftheory',f:'keep'},{t:'keep'}]:[];   /* + his #1 mistake: a won game slipping away */
   var frd=window.FREE?[S.seenLesson.f_free?null:{t:'ftheory',f:'free'},{t:'drill',f:'free',n:6}]:[];   /* + his pieces' control: a free piece he could take */
-  var it=sfi.concat(frd,cvw,al,[C(mq[o]),C(mq[o+1])],[dd%2?L(pickL[n>1?1:0]||pickL[0]):null]).filter(Boolean);
-  while(it.length>4&&estSec(it)>720)it.splice(it.length-1,1);
+  /* Dec 1 ("the daily session and practising the weak spots are basically the same — what's the point of both?"): they were (safety check,
+     free pieces, keep-the-advantage, the alarm game in both). One rule again, with NO shared exercise type:
+       DAILY      = YOUR chess: the new mistakes and punish moments of your games, positions where you found the only good move, your openings
+                    (opening exercises, punish in the opening, a line), notation. Short, different every day.
+       ERRORES    = the habits against what you repeat most: ¿Está segura?, ¿Algo gratis?, Mantén la ventaja, the alarm game. */
+  var pq=spreadCards(cardQueue('punish').filter(function(c){return c.last!==1})),op=['london','caro','slav'][dd%3];
+  var it=[{t:'drill',f:'nota',n:3},C(mq[o]),C(pq[o])].concat(opunPick(2),lposItems(op,null,3),
+      [window.GOOD&&GOOD.length?{t:'drill',f:'mygames',n:3}:null,C(mq[o+1]),C(pq[o+1]),dd%2?L(pickL[n>1?1:0]||pickL[0]):oqPick(op,1)[0],C(mq[o+2]),C(pq[o+2])]).filter(Boolean);
+  while(it.length>5&&estSec(it)>720)it.splice(it.length-1,1);
   while(it.length&&it[it.length-1].t==='theory')it.pop();
-  S.daily={v:27,date:today(),items:it,idx:0,ok:0,done:false,n:n};save();
+  S.daily={v:28,date:today(),items:it,idx:0,ok:0,done:false,n:n};save();
 }
 /* how long things take him: median of his last logged times per type, defaults otherwise */
 var EST={keep:240,alarm:200,lpos:20,opun:30,drill:75,line:80,puz:60,card:90,plan:60,quiz:25,idea:60,name:25,theory:40,ftheory:40,stheory:40,play:150};
@@ -566,7 +573,7 @@ function estOne(it){
   return a.length>=4?med(a):(EST[it.t]||60);
 }
 function estSec(items){return items.reduce(function(a,x){return a+estOne(x)},0)}
-function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<27&&!S.daily.idx&&!S.daily.done))buildToday();return S.daily}
+function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<28&&!S.daily.idx&&!S.daily.done))buildToday();return S.daily}
 
 /* ---------- routing / screens ---------- */
 var SCREENS=['home','train','rep','learn','progress','data','weak'],LISTS={mine:1,punish:1},TABS={weak:'weakScrT',home:'navToday',rep:'navRep',learn:'navLearn',progress:'navProg',data:'tData'};
