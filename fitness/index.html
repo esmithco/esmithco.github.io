@@ -448,8 +448,8 @@
   function ymd(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
   function pday(str){ const p = str.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); }
   function dayDate(wk, d){ const x = pday(wk); x.setDate(x.getDate() + d - 1); return ymd(x); }
-  function dayItems(D){ return D.rest ? ['cv' + D.d] : ['cv' + D.d, 'd' + D.d + '_warm', D.A, D.B, D.C[0]].concat(D.C[1] ? [D.C[1]] : []).concat([D.opt, 'd' + D.d + '_stretch']); }
-  function dayLifts(D){ return D.rest ? [] : [D.A, D.B, D.C[0]].concat(D.C[1] ? [D.C[1]] : []).concat([D.opt]); }
+  function dayItems(D){ return D.rest ? ['cv' + D.d] : ['cv' + D.d, 'd' + D.d + '_warm', D.A, D.B].concat(D.C).concat([D.opt, 'd' + D.d + '_stretch']); }
+  function dayLifts(D){ return D.rest ? [] : [D.A, D.B].concat(D.C).concat([D.opt]); }
   function snapAll(wk){
     const s = loadState(), w = loadWeights(), ts = loadTs(), hh = loadHist(); wk = wk || s._wk; if(!wk) return;
     const wk0 = pday(wk).getTime(), now = Date.now(); let ch = false;
@@ -528,7 +528,7 @@
     d4e2:{n:'Jalón al pecho', s:3, r:'8–12', rest:'90 s', mg:{espalda:1}, m:'Dorsal ancho · espalda · bíceps', c:'Agarre algo más ancho que los hombros. Lleva la barra al pecho tirando con los codos hacia abajo, pecho arriba y sin balancearte.', img:'Wide-Grip_Lat_Pulldown', alt:{n:'Dominadas asistidas', img:'Pullups'}},
     d1e5:{n:'Press de banca con mancuernas', s:3, r:'8–12', rest:'90 s', mg:{pecho:1}, m:'Pecho · hombro · tríceps', c:'Banco plano. Baja las mancuernas al pecho con los codos a ~45° y empuja arriba sin bloquear.', img:'Dumbbell_Bench_Press', alt:{n:'Press de banca con barra', img:'Barbell_Bench_Press_-_Medium_Grip'}},
     d1e2:{n:'Remo en máquina (apoyo en pecho)', s:3, r:'10–12', mg:{espalda:1}, m:'Espalda media · dorsal · bíceps', c:'Pecho apoyado, tira del agarre hacia ti juntando las escápulas. Baja controlando.', img:'Leverage_High_Row', alt:{n:'Remo con barra', img:'Bent_Over_Barbell_Row'}},
-    d1e4:{n:'Curl de bíceps', s:2, r:'10–12', mg:{}, m:'Bíceps', c:'Sube la mancuerna sin mover el codo y baja despacio.', img:'Dumbbell_Bicep_Curl', alt:{n:'Curl con barra', img:'Barbell_Curl'}},
+    d1e4:{n:'Curl de bíceps', s:2, r:'8–10', mg:{}, m:'Bíceps', c:'Sube la mancuerna sin mover el codo y baja despacio.', img:'Dumbbell_Bicep_Curl', alt:{n:'Curl con barra', img:'Barbell_Curl'}},
 
     d2e1:{n:'Sentadilla', s:3, r:'6–10', rest:'2–3 min', mg:{piernas:1}, m:'Cuádriceps · glúteo · core', c:'Baja como si te sentaras, rodillas hacia afuera y espalda recta, hasta que los muslos queden paralelos. Con barra o goblet (mancuerna al pecho).', img:'Barbell_Squat', alt:{n:'Sentadilla goblet', img:'Goblet_Squat'}},
     d2e2:{n:'Peso muerto rumano', s:3, r:'8–10', rest:'2 min', mg:{gluteo:1}, m:'Isquios · glúteo · espalda baja', c:'Lleva la cadera atrás con las piernas casi rectas y la espalda recta. Baja hasta media espinilla y sube apretando el glúteo.', img:'Romanian_Deadlift', alt:{n:'Hiperextensiones', img:'Hyperextensions_With_No_Hyperextension_Bench'}},
@@ -539,8 +539,13 @@
     d4e1:{n:'Press de pecho en máquina', s:3, r:'8–12', rest:'2 min', mg:{pecho:1}, m:'Pecho · hombro · tríceps', c:'Empuja hasta casi estirar los brazos y controla la vuelta. Hombros atrás y pecho arriba.', img:'Machine_Bench_Press', alt:{n:'Press de banca con mancuernas', img:'Dumbbell_Bench_Press'}},
     d4e6:{n:'Remo sentado en polea', s:3, r:'8–12', rest:'90 s', mg:{espalda:1}, m:'Espalda media · dorsal · bíceps', c:'Tira del agarre hacia el abdomen juntando las escápulas. Pecho arriba, sin encorvarte ni usar impulso.', img:'Seated_Cable_Rows', alt:{n:'Remo con mancuerna a una mano', img:'One-Arm_Dumbbell_Row'}},
     d1e6:{n:'Aperturas en máquina (pec-deck)', s:3, r:'12–15', mg:{pecho:1}, m:'Pecho (pectoral)', c:'Brazos casi estirados. Junta los agarres al frente apretando el pecho y abre despacio hasta sentir el estiramiento.', img:'Butterfly', alt:{n:'Aperturas con mancuernas', img:'Dumbbell_Flyes'}},
-    d4e4:{n:'Face pull (a la cara)', s:3, r:'12–15', mg:{hombro:1}, m:'Hombro posterior · espalda alta', c:'Polea a la altura de la cara. Tira de la cuerda hacia la frente abriendo los codos. Ligero y controlado: es salud de hombro.', img:'Face_Pull', alt:{n:'Pájaros en polea', img:'Cable_Rear_Delt_Fly'}},
-    d1e3:{n:'Elevaciones laterales', s:2, r:'12–15', mg:{hombro:1}, m:'Hombro (deltoides lateral)', c:'Sube los brazos por los lados hasta la altura del hombro, codo algo flexionado y sin impulso.', img:'Side_Lateral_Raise', alt:{n:'Press de hombro en máquina', img:'Leverage_Shoulder_Press'}},
+    d4e4:{n:'Face pull (a la cara)', s:2, r:'12–15', mg:{hombro:1}, m:'Hombro posterior · espalda alta', c:'Polea a la altura de la cara. Tira de la cuerda hacia la frente abriendo los codos. Ligero y controlado: es salud de hombro.', img:'Face_Pull', alt:{n:'Pájaros en polea', img:'Cable_Rear_Delt_Fly'}},
+    d1e3:{n:'Elevaciones laterales', s:2, r:'10–12', mg:{hombro:1}, m:'Hombro (deltoides lateral)', c:'Sube los brazos por los lados hasta la altura del hombro, codo algo flexionado y sin impulso.', img:'Side_Lateral_Raise', alt:{n:'Press de hombro en máquina', img:'Leverage_Shoulder_Press'}},
+
+    d1e8:{n:'Extensión de tríceps en polea', s:2, r:'8–10', mg:{}, m:'Tríceps', c:'Codos pegados al cuerpo, baja la cuerda o barra hasta estirar los brazos y sube controlando. Solo se mueve el antebrazo.', img:'Triceps_Pushdown', alt:{n:'Fondos en máquina', img:'Dip_Machine'}},
+    d4e8:{n:'Tríceps en polea por encima de la cabeza', s:2, r:'8–10', mg:{}, m:'Tríceps (porción larga)', c:'De espaldas a la polea, cuerda detrás de la cabeza. Estira los brazos hacia arriba y adelante; codos quietos.', img:'Cable_Rope_Overhead_Triceps_Extension', alt:{n:'Extensión de tríceps en polea', img:'Triceps_Pushdown'}},
+    d4e7:{n:'Curl martillo', s:2, r:'8–10', mg:{}, m:'Bíceps · antebrazo', c:'Mancuernas con las palmas mirándose. Sube sin mover el codo y baja despacio.', img:'Hammer_Curls', alt:{n:'Curl de bíceps', img:'Dumbbell_Bicep_Curl'}},
+    d4e9:{n:'Jalón al pecho (agarre estrecho)', s:3, r:'8–12', rest:'90 s', mg:{espalda:1}, m:'Dorsal ancho · bíceps', c:'Agarre en V o estrecho. Lleva el agarre al pecho con los codos pegados y hacia abajo, pecho arriba.', img:'Close-Grip_Front_Lat_Pulldown', alt:{n:'Dominadas asistidas', img:'Pullups'}},
 
     d5e2:{n:'Prensa de piernas', s:3, r:'10–12', rest:'2 min', mg:{piernas:1}, m:'Cuádriceps · glúteo', c:'Pies al ancho de cadera. Baja hasta ~90° sin despegar la espalda baja del respaldo y empuja con todo el pie.', img:'Leg_Press', alt:{n:'Sentadilla hack', img:'Hack_Squat'}},
     d5e3:{n:'Hip thrust', s:2, r:'10–12', rest:'90 s', mg:{gluteo:1}, m:'Glúteo', c:'Espalda alta apoyada en el banco. Empuja la cadera arriba y aprieta el glúteo 1 s.', img:'Barbell_Hip_Thrust', alt:{n:'Puente de glúteo', img:'Barbell_Glute_Bridge'}},
@@ -558,11 +563,13 @@
     lower:{n:'Estirar', t:'3 min', m:'Isquios, cadera y cuádriceps', c:'Isquios sentado, flexor de cadera de rodillas y cuádriceps de pie. 20–30 s por lado.', imgs:['Seated_Floor_Hamstring_Stretch','Kneeling_Hip_Flexor']}
   };
   const DAYS = [
-    {d:1, name:'Lunes', lab:'Upper A', color:'blue', kind:'upper', focus:'Pecho', A:'d1e7', B:'d1e5', C:['d4e2','d1e2'], opt:'d1e4'},   /* Nov 25: chest first, then back (machines on different floors) */
+    /* Nov 30 (his own upper days: "2 chest heavy, 1 back, then shoulder, triceps, biceps — 2 serious sets"; Thursday the mirror with 2 back):
+       chest/back 3 sets, shoulder and arms 2 heavy sets; the week ends with ~9 sets of chest and of back */
+    {d:1, name:'Lunes', lab:'Upper A', color:'blue', kind:'upper', focus:'Pecho', A:'d1e7', B:'d1e5', C:['d4e2','d1e3','d1e8','d1e4'], opt:'d1e2'},
     /* Nov 25 ("squats and lunges take all my time, with a bit of calves, and I'm done"): Tuesday = 3 exercises; the Romanian deadlift moved to Friday */
     {d:2, name:'Martes', lab:'Lower A', color:'red', kind:'lower', focus:'Piernas', A:'d2e1', B:'d2e3', C:['d5e4'], opt:'d2e5', mins:'50 min'},
     {d:3, name:'Miércoles', rest:'Descanso', text:'Descansa. Una caminata tranquila también suma.'},
-    {d:4, name:'Jueves', lab:'Upper B', color:'yellow', kind:'upper', focus:'Pecho y espalda', A:'d4e1', B:'d4e6', C:['d1e6','d4e4'], opt:'d1e3'},
+    {d:4, name:'Jueves', lab:'Upper B', color:'yellow', kind:'upper', focus:'Espalda', A:'d4e6', B:'d4e9', C:['d4e1','d4e4','d4e8','d4e7'], opt:'d1e6'},
     {d:5, name:'Viernes', lab:'Lower B', color:'green', kind:'lower', focus:'Piernas y glúteo', A:'d5e2', B:'d2e2', C:['d2e4','d5e5'], opt:'d5e3'},
     {d:6, name:'Sábado', rest:'Caminar', walk:true, text:'Caminar, bici o salir con el perro: suma al cardio.'},
     {d:7, name:'Domingo', rest:'Caminar', walk:true, text:'Descanso activo: caminar y movilidad.'}
@@ -690,15 +697,14 @@
       } else {
         const opts = el('div', 'dayopts');
         opts.innerHTML = '<label class="shortsw"><input type="checkbox" class="aux sw" data-id="short' + D.d + '"> Día corto · 45 min</label>';
-        if(D.C[1]) body.appendChild(opts);
+        if(D.C.length > 1) body.appendChild(opts);
         const t = el('table');
         /* Nov 25: the walk goes FIRST (he likes it as his warm-up, and it saves the separate 5-min warm-up) */
         t.append(...cardioRows(D.d));
         t.append(...phaseRows('d' + D.d + '_warm', WARM[D.kind], 'warm'));
         t.append(...exRows(D.A, 'A'));
         t.append(...exRows(D.B, 'B'));
-        t.append(...exRows(D.C[0], 'C', 'c1'));
-        if(D.C[1]) t.append(...exRows(D.C[1], 'D', 'c2'));
+        D.C.forEach((id, k)=> t.append(...exRows(id, 'CDEFGH'[k], k ? 'c2' : 'c1')));
         t.append(secRow('Opcional · si te sobra tiempo', 'optsec'), ...exRows(D.opt, '+', 'opt'));
         t.append(...phaseRows('d' + D.d + '_stretch', STRETCH[D.kind], 'stretch'));
         body.appendChild(t);
@@ -735,7 +741,7 @@
     renderCardio(); renderWeek();
   }
   function refresh(){ applyState(); }
-  function lifts(D, s){ return [D.A, D.B, D.C[0]].concat(s['short' + D.d] || !D.C[1] ? [] : [D.C[1]]); }
+  function lifts(D, s){ return [D.A, D.B, D.C[0]].concat(s['short' + D.d] ? [] : D.C.slice(1)); }
   function updateProgress(){
     const s = loadState();
     DAYS.filter(D=>!D.rest).forEach(D=>{
@@ -753,7 +759,7 @@
     let eq = 0; DAYS.forEach(D=>{ if(E[D.d]) eq += cardioOf(E[D.d], D); });
     const sets = {}; Object.keys(MG).forEach(k=> sets[k] = 0);
     Object.keys(E).forEach(d=> E[d].s.forEach(id=>{ if(EX[id]) Object.keys(EX[id].mg).forEach(k=> sets[k] += EX[id].s); }));
-    const dots = DAYS.filter(D=>!D.rest).map(D=>{ const e = E[D.d] || {s:[], sh:false}, L = [D.A, D.B, D.C[0]].concat(e.sh || !D.C[1] ? [] : [D.C[1]]), n = L.filter(id=> e.s.includes(id)).length; return '<span class="wd ' + (n === L.length ? 'ok' : e.s.length ? 'half' : '') + '">' + D.name.slice(0,1) + '</span>'; }).join('');
+    const dots = DAYS.filter(D=>!D.rest).map(D=>{ const e = E[D.d] || {s:[], sh:false}, L = [D.A, D.B, D.C[0]].concat(e.sh ? [] : D.C.slice(1)), n = L.filter(id=> e.s.includes(id)).length; return '<span class="wd ' + (n === L.length ? 'ok' : e.s.length ? 'half' : '') + '">' + D.name.slice(0,1) + '</span>'; }).join('');
     const pct = Math.min(100, eq / 80 * 100);   /* Nov 25: his realistic goal is 4 × 10 vigorous min = 80 moderate-equivalent; 150 is a bonus, not a failure line */
     box.innerHTML = '<b class="wt">Esta semana</b><span class="wdots">' + dots + '</span>' +
       '<span class="wcv">Cardio <b>' + Math.round(eq) + '</b> / 80 min' + (eq >= 150 ? ' · 150 ✓' : eq >= 80 ? ' ✓' : '') + '</span>' +
@@ -782,7 +788,7 @@
       const x = pday(k); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); const wk = ymd(x);
       const W = weeks[wk] = weeks[wk] || {days:{}, cv:0, n:0};
       W.cv += cardioOf(e, D);
-      if(!D.rest){ const L = [D.A, D.B, D.C[0]].concat(e.sh || !D.C[1] ? [] : [D.C[1]]), n = L.filter(id=> e.s.includes(id)).length;
+      if(!D.rest){ const L = [D.A, D.B, D.C[0]].concat(e.sh ? [] : D.C.slice(1)), n = L.filter(id=> e.s.includes(id)).length;
         W.days[D.d] = n === L.length ? 'ok' : e.s.length || Object.keys(e.w).length ? 'half' : ''; if(n) W.n++; }
     });
     const wks = Object.keys(weeks).sort().reverse().slice(0, 8);
