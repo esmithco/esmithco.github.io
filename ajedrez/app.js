@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=239;
+var APP_VER=240;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2687,12 +2687,17 @@ function lineShow(fen,moves,me,flip,done,all,ev){
   nav(null);
 }
 /* why a move is safe: who attacks its square, who guards it (counted, with the pieces) */
+/* Dec 1 (his screenshot: "Bf2 es segura… La cuidan: nadie" — the king on e1 guards f2): a king's recapture is illegal while the attacker
+   is still on the board, so legal moves never listed it. A king next to the square counts as a guard when only one enemy piece attacks it. */
+function kingGuard(fen,color,sq,nAtt){if(nAtt>1)return null;var c=new Chess(fen),b=c.board();for(var r=0;r<8;r++)for(var f=0;f<8;f++){var p=b[r][f];
+  if(p&&p.type==='k'&&p.color===color){var ks='abcdefgh'[f]+(8-r);if(Math.abs(ks.charCodeAt(0)-sq.charCodeAt(0))<=1&&Math.abs(+ks[1]-+sq[1])<=1&&ks!==sq)return pcName('k')+' ('+ks+')';return null}}return null}
 function safeWhy(fen,san){try{
   var c=new Chess(fen),me=c.turn(),opp=me==='w'?'b':'w',m=c.move(san,{sloppy:true});if(!m)return '';var T=m.to,fa=c.fen();
   var att=c.moves({verbose:true}).filter(function(x){return x.to===T&&x.captured}).map(function(x){return pcName(x.piece)+' ('+x.from+')'});
   var f=fa.split(' ');f[1]=me;f[3]='-';var d=new Chess(f.join(' '));d.remove(T);d.put({type:'p',color:opp},T);
   var def=d.moves({verbose:true}).filter(function(x){return x.to===T&&x.captured}).map(function(x){return pcName(x.piece)+' ('+x.from+')'});
   var dd={};def=def.filter(function(x){if(dd[x])return false;dd[x]=1;return true});
+  var kg=kingGuard(fa,me,T,att.length);if(kg&&def.indexOf(kg)<0)def.push(kg);
   return ' '+t('sfWhy',T,att.length?att.join(', '):t('sfNone'),def.length?def.join(', '):t('sfNone'))}catch(e){return ''}}
 function safeEnd(){dclkStop();
   var F=cur.safe,sec=Math.round((now()-F.t0)/1000),st=safeSt(F.k),pct=F.total?F.ok/F.total:0,avg=F.times.length?F.times.reduce(function(a,b){return a+b},0)/F.times.length:99;
@@ -2717,6 +2722,7 @@ function freeWhy(fen,sq){try{var c=new Chess(fen),me=c.turn(),opp=me==='w'?'b':'
   var d=new Chess(flipTurn(fen,opp));d.remove(sq);d.put({type:'p',color:me},sq);
   var def=d.moves({verbose:true}).filter(function(x){return x.to===sq&&x.captured}).map(function(x){return pcName(x.piece)+' ('+x.from+')'});
   var dd={};def=def.filter(function(x){if(dd[x])return false;dd[x]=1;return true});
+  var kg=kingGuard(fen,opp,sq,att.length);if(kg&&def.indexOf(kg)<0)def.push(kg);
   return t(tp&&(tp.type==='q'||tp.type==='r')?'frWhyF':'frWhy',tp?pcName(tp.type):'',sq,att.length?att.join(', '):t('sfNone'),def.length?def.join(', '):t('sfNone'))}catch(e){return ''}}
 function loadFree(){
   var N=(cur.it&&cur.it.n)||12,st=freeSt(),key=function(r){return 'fr:'+r[0]};
