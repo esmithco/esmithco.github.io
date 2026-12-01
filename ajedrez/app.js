@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=242;
+var APP_VER=243;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2726,6 +2726,12 @@ function safeEnd(){dclkStop();
    review and speed ladder (S.drill.free) as the safety drill. */
 function freeSt(){var s=S.drill.free||(S.drill.free={best:0,bestT:0,runs:0});if(!s.lvl)s.lvl=1;return s}
 function freeGain(fen,sq){try{var c=new Chess(fen),best=0;c.moves({verbose:true}).forEach(function(m){if(m.to!==sq||!m.captured)return;c.move(m);var g=(VAL[m.captured]||0)-seeJ(c,sq);c.undo();if(g>best)best=g});return best}catch(e){return 0}}
+function freeDefs(fen,sq){try{var c=new Chess(fen),me=c.turn(),opp=me==='w'?'b':'w';
+  var att=c.moves({verbose:true}).filter(function(x){return x.to===sq&&x.captured});
+  var d=new Chess(flipTurn(fen,opp));d.remove(sq);d.put({type:'p',color:me},sq);
+  var def=d.moves({verbose:true}).filter(function(x){return x.to===sq&&x.captured}).map(function(x){return pcName(x.piece)+' ('+x.from+')'});
+  var dd={};def=def.filter(function(x){if(dd[x])return false;dd[x]=1;return true});
+  var kg=kingGuard(fen,opp,sq,att.length);if(kg&&def.indexOf(kg)<0)def.push(kg);return def}catch(e){return []}}
 function freeWhy(fen,sq){try{var c=new Chess(fen),me=c.turn(),opp=me==='w'?'b':'w',tp=c.get(sq);
   var att=c.moves({verbose:true}).filter(function(x){return x.to===sq&&x.captured}).map(function(x){return pcName(x.piece)+' ('+x.from+')'});
   var d=new Chess(flipTurn(fen,opp));d.remove(sq);d.put({type:'p',color:me},sq);
@@ -2735,7 +2741,11 @@ function freeWhy(fen,sq){try{var c=new Chess(fen),me=c.turn(),opp=me==='w'?'b':'
   return t(tp&&(tp.type==='q'||tp.type==='r')?'frWhyF':'frWhy',tp?pcName(tp.type):'',sq,att.length?att.join(', '):t('sfNone'),def.length?def.join(', '):t('sfNone'))}catch(e){return ''}}
 function loadFree(){
   var N=(cur.it&&cur.it.n)||12,st=freeSt(),key=function(r){return 'fr:'+r[0]};
-  var g=[],n=[];freshFirst(window.FREE||[],key).forEach(function(r){(r[2]==='g'?g:n).push(r)});
+  var g=[],n=[],w=[];freshFirst(window.FREE||[],key).forEach(function(r){(r[2]==='g'?g:r[8]==='was'?w:n).push(r)});
+  /* Dec 1 (his 30.Nxc6??: c6 was free before 29...Bxe4, and Bxe4 guarded it): about half of the 'nothing free' positions are moments of his
+     games where the piece WAS free before their move and their move defended it — the plan looks still on, the board says no */
+  w.sort(function(a,b){var sa=seenView()[key(a)]?1:0,sb=seenView()[key(b)]?1:0;return (sa-sb)||(b[6]-a[6])});
+  var nn=N-Math.round(N*.6),nw=Math.min(w.length,Math.ceil(nn/2));n=w.slice(0,nw).concat(n);
   g.sort(function(a,b){var sa=seenView()[key(a)]?1:0,sb=seenView()[key(b)]?1:0;return (sa-sb)||(b[6]-a[6])});   /* his real misses first */
   var list=g.slice(0,Math.round(N*.6));list=list.concat(n.slice(0,N-list.length)).sort(function(){return Math.random()-.5});
   cur.free={list:list,n:0,ok:0,total:list.length,t0:now(),sec:SAFE_SEC[st.lvl],lvl:st.lvl,times:[]};setBar(null,false);setBtns({});
@@ -2762,6 +2772,8 @@ function freeNext(){
       var arr=[],h,moves=[];
       if(r[2]==='g'){var a=arrowFor(fen,r[4],'#0E9488');if(a)arr.push(a);moves=[r[4]];B.marks={};B.marks[r[3]]='ok';
         h=(ok?'✓ ':'✗ ')+t(ok?'frYes':'frWas','<b class="mono">'+esc(r[4])+'</b>')+'<span class="sfwhy">'+freeWhy(fen,r[3])+(r[6]?' '+t('frReal'):'')+'</span>'}
+      else if(r[8]==='was'){var tp0=new Chess(fen).get(r[3]),df=freeDefs(fen,r[3]);h=ok?'✓ '+t('frNoneOk'):'✗ '+t('frNoneWas');B.marks={};B.marks[r[3]]='bad';
+        h+='<span class="sfwhy">'+t(tp0&&(tp0.type==='q'||tp0.type==='r')?'frWasDefF':'frWasDef','<b class="mono">'+esc(ls||'')+'</b>',tp0?pcName(tp0.type):'',r[3],df.length?df.join(', '):t('sfNone'))+(r[6]?' '+t('frWasReal'):'')+'</span>'}
       else{h=ok?'✓ '+t('frNoneOk'):'✗ '+t('frNoneWas');if(sq&&sq!=='none'&&sq!=='—'){B.marks={};B.marks[sq]='bad';h+='<span class="sfwhy">'+freeWhy(fen,sq)+'</span>'}}
       if(sq==='—')h='⏱ '+h;
       /* Nov 30: right answers stay too, until he taps Siguiente (same fixed review as a miss, in green) */
