@@ -884,6 +884,8 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #navfix[hidden],#s-train.exploring #navfix{display:none!important}
     #navfix .btn{width:54px;min-width:54px!important;height:54px;padding:0!important;margin:0;font-size:1.1rem}
     #guide .gnav:empty{display:none}
+    /* Dec 1: once ◀ ▶ moved to the bottom bar, an empty bubble (no text yet) is not drawn */
+    #guide:has(>.gnav:empty):not(:has(.gtxt)):not(:has(.lsbody:not([hidden]))){display:none!important}
     #s-train#s-train#s-train:has(>#navfix:not([hidden])) .tright>.row.rowfix,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo),#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices.fixbar,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices .pathnext,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #bNext:not([hidden]){left:140px!important}
     /* Nov 30 (his screenshot: magnifier · ◀ · ▶ · Volver · Siguiente — "I don't like the distribution"): with ◀ ▶ at the bottom the magnifier
        steps aside (touching a piece opens the analysis), so the bar is ◀ · ▶ · Siguiente */
@@ -1088,6 +1090,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=3"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=237"></script>
+<script src="app.js?v=238"></script>
 </body>
 </html>

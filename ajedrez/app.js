@@ -11,7 +11,7 @@ function fmt(s,a){return String(s).replace(/\{(\d)\}/g,function(_,i){return a[i]
 
 /* ---------- language ---------- */
 var LANG='es';try{LANG=localStorage.getItem(LKEY)||'es'}catch(e){}
-function t(k){var v=TXT[LANG][k];if(v==null)v=TXT.es[k];return fmt(v,[].slice.call(arguments,1))}
+function t(k){var v=TXT[LANG][k];if(v==null)v=TXT.es[k];var o=fmt(v,[].slice.call(arguments,1));return LANG==='en'||typeof o!=='string'?o:o.replace(/\b([Dd])e el\b/g,'$1el').replace(/\b([Aa]) el\b/g,'$1l')}   /* Dec 1: 'a cambio de el alfil' → 'del alfil' */
 function tt(o){return o?(o[LANG]||o.es):''}
 function pcName(p){return TXT[LANG].pc[p]}
 function applyStatic(){
@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=237;
+var APP_VER=238;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1099,7 +1099,7 @@ function guideRender(){
 function navFix(){var nf=$('navfix');if(!nf){nf=document.createElement('div');nf.id='navfix';nf.hidden=true;$('s-train').appendChild(nf)}
   var g=$('guide'),p=g&&(g.querySelector('#gPrev')||g.querySelector('#lsPrev')),n=g&&(g.querySelector('#gNext')||g.querySelector('#lsNext'));
   if(g&&!g.hidden&&!p&&!n&&nf.children.length)return;   /* already moved (the observer fires after the move) */
-  if(innerWidth>979||!g||g.hidden||!p||!n||!$('trBody').classList.contains('answered')||$('s-train').classList.contains('exploring')){if(!p||!n||!g||g.hidden)nf.hidden=true;return}
+  if(innerWidth>979||!g||g.hidden||!p||!n||!($('trBody').classList.contains('answered')||$('trBody').classList.contains('alwatch'))||$('s-train').classList.contains('exploring')){if(!p||!n||!g||g.hidden)nf.hidden=true;return}
   nf.innerHTML='';nf.appendChild(p);nf.appendChild(n);nf.hidden=false}
 function fitGuide(){var el=$('guide');if(!el||el.hidden){var nf0=$('navfix');if(nf0)nf0.hidden=true;return}navFix();if(innerWidth>979){el.style.maxHeight='';return}
   var pr=$('fixProbe');if(!pr){pr=document.createElement('div');pr.id='fixProbe';pr.setAttribute('aria-hidden','true');
@@ -2410,7 +2410,7 @@ function onAlarmMove(mv){
      bishop: -2 in pieces) even if pawns come back, as in cxb4 … Bb5+ Nxb5 Rxd1+. */
   var b0=bal(new Chess(fenB),A.me),p0=pcsBal(new Chess(fenB),A.me),afterFen=c.fen(),isBest=false;
   var lossOf=function(r){return settleBal(afterFen,r.pv,A.me)-b0},pcsLossOf=function(r){return settlePcs(afterFen,r.pv,A.me)-p0};
-  var isBad=function(r){if(isBest)return false;var sa=-r.s,sb=A.s;if(A.keep)return (sa<=-9000&&sb>-9000)||(sb>=200&&sa<200&&sb-sa>=100)||sb-sa>=300||(sb<200&&sb-sa>=150&&wp(sb)-wp(sa)>=10);return (sa<=-9000&&sb>-9000)||(sb-sa>=150&&wp(sb)-wp(sa)>=10)||(sb-sa>=70&&(lossOf(r)<=-1||pcsLossOf(r)<=-2))};
+  var isBad=function(r){if(isBest)return false;var sa=-r.s,sb=A.s;if(A.keep)return (sa<=-9000&&sb>-9000)||(sb>=200&&sa<200&&sb-sa>=100)||(sb-sa>=300&&sa<500)||(sb<200&&sb-sa>=150&&wp(sb)-wp(sa)>=10);return (sa<=-9000&&sb>-9000)||(sb-sa>=150&&wp(sb)-wp(sa)>=10)||(sb-sa>=70&&(lossOf(r)<=-1||pcsLossOf(r)<=-2))};
   var preP=(A.pre&&A.pre.fen===fenB)?A.pre.p:analyse(fenB,ALPRE);
   /* a good sacrifice must not ring: a bad verdict is confirmed with a 2.5 s look first */
   Promise.all([preP,analyse(afterFen,ALMS)]).then(function(v){var rb=v[0],r=v[1];
