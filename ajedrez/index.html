@@ -832,6 +832,8 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   }
   /* Nov 30: the alarm's buttons use the same fixed bottom bar; lines play in the bubble (lineShow) with any extra buttons inside it */
   @media (max-width:979px){
+    /* Nov 30: while an alarm line plays in the bubble, the alarm text (already read) steps aside so the board + bubble fit */
+    #trBody.alwatch #fb{display:none}
     #s-train #choices.fixbar:not([hidden]){position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;margin:0;display:flex!important;flex-direction:row!important;gap:8px}
     #s-train #choices.fixbar>*{flex:1 1 0;min-width:0;width:auto!important;margin:0!important;white-space:nowrap;padding:14px 10px;font-size:1rem;min-height:54px}
     #s-train:has(#choices.fixbar:not([hidden])) #trBody{padding-bottom:calc(62px + env(safe-area-inset-bottom))!important}
@@ -1032,7 +1034,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=137"></script>
+<script src="textos.js?v=138"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=22"></script>
 <script src="planes_aperturas.js?v=12"></script>
@@ -1040,7 +1042,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="preguntas_aperturas.js?v=1"></script>
 <script src="estadisticas.js?v=2"></script>
 <script src="curso.js?v=1"></script>
-<script src="fundamentos.js?v=16"></script>
+<script src="fundamentos.js?v=17"></script>
 <script src="planes.js?v=2"></script>
 <script src="debiles.js?v=2"></script>
 <script src="clavados.js?v=1"></script>
@@ -1050,6 +1052,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=2"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=230"></script>
+<script src="app.js?v=231"></script>
 </body>
 </html>
