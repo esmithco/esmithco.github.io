@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=247;
+var APP_VER=248;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -562,11 +562,12 @@ function buildToday(n){
      on their own button (his #1, every day); the DAILY becomes his openings, both colours every day: the next line of his White path
      (London) + 3 position exercises from it, the next line of a Black opening (Caro-Kann / Slav by day) + 3 exercises, 2 'punish in the
      opening' moments and 1 opening question. No notation, no cards (they stay on the home chips). */
-  var wop='london',bop=(dd+n)%2?'caro':'slav',ln=function(op){var i=pathNow(op);return i==null?null:{t:'line',op:op,i:i}};
-  var it=[ln(wop)].concat(lposItems(wop,null,3),[ln(bop)],lposItems(bop,null,3),opunPick(2),oqPick(dd%2?wop:bop,1)).filter(Boolean);
+  /* later ("one White and TWO Black: with Black they choose which of my two defences I get, so I need both"): London + Caro-Kann + Slav every day */
+  var ln=function(op){var i=pathNow(op);return i==null?null:{t:'line',op:op,i:i}};
+  var it=[ln('london')].concat(lposItems('london',null,2),[ln('caro')],lposItems('caro',null,2),[ln('slav')],lposItems('slav',null,2),opunPick(1),oqPick(['london','caro','slav'][dd%3],1)).filter(Boolean);
   while(it.length>5&&estSec(it)>720)it.splice(it.length-1,1);
   while(it.length&&it[it.length-1].t==='theory')it.pop();
-  S.daily={v:29,date:today(),items:it,idx:0,ok:0,done:false,n:n};save();
+  S.daily={v:30,date:today(),items:it,idx:0,ok:0,done:false,n:n};save();
 }
 /* how long things take him: median of his last logged times per type, defaults otherwise */
 var EST={keep:240,alarm:200,lpos:20,opun:30,drill:75,line:80,puz:60,card:90,plan:60,quiz:25,idea:60,name:25,theory:40,ftheory:40,stheory:40,play:150};
@@ -579,7 +580,7 @@ function estOne(it){
   return a.length>=4?med(a):(EST[it.t]||60);
 }
 function estSec(items){return items.reduce(function(a,x){return a+estOne(x)},0)}
-function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<29&&!S.daily.idx&&!S.daily.done))buildToday();return S.daily}
+function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<30&&!S.daily.idx&&!S.daily.done))buildToday();return S.daily}
 
 /* ---------- routing / screens ---------- */
 var SCREENS=['home','train','rep','learn','progress','data','weak'],LISTS={mine:1,punish:1},TABS={weak:'weakScrT',home:'navToday',rep:'navRep',learn:'navLearn',progress:'navProg',data:'tData'};
@@ -689,7 +690,7 @@ function weakItems(){
 function renderWeak(){
   var b=$('bWeak');if(!b)return;var R=weakRank();
   /* Nov 30 ("it says 1º: Ibas ganando, as if I'd only do the first one"): the button opens all of them, so it says how many */
-  var ko=mkOrder(),wn=wstreakN();$('weakSub').textContent=(wn?'🔥 '+t(wn===1?'streak1':'streak',wn)+' · ':'')+(ko.length?t(wn?'weakJob5':'weakJob4',ko.length):t('weakJob'));
+  try{seedWdays()}catch(e){}var ko=mkOrder(),wn=wstreakN();$('weakSub').textContent=(wn?'🔥 '+t(wn===1?'streak1':'streak',wn)+' · ':'')+(ko.length?t(wn?'weakJob5':'weakJob4',ko.length):t('weakJob'));
   var ks=mkOrder(),pc=ks.length?Math.round(ks.reduce(function(a,k){return a+mkMastery(k)},0)/ks.length*100):0;$('weakBar').style.width=pc+'%';
   b.onclick=function(){go('weak')};
 }
@@ -932,7 +933,7 @@ function endSession(){closeItemTime();
   $('trBody').hidden=true;$('trEnd').hidden=false;$('trProg').style.width='100%';
   $('trEndT').textContent=X.items.length?t('sessDone'):t('sessEmpty');
   $('trEndS').textContent=X.items.length?t('sessSum',X.ok,X.items.length):'';
-  if(X.src==='weak'&&X.items.length){S.wdays=S.wdays||{};S.wdays[today()]=1;save();var wn=wstreakN();if(wn)$('trEndS').textContent+='  🔥 '+t(wn===1?'streak1':'streak',wn)}
+  if(X.src==='weak'&&X.items.length){wStamp();var wn=wstreakN();if(wn)$('trEndS').textContent+='  🔥 '+t(wn===1?'streak1':'streak',wn)}
   if(X.src==='today'){saveDaily();$('trEndS').textContent+=S.streak.n?'  🔥 '+t(S.streak.n===1?'streak1':'streak',S.streak.n):''}
   $('trEndA').innerHTML=advTxt();
 }
@@ -1465,7 +1466,9 @@ function lposItems(op,li,n){var o=REP[op],side=o.side,c=[],sn=seenView();
      where I still understand what is going on"): only lines he has already practised; from a line he got right fewer than 2 times only
      its first 6 moves (12 plies); the pick leans to the early moments (40 % moves 2-4, 40 % moves 5-8, 20 % later). With fewer than 2
      practised lines: the first 5 moves of his path lines. */
-  var lines=li!=null?[li]:linePath(op).filter(function(i){return !!S.rep[lineId(op,i)]}),early=false;if(li==null&&lines.length<2){lines=linePath(op);early=true}
+  /* later the same day ("not only lines I have seen: lines I already practised WELL — answered everything right, the check in Aperturas"):
+     only lines finished without errors (pathDone = the section's ✓, after any 'start over') and last answered right; none → no exercises */
+  var lines=li!=null?[li]:linePath(op).filter(function(i){var st=S.rep[lineId(op,i)];return pathDone(op,i)&&st&&st.last!==0}),early=false;
   var maxP=function(i){if(li!=null)return 99;if(early)return 10;var st=S.rep[lineId(op,i)];return st&&(st.box||0)>=2?24:12};
   /* Nov 30 ("it always asks the second move, which is always the bishop — that makes no sense unless Bf4 would be wrong there"): a move
      that his repertoire plays at that move number in ≥ 70 % of the lines is routine and is not asked, unless it is the line's
@@ -1627,8 +1630,11 @@ function renderRepHub(){
     return '<button class="opcard" type="button" data-op="'+k+'">'+miniBoard(sg.fen,opSideOf(k)==='b',sg.last,'mini opb')+'<span class="optx"><b>'+esc(t('opT_'+k))+'</b><small>'+esc(t('opS_'+k))+'</small>'+
       '<span class="opbar"><span style="width:'+(pr.n?Math.round(pr.d/pr.n*100):0)+'%"></span></span><small>'+t('opLines',pr.d,pr.n)+'</small></span><span class="chev">›</span></button>'}).join('');
   html+='<details class="repmap"><summary>'+t('mapT')+'</summary><div class="mapg">'+['mapW','mapE4','mapD4','mapOther'].map(function(k){return '<p>'+t(k)+'</p>'}).join('')+'<p class="small">'+t('mapWhy')+'</p></div></details>';
+  html+='<button class="link resetall" type="button" id="bRepResetAll">↺ '+t('repResetAll')+'</button>';   /* Dec 1 ("a button to start all the openings over") */
   $('repCards').innerHTML=html;
   $('repCards').querySelectorAll('[data-op]').forEach(function(b){b.onclick=function(){go('rep/'+b.getAttribute('data-op'))}});
+  $('bRepResetAll').onclick=function(){if(!confirm(t('repResetQ')))return;var tn=now();S.pathReset=S.pathReset||{};
+    Object.keys(REP).forEach(function(op){(window.OPLAN&&OPLAN[op]?OPLAN[op].groups:[]).forEach(function(g){S.pathReset[op+':'+g.k]=tn});S.pathReset[op+':other']=tn});save();renderRepHub()};
 }
 function renderRep(op){
   if(!op||!REP[op]){renderRepHub();return}
@@ -2876,8 +2882,13 @@ $('bFinish').onclick=function(){if(EXP)expClose();closeItemTime();
   var done=X.i+(cur.answered?1:0);anOff();$('trBody').hidden=true;$('trEnd').hidden=false;
   $('trEndT').textContent=t('sessStopT');$('trEndS').textContent=t('sessSum',X.ok,done)+(X.src==='today'&&done<X.items.length?' '+t('sessResume'):'');
   if(X.src==='today'&&S.daily){X.i=done;saveDaily()}
+  if(X.src==='weak'&&done>=3)wStamp();   /* Dec 1 ("I still don't see the weak-spots streak"): stopping with Terminar after 3+ exercises counts too */
   $('trEndA').innerHTML=advTxt();
 };
+function wStamp(){S.wdays=S.wdays||{};S.wdays[today()]=1;save()}
+/* days he trained his repeated mistakes before the streak existed: 8+ positions of ¿Está segura? / ¿Algo gratis? / alarm / keep in the per-position log */
+function seedWdays(){S.wdays=S.wdays||{};var per={};(S.dlog||[]).forEach(function(e){var k=String(e[1]||'');if(/^(safe|free|alarm|keep)/.test(k)){var d=dkey(new Date(e[0]));per[d]=(per[d]||0)+1}});
+  Object.keys(per).forEach(function(d){if(per[d]>=8)S.wdays[d]=1})}
 /* Scan: the thinking routine, one layer per tap */
 function scanLayers(c){
   var me=c.turn(),opp=me==='w'?'b':'w',h=c.history({verbose:true}),L=[];
