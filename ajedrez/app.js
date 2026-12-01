@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=229;
+var APP_VER=230;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1439,8 +1439,25 @@ function lposItems(op,li,n){var o=REP[op],side=o.side,c=[],sn=seenView();
      that his repertoire plays at that move number in ≥ 70 % of the lines is routine and is not asked, unless it is the line's
      punishing move; where the line does something else than the routine move, it is asked (that is the thing to remember) */
   var rt=lposRoutine(op);
-  lines.forEach(function(i){var l=o.lines[i];l.moves.forEach(function(m,p){if(p>=2&&(p%2===0)===(side==='w')&&(l.key===p||rt[p]!==m.replace(/[+#]/g,'')))c.push({t:'lpos',op:op,i:i,ply:p})})});
-  return freshFirst(c,function(x){return 'lp:'+x.op+':'+x.i+':'+x.ply}).slice(0,n)}
+  /* Nov 30 ("not only the first moves — more exercises per opening, more varied, different moments; the first 2 moves are easy"):
+     the early positions are shared by almost every line, so a random pick was mostly moves 2-4. Now each POSITION counts once
+     (the line that reaches it first), and the pick is weighted to later moments: ~15 % moves 2-4, ~35 % moves 5-8, ~50 % move 9 on,
+     with at most 2 positions from one line (when it is a mix of lines), shuffled */
+  var seenK={},B3=[[],[],[]];
+  lines.forEach(function(i){var l=o.lines[i],ch=new Chess();l.moves.forEach(function(m,p){
+    if(p>=2&&(p%2===0)===(side==='w')&&(l.key===p||rt[p]!==m.replace(/[+#]/g,''))){var k=posKey(ch.fen());
+      if(!seenK[k]){seenK[k]=1;B3[p<8?0:p<16?1:2].push({t:'lpos',op:op,i:i,ply:p})}}
+    ch.move(m,{sloppy:true})})});
+  var kf=function(x){return 'lp:'+x.op+':'+x.i+':'+x.ply},per={},out=[],cap=li!=null?99:2;
+  B3=B3.map(function(b){return freshFirst(b,kf)});
+  var want=[Math.round(n*.15),Math.round(n*.35)];want.push(n-want[0]-want[1]);
+  function take(b,k){for(var j=0;j<B3[b].length&&k>0;j++){var x=B3[b][j];if(x.used||(per[x.i]||0)>=cap)continue;x.used=1;per[x.i]=(per[x.i]||0)+1;out.push(x);k--}return k}
+  var left=0;[2,1,0].forEach(function(b){left+=take(b,want[b])});
+  [2,1,0].forEach(function(b){if(left>0)left=take(b,left)});
+  if(left>0){cap=99;[2,1,0].forEach(function(b){if(left>0)left=take(b,left)})}
+  out.forEach(function(x){delete x.used});
+  for(var j=out.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=out[j];out[j]=out[r];out[r]=t}
+  return out}
 var LPR={};function lposRoutine(op){if(LPR[op])return LPR[op];var cnt={},tot={},out={};
   REP[op].lines.forEach(function(l){if(l.off)return;l.moves.forEach(function(m,p){var k=m.replace(/[+#]/g,'');cnt[p]=cnt[p]||{};cnt[p][k]=(cnt[p][k]||0)+1;tot[p]=(tot[p]||0)+1})});
   Object.keys(cnt).forEach(function(p){var best=null,bn=0;Object.keys(cnt[p]).forEach(function(k){if(cnt[p][k]>bn){bn=cnt[p][k];best=k}});if(tot[p]>=4&&bn/tot[p]>=.7)out[p]=best});
@@ -1635,7 +1652,7 @@ function renderRep(op){
   $('repList').querySelectorAll('[data-pk]').forEach(function(b){b.onclick=function(ev){ev.stopPropagation();planGo(repTab,b.getAttribute('data-pk'))}});
   $('bRepGo').textContent=t('repGo');$('bRepQuiz').textContent=t('repQuizS');
 }
-$('bRepEx')&&($('bRepEx').onclick=function(){var a=lposItems(repTab,null,8),q=oqPick(repTab,2);if(q[0])a.splice(3,0,q[0]);if(q[1])a.splice(7,0,q[1]);startSession(a,'rep')});
+$('bRepEx')&&($('bRepEx').onclick=function(){var a=lposItems(repTab,null,12),q=oqPick(repTab,2);if(q[0])a.splice(4,0,q[0]);if(q[1])a.splice(9,0,q[1]);startSession(a,'rep')});
 $('bRepQuiz').onclick=function(){
   var ls=repLines(repTab),s=ls.filter(function(x){return !!x.st});if(s.length<2)s=ls;
   startSession(s.sort(function(){return Math.random()-.5}).slice(0,5).map(function(x){return {t:'name',op:x.op,i:x.i}}),'rep');
