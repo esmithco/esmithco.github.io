@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=241;
+var APP_VER=242;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -672,10 +672,12 @@ function weakItems(){
      Trades / judge / pins / sacrifices / Remata stay as rows on this screen. */
   /* later the same day ("build the app on my most recurrent mistakes"): Empezar = his top two mistakes from his own games, then a game
      with the alarm to use them; the bank drills (calc, Game mode, themes…) moved under "Más ejercicios" */
-  var top=mkOrder().slice(0,2);
-  top.forEach(function(k,j){if(k==='g'){ft('free');it.push({t:'drill',f:'free',n:j?8:12})}else if(k==='w'){ft('keep');it.push({t:'keep'})}else{ft('safe');it.push({t:'drill',f:'safe',n:j?8:12,k:k})}});
+  /* Dec 1 ("I only practise 2 or 3 of them; I prefer to do ALL the subcategories in the session — all of them are my weak spots"):
+     Empezar = every repeated mistake, from the one he repeats most: 6 positions of each (a 'keep the advantage' game for w), then the
+     alarm game that uses them all. Nothing is trimmed. */
+  mkOrder().forEach(function(k){if(k==='g'){ft('free');it.push({t:'drill',f:'free',n:6})}else if(k==='w'){ft('keep');it.push({t:'keep'})}else{ft('safe');it.push({t:'drill',f:'safe',n:6,k:k})}});
   if(window.SAFE)it.push({t:'alarm',n:10});
-  it=it.filter(Boolean);while(it.length>6&&estSec(it)>780)it.splice(it.length-1,1);
+  it=it.filter(Boolean);
   return {items:it.filter(Boolean)};
 }
 function renderWeak(){
