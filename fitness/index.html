@@ -437,13 +437,34 @@
     try {
       const r = await fetch(HIST_URL, {cache:'no-store'}); if(!r.ok) return false;
       const j = await r.json(), remote = typeof j === 'string' ? JSON.parse(j) : {}, local = loadHist(), out = Object.assign({}, remote);
-      Object.keys(local).forEach(k=>{ if(!out[k] || (local[k].at||0) > (out[k].at||0)) out[k] = local[k]; });
+      Object.keys(local).forEach(k=>{ out[k] = histPick(out[k], local[k]); });
       saveHist(out);
       if(Object.keys(out).some(k=> !remote[k] || (remote[k].at||0) !== (out[k].at||0))){
         const r2 = await fetch(HIST_URL, {method:'PUT', body: JSON.stringify(JSON.stringify(out))}); if(!r2.ok) return false;
       }
       return true;
     } catch(e){ return false; }
+  }
+  /* Nov 30 (his Monday: he trained, tapped Limpiar at 19:56 — the day was saved and locked — and at 20:21 another copy of the app,
+     still on last week, started the new week and rebuilt that Monday from its empty boxes; "the newer `at` wins" let that empty
+     entry erase the saved one). A saved (sv) or cleaned (lk) day is never replaced by an unsaved or emptier one: they are joined
+     (ticks added, weights kept), so a saved day can only gain ticks from another device. Otherwise the newer entry wins. */
+  function histPick(a, b){
+    if(!a) return b; if(!b) return a;
+    const keep = e=> e && !e.x && (e.lk || e.sv);
+    if(!keep(a) && !keep(b)) return (b.at||0) > (a.at||0) ? b : a;
+    const [o, n] = (b.at||0) > (a.at||0) ? [a, b] : [b, a];
+    if(n.x) return o.x ? n : o;                                   /* an emptied copy never erases a saved day */
+    if(o.x) return n;
+    if(keep(n) && !keep(o)) return Object.assign({}, n, {s: Array.from(new Set(n.s.concat(o.s||[]))), w: Object.assign({}, o.w, n.w)});
+    const e = Object.assign({}, o, n);
+    e.s = Array.from(new Set((o.s||[]).concat(n.s||[]))); e.w = Object.assign({}, o.w, n.w);
+    e.cv = Object.keys(n.cv||{}).length ? n.cv : (o.cv||{}); e.sh = !!(o.sh || n.sh);
+    if(o.lk || n.lk) e.lk = 1; e.sv = Math.max(o.sv||0, n.sv||0) || undefined; e.t = Math.max(o.t||0, n.t||0) || undefined;
+    e.at = Math.max(o.at||0, n.at||0);
+    const kept = keep(o) ? o : n, sig = x=> JSON.stringify([(x.s||[]).slice().sort(), Object.keys(x.w||{}).sort().map(k=> k + '=' + x.w[k]), x.cv||{}, !!x.sh]);
+    if(sig(e) === sig(kept)) return kept;                          /* nothing new: the saved day stays exactly as saved ("Guardado") */
+    return e;
   }
   function ymd(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
   function pday(str){ const p = str.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); }
@@ -512,7 +533,9 @@
     });
   }
   document.addEventListener('visibilitychange', ()=>{
-    if(document.visibilityState === 'visible') cloudSync();
+    /* Nov 30: an installed copy resumed on Monday kept last week's _wk (the reset only ran on a full load), so Monday's ticks were
+       written to last week's dates; a new week now resets and redraws as soon as the app comes back */
+    if(document.visibilityState === 'visible'){ if(loadState()._wk !== mondayKey()){ weekRollover(); location.reload(); return; } cloudSync(); }
     else { try { const p = localPayload(); p.at = Date.now(); if(cloudTimer){ clearTimeout(cloudTimer); cloudTimer = null; fetch(CLOUD_URL, {method:'PUT', body: JSON.stringify(JSON.stringify(p)), keepalive:true}); } } catch(e){} }
   });
 
@@ -590,13 +613,19 @@
     const s = loadState(), wk = mondayKey();
     if(s._wk === wk) return;
     if(s._wk) snapAll(s._wk);   /* archive last week before the boxes clear */
+    /* Nov 30: the reset is stamped as of Monday 00:00, not "now" — a copy of the app opened late on Monday must not erase what he
+       ticked or typed earlier that Monday on another device (in the merge, the newer stamp wins) */
+    const t0 = pday(wk).getTime() - 1, ts0 = loadTs(), resetS = [], resetW = [];
     if(s._wk !== undefined || Object.keys(s).length){
-      Object.keys(s).forEach(k=>{ if(k !== '_wk') s[k] = false; });
+      /* a box ticked after Monday 00:00 already belongs to this week (page left open overnight): keep it */
+      Object.keys(s).forEach(k=>{ if(k !== '_wk' && (ts0.s[k] || 0) <= t0){ if(s[k]) resetS.push(k); s[k] = false; } });
       const w = loadWeights(); let ch = false;
-      Object.keys(w).forEach(k=>{ if(/^cv\d_(p|m)$/.test(k) && w[k] !== ''){ w[k] = ''; ch = true; } });
+      Object.keys(w).forEach(k=>{ if(/^cv\d_(p|m)$/.test(k) && w[k] !== '' && (ts0.w[k] || 0) <= t0){ w[k] = ''; ch = true; resetW.push(k); } });
       if(ch) saveWeights(w);
     }
     s._wk = wk; saveState(s);
+    const ts = loadTs(); resetS.forEach(k=>{ ts.s[k] = t0; }); resetW.forEach(k=>{ ts.w[k] = t0; });
+    localStorage.setItem(TS_KEY, JSON.stringify(ts));
   }
 
   function el(tag, cls, html){ const e = document.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; return e; }
