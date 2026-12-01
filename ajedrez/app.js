@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=248;
+var APP_VER=249;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2673,7 +2673,9 @@ function safeNext(){
       $('sfSafe').onclick=function(){answer('safe')};$('sfLose').onclick=pickPiece},
     pickPiece=function(){if(cur.answered)return;ch.classList.remove('grid');
       ch.innerHTML='<p class="sfwhich">👆 '+t('sfWhich')+'</p><button class="btn small-btn" id="sfBack" type="button">↩ '+t('sfBackQ')+'</button>';$('sfBack').onclick=ask;
-      B.locked=false;B.onTap=function(sq){var p=B.chess.get(sq);if(p&&p.color===me)answer(sq)}};
+      /* Dec 1 ("I don't know if I have to touch the piece on the board now or the square where it ends"): the board does not move, so you
+         tap the piece WHERE IT IS NOW; for the piece you are moving, its destination square counts too (it used to ignore that empty square) */
+      B.locked=false;B.onTap=function(sq){var p=B.chess.get(sq);if(p&&p.color===me)answer(sq);else if(ar&&sq===ar.to)answer(ar.from)}};
   ask();
   dclkStart(F.sec,function(){if(!cur||cur.safe!==F||F.n!==myPos||cur.answered)return;answer('—')});
 
