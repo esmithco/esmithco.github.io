@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=245;
+var APP_VER=246;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1461,7 +1461,12 @@ function pathNext(op,i){var seq=linePath(op),k=seq.indexOf(i);return k>=0&&k<seq
 /* Nov 24 (his idea, like Lotus Chess): POSITION EXERCISES — a position from the middle of one of his lines, right after the
    opponent's move: "what do you play here?". No need to replay from move 1. */
 function lposItems(op,li,n){var o=REP[op],side=o.side,c=[],sn=seenView();
-  var lines=li!=null?[li]:linePath(op).filter(function(i){return !!S.rep[lineId(op,i)]});if(li==null&&lines.length<2)lines=linePath(op);
+  /* Dec 1 ("I don't know all the lines yet; the exercises where the opening is already far along I can't do yet — better the first moves,
+     where I still understand what is going on"): only lines he has already practised; from a line he got right fewer than 2 times only
+     its first 6 moves (12 plies); the pick leans to the early moments (40 % moves 2-4, 40 % moves 5-8, 20 % later). With fewer than 2
+     practised lines: the first 5 moves of his path lines. */
+  var lines=li!=null?[li]:linePath(op).filter(function(i){return !!S.rep[lineId(op,i)]}),early=false;if(li==null&&lines.length<2){lines=linePath(op);early=true}
+  var maxP=function(i){if(li!=null)return 99;if(early)return 10;var st=S.rep[lineId(op,i)];return st&&(st.box||0)>=2?24:12};
   /* Nov 30 ("it always asks the second move, which is always the bishop — that makes no sense unless Bf4 would be wrong there"): a move
      that his repertoire plays at that move number in ≥ 70 % of the lines is routine and is not asked, unless it is the line's
      punishing move; where the line does something else than the routine move, it is asked (that is the thing to remember) */
@@ -1472,16 +1477,16 @@ function lposItems(op,li,n){var o=REP[op],side=o.side,c=[],sn=seenView();
      with at most 2 positions from one line (when it is a mix of lines), shuffled */
   var seenK={},B3=[[],[],[]];
   lines.forEach(function(i){var l=o.lines[i],ch=new Chess();l.moves.forEach(function(m,p){
-    if(p>=2&&(p%2===0)===(side==='w')&&(l.key===p||rt[p]!==m.replace(/[+#]/g,''))){var k=posKey(ch.fen());
+    if(p>=2&&p<maxP(i)&&(p%2===0)===(side==='w')&&(l.key===p||rt[p]!==m.replace(/[+#]/g,''))){var k=posKey(ch.fen());
       if(!seenK[k]){seenK[k]=1;B3[p<8?0:p<16?1:2].push({t:'lpos',op:op,i:i,ply:p})}}
     ch.move(m,{sloppy:true})})});
   var kf=function(x){return 'lp:'+x.op+':'+x.i+':'+x.ply},per={},out=[],cap=li!=null?99:2;
   B3=B3.map(function(b){return freshFirst(b,kf)});
-  var want=[Math.round(n*.15),Math.round(n*.35)];want.push(n-want[0]-want[1]);
+  var want=li!=null?[Math.round(n*.15),Math.round(n*.35)]:[Math.round(n*.4),Math.round(n*.4)];want.push(n-want[0]-want[1]);
   function take(b,k){for(var j=0;j<B3[b].length&&k>0;j++){var x=B3[b][j];if(x.used||(per[x.i]||0)>=cap)continue;x.used=1;per[x.i]=(per[x.i]||0)+1;out.push(x);k--}return k}
-  var left=0;[2,1,0].forEach(function(b){left+=take(b,want[b])});
-  [2,1,0].forEach(function(b){if(left>0)left=take(b,left)});
-  if(left>0){cap=99;[2,1,0].forEach(function(b){if(left>0)left=take(b,left)})}
+  var ord=li!=null?[2,1,0]:[0,1,2],left=0;ord.forEach(function(b){left+=take(b,want[b])});
+  ord.forEach(function(b){if(left>0)left=take(b,left)});
+  if(left>0){cap=99;ord.forEach(function(b){if(left>0)left=take(b,left)})}
   out.forEach(function(x){delete x.used});
   for(var j=out.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),t=out[j];out[j]=out[r];out[r]=t}
   return out}

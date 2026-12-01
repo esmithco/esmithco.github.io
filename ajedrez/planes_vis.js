@@ -60,9 +60,9 @@ caro:{
   ['Luego …c5 rompe su centro.','Then …c5 breaks their center.','c6 c5 g','d4 g'],
   ['Cuidado con f7.','Watch f7.','f3 g5 r','f7 r']],
  fantasy:[
-  ['Con f3 su rey quedó débil.','With f3 their king got weak.','','e1 g,g1 g'],
-  ['…Bc5 y …Qb6 apuntan a su rey.','…Bc5 and …Qb6 aim at their king.','f8 c5 g,d8 b6 g','g1 g'],
-  ['…Nf6 y enroca rápido.','…Nf6 and castle fast.','g8 f6 g,e8 g8 g','']],
+  ['Con …e6 tu centro aguanta.','With …e6 your center holds.','','d5 g,e6 g'],
+  ['…Bxc3+: sus peones de c quedan doblados.','…Bxc3+: their c-pawns end up doubled.','','c2 r,c3 r'],
+  ['…c5 y …Qa5 atacan esos peones.','…c5 and …Qa5 hit those pawns.','a5 c3 g,a5 a4 g','c5 g']],
  other:[
   ['Tu peón d5 echa al alfil: ganas tiempo.','Your d5 pawn kicks the bishop: you gain time.','','d5 g'],
   ['Saca piezas: …Nc6 y …Nf6.','Develop: …Nc6 and …Nf6.','b8 c6 g,g8 f6 g',''],
