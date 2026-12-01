@@ -448,8 +448,8 @@
   function ymd(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
   function pday(str){ const p = str.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); }
   function dayDate(wk, d){ const x = pday(wk); x.setDate(x.getDate() + d - 1); return ymd(x); }
-  function dayItems(D){ return D.rest ? ['cv' + D.d] : ['cv' + D.d, 'd' + D.d + '_warm', D.A, D.B].concat(D.C).concat([D.opt, 'd' + D.d + '_stretch']); }
-  function dayLifts(D){ return D.rest ? [] : [D.A, D.B].concat(D.C).concat([D.opt]); }
+  function dayItems(D){ return D.rest ? ['cv' + D.d] : ['cv' + D.d, 'd' + D.d + '_warm', D.A, D.B].concat(D.C).concat(D.opt ? [D.opt] : []).concat(['d' + D.d + '_stretch']); }
+  function dayLifts(D){ return D.rest ? [] : [D.A, D.B].concat(D.C).concat(D.opt ? [D.opt] : []); }
   function snapAll(wk){
     const s = loadState(), w = loadWeights(), ts = loadTs(), hh = loadHist(); wk = wk || s._wk; if(!wk) return;
     const wk0 = pday(wk).getTime(), now = Date.now(); let ch = false;
@@ -552,7 +552,7 @@
     d5e3:{n:'Hip thrust', s:2, r:'10–12', rest:'90 s', mg:{gluteo:1}, m:'Glúteo', c:'Espalda alta apoyada en el banco. Empuja la cadera arriba y aprieta el glúteo 1 s.', img:'Barbell_Hip_Thrust', alt:{n:'Puente de glúteo', img:'Barbell_Glute_Bridge'}},
     d2e4:{n:'Curl femoral', s:3, r:'10–12', mg:{gluteo:1}, m:'Isquios (parte de atrás del muslo)', c:'Flexiona la rodilla llevando el talón hacia el glúteo y baja despacio.', img:'Lying_Leg_Curls', alt:{n:'Curl femoral sentado', img:'Seated_Leg_Curl'}},
     d5e5:{n:'Dead bug', s:3, r:'10', mg:{}, m:'Core · abdomen', c:'Espalda baja pegada al suelo. Extiende brazo y pierna contrarios despacio sin arquear la espalda.', img:'Dead_Bug', alt:{n:'Plancha', img:'Plank'}},
-    d5e6:{n:'Extensión de cuádriceps', s:2, r:'12–15', mg:{piernas:1}, m:'Cuádriceps', c:'Estira las rodillas hasta casi bloquear, pausa 1 s y baja lento.', img:'Leg_Extensions'}
+    d5e6:{n:'Extensión de cuádriceps', s:3, r:'10–12', rest:'90 s', mg:{piernas:1}, m:'Cuádriceps', c:'Espalda apoyada en el respaldo. Estira las rodillas hasta casi bloquear, pausa 1 s y baja lento.', img:'Leg_Extensions'}
   };
   const MG = {pecho:'Pecho', espalda:'Espalda', piernas:'Piernas', gluteo:'Glúteo e isquios', hombro:'Hombro'};
   const WARM = {
@@ -566,14 +566,14 @@
   const DAYS = [
     /* Nov 30 (his own upper days: "2 chest heavy, 1 back, then shoulder, triceps, biceps — 2 serious sets"; Thursday the mirror with 2 back):
        chest/back 3 sets, shoulder and arms 2 heavy sets; the week ends with ~9 sets of chest and of back */
-    {d:1, name:'Lunes', lab:'Upper A', color:'blue', kind:'upper', focus:'Pecho', A:'d1e7', B:'d1e9', C:['d4e2','d1e3','d1e8','d1e4'], opt:'d1e2'},
+    {d:1, name:'Lunes', lab:'Upper A', color:'blue', kind:'upper', focus:'Pecho', A:'d1e7', B:'d1e9', C:['d4e2','d1e3','d1e8','d1e4']},
     /* Nov 25 ("squats and lunges take all my time, with a bit of calves, and I'm done"): Tuesday = 3 exercises; the Romanian deadlift moved to Friday */
-    {d:2, name:'Martes', lab:'Lower A', color:'red', kind:'lower', focus:'Piernas', A:'d2e1', B:'d2e3', C:['d5e4'], opt:'d2e5', mins:'50 min'},
-    {d:3, name:'Miércoles', rest:'Descanso', text:'Descansa. Una caminata tranquila también suma.'},
-    {d:4, name:'Jueves', lab:'Upper B', color:'yellow', kind:'upper', focus:'Espalda', A:'d4e6', B:'d4e9', C:['d4e1','d4e4','d4e8','d4e7'], opt:'d1e6'},
-    {d:5, name:'Viernes', lab:'Lower B', color:'green', kind:'lower', focus:'Piernas y glúteo', A:'d5e2', B:'d2e2', C:['d2e4','d5e5'], opt:'d5e3'},
-    {d:6, name:'Sábado', rest:'Caminar', walk:true, text:'Caminar, bici o salir con el perro: suma al cardio.'},
-    {d:7, name:'Domingo', rest:'Caminar', walk:true, text:'Descanso activo: caminar y movilidad.'}
+    {d:2, name:'Martes', lab:'Lower A', color:'red', kind:'lower', focus:'Piernas', A:'d2e1', B:'d2e3', C:['d5e4'], mins:'50 min'},
+    {d:3, name:'Miércoles', rest:'Descanso', text:'Día libre.'},
+    {d:4, name:'Jueves', lab:'Upper B', color:'yellow', kind:'upper', focus:'Espalda', A:'d4e6', B:'d4e9', C:['d4e1','d4e4','d4e8','d4e7']},
+    {d:5, name:'Viernes', lab:'Lower B', color:'green', kind:'lower', focus:'Piernas y glúteo', A:'d5e6', B:'d2e2', C:['d2e4','d5e5']},
+    {d:6, name:'Sábado', rest:'Descanso', text:'Día libre.'},
+    {d:7, name:'Domingo', rest:'Descanso', text:'Día libre.'}
   ];
   const ZONE = {mod:122, vig:147, top:178};   // 29 years: max HR ≈ 191; CDC moderate 64–76 %, vigorous 77–93 %
 
@@ -706,7 +706,7 @@
         t.append(...exRows(D.A, 'A'));
         t.append(...exRows(D.B, 'B'));
         D.C.forEach((id, k)=> t.append(...exRows(id, 'CDEFGH'[k], k ? 'c2' : 'c1')));
-        t.append(secRow('Opcional · si te sobra tiempo', 'optsec'), ...exRows(D.opt, '+', 'opt'));
+        if(D.opt) t.append(secRow('Opcional · si te sobra tiempo', 'optsec'), ...exRows(D.opt, '+', 'opt'));
         t.append(...phaseRows('d' + D.d + '_stretch', STRETCH[D.kind], 'stretch'));
         body.appendChild(t);
         body.appendChild(saveRow(D));
@@ -763,7 +763,7 @@
     const dots = DAYS.filter(D=>!D.rest).map(D=>{ const e = E[D.d] || {s:[], sh:false}, L = [D.A, D.B, D.C[0]].concat(e.sh ? [] : D.C.slice(1)), n = L.filter(id=> e.s.includes(id)).length; return '<span class="wd ' + (n === L.length ? 'ok' : e.s.length ? 'half' : '') + '">' + D.name.slice(0,1) + '</span>'; }).join('');
     const pct = Math.min(100, eq / 80 * 100);   /* Nov 25: his realistic goal is 4 × 10 vigorous min = 80 moderate-equivalent; 150 is a bonus, not a failure line */
     box.innerHTML = '<b class="wt">Esta semana</b><span class="wdots">' + dots + '</span>' +
-      '<span class="wcv">Cardio <b>' + Math.round(eq) + '</b> / 80 min' + (eq >= 150 ? ' · 150 ✓' : eq >= 80 ? ' ✓' : '') + '</span>' +
+      '<span class="wcv">Cardio <b>' + Math.round(eq) + '</b> / 80 min' + (eq >= 80 ? ' ✓' : '') + '</span>' +
       '<div class="wbar"><span style="width:' + pct + '%"></span></div>' +
       '<div class="chips">' + Object.keys(MG).map(k=>'<span class="chip' + (sets[k] >= 10 ? ' ok' : sets[k] >= 4 ? ' mid' : '') + '">' + MG[k] + ' <b>' + sets[k] + '</b></span>').join('') + '</div>' +
       '<button class="wlink" type="button" onclick="openProg()">Ver progreso</button>';
