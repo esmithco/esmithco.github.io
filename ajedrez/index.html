@@ -359,7 +359,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #s-home .coach{margin:0}
   #learnList{display:block;columns:2;column-gap:18px}#learnList .unit{break-inside:avoid;margin-bottom:18px}
   #repList{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}#repList .rgroup,#repList>p,#repList .rprev{grid-column:1/-1}
-  #s-progress{display:grid;grid-template-columns:1fr 1fr;gap:18px}#s-progress .kpis,#s-progress .link{grid-column:1/-1}
+  #s-progress{display:grid;grid-template-columns:1fr 1fr;gap:18px}#s-progress .kpis,#s-progress .link{grid-column:1/-1}#s-progress .sync,#s-progress .progver{grid-column:1/-1}
   .tabbar{left:50%;right:auto;transform:translateX(-50%);bottom:14px;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(23,32,51,.15);width:min(560px,92vw)}
 }
 /* phone: the board stays in the same place from one exercise to the next, and "Next" floats at the bottom */
@@ -914,6 +914,10 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #choices.grid.four .btn{min-height:54px}
   .cseq{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
   .trv{font-size:.92rem;margin-bottom:6px}.trv.good{color:var(--good,#2F5D46)}.trv.bad{color:#A9472F}
+  /* Dec 1 ("in Progreso I don't need 'partida 1 de 2'; the update card can go to the bottom; progress cards on top; days in a row and days trained are the same; the version at the bottom") */
+  #s-progress #syncStatus{display:none}
+  #s-progress .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #s-progress .progver{text-align:center;color:var(--muted);margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -1015,11 +1019,12 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 
   <!-- PROGRESS -->
   <section class="screen" id="s-progress" hidden>
-    <div class="sync"><button class="btn" id="bSync" data-t="bSync"></button><span class="small" id="syncStatus"></span><button class="cloudline" id="clHome" type="button"></button></div>
     <div class="kpis" id="kpis"></div>
     <div class="chart"><h3 data-t="prRating"></h3><p class="cap" id="capRating"></p><div id="chRating"></div></div>
     <div class="chart"><h3 data-t="prCourse"></h3><div id="chCourse" class="list"></div></div>
+    <div class="sync"><button class="btn" id="bSync" data-t="bSync"></button><span class="small" id="syncStatus"></span><button class="cloudline" id="clHome" type="button"></button></div>
     <button class="link" data-go="data" data-t="tData"></button>
+    <p class="small progver" id="progVer"></p>
   </section>
 
   <!-- DATA -->
@@ -1090,6 +1095,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=4"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=244"></script>
+<script src="app.js?v=245"></script>
 </body>
 </html>
