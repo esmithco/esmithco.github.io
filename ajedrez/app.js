@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=243;
+var APP_VER=244;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -497,6 +497,8 @@ function padKey(s){if(!s)return '';var p=String(s).split('-');return p.length===
 function today(){return dkey(new Date())}
 function yesterday(){var d=new Date();d.setDate(d.getDate()-1);return dkey(d)}
 /* streak = consecutive days with the daily session finished, counted back from today (or yesterday if today is not done yet) */
+/* Dec 1 ("maybe a card with the streak of the weak spots too"): days a 'Arregla tus errores' session was finished, synced */
+function wstreakN(){var D=S.wdays||{},d=new Date();if(!D[dkey(d)])d.setDate(d.getDate()-1);var n=0;while(D[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function streakN(){var D=S.days||{},d=new Date();if(!D[dkey(d)])d.setDate(d.getDate()-1);var n=0;while(D[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function syncStreak(){S.streak={n:streakN(),last:Object.keys(S.days||{}).sort().pop()||''}}
 function buildToday(n){
@@ -555,12 +557,16 @@ function buildToday(n){
        DAILY      = YOUR chess: the new mistakes and punish moments of your games, positions where you found the only good move, your openings
                     (opening exercises, punish in the opening, a line), notation. Short, different every day.
        ERRORES    = the habits against what you repeat most: ¿Está segura?, ¿Algo gratis?, Mantén la ventaja, the alarm game. */
-  var pq=spreadCards(cardQueue('punish').filter(function(c){return c.last!==1})),op=['london','caro','slav'][dd%3];
-  var it=[{t:'drill',f:'nota',n:3},C(mq[o]),C(pq[o])].concat(opunPick(2),lposItems(op,null,3),
-      [window.GOOD&&GOOD.length?{t:'drill',f:'mygames',n:3}:null,C(mq[o+1]),C(pq[o+1]),dd%2?L(pickL[n>1?1:0]||pickL[0]):oqPick(op,1)[0],C(mq[o+2]),C(pq[o+2])]).filter(Boolean);
+  /* later the same day ("the daily should really be the weak spots… but I think I should train more the openings in the daily, Black and
+     White, because I play both every day; notation is general knowledge, it won't make me stronger; less is more"): the weak spots stay
+     on their own button (his #1, every day); the DAILY becomes his openings, both colours every day: the next line of his White path
+     (London) + 3 position exercises from it, the next line of a Black opening (Caro-Kann / Slav by day) + 3 exercises, 2 'punish in the
+     opening' moments and 1 opening question. No notation, no cards (they stay on the home chips). */
+  var wop='london',bop=(dd+n)%2?'caro':'slav',ln=function(op){var i=pathNow(op);return i==null?null:{t:'line',op:op,i:i}};
+  var it=[ln(wop)].concat(lposItems(wop,null,3),[ln(bop)],lposItems(bop,null,3),opunPick(2),oqPick(dd%2?wop:bop,1)).filter(Boolean);
   while(it.length>5&&estSec(it)>720)it.splice(it.length-1,1);
   while(it.length&&it[it.length-1].t==='theory')it.pop();
-  S.daily={v:28,date:today(),items:it,idx:0,ok:0,done:false,n:n};save();
+  S.daily={v:29,date:today(),items:it,idx:0,ok:0,done:false,n:n};save();
 }
 /* how long things take him: median of his last logged times per type, defaults otherwise */
 var EST={keep:240,alarm:200,lpos:20,opun:30,drill:75,line:80,puz:60,card:90,plan:60,quiz:25,idea:60,name:25,theory:40,ftheory:40,stheory:40,play:150};
@@ -573,7 +579,7 @@ function estOne(it){
   return a.length>=4?med(a):(EST[it.t]||60);
 }
 function estSec(items){return items.reduce(function(a,x){return a+estOne(x)},0)}
-function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<28&&!S.daily.idx&&!S.daily.done))buildToday();return S.daily}
+function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<29&&!S.daily.idx&&!S.daily.done))buildToday();return S.daily}
 
 /* ---------- routing / screens ---------- */
 var SCREENS=['home','train','rep','learn','progress','data','weak'],LISTS={mine:1,punish:1},TABS={weak:'weakScrT',home:'navToday',rep:'navRep',learn:'navLearn',progress:'navProg',data:'tData'};
@@ -683,7 +689,7 @@ function weakItems(){
 function renderWeak(){
   var b=$('bWeak');if(!b)return;var R=weakRank();
   /* Nov 30 ("it says 1º: Ibas ganando, as if I'd only do the first one"): the button opens all of them, so it says how many */
-  var ko=mkOrder();$('weakSub').textContent=ko.length?t('weakJob4',ko.length):t('weakJob');
+  var ko=mkOrder(),wn=wstreakN();$('weakSub').textContent=(wn?'🔥 '+t(wn===1?'streak1':'streak',wn)+' · ':'')+(ko.length?t(wn?'weakJob5':'weakJob4',ko.length):t('weakJob'));
   var ks=mkOrder(),pc=ks.length?Math.round(ks.reduce(function(a,k){return a+mkMastery(k)},0)/ks.length*100):0;$('weakBar').style.width=pc+'%';
   b.onclick=function(){go('weak')};
 }
@@ -926,6 +932,7 @@ function endSession(){closeItemTime();
   $('trBody').hidden=true;$('trEnd').hidden=false;$('trProg').style.width='100%';
   $('trEndT').textContent=X.items.length?t('sessDone'):t('sessEmpty');
   $('trEndS').textContent=X.items.length?t('sessSum',X.ok,X.items.length):'';
+  if(X.src==='weak'&&X.items.length){S.wdays=S.wdays||{};S.wdays[today()]=1;save();var wn=wstreakN();if(wn)$('trEndS').textContent+='  🔥 '+t(wn===1?'streak1':'streak',wn)}
   if(X.src==='today'){saveDaily();$('trEndS').textContent+=S.streak.n?'  🔥 '+t(S.streak.n===1?'streak1':'streak',S.streak.n):''}
   $('trEndA').innerHTML=advTxt();
 }
@@ -3340,7 +3347,7 @@ function payload(){
   Object.keys(S.games).forEach(function(k){if(S.games[k].src==='app')games[k]=S.games[k]});
   var m=function(o){var r={};Object.keys(o||{}).forEach(function(k){r[k]=prog(o[k])});return r};
   return {v:1,at:now(),user:S.user,cards:cards,appCards:app,games:games,rep:m(S.rep),ideas:m(S.ideas),puz:m(S.puz),tech:m(S.tech),quiz:m(S.quiz),plan:m(S.plan),opun:m(S.opun),dlog:(S.dlog||[]).slice(-400),pathReset:S.pathReset||{},cdone:S.cdone||{},bseen:S.bseen||{},drill:S.drill,
-    seenLesson:S.seenLesson,log:S.log,daily:S.daily,streak:S.streak,days:S.days,lastSync:S.lastSync};
+    seenLesson:S.seenLesson,log:S.log,daily:S.daily,streak:S.streak,days:S.days,wdays:S.wdays||{},lastSync:S.lastSync};
 }
 function newer(a,b){return (a.reps||0)>(b.reps||0)||((a.reps||0)===(b.reps||0)&&(a.due||0)>(b.due||0))}
 function mergeProgress(R){
@@ -3362,6 +3369,7 @@ function mergeProgress(R){
   var seen={};S.log=(S.log||[]).concat(R.log||[]).filter(function(e){var k=e[0]+e[1];if(seen[k])return false;seen[k]=1;return true}).sort(function(a,b){return a[0]-b[0]}).slice(-4000);
   if(R.dlog){var dk={};S.dlog=(S.dlog||[]).concat(R.dlog).filter(function(e){var k=e[0]+e[2];if(dk[k])return false;dk[k]=1;return true}).sort(function(a,b){return a[0]-b[0]}).slice(-600)}
   S.days=S.days||{};Object.keys(R.days||{}).forEach(function(k){S.days[padKey(k)]=1});
+  S.wdays=S.wdays||{};Object.keys(R.wdays||{}).forEach(function(k){S.wdays[k]=1});
   if(R.streak&&R.streak.last&&R.streak.n&&!R.days){var p=padKey(R.streak.last).split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);for(var i=0;i<R.streak.n;i++){S.days[dkey(d)]=1;d.setDate(d.getDate()-1)}}
   syncStreak();
   if(R.daily){var rd=padKey(R.daily.date),sd=S.daily?padKey(S.daily.date):'';
