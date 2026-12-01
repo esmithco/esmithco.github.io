@@ -40,10 +40,9 @@ london:{
   ['a4 frena …b5.','a4 stops …b5.','a2 a4 g','b5 g']]},
 caro:{
  adv:[
-  ['Su cadena de peones. La base es d4.','Their pawn chain. The base is d4.','','d4 g,e5 r'],
-  ['…c5 golpea la base.','…c5 hits the base.','c5 d4 g','d4 g'],
-  ['…Nc6 y …Qb6: más presión.','…Nc6 and …Qb6: more pressure.','b8 c6 g,d8 b6 g','d4 g,b2 g'],
-  ['Tu b7 está solo: vigílalo.','Your b7 is alone: watch it.','','b7 r']],
+  ['Su cadena de peones: e5–d4. La base es d4.','Their pawn chain: e5–d4. The base is d4.','','d4 r,e5 r'],
+  ['…c5 golpea la base, enseguida.','…c5 hits the base, right away.','c7 c5 g','d4 g'],
+  ['…Nc6, …Nge7 y …Nf5: tus caballos también miran d4.','…Nc6, …Nge7 and …Nf5: your knights eye d4 too.','b8 c6 g,g8 e7 g','d4 g']],
  exch:[
   ['…b5 y …b4: ataca su c3.','…b5 and …b4: attack their c3.','b7 b4 g','c3 g'],
   ['Torre a c8: la columna c es tuya.','Rook to c8: the c-file is yours.','a8 c8 g',''],
@@ -78,10 +77,9 @@ slav:{
   ['Cuida b7 de Qb3.','Guard b7 from Qb3.','d1 b3 r','b7 r'],
   ['…e6, …Bd6 y enroca.','…e6, …Bd6 and castle.','e7 e6 g,f8 d6 g','']],
  london:[
-  ['…c5 golpea d4.','…c5 hits d4.','c6 c5 g','d4 g'],
-  ['…Qb6 ataca b2.','…Qb6 hits b2.','d8 b6 g','b2 g'],
-  ['Saca piezas y enroca.','Bring out pieces and castle.','g8 f6 g,f8 e7 g',''],
-  ['No dejes su caballo en e5.','Do not let their knight sit on e5.','f3 e5 r','e5 r']],
+  ['Su pirámide: c3–d4–e3. La base es d4.','Their pyramid: c3–d4–e3. The base is d4.','','c3 r,d4 r,e3 r'],
+  ['…c5 y …Nc6 presionan d4: la misma idea que en el Avance.','…c5 and …Nc6 press d4: the same idea as in the Advance.','c7 c5 g,b8 c6 g','d4 g'],
+  ['Desarrolla: …Nf6, …e6, …Bd6 y enroca.','Develop: …Nf6, …e6, …Bd6 and castle.','g8 f6 g,f8 d6 g','g8 g']],
  other:[
   ['Si atacan tu alfil, retíralo sin miedo.','If they hit your bishop, step back calmly.','','h4 r'],
   ['Luego sácalo otra vez.','Then bring it out again.','c8 f5 g','f5 g'],
