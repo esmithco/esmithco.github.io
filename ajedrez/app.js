@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=236;
+var APP_VER=237;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2717,7 +2717,7 @@ function freeWhy(fen,sq){try{var c=new Chess(fen),me=c.turn(),opp=me==='w'?'b':'
   var d=new Chess(flipTurn(fen,opp));d.remove(sq);d.put({type:'p',color:me},sq);
   var def=d.moves({verbose:true}).filter(function(x){return x.to===sq&&x.captured}).map(function(x){return pcName(x.piece)+' ('+x.from+')'});
   var dd={};def=def.filter(function(x){if(dd[x])return false;dd[x]=1;return true});
-  return t('frWhy',tp?pcName(tp.type):'',sq,att.length?att.join(', '):t('sfNone'),def.length?def.join(', '):t('sfNone'))}catch(e){return ''}}
+  return t(tp&&(tp.type==='q'||tp.type==='r')?'frWhyF':'frWhy',tp?pcName(tp.type):'',sq,att.length?att.join(', '):t('sfNone'),def.length?def.join(', '):t('sfNone'))}catch(e){return ''}}
 function loadFree(){
   var N=(cur.it&&cur.it.n)||12,st=freeSt(),key=function(r){return 'fr:'+r[0]};
   var g=[],n=[];freshFirst(window.FREE||[],key).forEach(function(r){(r[2]==='g'?g:n).push(r)});
