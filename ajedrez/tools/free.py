@@ -17,6 +17,8 @@ def frees(b):
     bb=b.copy(stack=False);bb.push(m);g=v-see(bb,m.to_square)
     if g>=2:out.append((g,m))
   return sorted(out,key=lambda x:-x[0])
+def _after(b,m):
+  bb=b.copy(stack=False);bb.push(m);return bb
 def an(x):
   me=chess.WHITE if x['white']['username'].lower()=='esmithco' else chess.BLACK
   g=chess.pgn.read_game(io.StringIO(x['pgn']));eng=chess.engine.SimpleEngine.popen_uci('/opt/homebrew/bin/stockfish')
@@ -34,7 +36,8 @@ def an(x):
           m=tg[0];out.append([b.fen(),prev,'g',chess.square_name(m.to_square),b.san(m),fr[0][0],0 if mv.to_square==m.to_square and b.is_capture(mv) else 1,date])
       elif nn<2 and rnd.random()<.25:
         caps=[m for m in b.legal_moves if b.is_capture(m) and b.piece_at(m.to_square) and V[b.piece_at(m.to_square).piece_type]>=3]
-        if caps:
+        # Dec 1 ("you said nothing was free, I took a pawn and it was free"): no capture may win even a pawn (SEE >= 1)
+        if caps and not any(b.is_capture(m) and b.piece_at(m.to_square) and V[b.piece_at(m.to_square).piece_type]-see(_after(b,m),m.to_square)>=1 for m in b.legal_moves):
           i=eng.analyse(b,chess.engine.Limit(depth=10));s=i['score'].pov(me).score(mate_score=10000)
           if -250<=s<=250:out.append([b.fen(),prev,'n','','',0,0,date]);nn+=1
     prev=b.fen();prevb=b.copy(stack=False);prevmv=mv;b.push(mv)

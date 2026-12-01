@@ -813,7 +813,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #s-train.exploring .expbar{padding-bottom:12px!important}
     #s-train.exploring #expBar{order:1;box-sizing:border-box}
     #s-train.exploring #trBody{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
-    #s-train.exploring #expUndo,#s-train.exploring #expReset{font-size:1.35rem!important;line-height:1;padding:10px 0!important}
+    #s-train.exploring #expUndo,#s-train.exploring #expReset{font-size:1.1rem!important;line-height:1;padding:0!important}
     #s-train.exploring .exbtns{grid-template-columns:1fr 1fr}
     #s-train.exploring .exbtns .btn{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--card-bd)!important;box-shadow:none!important}
     #s-train.exploring .exbtns .btn:disabled{opacity:.4}
@@ -872,6 +872,15 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #s-train #demoBar:not([hidden]) #bDemoPrev,#s-train #demoBar:not([hidden]) #bDemoNext{width:54px;min-width:54px!important;padding:0!important;background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--card-bd)!important;box-shadow:none!important}
     #s-train.exploring .exbtns{left:16px!important;right:16px!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;gap:8px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important}
     #s-train.exploring .exbtns .btn{height:54px;min-height:54px;padding:0!important}
+    /* Dec 1, later (his screenshot: two wide white slabs): ◀ ▶ are the same 54 px squares, in the same place, as in every review */
+    #s-train.exploring .exbtns{right:auto!important;grid-template-columns:54px 54px!important}
+    #s-train.exploring .exbtns .btn{width:54px;font-size:1.1rem!important}
+    #s-train.exploring #expBar{margin-top:0}
+    /* one line each, so the card never changes height when the engine answers or a piece is moved (the board would jump) */
+    #s-train.exploring .exrow{flex-wrap:nowrap;min-height:24px;align-items:baseline}
+    #s-train.exploring #expBest,#s-train.exploring .expos{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    #s-train.exploring .expos{min-height:1.3em}
+    #s-train.exploring .exeval{white-space:nowrap;flex:none}
     #navfix[hidden],#s-train.exploring #navfix{display:none!important}
     #navfix .btn{width:54px;min-width:54px!important;height:54px;padding:0!important;margin:0;font-size:1.1rem}
     #guide .gnav:empty{display:none}
@@ -1061,7 +1070,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=140"></script>
+<script src="textos.js?v=141"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=24"></script>
 <script src="planes_aperturas.js?v=13"></script>
@@ -1076,9 +1085,9 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="sacrificios.js?v=1"></script>
 <script src="buenas.js?v=2"></script>
 <script src="seguras.js?v=6"></script>
-<script src="gratis.js?v=2"></script>
+<script src="gratis.js?v=3"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=235"></script>
+<script src="app.js?v=236"></script>
 </body>
 </html>

@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=235;
+var APP_VER=236;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -426,9 +426,12 @@ function visOf(c){
    once answered; the verdict keeps the question's height so the board stays exactly where it was */
 (function(){var lastPH=0;function lock(){var tb=$('trBody'),fb=$('fb'),pr=$('prompt');if(!tb||!fb||!pr)return;
   if(innerWidth>979){fb.style.minHeight='';return}
-  if(tb.classList.contains('answered'))fb.style.minHeight=lastPH?Math.min(96,lastPH)+'px':'';/* capped: a tall demo prompt once left a 215 px gap */else{fb.style.minHeight='';if(pr.offsetHeight)lastPH=pr.offsetHeight}}
+  if(tb.classList.contains('answered'))fb.style.minHeight=lastPH?Math.min(140,lastPH)+'px':'';/* capped: a tall demo prompt once left a 215 px gap */else{fb.style.minHeight='';if(pr.offsetHeight)lastPH=pr.offsetHeight}}
   function init(){var tb=$('trBody'),pr=$('prompt');if(!tb||!pr)return setTimeout(init,200);
     new MutationObserver(lock).observe(tb,{attributes:true,attributeFilter:['class']});
+    /* Dec 1 ("everything is moving"): the prompt's height is also taken whenever its content changes (the ResizeObserver alone could miss
+       the last change before the answer hides it), so the verdict gets the question's real height */
+    new MutationObserver(function(){if(!tb.classList.contains('answered')&&pr.offsetHeight)lastPH=pr.offsetHeight}).observe(pr,{childList:true,subtree:true,characterData:true});
     if(window.ResizeObserver)new ResizeObserver(function(){if(!tb.classList.contains('answered')&&pr.offsetHeight)lastPH=pr.offsetHeight}).observe(pr)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
 /* ---------- spaced repetition ---------- */
@@ -2606,6 +2609,7 @@ function safeNext(){
      now it is said in words first, the way step ① of the check starts */
   var ls=lastSanTo(r[1],fen);
   $('prompt').innerHTML=safeHead()+'<div class="bigq">'+(ls?'<span class="sfopp">'+t('sfOpp','<b class="mono">'+esc(noMate(ls))+'</b>')+'</span> ':'')+t('sfQ','<b class="mono">'+esc(noMate(r[2]))+'</b>')+'</div>'+help;
+  slotMin();
   /* Nov 29 (his screenshot: "I can move the piece, so how can I see it is safe? I don't understand the exercise"): tapping a piece used to
      BE the answer, so trying to move his knight answered "I lose the knight". Now two clear steps: ✓ Segura | ✗ Pierdo una pieza → tap it.
      The board never moves pieces here. */
@@ -2628,7 +2632,7 @@ function safeNext(){
     if(sq==='—')h='⏱ '+h;
     /* Nov 30 ("when I do it okay I see it for a few seconds; I want to stay there until I touch a button, maybe I want to see the board"):
        a right answer no longer moves on by itself — right and wrong get the same fixed review (green / red), "Ver qué pasa" and Siguiente */
-    var hh=h+(r[3]==='s'?'<span class="sfwhy">'+safeWhy(fen,r[2])+'</span>':'')+(ok?'':'<span class="mkrule">'+(MKI[r[3]]?MKI[r[3]]+' '+t('mr_'+r[3]):'· '+t('sfRule'))+'</span>');
+    var hh=h+(r[3]==='s'?'<span class="sfwhy">'+safeWhy(fen,r[2])+'</span>':'');   /* Dec 1: no rule repeated under the verdict (it pushed the board down; the question already shows it) */
     var cls='feedback '+(ok?'good':'bad');
     cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves,ok:ok,html:hh,arrows:arr.slice(),why:'',flip:B.flip});cur.revNext=safeNext;
     var show=function(){B.animTok=(B.animTok||0)+1;$('guide').hidden=true;$('trBody').classList.remove('sfwatch');setBoard(fen,me==='b');B.locked=true;B.arrows=arr.slice();if(r[3]!=='s'){B.marks={};B.marks[r[4]]='bad'}drawBoard();$('fb').className=cls;$('fb').innerHTML=hh;
@@ -2722,6 +2726,9 @@ function loadFree(){
   cur.free={list:list,n:0,ok:0,total:list.length,t0:now(),sec:SAFE_SEC[st.lvl],lvl:st.lvl,times:[]};setBar(null,false);setBtns({});
   readyGate(t('frT')+' · '+t('sfLvl',st.lvl),'<span class="mkrule">'+MKI.g+' '+t('mr_g')+'</span><br>'+t('frGate'),String(cur.free.sec),freeNext);
 }
+/* Dec 1 ("everything is moving"): on phones the question box of ¿Está segura? / ¿Algo gratis? is as tall as their longest verdict, so the
+   board stays in the same place before and after the answer, at every level (with or without the help line) */
+function slotMin(){if(innerWidth<=979)$('prompt').style.minHeight='118px'}
 function freeHead(d){var F=cur.free;return '<div class="op"><span class="counter">'+Math.min(F.n+1-(d||0),F.total)+'/'+F.total+' · ✓ '+F.ok+'</span></div>'}
 function freeNext(){
   var F=cur.free;$('prompt').style.minHeight='';if(F.n>=F.total){freeEnd();return}
@@ -2732,6 +2739,7 @@ function freeNext(){
   oppMoveIn(r[1],ls,fen,me==='b',function(){if(!cur||cur.free!==F||F.n!==myPos0)return;B.arrows=[];
     var help=((freeSt().runs||0)<3||freeSt().lvl<=2)?'<p class="sfhelp">'+MKI.g+' '+t('mr_g')+'</p>':'';
     $('prompt').innerHTML=freeHead()+'<div class="bigq">'+(ls?'<span class="sfopp">'+t('sfOpp','<b class="mono">'+esc(noMate(ls))+'</b>')+'</span> ':'')+t('frQ')+'</div>'+help;
+    slotMin();
     var ch=$('choices');ch.hidden=false;var t1=now();
     var answer=function(sq){if(cur.answered||F.n!==myPos0)return;cur.answered=true;dclkPause();B.locked=true;B.onTap=null;F.n++;
       var dt=(now()-t1)/1000,ok=r[2]==='n'?sq==='none':(sq!=='none'&&sq!=='—'&&freeGain(fen,sq)>=2);if(ok){F.ok++;F.times.push(dt)}
@@ -2743,7 +2751,7 @@ function freeNext(){
       if(sq==='—')h='⏱ '+h;
       /* Nov 30: right answers stay too, until he taps Siguiente (same fixed review as a miss, in green) */
       $('trBody').classList.add('answered');setBoard(fen,me==='b');B.locked=true;B.arrows=arr;if(r[2]==='g'){B.marks={};B.marks[r[3]]='ok'}drawBoard();
-      $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML=h+(ok?'':'<span class="mkrule">'+MKI.g+' '+t('mr_g')+'</span>');
+      $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML=h;   /* Dec 1 ("everything is moving"): the rule is on the ready screen and the question; repeating it here pushed the board down */
       ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn primary" id="frNext" type="button">'+t('flashNextR')+'</button>';tapLock($('frNext'));$('frNext').onclick=function(){B.marks={};B.arrows=[];freeNext()};
     };
     var ask=function(){if(cur.answered)return;B.onTap=null;B.locked=true;ch.classList.add('grid');
@@ -3089,8 +3097,9 @@ function expOpen(){
   /* Dec 1 (his screenshot: "when I touch to move a piece everything shifts"): on phones the analysis panel takes the verdict's place ABOVE
      the board and is stretched to that slot's height, so the board does not move */
   var y0=$('boardwrap').getBoundingClientRect().top;
-  $('s-train').classList.add('exploring');$('expBar').hidden=false;$('expBar').style.minHeight='';expShow();
-  if(innerWidth<=979){var d=y0-$('boardwrap').getBoundingClientRect().top;if(d>0)$('expBar').style.minHeight=($('expBar').offsetHeight+d)+'px'}
+  /* Dec 1, later (his screenshot: a big card with empty space): the card keeps its own size; the leftover space stays empty BELOW it */
+  $('s-train').classList.add('exploring');$('expBar').hidden=false;$('expBar').style.marginBottom='';expShow();
+  if(innerWidth<=979){var d=y0-$('boardwrap').getBoundingClientRect().top;if(d>-12&&Math.abs(d)>0.5)$('expBar').style.marginBottom=(parseFloat(getComputedStyle($('expBar')).marginBottom)||0)+d+'px'}
 }
 function expShow(){
   var E=EXP;if(!E)return;var c=B.chess,tok=++E.tok,fen=c.fen();E.best=null;B.arrows=[];B.q=null;drawBoard();
@@ -3123,10 +3132,10 @@ function expPos(c,E){var h=c.history(),k=h.length-E.base,on=h.length<=E.hist0.le
 function expClose(){
   var E=EXP;if(!E)return;EXP=null;
   B.chess=E.chess;B.flip=E.flip;B.marks=E.marks;B.arrows=E.arrows;B.locked=E.locked;B.onMove=E.onMove;B.onTap=E.onTap;B.badges=E.badges;B.rings=E.rings;B.q=E.q;B.sel=null;B.targets=[];
-  $('s-train').classList.remove('exploring');$('expBar').hidden=true;$('expBar').innerHTML='';$('expBar').style.minHeight='';if(!E.bar)setBar(null,false);drawBoard();if(E.clock)dclkResume();
+  $('s-train').classList.remove('exploring');$('expBar').hidden=true;$('expBar').innerHTML='';$('expBar').style.marginBottom='';if(!E.bar)setBar(null,false);drawBoard();if(E.clock)dclkResume();
   /* Dec 1: no tap-lock on Siguiente after closing (Cerrar is at the top now): the lock ate his tap and the next one hit the next exercise */
 }
-function expDrop(){if(!EXP)return;EXP=null;$('expBar').style.minHeight='';$('s-train').classList.remove('exploring');$('expBar').hidden=true;$('expBar').innerHTML=''}   /* leaving the item: just drop it */
+function expDrop(){if(!EXP)return;EXP=null;$('expBar').style.marginBottom='';$('s-train').classList.remove('exploring');$('expBar').hidden=true;$('expBar').innerHTML=''}   /* leaving the item: just drop it */
 $('bExplore').onclick=function(){if(EXP)expClose();else expOpen()};
 /* the 🔍 button only shows while a board is on screen */
 /* Nov 29 ("I prefer the magnifier somewhere else — not everything up at the top"): on phones 🔍 lives at the bottom, left of Siguiente,
