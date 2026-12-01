@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=232;
+var APP_VER=233;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -226,6 +226,9 @@ function tryMove(from,to){
 function select(n){B.sel=n;B.targets=B.chess.moves({square:n,verbose:true}).map(function(m){return m.to})}
 boardEl.addEventListener('pointerdown',function(e){
   if(B.onTap&&!B.locked){var s=sqAt(e.clientX,e.clientY);if(s){e.preventDefault();B.onTap(s)}return}
+  /* Nov 30 (his screenshot: "I wanted to move the pieces, but the board is blocked; it only moves with the arrows"): once an exercise is
+     answered, touching a piece on a locked board opens the free analysis right there, and the touch goes on as a normal move */
+  if(B.locked&&B.chess&&!EXP&&cur&&cur.answered&&!$('boardwrap').hidden&&!(cur.alarm&&!cur.alarm.over)){var n0=sqAt(e.clientX,e.clientY),p0=n0&&B.chess.get(n0);if(p0){try{expOpen()}catch(_){}}}
   if(B.locked||!B.chess)return;var n=sqAt(e.clientX,e.clientY);if(!n)return;e.preventDefault();
   if(B.sel&&B.targets.indexOf(n)>=0){tryMove(B.sel,n);return}
   var pc=B.chess.get(n);
@@ -828,7 +831,7 @@ function fitIntro(){var db=$('demoBar'),demo=db&&!db.hidden,intro=cur&&cur.lintr
   var top=bw.getBoundingClientRect().top+scrollY,avail=demo?Math.floor(barTop()-22-96-bw.getBoundingClientRect().top):innerHeight-top-150,w=bw.getBoundingClientRect().width;
   if(avail<w)bw.style.setProperty('max-width',Math.max(200,Math.round(avail))+'px','important')}
 function renderItem(){expDrop();$('s-train').classList.remove('exploring');$('trBody').classList.remove('indemo');
-  if(PEEK)peekOff();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('trBody').classList.remove('drillrev','alwatch','canexp');$('prompt').style.minHeight='';$('choices').classList.remove('fixbar');var pin=$('bPlanIn');if(pin)pin.remove();$('choices').classList.remove('four');$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
+  if(PEEK)peekOff();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('trBody').classList.remove('drillrev','alwatch','canexp','sfwatch');$('prompt').style.minHeight='';$('choices').classList.remove('fixbar');var pin=$('bPlanIn');if(pin)pin.remove();$('choices').classList.remove('four');$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
   if(X.i>=X.items.length){endSession();return}
   $('boardwrap').style.removeProperty('max-width');setTimeout(fitIntro,80);$('s-train').classList.remove('msgonly');
   $('trBody').classList.remove('answered');  var it=X.items[X.i];cur={it:it,answered:false,first:true,t0:now()};$('bPrevEx').disabled=X.i===0;
@@ -2624,10 +2627,10 @@ function safeNext(){
     var hh=h+(r[3]==='s'?'<span class="sfwhy">'+safeWhy(fen,r[2])+'</span>':'')+(ok?'':'<span class="mkrule">'+(MKI[r[3]]?MKI[r[3]]+' '+t('mr_'+r[3]):'· '+t('sfRule'))+'</span>');
     var cls='feedback '+(ok?'good':'bad');
     cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves,ok:ok,html:hh,arrows:arr.slice(),why:'',flip:B.flip});cur.revNext=safeNext;
-    var show=function(){B.animTok=(B.animTok||0)+1;$('guide').hidden=true;setBoard(fen,me==='b');B.locked=true;B.arrows=arr.slice();if(r[3]!=='s'){B.marks={};B.marks[r[4]]='bad'}drawBoard();$('fb').className=cls;$('fb').innerHTML=hh;
+    var show=function(){B.animTok=(B.animTok||0)+1;$('guide').hidden=true;$('trBody').classList.remove('sfwatch');setBoard(fen,me==='b');B.locked=true;B.arrows=arr.slice();if(r[3]!=='s'){B.marks={};B.marks[r[4]]='bad'}drawBoard();$('fb').className=cls;$('fb').innerHTML=hh;
       ch.hidden=false;ch.classList.add('grid');ch.innerHTML='<button class="btn" id="sfWatch" type="button">▶ '+t(r[3]==='s'?'sfWatchS':'sfWatch')+'</button><button class="btn primary" id="sfNext" type="button">'+t('flashNextR')+'</button>';
-      tapLock($('sfNext'));$('sfNext').onclick=function(){B.marks={};B.arrows=[];safeNext()};
-      $('sfWatch').onclick=function(){var w=$('sfWatch');w.textContent='↩ '+t('sfBackQ');w.onclick=show;lineShow(fen,moves,me,me==='b',function(){})}};
+      tapLock($('sfNext'));$('sfNext').onclick=function(){B.marks={};B.arrows=[];$('trBody').classList.remove('sfwatch');safeNext()};
+      $('sfWatch').onclick=function(){$('sfWatch').hidden=true;$('trBody').classList.add('sfwatch');lineShow(fen,moves,me,me==='b',function(){})}};   /* Nov 30: no 'Volver' (◀ goes back), the rule text steps aside */
     $('trBody').classList.add('answered');show();   /* the habit question in the verdict itself (the folded text is not read on phones) */
   };
   var ask=function(){if(cur.answered)return;B.onTap=null;B.locked=true;ch.classList.add('grid');
