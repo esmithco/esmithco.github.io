@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=255;
+var APP_VER=256;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2889,27 +2889,41 @@ function tradeEnd(){dclkStop();
   var T=cur.trade,sec=Math.round((now()-T.t0)/1000),s=S.drill.trade||(S.drill.trade={best:0,bestT:0,runs:0});s.runs++;addTot('trade',T.ok);if(T.ok>s.best){s.best=T.ok;s.bestT=sec}save();
   anOff();B.locked=true;B.onMove=null;T.done=true;$('choices').hidden=true;$('fb').className='feedback '+(T.ok>=T.total*.7?'good':'bad');$('fb').innerHTML=t('drillRes',T.ok,T.total,mmss(sec))+' · '+t('trCountRes',T.cnt||0,T.total);itemDone(T.total>0&&T.ok>=T.total*.7);setBtns({next:true});
 }
-/* "Finish": first tap ends the running drill (shows its result), otherwise it ends the session with a summary */
-$('bFinish').onclick=function(){if(EXP)expClose();closeItemTime();
-  if(!cur||!$('trEnd').hidden){go(X.back||'home');return}
-  stopTimers();
-  if(cur.rush&&!cur.rush.ended){cur.rush.ended=true;cur.rush.stopped=true;cur.rush.tok++;rushEnd();return}
-  if(cur.flash&&cur.flash.n<cur.flash.total){anOff();cur.answered=false;B.onMove=null;B.onTap=null;cur.flash.stopped=true;cur.flash.total=cur.flash.n;flashNext();return}
-  if(cur.drill&&cur.drill.n<cur.drill.total){cur.drill.total=cur.drill.n;B.onTap=null;B.onMove=null;drillEnd();return}
-  if(cur.def&&!cur.def.done){cur.def.total=cur.def.n;defEnd();return}
-  if(cur.game&&!cur.game.done){cur.game.total=cur.game.n;gameEnd();return}
-  if(cur.calc&&!cur.calc.done){cur.calc.total=cur.calc.n;calcEnd();return}
-  if(cur.judge&&!cur.judge.done){cur.judge.total=cur.judge.n;judgeEnd();return}
-  if(cur.conv&&!cur.conv.done){cur.conv.total=cur.conv.n;convEnd();return}
-  if(cur.trade&&!cur.trade.done){cur.trade.total=cur.trade.n;tradeEnd();return}
-  if(cur.safe&&!cur.safe.done){cur.safe.total=cur.safe.n;safeEnd();return}
-  if(cur.free&&!cur.free.done){cur.free.total=cur.free.n;freeEnd();return}
-  if(cur.alarm&&!cur.alarm.over){alarmEnd('stop');return}
-  var done=X.i+(cur.answered?1:0);anOff();$('trBody').hidden=true;$('trEnd').hidden=false;
-  $('trEndT').textContent=t('sessStopT');$('trEndS').textContent=t('sessSum',X.ok,done)+(X.src==='today'&&done<X.items.length?' '+t('sessResume'):'');
+/* Dec 1 ("to leave it says Terminar twice, I don't know why; ending should be in the centre of the phone: when I tap Terminar, ask
+   exercise or session — exercise = go to the next one, session = back to where the session started (the 6 weak spots, the opening…)"):
+   Terminar opens a centred card: "Este ejercicio" (closes the running drill, its result is saved, next item) · "Toda la sesión" (saves and
+   goes straight back to where it started — no summary card) · "Seguir aquí". */
+function endRunningDrill(){
+  if(cur.rush&&!cur.rush.ended){cur.rush.ended=true;cur.rush.stopped=true;cur.rush.tok++;rushEnd();return true}
+  if(cur.flash&&cur.flash.n<cur.flash.total){anOff();cur.answered=false;B.onMove=null;B.onTap=null;cur.flash.stopped=true;cur.flash.total=cur.flash.n;flashNext();return true}
+  if(cur.drill&&cur.drill.n<cur.drill.total){cur.drill.total=cur.drill.n;B.onTap=null;B.onMove=null;drillEnd();return true}
+  if(cur.def&&!cur.def.done){cur.def.total=cur.def.n;defEnd();return true}
+  if(cur.game&&!cur.game.done){cur.game.total=cur.game.n;gameEnd();return true}
+  if(cur.calc&&!cur.calc.done){cur.calc.total=cur.calc.n;calcEnd();return true}
+  if(cur.judge&&!cur.judge.done){cur.judge.total=cur.judge.n;judgeEnd();return true}
+  if(cur.conv&&!cur.conv.done){cur.conv.total=cur.conv.n;convEnd();return true}
+  if(cur.trade&&!cur.trade.done){cur.trade.total=cur.trade.n;tradeEnd();return true}
+  if(cur.safe&&!cur.safe.done){cur.safe.total=cur.safe.n;safeEnd();return true}
+  if(cur.free&&!cur.free.done){cur.free.total=cur.free.n;freeEnd();return true}
+  if(cur.alarm&&!cur.alarm.over){alarmEnd('stop');return true}
+  return false}
+function finClose(){var f=$('finSheet');if(f)f.remove()}
+function finNextItem(){finClose();if(EXP)expClose();closeItemTime();stopTimers();try{dclkStop()}catch(e){}try{if(cur)endRunningDrill()}catch(e){}
+  X.i++;saveDaily();renderItem()}
+function finSession(){finClose();if(EXP)expClose();closeItemTime();stopTimers();try{dclkStop()}catch(e){}var ended=false;try{if(cur)ended=endRunningDrill()}catch(e){}
+  var done=X.i+((cur&&cur.answered)||ended?1:0);
   if(X.src==='today'&&S.daily){X.i=done;saveDaily()}
-  if(X.src==='weak'&&done>=3)wStamp();   /* Dec 1 ("I still don't see the weak-spots streak"): stopping with Terminar after 3+ exercises counts too */
-  $('trEndA').innerHTML=advTxt();
+  if(X.src==='weak'&&done>=3)wStamp();   /* stopping after 3+ exercises counts for the streak too */
+  save();anOff();go(X.back||'home')}
+$('bFinish').onclick=function(){
+  if(!cur||!$('trEnd').hidden){if(EXP)expClose();closeItemTime();go(X.back||'home');return}
+  if($('finSheet'))return;var last=X.i>=X.items.length-1&&!X.endless;
+  var d=document.createElement('div');d.id='finSheet';d.className='finsheet';
+  d.innerHTML='<div class="fincard" role="dialog" aria-modal="true"><b>'+t('finQ')+'</b>'+(last?'':'<button class="btn" id="bFinNext" type="button">'+t('finNext')+'</button>')+
+    '<button class="btn primary" id="bFinSess" type="button">'+t('finSess')+'</button><button class="btn link" id="bFinStay" type="button">'+t('finStay')+'</button></div>';
+  document.body.appendChild(d);
+  if($('bFinNext'))$('bFinNext').onclick=finNextItem;$('bFinSess').onclick=finSession;$('bFinStay').onclick=finClose;
+  d.onclick=function(e){if(e.target===d)finClose()};
 };
 function wStamp(){S.wdays=S.wdays||{};S.wdays[today()]=1;save()}
 /* Dec 1 ("I don't train all my weak spots in a row; I do some during the day — tick the ones I did, then continue with the next one,
