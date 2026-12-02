@@ -39,8 +39,8 @@ london:{
 caro:{
  adv:[
   ['Su cadena de peones: e5–d4. La base es d4.','Their pawn chain: e5–d4. The base is d4.','','d4 r,e5 r'],
-  ['…c5 golpea la base, enseguida.','…c5 hits the base, right away.','c7 c5 g','d4 g'],
-  ['…Nc6, …Nge7 y …Nf5: tus caballos también miran d4.','…Nc6, …Nge7 and …Nf5: your knights eye d4 too.','b8 c6 g,g8 e7 g','d4 g']],
+  ['Tu alfil salió antes de …e6: no está encerrado.','Your bishop came out before …e6: it is not shut in.','','f5 g'],
+  ['Con las piezas listas, …c5 golpea la base.','With your pieces ready, …c5 hits the base.','c5 d4 g','d4 g']],
  exch:[
   ['…b5 y …b4: ataca su c3.','…b5 and …b4: attack their c3.','b7 b4 g','c3 g'],
   ['Torre a c8: la columna c es tuya.','Rook to c8: the c-file is yours.','a8 c8 g',''],

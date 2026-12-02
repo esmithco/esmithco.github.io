@@ -47,11 +47,11 @@ caro:{
   idea:{es:'La Caro-Kann es sólida: …c6 y …d5 discuten el centro, y tu alfil de casillas claras sale ANTES de jugar …e6 (a f5 o g4). Luego atacas el centro de las blancas con …c5 y juegas con tus piezas, sin prisa.',
         en:'The Caro-Kann is solid: …c6 and …d5 fight for the center, and your light-squared bishop comes out BEFORE …e6 (to f5 or g4). Then you hit White\'s center with …c5 and play with your pieces, no hurry.'},
   groups:[
-  {k:'adv',g:[28,29,30,31,1,15],t:{es:'Avance',en:'Advance'},
-   goal:{es:'Su cadena e5–d4: golpea la base con …c5 enseguida y presiona d4 con tus piezas.',en:'Their e5–d4 chain: hit the base with …c5 right away and press d4 with your pieces.'},
-   plan:{es:['…c5 en la jugada 3: la base d4 es su punto débil.','…Nc6, …e6 y …Nge7–f5: tres piezas contra d4.','Si comen en c5, …e6 y recupera con el alfil (…Bxc5). Con 2.Nf3 primero: …Bg4, …e6 y luego …c5.'],en:['…c5 on move 3: the d4 base is their weak point.','…Nc6, …e6 and …Nge7–f5: three pieces against d4.','If they take on c5, …e6 and recapture with the bishop (…Bxc5). With 2.Nf3 first: …Bg4, …e6 and then …c5.']},
-   watch:{es:['Su punto débil: d4.','Tu punto débil: el alfil de c8 si te encierras con …e6 sin sacarlo.'],en:['Their weak point: d4.','Your weak point: the c8 bishop if you shut it in with …e6 without developing it.']},
-   avoid:{es:'No empujes …c4: cierra el centro y tu ataque contra d4 desaparece.',en:'Do not push …c4: it closes the center and your attack on d4 disappears.'}},
+  {k:'adv',g:[32,33,34,35,1,15],t:{es:'Avance',en:'Advance'},
+   goal:{es:'Su peón en e5 cierra el centro: saca tu alfil primero (…Bf5), luego …e6 y, con tus piezas listas, …c5 contra d4.',en:'Their e5 pawn closes the centre: get your bishop out first (…Bf5), then …e6 and, with your pieces ready, …c5 against d4.'},
+   plan:{es:['…Bf5 antes de …e6: tu alfil no queda encerrado.','…e6, …Nd7 y …Ne7: el caballo de e7 va a f5 y presiona d4.','Con todo listo: …c5 contra la base de su cadena, …Be7 y enroque.','Si cambian alfiles con Bd3: retomas con gusto, ya no hay alfil que encerrar.'],en:['…Bf5 before …e6: your bishop is not shut in.','…e6, …Nd7 and …Ne7: the e7 knight goes to f5 and presses d4.','With everything ready: …c5 against the base of their chain, …Be7 and castle.','If they trade bishops with Bd3: fine, there is no bishop left to shut in.']},
+   watch:{es:['Su punto débil: d4, la base de la cadena.','Tu b7 cuando tu alfil se va (Qb3).','Si avanzan h4–h5 contra tu alfil: …h5 o …h6 a tiempo.'],en:['Their weak point: d4, the base of the chain.','Your b7 once your bishop leaves (Qb3).','If they push h4–h5 at your bishop: …h5 or …h6 in time.']},
+   avoid:{es:'No juegues …c5 antes de sacar tus piezas: si comen en c5, tardas en recuperarlo.',en:'Do not play …c5 before developing: if they take on c5, it takes long to win it back.'}},
   {k:'exch',g:[0,2,11,14,26,27],t:{es:'Cambio',en:'Exchange'},
    goal:{es:'Posición simétrica: desarrolla bien y juega por el flanco de dama.',en:'Symmetrical position: develop well and play on the queenside.'},
    plan:{es:['…Nc6, …Nf6, …Bg4 o …Bf5, …e6, …Bd6 y enroque.','Ataque de minorías: …b5–b4 contra su c3 deja un peón débil.','Torre a c8: la columna c es tuya.'],en:['…Nc6, …Nf6, …Bg4 or …Bf5, …e6, …Bd6 and castle.','Minority attack: …b5–b4 against their c3 leaves a weak pawn.','Rook to c8: the c-file is yours.']},
@@ -112,7 +112,7 @@ slav:{
    sys = the general plan of the opening: setup, what to do after castling, what to avoid, and what to do when you don't know what to do. */
 (function(){var O=window.OPLAN;if(!O)return;
 O.london.core=[66,69,70,63,14,61,68,67,27,51];
-O.caro.core=[27,28,31,29,6,20,11,10];
+O.caro.core=[27,32,33,34,6,20,11,10];
 O.slav.core=[14,18,15,11,8,7];
 var stuck={es:['¿Qué atacó su última jugada? ¿Mi jugada deja algo colgando?','Mejora tu pieza peor colocada (la que no hace nada).','Torres a la columna abierta o al centro (d1/e1).','Prepara tu ruptura de peón (está arriba). Si te falta espacio: cambia una pieza y rompe.'],
            en:['What did their last move attack? Does my move leave anything hanging?','Improve your worst-placed piece (the one doing nothing).','Rooks to the open file or to the centre (d1/e1).','Prepare your pawn break (above). If you are cramped: trade a piece and break.']};
@@ -124,8 +124,8 @@ O.london.sys={goal:{es:'Las mismas jugadas contra casi todo: una posición sóli
   stuck:stuck};
 O.caro.sys={goal:{es:'Una estructura sólida (c6–d5), tu alfil fuera antes de …e6, desarrollo y enroque. Después, presión sobre su centro.',en:'A solid c6–d5 structure, your bishop out before …e6, development and castling. Then pressure on their centre.'},
   setup:{es:['…c6 y …d5.','Alfil a f5 o g4 ANTES de …e6.','…e6, …Nd7 o …Nc6, …Nf6, …Bd6 o …Be7 y enroque corto.'],en:['…c6 and …d5.','Bishop to f5 or g4 BEFORE …e6.','…e6, …Nd7 or …Nc6, …Nf6, …Bd6 or …Be7 and castle short.']},
-  after:{es:['Contra el Avance (e5): …c5 enseguida contra d4; …Nc6, …e6, …Nge7–f5: todo contra d4.','Contra el Cambio (exd5 cxd5): juega en el flanco de dama: …Rc8 y …b5–b4.','Contra la Clásica (Nc3 dxe4 Nxe4): …Bf5, …e6, …Nd7, …Ngf6, enroque; luego …c5.','Si te falta espacio: ruptura …c5 (o …e5).'],
-         en:['Against the Advance (e5): …c5 at once against d4; …Nc6, …e6, …Nge7–f5: everything against d4.','Against the Exchange (exd5 cxd5): play on the queenside: …Rc8 and …b5–b4.','Against the Classical (Nc3 dxe4 Nxe4): …Bf5, …e6, …Nd7, …Ngf6, castle; then …c5.','If you are cramped: break with …c5 (or …e5).']},
+  after:{es:['Contra el Avance (e5): …Bf5 primero, …e6, …Nd7, …Ne7–f5 y luego …c5 contra d4.','Contra el Cambio (exd5 cxd5): juega en el flanco de dama: …Rc8 y …b5–b4.','Contra la Clásica (Nc3 dxe4 Nxe4): …Bf5, …e6, …Nd7, …Ngf6, enroque; luego …c5.','Si te falta espacio: ruptura …c5 (o …e5).'],
+         en:['Against the Advance (e5): …Bf5 first, …e6, …Nd7, …Ne7–f5, then …c5 against d4.','Against the Exchange (exd5 cxd5): play on the queenside: …Rc8 and …b5–b4.','Against the Classical (Nc3 dxe4 Nxe4): …Bf5, …e6, …Nd7, …Ngf6, castle; then …c5.','If you are cramped: break with …c5 (or …e5).']},
   avoid:{es:['…e6 antes de sacar el alfil de c8: queda encerrado.','Dejar b7 solo cuando su dama sale a b3.','Abrir tu rey con …g5 o …h5 sin necesidad.'],en:['…e6 before the c8 bishop is out: it gets shut in.','Leaving b7 alone when their queen comes to b3.','Opening your king with …g5 or …h5 for no reason.']},
   stuck:stuck};
 O.slav.sys={goal:{es:'El mismo esquema que tu Caro-Kann: c6–d5 sólido, alfil fuera, desarrollo y enroque; luego tu ruptura.',en:'The same scheme as your Caro-Kann: solid c6–d5, bishop out, development and castling; then your break.'},
@@ -144,7 +144,7 @@ O.slav.sys={goal:{es:'El mismo esquema que tu Caro-Kann: c6–d5 sólido, alfil 
   kid:['Contra su fianchetto: enroca largo y ataca su rey con tus peones.','Against their fianchetto: castle long and attack their king with your pawns.'],
   englund:['Un gambito: te quedas con el peón y desarrollas sin miedo.','A gambit: keep the pawn and develop without fear.'],
   c5:['Te atacan el centro pronto: avanzas tu peón y ganas espacio.','They hit your centre early: push your pawn and gain space.']},
- caro:{adv:['Cierran el centro: tú golpeas su cadena de peones desde abajo.','They close the centre: you hit their pawn chain from below.'],
+ caro:{adv:['Cierran el centro: sacas tu alfil primero, luego …e6 y, con todo listo, …c5 contra su cadena.','They close the centre: bishop out first, then …e6 and, with everything ready, …c5 against their chain.'],
   exch:['Cambian peones: posición tranquila; juegas por el lado de la dama.','They trade pawns: a calm position; you play on the queenside.'],
   panov:['Juegan rápido por el centro: desarrollas pronto y bloqueas su peón.','They rush the centre: develop quickly and block their pawn.'],
   classical:['Cambias en el centro y tu alfil sale antes de cerrar el camino.','Trade in the centre and get your bishop out before closing its path.'],
