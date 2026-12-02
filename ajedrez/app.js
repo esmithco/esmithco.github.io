@@ -66,7 +66,12 @@ function connectFromLink(){var h=location.hash;if(h.indexOf('#connect=')!==0)ret
 function boot(){connectFromLink();
   var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
   if(raw){try{S=JSON.parse(raw)}catch(e){S=blank()}}
-  upgrade();applyRule();try{seedCdone();markAllDone();seedBseen();save()}catch(e){}
+  upgrade();applyRule();
+  /* Dec 2 ("today's practice says 2 of 7 but I didn't really do either — fix it; not '0 of 7', just start"): Terminar used to count; today's
+     practice goes back to its start and today leaves the streak until it is really done. Once per device, only on that day. */
+  try{if(today()==='2026-12-02'&&!localStorage.getItem('taller-aperturas.fix1202')&&S.daily&&padKey(S.daily.date)==='2026-12-02'&&!S.daily.rs){
+    S.daily.idx=0;S.daily.ok=0;S.daily.done=false;S.daily.n=1;S.daily.rs=1;if(S.days)delete S.days['2026-12-02'];try{syncStreak()}catch(e){}}
+    if(today()==='2026-12-02')localStorage.setItem('taller-aperturas.fix1202','1')}catch(e){}try{seedCdone();markAllDone();seedBseen();save()}catch(e){}
   /* Dec 1: rounds of 5-7 positions could never level up (the rule wanted 8+); his last such round, if it met the rule, counts once now */
   try{if(!S.lvlFix5){Object.keys(S.drill||{}).forEach(function(k){if(!/^(safe|free)/.test(k))return;var st=S.drill[k],h=st&&st.h,l=h&&h[h.length-1];
     if(l&&l[2]>=5&&l[2]<8&&l[1]/l[2]>=.9&&l[3]<=SAFE_SEC[l[4]]*.6&&st.lvl===l[4]&&st.lvl<SAFE_SEC.length-1)st.lvl++});S.lvlFix5=1;save()}}catch(e){}
@@ -151,7 +156,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=294;
+var APP_VER=295;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3593,7 +3598,9 @@ function mergeProgress(R){
   if(R.streak&&R.streak.last&&R.streak.n&&!R.days){var p=padKey(R.streak.last).split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);for(var i=0;i<R.streak.n;i++){S.days[dkey(d)]=1;d.setDate(d.getDate()-1)}}
   syncStreak();
   if(R.daily){var rd=padKey(R.daily.date),sd=S.daily?padKey(S.daily.date):'';
-    if(!S.daily||rd>sd||(rd===sd&&(R.daily.n||1)===(S.daily.n||1)&&(R.daily.idx||0)>(S.daily.idx||0))){S.daily=R.daily;S.daily.date=rd}}
+    var rr=R.daily.rs||0,sr=S.daily?(S.daily.rs||0):0;   /* Dec 2: a daily that was reset (rs) wins over the same day's older copies */
+    if(!S.daily||rd>sd||(rd===sd&&(R.daily.n||1)===(S.daily.n||1)&&rr>sr)||(rd===sd&&rr===sr&&(R.daily.n||1)===(S.daily.n||1)&&(R.daily.idx||0)>(S.daily.idx||0))){S.daily=R.daily;S.daily.date=rd}}
+  if(S.daily&&S.daily.rs&&!S.daily.done&&S.days)delete S.days[padKey(S.daily.date)];   /* a reset day is not done until it really is */
   if((R.lastSync||0)>(S.lastSync||0))S.lastSync=R.lastSync;
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
