@@ -8,11 +8,7 @@ window.OQUIZ=[
  o:{es:['Sacar el alfil a f4 ANTES de e3 y montar una pirámide sólida c3-d4-e3','Ganar el centro con c4 y e4 lo antes posible','Cambiar damas pronto y buscar un final','Atacar con los peones del flanco de dama desde el principio'],
     en:['Get the bishop out to f4 BEFORE e3 and build a solid c3-d4-e3 pyramid','Grab the center with c4 and e4 as soon as possible','Trade queens early and go for an endgame','Attack with the queenside pawns from the start']},
  a:0,w:{es:'Si juegas e3 primero, tu alfil de c1 queda encerrado detrás de los peones. Por eso Bf4 va antes; luego e3, c3, Nf3, Bd3 y Nbd2 forman una estructura que sirve contra casi todo.',en:'If you play e3 first, your c1 bishop gets locked behind the pawns. That is why Bf4 comes first; then e3, c3, Nf3, Bd3 and Nbd2 make a setup that works against almost anything.'}},
-{id:'oq_l2',g:'classic',op:'london',
- q:{es:'¿Por qué el caballo en e5 es tan importante en el Londres?',en:'Why is a knight on e5 so important in the London?'},
- o:{es:['Ocupa la casilla central clave, apoya el ataque al rey (Qf3–h3, f4) y es difícil de echar','Para cambiarlo cuanto antes por un alfil','Para defender el peón de d4','Para preparar la jugada c4'],
-    en:['It takes the key central square, supports the attack on the king (Qf3–h3, f4) and is hard to kick out','To trade it for a bishop as soon as possible','To defend the d4 pawn','To prepare c4']},
- a:0,w:{es:'Con peones en d4 y e3, ningún peón negro puede echar fácilmente al caballo de e5. Desde ahí mira f7 y d7, y deja pasar a tu dama hacia el flanco de rey.',en:'With pawns on d4 and e3, no black pawn can easily kick the e5 knight. From there it eyes f7 and d7 and lets your queen swing to the kingside.'}},
+
 {id:'oq_l3',g:'classic',op:'london',
  q:{es:'¿Por qué tu alfil va a d3 en el Londres clásico?',en:'Why does your bishop go to d3 in the classical London?'},
  o:{es:['Apunta a h7, el punto débil del enroque negro','Para defender el peón de e4','Para cambiarlo por el caballo de f6','Para proteger el peón de b2'],
@@ -23,11 +19,7 @@ window.OQUIZ=[
  o:{es:['Sostiene d4 y le da a tu alfil la casilla c2 si el negro juega …c4','Prepara c4 en la jugada siguiente','Abre la columna c para tu torre','Prepara b4 y b5 contra su rey'],
     en:['It holds d4 and gives your bishop the c2 square if Black plays …c4','It prepares c4 next move','It opens the c-file for your rook','It prepares b4 and b5 against their king']},
  a:0,w:{es:'Contra …c5 el peón de d4 recibe presión; c3 lo aguanta. Y si …c4 ataca tu alfil de d3, se retira a c2 sin dejar de mirar h7.',en:'Against …c5 the d4 pawn is under pressure; c3 holds it. And if …c4 hits your d3 bishop, it drops to c2 and still eyes h7.'}},
-{id:'oq_l5',g:'classic',op:'london',
- q:{es:'Contra …Bd6, ¿qué recomienda Ajedrez Guerrero en vez de Bg3?',en:'Against …Bd6, what does Ajedrez Guerrero recommend instead of Bg3?'},
- o:{es:['Ne5: toma la casilla clave; si …c5 sin enrocar, Bb5+','Cambiar Bxd6 de inmediato','Retirar el alfil a c1','Jugar h3 y esperar'],
-    en:['Ne5: take the key square; if …c5 before castling, Bb5+','Trade Bxd6 right away','Retreat the bishop to c1','Play h3 and wait']},
- a:0,w:{es:'Ne5 no pierde tiempo y prepara trucos: si …c5 y el negro no ha enrocado, Bb5+ y su tapada natural …Bd7 pierde una pieza tras Nxd7.',en:'Ne5 loses no time and sets up tricks: if …c5 and Black has not castled, Bb5+ and the natural block …Bd7 loses a piece after Nxd7.'}},
+
 {id:'oq_l6',g:'kid',op:'london',
  q:{es:'Contra el fianchetto (…g6, …Bg7, …d6), ¿cuál es tu plan?',en:'Against the fianchetto (…g6, …Bg7, …d6), what is your plan?'},
  o:{es:['e4, Qd2, enroque largo, Bh6 para cambiar su alfil, y h4–h5','Enrocar corto y esperar a que él juegue','Cambiar todas las piezas y buscar tablas','Atacar con b4–b5 en el flanco de dama'],
@@ -38,11 +30,7 @@ window.OQUIZ=[
  o:{es:['La velocidad: atacar antes que el rival','Defender tu rey con todas las piezas','Cambiar damas','Ganar peones del flanco de dama'],
     en:['Speed: attack before the opponent does','Defend your king with every piece','Trade queens','Win queenside pawns']},
  a:0,w:{es:'Es una carrera: cada tiempo cuenta. Por eso en el Ataque 150 no se gasta g4 para preparar h5: se juega h5 directamente.',en:'It is a race: every tempo counts. That is why in the 150 Attack you do not spend g4 preparing h5: you just play h5.'}},
-{id:'oq_l8',g:'classic',op:'london',
- q:{es:'Si el negro juega …c4 muy pronto (antes de desarrollar), ¿cómo lo castigas?',en:'If Black plays …c4 very early (before developing), how do you punish it?'},
- o:{es:['b3 y a4: rompes la cadena y su torre de a8 queda sin defensa','Con e4 inmediatamente','Retirando el alfil a e2','Ignorándolo y enrocando'],
-    en:['b3 and a4: you break the chain and their a8 rook is left undefended','With e4 at once','By retreating the bishop to e2','By ignoring it and castling']},
- a:0,w:{es:'…c4 quita la presión sobre d4 (un alivio para ti) y deja el peón de c4 sin apoyo. b3 lo ataca por la base y a4 rompe otra vez; si …a6, axb5 y la torre de a8 cae.',en:'…c4 releases the pressure on d4 (a relief for you) and leaves the c4 pawn unsupported. b3 hits its base and a4 breaks again; if …a6, axb5 and the a8 rook falls.'}},
+
 /* ---------------- Caro-Kann ---------------- */
 {id:'oq_c1',g:'classical',op:'caro',
  q:{es:'¿Para qué sirve 1…c6 en la Caro-Kann?',en:'What is 1…c6 for in the Caro-Kann?'},
