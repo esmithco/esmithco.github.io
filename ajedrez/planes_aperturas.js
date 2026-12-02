@@ -135,3 +135,24 @@ O.slav.sys={goal:{es:'El mismo esquema que tu Caro-Kann: c6–d5 sólido, alfil 
   avoid:{es:['Quedarte sin casillas: si tus piezas no tienen dónde ir, rompe con …c5 o …e5.','Dejar b7 solo cuando su dama sale a b3.','Sacar la dama a comer b2: se mete en problemas.'],en:['Running out of squares: if your pieces have nowhere to go, break with …c5 or …e5.','Leaving b7 alone when their queen comes to b3.','Sending your queen to grab b2: it gets into trouble.']},
   stuck:stuck};
 })();
+/* Dec 1: one plain sentence per section for the line intro (no notation) */
+(function(){var O=window.OPLAN;if(!O)return;var G={
+ london:{classic:['Tu Londres tranquilo: sacas las piezas, enrocas y luego buscas el centro.','Your calm London: develop, castle, then go for the centre.'],
+  qb6:['Su dama ataca tu peón del lado de la dama: lo proteges y sigues desarrollando.','Their queen hits your queenside pawn: protect it and keep developing.'],
+  bf5:['Copian tu alfil: tú atacas su centro antes que ellos.','They copy your bishop: you hit their centre first.'],
+  nc6:['Su caballo sale pronto: sigues con tu plan y presionas su centro.','Their knight comes out early: keep your plan and press their centre.'],
+  kid:['Contra su fianchetto: enroca largo y ataca su rey con tus peones.','Against their fianchetto: castle long and attack their king with your pawns.'],
+  englund:['Un gambito: te quedas con el peón y desarrollas sin miedo.','A gambit: keep the pawn and develop without fear.'],
+  c5:['Te atacan el centro pronto: avanzas tu peón y ganas espacio.','They hit your centre early: push your pawn and gain space.']},
+ caro:{adv:['Cierran el centro: tú golpeas su cadena de peones desde abajo.','They close the centre: you hit their pawn chain from below.'],
+  exch:['Cambian peones: posición tranquila; juegas por el lado de la dama.','They trade pawns: a calm position; you play on the queenside.'],
+  panov:['Juegan rápido por el centro: desarrollas pronto y bloqueas su peón.','They rush the centre: develop quickly and block their pawn.'],
+  classical:['Cambias en el centro y tu alfil sale antes de cerrar el camino.','Trade in the centre and get your bishop out before closing its path.'],
+  fantasy:['Quieren un centro grande: juegas sólido y lo atacas después.','They want a big centre: play solid and attack it later.'],
+  nf3:['Sacan el caballo primero: igual llegas a tu esquema de siempre.','They start with the knight: you still reach your usual setup.'],
+  other:['Jugadas raras: sacas tus piezas y enrocas, sin complicarte.','Odd moves: develop and castle, keep it simple.']},
+ slav:{qg:['Juegan el peón al lado: sostienes el centro y desarrollas con calma.','They push the side pawn: hold the centre and develop calmly.'],
+  exch:['Cambian peones: posición simétrica y tranquila.','They trade pawns: a calm, symmetrical position.'],
+  london:['Juegan el Londres: golpeas su centro desde abajo y desarrollas.','They play the London: hit their centre from below and develop.'],
+  other:['Sistemas tranquilos o gambitos: sacas piezas y enrocas.','Quiet systems or gambits: develop and castle.']}};
+Object.keys(G).forEach(function(op){if(!O[op])return;O[op].groups.forEach(function(g){var x=G[op][g.k];if(x)g.gist={es:x[0],en:x[1]}})})})();

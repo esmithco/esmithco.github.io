@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=266;
+var APP_VER=267;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1239,7 +1239,10 @@ function lineIntro(op,i,fn){
   var k=l.kind==='trap'?'trap':l.kind==='punish'?'punish':'rep';
   /* Nov 30 (his screenshot: "the buttons are too low, I can't see them"): Ver la línea | Empezar sit in the fixed bottom bar, the board
      shrinks to end above it (fitIntro), the exercises are a small link in the card, and the plan box has no emojis */
-  $('prompt').innerHTML='<div class="op">'+kindPill(k,esc(tt(o.name)))+'</div><div class="bigq">'+esc(tt(l.name))+'</div>'+lineFamily(op,i)+
+  /* Dec 1, later (his screenshot: "too much text and notation, I get lost — something direct, general"): the intro is the line's name + ONE
+     plain sentence about its section (OPLAN gist, no notation); no plan box, no "reaches the same position as" list */
+  var g0=planOf(op,i),gist=g0&&g0.gist?tt(g0.gist):'';
+  $('prompt').innerHTML='<div class="op">'+kindPill(k,esc(tt(o.name)))+'</div><div class="bigq">'+esc(tt(l.name))+'</div>'+(gist?'<p class="lgist">'+esc(gist)+'</p>':'')+
     '<button class="linkbtn" id="bLineEx" type="button">'+t('lposBtn')+' ›</button>';
   var ch=$('choices');ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn" id="bWatch" type="button">'+t('watchBtnS')+'</button><button class="btn primary gatego" id="bGo" type="button">'+t('repStart')+'</button>';setBtns({});
   cur.lintro=true;setTimeout(fitIntro,60);
@@ -1279,7 +1282,7 @@ function learnChunk(op,i,from){
 function loadDemo(op,i){
   var o=REP[op],l=o.lines[i];cur.demo={op:op,i:i,l:l,ply:0,side:o.side};
   setBar(null,false);B.locked=true;
-  $('prompt').innerHTML='<div class="op">'+kindPill('rep',esc(tt(o.name))+' · '+esc(tt(l.name)))+'</div><b>'+t('demoT')+'</b> <span class="small">'+t('demoHint')+'</span>'+lineFamily(op,i);
+  $('prompt').innerHTML='<div class="op">'+kindPill('rep',esc(tt(o.name))+' · '+esc(tt(l.name)))+'</div><b>'+t('demoT')+'</b> <span class="small">'+t('demoHint')+'</span>'+(function(){var g0=planOf(op,i);return g0&&g0.gist?'<p class="lgist">'+esc(tt(g0.gist))+'</p>':''})();
   $('demoBar').hidden=false;$('bDemoPlay').textContent=t('bDemoPlay');setBtns({});demoShow();
 }
 function demoShow(){
