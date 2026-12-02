@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=278;
+var APP_VER=279;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -699,7 +699,7 @@ function weakItems(){
      Empezar = every repeated mistake, from the one he repeats most: 6 positions of each (a 'keep the advantage' game for w), then the
      alarm game that uses them all. Nothing is trimmed. */
   var dn=wDone(),ks=wKinds().filter(function(k){return !dn[k]});if(!ks.length)ks=wKinds();   /* Dec 1: continue with what is not ticked today; all ticked = one more round */
-  ks.forEach(function(k){if(k==='blg')it.push({t:'alarm',n:10,src:'bl'});else if(k==='alarm')it.push({t:'alarm',n:10});else if(k==='g'){ft('free');it.push({t:'drill',f:'free',n:6})}else if(k==='w'){ft('keep');it.push({t:'keep'})}else{ft('safe');it.push({t:'drill',f:'safe',n:6,k:k})}});
+  ks.forEach(function(k){if(k==='mnet'){it=it.concat(bankItems('mnet',6));return}if(k==='trd'){ft('trade');it.push({t:'drill',f:'trade',n:5});return}if(k==='blg')it.push({t:'alarm',n:10,src:'bl'});else if(k==='alarm')it.push({t:'alarm',n:10});else if(k==='g'){ft('free');it.push({t:'drill',f:'free',n:6})}else if(k==='w'){ft('keep');it.push({t:'keep'})}else{ft('safe');it.push({t:'drill',f:'safe',n:6,k:k})}});
   it=it.filter(Boolean);
   return {items:it.filter(Boolean)};
 }
@@ -751,12 +751,15 @@ function renderWeakScr(){
     var st=safeSt(k);return '<button class="crow critrow mkrow" data-mk="'+k+'" type="button"><span class="ci">'+MKI[k]+'</span><span class="ct"><b>'+(i+1)+'. '+esc(t('mk_'+k))+'</b><small>'+(me&&me.n[k]?t('mkCount',me.n[k])+' · ':'')+trendShort(k)+'</small><span class="bar2"><span style="width:'+Math.round((st.lvl-1)/(SAFE_SEC.length-2)*100)+'%"></span></span></span><span class="go">›</span></button>'}).join('');
   mkRows+='<button class="crow critrow mkrow" data-mk="alarm" type="button"><span class="ci">·</span><span class="ct"><b>'+(mkOrder().length+1)+'. '+esc(t('alT'))+'</b><small>'+esc(t('alarmS'))+'</small></span><span class="go">›</span></button>';
   if(window.BLPOOL&&BLPOOL.length)mkRows+='<button class="crow critrow mkrow" data-mk="blg" type="button"><span class="ci">·</span><span class="ct"><b>'+(mkOrder().length+2)+'. '+esc(t('blT'))+'</b><small>'+esc(t('blS'))+'</small></span><span class="go">›</span></button>';
+  /* Dec 2 ("I don't see mates when the king seems to have squares; long exchanges where they take the other piece first"): two rows */
+  var nx0=mkOrder().length+3;if(WEAKL.mnet)mkRows+='<button class="crow critrow mkrow" data-mk="mnet" type="button"><span class="ci">·</span><span class="ct"><b>'+(nx0++)+'. '+esc(t('wt_mnet'))+'</b><small>'+esc(t('mnetS'))+'</small></span><span class="go">›</span></button>';
+  if(window.TRADES)mkRows+='<button class="crow critrow mkrow" data-mk="trd" type="button"><span class="ci">·</span><span class="ct"><b>'+(nx0++)+'. '+esc(t('trT'))+'</b><small>'+esc(t('trdS'))+'</small></span><span class="go">›</span></button>';
   mkRows=mkRows.replace(/<button class="crow critrow mkrow" data-mk="([a-z]+)"/g,function(m0,k){return dn[k]?m0.replace('mkrow','mkrow wdone'):m0}).replace(/(<button class="crow critrow mkrow wdone"[^>]*><span class="ci">)[^<]*(<\/span>)/g,'$1✓$2');
   el.innerHTML='<h3 class="mkh">'+t('mkTitle')+'</h3>'+(me?'<p class="small">'+t('mkFrom',me.games)+'</p>':'')+'<p class="small mkwk">'+t('mkTrk',Object.keys(S.games).filter(function(u){return S.games[u].mk&&S.games[u].date>((window.MYERR&&MYERR.to)||0)&&monKey(S.games[u].date)===monKey(now()/1000)}).length,Object.keys(S.tq||{}).length)+'</p>'+mkRows+'<details class="mkmore"><summary>'+t('mkMore')+'</summary>'+(window.TRADES?'<button class="crow critrow" id="bTrade" type="button"><span class="ci">⚖</span><span class="ct"><b>'+t('trT')+'</b><small>'+t('trRow')+(ts&&ts.tot?' · '+t('jTot',ts.tot):'')+'</small></span><span class="go">›</span></button>':'')+'<button class="crow critrow" id="bJudge" type="button"><span class="ci">🤔</span><span class="ct"><b>'+t('jT')+'</b><small>'+t('jRow')+(js&&js.tot?' · '+t('jTot',js.tot):'')+'</small></span><span class="go">›</span></button>'+(WEAKL.sac?(function(){var pr=weakProg('sac');return '<button class="crow critrow" id="bSac" type="button"><span class="ci">💥</span><span class="ct"><b>'+t('wt_sac')+'</b><small>'+t('sacRow',pr.ok,pr.n)+'</small></span><span class="go">›</span></button>'})():'')+(WEAKL.pind?(function(){var pr=weakProg('pind');return '<button class="crow critrow" id="bPind" type="button"><span class="ci">📌</span><span class="ct"><b>'+t('wt_pind')+'</b><small>'+t('pindRow',pr.ok,pr.n)+'</small></span><span class="go">›</span></button>'})():'')+R.map(function(o,i){var k=o.k,pr=weakProg(k),sub,pct;
     if(k==='calc'){var ct=calcTrend();sub=t('calcLvl',calcLvl())+(ct?' · '+t('calcAvg',ct.last):'')+(o.timeouts?' · '+t('wTimeouts',o.timeouts):'');pct=(calcLvl()-1)/4*100}
     else{sub=t('wSub',pr.cards,pr.ok,pr.n);pct=Math.round(pr.ok/Math.max(1,pr.n)*100)}
     return '<button class="crow critrow" data-wk="'+k+'" type="button"><span class="ci">'+(i+1)+'</span><span class="ct"><b>'+esc(t('wt_'+k))+'</b><small>'+sub+'</small><span class="bar2"><span style="width:'+pct+'%"></span></span></span><span class="go">›</span></button>'}).join('')+'</details>';
-  el.querySelectorAll('[data-mk]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-mk');if(k==='blg'){startSession([{t:'alarm',n:10,src:'bl'}],'weak');return}if(k==='alarm'){startSession([{t:'alarm',n:10}],'weak');return}if(k==='g'){startSession([S.seenLesson.f_free?null:{t:'ftheory',f:'free'},{t:'drill',f:'free',n:12}].filter(Boolean),'weak');return}if(k==='w'){startSession([S.seenLesson.f_keep?null:{t:'ftheory',f:'keep'},{t:'keep'},{t:'keep'}].filter(Boolean),'weak');return}startSession([S.seenLesson.f_safe?null:{t:'ftheory',f:'safe'},{t:'drill',f:'safe',n:12,k:k}].filter(Boolean),'weak')}});
+  el.querySelectorAll('[data-mk]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-mk');if(k==='mnet'){startSession(bankItems('mnet',10),'weak');return}if(k==='trd'){startSession([S.seenLesson.f_trade?null:{t:'ftheory',f:'trade'},{t:'drill',f:'trade',n:8}].filter(Boolean),'weak');return}if(k==='blg'){startSession([{t:'alarm',n:10,src:'bl'}],'weak');return}if(k==='alarm'){startSession([{t:'alarm',n:10}],'weak');return}if(k==='g'){startSession([S.seenLesson.f_free?null:{t:'ftheory',f:'free'},{t:'drill',f:'free',n:12}].filter(Boolean),'weak');return}if(k==='w'){startSession([S.seenLesson.f_keep?null:{t:'ftheory',f:'keep'},{t:'keep'},{t:'keep'}].filter(Boolean),'weak');return}startSession([S.seenLesson.f_safe?null:{t:'ftheory',f:'safe'},{t:'drill',f:'safe',n:12,k:k}].filter(Boolean),'weak')}});
   if($('bSafeRow'))$('bSafeRow').onclick=function(){startSession([S.seenLesson.f_safe?null:{t:'ftheory',f:'safe'},{t:'drill',f:'safe',n:12}].filter(Boolean),'weak')};
   if($('bTrade'))$('bTrade').onclick=function(){startSession([S.seenLesson.f_trade?null:{t:'ftheory',f:'trade'},{t:'drill',f:'trade',n:8}].filter(Boolean),'weak')};
   if($('bConvF'))$('bConvF').onclick=function(){startSession([{t:'drill',f:'convfast',n:8}],'weak')};
@@ -789,6 +792,8 @@ function renderHome(){
   /* small home buttons: just the number (or ✓) */
   var chipN=function(k){var st=tileState(k);return st.now.length?'<strong>'+st.now.length+'</strong>':'<strong>✓</strong>'};
   $('tMineN').innerHTML=chipN('mine');$('tPunN').innerHTML=chipN('punish');
+  /* Dec 2 ("the alarm chip is in the exercises already; the Errores/Castiga cards are empty"): no alarm chip; the two chips only when new cards exist */
+  try{var hm=tileState('mine').now.length,hp=tileState('punish').now.length;$('bAlarm').hidden=true;$('tMineN').parentNode.hidden=!hm;$('tPunN').parentNode.hidden=!hp;$('tMineN').parentNode.parentNode.hidden=!hm&&!hp}catch(e){}
   if(!running&&!$('syncStatus').textContent)$('syncStatus').textContent=S.lastSync?t('lastSync',new Date(S.lastSync).toLocaleDateString(LANG)):t('syncHint');
 }
 function soundUI(){var c=$('optSound');if(!c)return;c.checked=SOUND;c.onchange=function(){SOUND=c.checked;try{localStorage.setItem('taller-aperturas.sound',SOUND?'1':'0')}catch(e){}if(SOUND)snd('move')}}
@@ -923,6 +928,7 @@ function itemDone(ok){
   $('trBody').classList.add('answered');cur.answered=true;B.locked=true;B.onTap=null;if(ok&&cur.first)X.ok++;
   if(cur.it.t!=='theory'){S.log=S.log||[];S.log.push([now(),cur.it.t,ok&&cur.first?1:0,Math.min(600,Math.round((now()-(cur.t0||now()))/1000)),0,cur.it.t==='drill'?cur.it.f+':'+(cur.it.n||0):'']);if(S.log.length>4000)S.log=S.log.slice(-4000);cur.logI=S.log.length-1;save()}
   if(X.src==='today'&&ok&&cur.first&&S.daily)S.daily.ok=(S.daily.ok||0)+1;
+  if(cur.it.t==='puz'&&cur.it.l==='w_mnet'){X.mn=(X.mn||0)+1;if(X.mn>=3)markW('mnet')}   /* Dec 2: 3 mating-net puzzles = today's tick */
   if(X.endless&&ok&&cur.first&&X.ok>0&&X.ok%10===0)$('fb').insertAdjacentHTML('beforeend',' <span class="cheer">🎉 '+t('cheer10',X.ok)+'</span>');
   setBtns({next:true});
   if(cur.anPath){var p=cur.anPath();if(p){var arr=B.arrows;anSet(p.start,p.moves,p.i==null?p.moves.length:p.i,p.base);if(p.keepArrows){B.arrows=arr;drawBoard()}B.onMove=anMove}}
@@ -2949,6 +2955,7 @@ function tradeNext(){
   var myPos=T.n;dclkStart(45,function(){if(!cur||cur.trade!==T||T.n!==myPos||cur.answered)return;pick('—')});
 }
 function tradeEnd(){dclkStop();
+  if(cur.trade&&cur.trade.n>=3)markW('trd');
   var T=cur.trade,sec=Math.round((now()-T.t0)/1000),s=S.drill.trade||(S.drill.trade={best:0,bestT:0,runs:0});s.runs++;addTot('trade',T.ok);if(T.ok>s.best){s.best=T.ok;s.bestT=sec}save();
   anOff();B.locked=true;B.onMove=null;T.done=true;$('choices').hidden=true;$('fb').className='feedback '+(T.ok>=T.total*.7?'good':'bad');$('fb').innerHTML=t('drillRes',T.ok,T.total,mmss(sec))+' · '+t('trCountRes',T.cnt||0,T.total);itemDone(T.total>0&&T.ok>=T.total*.7);setBtns({next:true});
 }
@@ -3006,7 +3013,7 @@ function wStamp(){S.wdays=S.wdays||{};S.wdays[today()]=1;save()}
    a game) were played, wherever it was started */
 function wDone(){var w=S.wdone;return w&&w.date===today()?(w.k||{}):{}}
 function markW(k){if(!k)return;if(!S.wdone||S.wdone.date!==today())S.wdone={date:today(),k:{}};S.wdone.k[k]=1;wStamp()}
-function wKinds(){return mkOrder().concat(window.SAFE?['alarm']:[]).concat(window.BLPOOL&&BLPOOL.length?['blg']:[])}
+function wKinds(){return mkOrder().concat(window.SAFE?['alarm']:[]).concat(window.BLPOOL&&BLPOOL.length?['blg']:[]).concat(WEAKL.mnet?['mnet']:[]).concat(window.TRADES?['trd']:[])}
 /* days he trained his repeated mistakes before the streak existed: 8+ positions of ¿Está segura? / ¿Algo gratis? / alarm / keep in the per-position log */
 function seedWdays(){S.wdays=S.wdays||{};var per={};(S.dlog||[]).forEach(function(e){var k=String(e[1]||'');if(/^(safe|free|alarm|keep)/.test(k)){var d=dkey(new Date(e[0]));per[d]=(per[d]||0)+1}});
   Object.keys(per).forEach(function(d){if(per[d]>=8)S.wdays[d]=1})}
