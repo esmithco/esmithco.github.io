@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=265;
+var APP_VER=266;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1717,6 +1717,7 @@ function renderRep(op){
       '<div class="pathdots">'+cp.map(function(i){return '<span class="pd '+(i===cnow?'now':pathDone(repTab,i)?'ok':'')+'"></span>'}).join('')+'<span class="small">'+cd+'/'+cp.length+'</span></div>'+
       '<button class="btn primary sgo" type="button" data-sg="'+(cnow!=null?cnow:cp[0])+'" data-sgl="'+(crest.length?crest:cp).join(',')+'">'+t(cd?'pathGo':'pathStart')+'</button></div>'+
       '<div class="plines">'+cp.map(function(i){return byI[i]}).filter(Boolean).map(row).join('')+'</div></section>'}
+  planH='';   /* later the same day ("too much notation on the opening page — explanations while I practise; the page should just show the openings"): the plan card is gone from the page; the plan lives in practice (line intro, 🧭 Plan, the cards under the board) */
   $('repList').innerHTML=planH+coreH+(cp?'<details class="moresecs"><summary>'+t('moreLines')+'</summary><p class="sect">'+t('opSects')+'</p>'+html+'</details>':'<p class="sect">'+t('opSects')+'</p>'+html);
   /* Nov 24 ("I finished the first line and it sent me home; the bar said 1 of 1"): Continue starts a session with ALL remaining lines of the section.
      Then ("before it counts as learned I need exercises on each line, and at the end a summary of all of them"): after each line come 2 position
