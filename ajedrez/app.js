@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=274;
+var APP_VER=275;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1448,12 +1448,16 @@ function vidUrl(v){return 'https://www.youtube.com/watch?v='+v.v+(v.t?'&t='+v.t+
 function vidBtn(v){return '';/* Nov 24: he finds the video buttons unnecessary */return v?'<a class="btn vidb" href="'+vidUrl(v)+'" target="_blank" rel="noopener">▶ '+t('vidSee',mmss(v.t||0))+'</a>':''}
 /* "Castiga en la apertura" (Nov 23, his idea): the moment an opponent goes wrong in one of his lines; he plays the punishing move */
 function opunList(){var o=[];Object.keys(REP).forEach(function(op){REP[op].lines.forEach(function(l,i){if(!l.off&&typeof l.key==='number')o.push({op:op,i:i,l:l,id:'op:'+op+':'+i})})});return o}
+/* Dec 2 ("those punish exercises were from lines I hadn't seen yet — hard to punish; I like them, though"): lines he has practised come
+   first; a line he has never seen is shown (and played) before its punish moment, so he punishes what he has learned */
 function opunPick(n){var sn=seenView(),rec=now()-20*36e5;S.opun=S.opun||{};
-  return opunList().map(function(x){var st=S.opun[x.id];return {x:x,k:(st&&(st.due||0)>now()?100:0)+((sn[x.id]||0)>rec?50:0)+(st?st.box||0:-1)+Math.random()}}).sort(function(a,b){return a.k-b.k}).slice(0,n).map(function(o){return {t:'opun',op:o.x.op,i:o.x.i}})}
+  var picked=opunList().map(function(x){var st=S.opun[x.id],known=!!S.rep[lineId(x.op,x.i)];return {x:x,known:known,k:(known?0:30)+(st&&(st.due||0)>now()?100:0)+((sn[x.id]||0)>rec?50:0)+(st?st.box||0:-1)+Math.random()}}).sort(function(a,b){return a.k-b.k}).slice(0,n);
+  var out=[];picked.forEach(function(o){if(!o.known)out.push({t:'line',op:o.x.op,i:o.x.i});out.push({t:'opun',op:o.x.op,i:o.x.i})});return out}
 function loadOPun(op,i){
   var o=REP[op],l=REP[op].lines[i],k=l.key,id='op:'+op+':'+i,pre=l.moves.slice(0,k),fen=fenOf(pre),want=l.moves[k];seenPuz(id);
   setBoard(fen,o.side==='b',pre[pre.length-1],fenOf(pre.slice(0,-1)));setBar(null,false);B.locked=false;
-  $('prompt').innerHTML='<div class="op">'+kindPill('punish',esc(tt(o.name)))+'</div><div class="bigq">'+t('opunQ','<b class="mono">'+esc(noMate(pre[pre.length-1]))+'</b>')+'</div>';
+  var og=planOf(op,i);   /* Dec 2: the section's name as context (not the line's, which often gives the answer away) */
+  $('prompt').innerHTML='<div class="op">'+kindPill('punish',esc(tt(o.name))+(og?' · '+esc(tt(og.t)):''))+'</div><div class="bigq">'+t('opunQ','<b class="mono">'+esc(noMate(pre[pre.length-1]))+'</b>')+'</div>';
   setBtns({hint:false,show:true});cur.opun={op:op,i:i,want:want};
   var done=function(ok,html){S.opun=S.opun||{};var st=S.opun[id]||(S.opun[id]={box:0,due:0});gradeObj(st,ok);B.locked=true;B.onMove=null;
     var ar=arrowFor(fen,want,'#0E9488');B.arrows=ar?[ar]:[];drawBoard();
