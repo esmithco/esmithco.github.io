@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=275;
+var APP_VER=276;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -385,7 +385,10 @@ function teachBad(fen0,san,pv,col){
   if(!pv.length)return null;
   var c1=new Chess(fen1),r=c1.move(pv[0],{sloppy:true});if(!r)return null;
   if(mv.captured&&r.to===mv.to&&VAL[mv.piece]>VAL[mv.captured])return {k:'badtrade',txt:t('tBadTrade',sanH(san),pcA(mv.captured),pcA(mv.piece),sanH(r.san))};
-  if(r.captured&&VAL[r.captured]>=1){var re=canTake(c1,r.to);
+  /* Dec 2 (his screenshot: "Rxd8+ — the rook was left on d8 with no defence, Rxd8 wins it for free" — it was a rook trade): a move that
+     captured something worth at least as much as itself and is simply taken back is a trade, not a gift; the reason is looked for elsewhere */
+  var trade=!!(mv.captured&&r.to===mv.to&&VAL[mv.captured]>=VAL[mv.piece]);
+  if(r.captured&&VAL[r.captured]>=1&&!trade){var re=canTake(c1,r.to);
     if(!re){
       if(r.to!==mv.to&&defendedBy(new Chess(fen0),r.to,col)&&!defendedBy(new Chess(fen1),r.to,col)){
         var wasDef=false;try{var y=new Chess(flipTurn(fen0,col));y.remove(r.to);y.put({type:'n',color:opp},r.to);wasDef=y.moves({square:mv.from,verbose:true}).some(function(z){return z.to===r.to})}catch(e){}
@@ -2508,7 +2511,7 @@ function onAlarmMove(mv){
      bishop: -2 in pieces) even if pawns come back, as in cxb4 … Bb5+ Nxb5 Rxd1+. */
   var b0=bal(new Chess(fenB),A.me),p0=pcsBal(new Chess(fenB),A.me),afterFen=c.fen(),isBest=false;
   var lossOf=function(r){return settleBal(afterFen,r.pv,A.me)-b0},pcsLossOf=function(r){return settlePcs(afterFen,r.pv,A.me)-p0};
-  var isBad=function(r){if(isBest)return false;var sa=-r.s,sb=A.s;if(A.keep)return (sa<=-9000&&sb>-9000)||(sb>=200&&sa<200&&sb-sa>=100)||(sb-sa>=300&&sa<500)||(sb<200&&sb-sa>=150&&wp(sb)-wp(sa)>=10);return (sa<=-9000&&sb>-9000)||(sb-sa>=200&&wp(sb)-wp(sa)>=15)||(sb-sa>=100&&lossOf(r)<=-1)||(sb-sa>=70&&(lossOf(r)<=-2||pcsLossOf(r)<=-2))};   /* Dec 1 ("I don't play like the machine"): rings for human blunders — mate allowed, a piece, a pawn given for nothing (1+ worse), or 2+ pawns of evaluation — not for small inaccuracies */
+  var isBad=function(r){if(isBest)return false;var sa=-r.s,sb=A.s;if(A.keep)return (sa<=-9000&&sb>-9000)||(sb>=200&&sa<200&&sb-sa>=100)||(sb-sa>=300&&sa<500)||(sb<200&&sb-sa>=150&&wp(sb)-wp(sa)>=10)||(sb-sa>=100&&sa<500&&lossOf(r)<=-1);   /* Dec 2: a pawn given away for nothing rings too (it was where his advantage started to go) */return (sa<=-9000&&sb>-9000)||(sb-sa>=200&&wp(sb)-wp(sa)>=15)||(sb-sa>=100&&lossOf(r)<=-1)||(sb-sa>=70&&(lossOf(r)<=-2||pcsLossOf(r)<=-2))};   /* Dec 1 ("I don't play like the machine"): rings for human blunders — mate allowed, a piece, a pawn given for nothing (1+ worse), or 2+ pawns of evaluation — not for small inaccuracies */
   var preP=(A.pre&&A.pre.fen===fenB)?A.pre.p:analyse(fenB,ALPRE);
   /* a good sacrifice must not ring: a bad verdict is confirmed with a 2.5 s look first */
   Promise.all([preP,analyse(afterFen,ALMS)]).then(function(v){var rb=v[0],r=v[1];
