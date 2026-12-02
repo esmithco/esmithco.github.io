@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=256;
+var APP_VER=257;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2421,7 +2421,8 @@ function convEnd(){dclkStop();
    (20 s per move, paused while the engine thinks). After each of his moves the engine looks 0.7 s; if the move gives away ≥ 1.5 pawns
    (and ≥ 10 win-probability points) or allows a mate, the ALARM goes off BEFORE the opponent plays it: the move is taken back, a red
    arrow shows what they would do, one sentence says why (teachBad), and he plays again. Clean games (0 alarms) are the goal. */
-function alarmPool(){var seen={},o=[];(window.SAFE||[]).forEach(function(r){if(!seen[r[0]]){seen[r[0]]=1;o.push(r)}});return o}
+function alarmPool(){if(window.ALPOOL&&ALPOOL.length)return ALPOOL;   /* Dec 1: calm, playable starts (tools/alarm_pool.py) */
+  var seen={},o=[];(window.SAFE||[]).forEach(function(r){if(!seen[r[0]]){seen[r[0]]=1;o.push(r)}});return o}
 function alSt(){return S.drill.alarm||(S.drill.alarm={best:0,bestT:0,runs:0,clean:0})}
 function loadAlarm(){
   var r=freshFirst(alarmPool(),function(r){return 'al:'+r[0]})[0];if(!r){skip();return}seenPuz('al:'+r[0]);
@@ -2457,7 +2458,7 @@ function onAlarmMove(mv){
      bishop: -2 in pieces) even if pawns come back, as in cxb4 … Bb5+ Nxb5 Rxd1+. */
   var b0=bal(new Chess(fenB),A.me),p0=pcsBal(new Chess(fenB),A.me),afterFen=c.fen(),isBest=false;
   var lossOf=function(r){return settleBal(afterFen,r.pv,A.me)-b0},pcsLossOf=function(r){return settlePcs(afterFen,r.pv,A.me)-p0};
-  var isBad=function(r){if(isBest)return false;var sa=-r.s,sb=A.s;if(A.keep)return (sa<=-9000&&sb>-9000)||(sb>=200&&sa<200&&sb-sa>=100)||(sb-sa>=300&&sa<500)||(sb<200&&sb-sa>=150&&wp(sb)-wp(sa)>=10);return (sa<=-9000&&sb>-9000)||(sb-sa>=150&&wp(sb)-wp(sa)>=10)||(sb-sa>=70&&(lossOf(r)<=-1||pcsLossOf(r)<=-2))};
+  var isBad=function(r){if(isBest)return false;var sa=-r.s,sb=A.s;if(A.keep)return (sa<=-9000&&sb>-9000)||(sb>=200&&sa<200&&sb-sa>=100)||(sb-sa>=300&&sa<500)||(sb<200&&sb-sa>=150&&wp(sb)-wp(sa)>=10);return (sa<=-9000&&sb>-9000)||(sb-sa>=200&&wp(sb)-wp(sa)>=15)||(sb-sa>=100&&lossOf(r)<=-1)||(sb-sa>=70&&(lossOf(r)<=-2||pcsLossOf(r)<=-2))};   /* Dec 1 ("I don't play like the machine"): rings for human blunders — mate allowed, a piece, a pawn given for nothing (1+ worse), or 2+ pawns of evaluation — not for small inaccuracies */
   var preP=(A.pre&&A.pre.fen===fenB)?A.pre.p:analyse(fenB,ALPRE);
   /* a good sacrifice must not ring: a bad verdict is confirmed with a 2.5 s look first */
   Promise.all([preP,analyse(afterFen,ALMS)]).then(function(v){var rb=v[0],r=v[1];
@@ -2577,7 +2578,7 @@ function keepEnd(why){
   $('fb').className='feedback';$('fb').textContent=t('thinking');
   var c=B.chess,fin=function(sEnd){if(cur.alarm!==A)return;
     var st=keepSt(),lvl=A.keep,rep=!!(cur.it&&cur.it.fen),s0=A.s0!=null?A.s0:(A.trace[0]!=null?A.trace[0]:sEnd);
-    var kept=why==='mate'||(why!=='time'&&why!=='noeng'&&sEnd>=200&&A.n>=Math.min(6,A.N)&&(lvl===3||A.alarms===0));
+    var kept=why==='mate'||(why!=='time'&&why!=='noeng'&&sEnd>=200&&A.n>=Math.min(6,A.N)&&(lvl===3||A.alarms<=1));   /* Dec 1: one alarm is allowed — kept means you still end winning, not that you played like the engine */
     var up=0,down=0;
     if(!rep){st.runs++;if(kept){st.kept++;st.streak=(st.streak||0)+1;st.fails=0}else{st.fails=(st.fails||0)+1;st.streak=0}
       if(lvl===st.lvl){if(st.streak>=2&&st.lvl<3){st.lvl++;st.streak=0;up=1}else if(st.fails>=2&&st.lvl>1){st.lvl--;st.fails=0;down=1}}
