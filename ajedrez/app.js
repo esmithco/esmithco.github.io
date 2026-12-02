@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=252;
+var APP_VER=253;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -160,8 +160,12 @@ function piece(p){return '<svg class="pc" viewBox="0 0 40 40"><use href="#'+p.co
    no files); a capture is a double, louder knock, a check a higher one. "Sonido" on the data screen turns it off. */
 var SOUND=true;try{SOUND=localStorage.getItem('taller-aperturas.sound')!=='0'}catch(e){}
 var ACX=null;
-function sndCtx(){if(!ACX){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{ACX=new C()}catch(e){return null}}if(ACX.state==='suspended')ACX.resume();return ACX}
-document.addEventListener('pointerdown',function(){if(SOUND)sndCtx()},{passive:true});   /* iPhone: audio unlocks on a tap */
+/* Dec 1 ("the moves don't make any sound in the app"): on an iPhone, Web Audio is silenced by the ring/silent switch and the context can be
+   left 'interrupted' after the app was in the background. audioSession 'playback' (Safari 16.4+) lets the moves sound with the switch on
+   silent, like a game; any non-running context is resumed, a closed one is recreated. */
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function sndCtx(){if(ACX&&ACX.state==='closed')ACX=null;if(!ACX){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{ACX=new C()}catch(e){return null}}if(ACX.state!=='running'){try{ACX.resume()}catch(e){}}return ACX}
+document.addEventListener('pointerdown',function(){if(SOUND)sndCtx()},{passive:true});document.addEventListener('touchend',function(){if(SOUND)sndCtx()},{passive:true});   /* iPhone: audio unlocks on a tap */
 /* Nov 28 ("it sounds double and a little light"): ONE fuller hit per move — a short pitched "thock" (triangle, falling pitch) plus a tiny
    click on top; capture = lower and louder, check = higher. No double knocks. */
 function thock(ac,t0,f0,f1,g){var o=ac.createOscillator(),gn=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f1,t0+.07);
@@ -761,9 +765,12 @@ function renderHome(){
   try{$('bWarm').onclick=startWarm;$('bAlarm').onclick=function(){startSession([{t:'alarm',n:10}],'alarm');X.back='home'}}catch(e){}
   var d=dailyNow(),n=d.items.length;
   var sn=d.n||1;$('hToday').textContent=sn>1?t('todayExtra'):t('today');
-  $('hTodaySub').textContent=d.done?t(sn>1?'todayDone2':'todayDone'):(sn>1?t('todayExtraSub')+' ':'')+t('todaySub',n,Math.max(3,Math.round(estSec(d.items.slice(d.idx||0))/60)));
+  /* Dec 1 ("I already did today's daily — it counted for the streak — but it says Empezar"): another device rebuilt today's daily after the
+     update; if today is already in the streak, the card says so and offers another session */
+  var dDone=d.done||!!((S.days||{})[today()]&&!(d.idx>0));
+  $('hTodaySub').textContent=dDone?t(sn>1?'todayDone2':'todayDone'):(sn>1?t('todayExtraSub')+' ':'')+t('todaySub',n,Math.max(3,Math.round(estSec(d.items.slice(d.idx||0))/60)));
   $('hTodayBar').style.width=(d.idx/n*100)+'%';
-  $('bToday').textContent=d.done?t('todaySecond'):d.idx>0?t('todayCont',d.idx,n):t('todayStart');
+  $('bToday').textContent=dDone?t('todaySecond'):d.idx>0?t('todayCont',d.idx,n):t('todayStart');
   syncStreak();$('hStreak').textContent=S.streak.n>0?'🔥 '+t(S.streak.n===1?'streak1':'streak',S.streak.n):'';
   var cm=counts('mine'),cp=counts('punish');
   /* small home buttons: just the number (or ✓) */
