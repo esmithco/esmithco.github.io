@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=259;
+var APP_VER=261;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1474,7 +1474,10 @@ function sectionItems(op,L){var it=[];L.forEach(function(i){it.push({t:'line',op
   rev=rev.sort(function(){return Math.random()-.5}).slice(0,8);
   var oq=(window.OQUIZ||[]).filter(function(q){return q.op===op&&g&&q.g===g.k}).map(function(q){return {t:'quiz',id:q.id}});
   if(rev.length>1||oq.length)it=it.concat([{t:'msg',k:'secRev',n:g?tt(g.t):''}],rev,oq);return it}
-function linePath(op){var seq=[],L=REP[op].lines,o=window.OPLAN&&OPLAN[op];(o?o.groups:[]).forEach(function(g){g.g.forEach(function(i){if(L[i]&&!L[i].off&&seq.indexOf(i)<0)seq.push(i)})});
+/* Dec 1 ("the essential: if I see many lines some confuse me"): with OPLAN[op].core the path — learning, the daily, position exercises,
+   'Siguiente línea', the hub's progress — is only the essential lines, in that order; the rest stays under "Más líneas (opcional)" */
+function corePath(op){var o=window.OPLAN&&OPLAN[op],L=REP[op].lines;return o&&o.core?o.core.filter(function(i){return L[i]&&!L[i].off}):null}
+function linePath(op){var cp=corePath(op);if(cp)return cp.slice();var seq=[],L=REP[op].lines,o=window.OPLAN&&OPLAN[op];(o?o.groups:[]).forEach(function(g){g.g.forEach(function(i){if(L[i]&&!L[i].off&&seq.indexOf(i)<0)seq.push(i)})});
   L.forEach(function(l,i){if(!l.off&&seq.indexOf(i)<0)seq.push(i)});return seq}
 function pathNow(op){var seq=linePath(op);for(var k=0;k<seq.length;k++)if(!S.rep[lineId(op,seq[k])])return seq[k];
   for(k=0;k<seq.length;k++){var st=S.rep[lineId(op,seq[k])];if((st.due||0)<=now())return seq[k]}return seq[0]}
@@ -1639,7 +1642,7 @@ var OPSIG={london:['d4','d5','Bf4','Nf6','e3','e6','Nf3','c5','c3','Nc6','Nbd2',
 function opSig(op){var c=new Chess(),last=null;(OPSIG[op]||[]).forEach(function(m){var x=c.move(m);if(x)last=x});return {fen:c.fen(),last:last}}
 function opSideOf(op){return REP[op].side==='b'?'b':'w'}
 function opProg(op){var seq=linePath(op),d=seq.filter(function(i){return pathDone(op,i)}).length;return {d:d,n:seq.length}}
-function opNextLearn(op){var seq=linePath(op),i=seq.filter(function(x){return !pathDone(op,x)})[0];if(i==null)return null;
+function opNextLearn(op){var seq=linePath(op),i=seq.filter(function(x){return !pathDone(op,x)})[0];if(i==null)return null;if(corePath(op))return seq.filter(function(x){return !pathDone(op,x)});
   var g=planOf(op,i),grp=g?g.g.filter(function(x){return seq.indexOf(x)>=0}):seq.filter(function(x){return !planOf(op,x)});
   return grp.filter(function(x){return !pathDone(op,x)})}
 function renderRepHub(){
@@ -1690,7 +1693,18 @@ function renderRep(op){
       (g.vid||[]).map(vidBtn).join(' ')+'<button class="btn stog'+(FOLD[repTab+':'+g.k]?' open':'')+'" type="button" data-tg="'+repTab+':'+g.k+'">'+(FOLD[repTab+':'+g.k]?t('hideLines'):t('seeLines',xs.length))+'</button></div><div class="plines"'+(FOLD[repTab+':'+g.k]?'':' hidden')+'>'+xs.map(row).join('')+'</div></section>'});
   var rest=ls.filter(function(x){return !used[x.i]});if(rest.length)html+='<section class="pfam"><div class="pfh"><h3 class="rgroup">'+t('repOther')+'</h3><button class="btn stog" type="button" data-tg="'+repTab+':_rest">'+t('seeLines',rest.length)+'</button></div><div class="plines"'+(FOLD[repTab+':_rest']?'':' hidden')+'>'+rest.map(row).join('')+'</div></section>';
   /* Nov 24 ("I'm confused: which defense do I use against what?"): one small map on top, the same in every tab */
-  $('repList').innerHTML='<p class="sect">'+t('opSects')+'</p>'+html;
+  /* Dec 1: the general plan of the opening, then the essential lines as one path; the sections (all lines) fold under "Más líneas" */
+  var sys=OP&&OP.sys,L2=function(a){return '<ul>'+(a[LANG]||a.es).map(function(x){return '<li>'+chessLinks(esc(x))+'</li>'}).join('')+'</ul>'};
+  var planH=sys?'<section class="pfam opsys"><h3 class="rgroup">'+t('sysT')+'</h3><p>'+chessLinks(esc(tt(sys.goal)))+'</p>'+
+    '<details open><summary>'+t('sysSetup')+'</summary>'+L2(sys.setup)+'</details><details><summary>'+t('sysAfter')+'</summary>'+L2(sys.after)+'</details>'+
+    '<details><summary>'+t('sysAvoid')+'</summary>'+L2(sys.avoid)+'</details><details><summary>'+t('sysStuck')+'</summary>'+L2(sys.stuck)+'</details></section>':'';
+  var cp=corePath(repTab),coreH='';
+  if(cp&&cp.length){var cnow=cp.filter(function(i){return !pathDone(repTab,i)})[0],cd=cp.filter(function(i){return pathDone(repTab,i)}).length,crest=cp.filter(function(i){return !pathDone(repTab,i)});
+    coreH='<section class="pfam opcore"><div class="pfh"><h3 class="rgroup">'+t('coreT')+'</h3><p class="og">'+t('coreSub',cp.length)+'</p>'+
+      '<div class="pathdots">'+cp.map(function(i){return '<span class="pd '+(i===cnow?'now':pathDone(repTab,i)?'ok':'')+'"></span>'}).join('')+'<span class="small">'+cd+'/'+cp.length+'</span></div>'+
+      '<button class="btn primary sgo" type="button" data-sg="'+(cnow!=null?cnow:cp[0])+'" data-sgl="'+(crest.length?crest:cp).join(',')+'">'+t(cd?'pathGo':'pathStart')+'</button></div>'+
+      '<div class="plines">'+cp.map(function(i){return byI[i]}).filter(Boolean).map(row).join('')+'</div></section>'}
+  $('repList').innerHTML=planH+coreH+(cp?'<details class="moresecs"><summary>'+t('moreLines')+'</summary><p class="sect">'+t('opSects')+'</p>'+html+'</details>':'<p class="sect">'+t('opSects')+'</p>'+html);
   /* Nov 24 ("I finished the first line and it sent me home; the bar said 1 of 1"): Continue starts a session with ALL remaining lines of the section.
      Then ("before it counts as learned I need exercises on each line, and at the end a summary of all of them"): after each line come 2 position
      exercises from THAT line, and the section ends with a mixed review (one position per line + the section's concept questions). */

@@ -106,3 +106,32 @@ slav:{
    plan:{es:['…Bf5 (si te lo atacan con Nh4, retíralo a c8 o g6 sin miedo).','Contra Nc3 y e4: …dxe4 y desarrolla como en la Caro-Kann.'],en:['…Bf5 (if Nh4 attacks it, retreat to c8 or g6 without fear).','Against Nc3 and e4: …dxe4 and develop as in the Caro-Kann.']},
    watch:{es:['Tu alfil de f5 contra Nh4 o g4.'],en:['Your f5 bishop against Nh4 or g4.']},
    avoid:{es:'No te quedes pasivo: si no juegas …c5 o …e5, ellos ganan espacio.',en:'Do not stay passive: if you never play …c5 or …e5, they take space.'}}]}};
+/* Dec 1 ("the essential, the primordial — if I see many lines some confuse me; I need the general plan, the system: what to achieve, what to
+   avoid… I reach the middlegame developed but cramped, I don't know what plan to make and I spend a lot of time"):
+   core = the essential lines (the main line + the ones his games since May 2026 reach most), in learning order;
+   sys = the general plan of the opening: setup, what to do after castling, what to avoid, and what to do when you don't know what to do. */
+(function(){var O=window.OPLAN;if(!O)return;
+O.london.core=[66,57,63,14,61,68,67,27,51];
+O.caro.core=[27,28,31,29,6,20,11,10];
+O.slav.core=[0,18,15,11,8,7];
+var stuck={es:['¿Qué atacó su última jugada? ¿Mi jugada deja algo colgando?','Mejora tu pieza peor colocada (la que no hace nada).','Torres a la columna abierta o al centro (d1/e1).','Prepara tu ruptura de peón (está arriba). Si te falta espacio: cambia una pieza y rompe.'],
+           en:['What did their last move attack? Does my move leave anything hanging?','Improve your worst-placed piece (the one doing nothing).','Rooks to the open file or to the centre (d1/e1).','Prepare your pawn break (above). If you are cramped: trade a piece and break.']};
+O.london.sys={goal:{es:'Las mismas jugadas contra casi todo: una posición sólida que ya conoces, con tiempo en el reloj para el medio juego.',en:'The same moves against almost everything: a solid position you already know, with time left on the clock for the middlegame.'},
+  setup:{es:['d4 y Bf4 (el alfil ANTES de e3).','e3, Nf3, c3: la pirámide c3–d4–e3.','Bd3 (mira h7), Nbd2 (cuida e4) y enroque corto.'],en:['d4 and Bf4 (the bishop BEFORE e3).','e3, Nf3, c3: the c3–d4–e3 pyramid.','Bd3 (aims at h7), Nbd2 (guards e4) and castle short.']},
+  after:{es:['Si su alfil va a d6: Bg3. Si cambian, hxg3.','Tu ruptura: Qe2 y e4 (Nbd2 la apoya). Abre el juego cuando todo está desarrollado.','Ataque al rey: Ne5 solo si no lo atacan más piezas de las que lo defienden; luego f4, o la dama a f3–h3.','Si …c4 echa tu alfil: Bc2 (sigue mirando h7) y juega en el centro con e4.'],
+         en:['If their bishop goes to d6: Bg3. If they trade, hxg3.','Your break: Qe2 and e4 (Nbd2 supports it). Open the game once everything is developed.','Attack the king: Ne5 only if it is not attacked by more pieces than defend it; then f4, or the queen to f3–h3.','If …c4 kicks your bishop: Bc2 (still aims at h7) and play in the centre with e4.']},
+  avoid:{es:['e3 antes de Bf4: tu alfil queda encerrado.','Dejar b2 o d4 sin defensa cuando sale …Qb6: responde Qb3 o Qc2.','Cambiar en c5 sin motivo: c3 ya sostiene d4.'],en:['e3 before Bf4: your bishop gets shut in.','Leaving b2 or d4 undefended when …Qb6 comes: answer Qb3 or Qc2.','Taking on c5 for no reason: c3 already holds d4.']},
+  stuck:stuck};
+O.caro.sys={goal:{es:'Una estructura sólida (c6–d5), tu alfil fuera antes de …e6, desarrollo y enroque. Después, presión sobre su centro.',en:'A solid c6–d5 structure, your bishop out before …e6, development and castling. Then pressure on their centre.'},
+  setup:{es:['…c6 y …d5.','Alfil a f5 o g4 ANTES de …e6.','…e6, …Nd7 o …Nc6, …Nf6, …Bd6 o …Be7 y enroque corto.'],en:['…c6 and …d5.','Bishop to f5 or g4 BEFORE …e6.','…e6, …Nd7 or …Nc6, …Nf6, …Bd6 or …Be7 and castle short.']},
+  after:{es:['Contra el Avance (e5): …c5 enseguida contra d4; …Nc6, …e6, …Nge7–f5: todo contra d4.','Contra el Cambio (exd5 cxd5): juega en el flanco de dama: …Rc8 y …b5–b4.','Contra la Clásica (Nc3 dxe4 Nxe4): …Bf5, …e6, …Nd7, …Ngf6, enroque; luego …c5.','Si te falta espacio: ruptura …c5 (o …e5).'],
+         en:['Against the Advance (e5): …c5 at once against d4; …Nc6, …e6, …Nge7–f5: everything against d4.','Against the Exchange (exd5 cxd5): play on the queenside: …Rc8 and …b5–b4.','Against the Classical (Nc3 dxe4 Nxe4): …Bf5, …e6, …Nd7, …Ngf6, castle; then …c5.','If you are cramped: break with …c5 (or …e5).']},
+  avoid:{es:['…e6 antes de sacar el alfil de c8: queda encerrado.','Dejar b7 solo cuando su dama sale a b3.','Abrir tu rey con …g5 o …h5 sin necesidad.'],en:['…e6 before the c8 bishop is out: it gets shut in.','Leaving b7 alone when their queen comes to b3.','Opening your king with …g5 or …h5 for no reason.']},
+  stuck:stuck};
+O.slav.sys={goal:{es:'El mismo esquema que tu Caro-Kann: c6–d5 sólido, alfil fuera, desarrollo y enroque; luego tu ruptura.',en:'The same scheme as your Caro-Kann: solid c6–d5, bishop out, development and castling; then your break.'},
+  setup:{es:['…d5 y …c6 (contra el Londres: …c5).','…Nf6, alfil a f5 o g4 antes de …e6.','…e6, …Nbd7 o …Nc6, …Bd6 o …Be7 y enroque.'],en:['…d5 and …c6 (against the London: …c5).','…Nf6, bishop to f5 or g4 before …e6.','…e6, …Nbd7 or …Nc6, …Bd6 or …Be7 and castle.']},
+  after:{es:['Si juegan c4: tus líneas dicen cuándo comer en c4 y cómo recuperarlo; si dudas, …e6 sólido.','Contra el Londres: …c5 y …Nc6 contra d4, …e6, …Bd6 y enroque.','Tu espacio llega con la ruptura …c5 o …e5 cuando tus piezas están listas.'],
+         en:['If they play c4: your lines say when to take on c4 and how to win it back; if in doubt, solid …e6.','Against the London: …c5 and …Nc6 against d4, …e6, …Bd6 and castle.','Your space comes with the …c5 or …e5 break once your pieces are ready.']},
+  avoid:{es:['Quedarte sin casillas: si tus piezas no tienen dónde ir, rompe con …c5 o …e5.','Dejar b7 solo cuando su dama sale a b3.','Sacar la dama a comer b2: se mete en problemas.'],en:['Running out of squares: if your pieces have nowhere to go, break with …c5 or …e5.','Leaving b7 alone when their queen comes to b3.','Sending your queen to grab b2: it gets into trouble.']},
+  stuck:stuck};
+})();
