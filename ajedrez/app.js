@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=264;
+var APP_VER=265;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1418,7 +1418,11 @@ var NOTE_GEN=['La mejor según el motor.','Saca el caballo hacia el centro.','Sa
 function realNote(nt){return !!nt&&NOTE_GEN.indexOf(String(nt))<0}
 function noteCard(html,done){var old=$('noteSheet');if(old)old.remove();var d=document.createElement('div');d.id='noteSheet';d.className='finsheet notesheet';
   d.innerHTML='<div class="fincard" role="dialog" aria-modal="true"><p class="ntxt">'+html+'</p><button class="btn primary" id="bNoteOk" type="button">'+t('noteOk')+'</button></div>';
-  document.body.appendChild(d);var ok=$('bNoteOk');tapLock(ok);ok.onclick=function(){d.remove();done&&done()}}
+  document.body.appendChild(d);var ok=$('bNoteOk');tapLock(ok);ok.onclick=function(){d.remove();done&&done()};
+  /* Dec 1, later ("the sign should be lower — I need to see the board"): the card sits right under the board (over the bubble and the
+     bottom bar), the board stays fully visible and locked until Entendido; on a short screen it hugs the bottom edge */
+  try{var bw=$('boardwrap'),cd=d.querySelector('.fincard'),bot=bw&&!bw.hidden?bw.getBoundingClientRect().bottom:0,h=cd.getBoundingClientRect().height;
+    if(bot&&bot+8+h<=innerHeight-8){d.style.alignItems='flex-start';d.style.paddingTop=(bot+8)+'px'}else{d.style.alignItems='flex-end';d.style.paddingBottom='calc(8px + env(safe-area-inset-bottom))'}}catch(e){}}
 function guideNote(html,cls){var el=$('guide');if(!el)return;el.innerHTML='<div class="gtxt '+(cls==='me'?'me':'')+'"><span class="gic">'+(cls==='me'?'✅':cls==='plan'?'🧭':'♟')+'</span><span>'+html+'</span></div>';el.hidden=false}
 /* opening plans (planes_aperturas.js): the idea behind each setup, shown in Repertorio, in the line prompt and when a line is finished */
 /* Nov 23: his favourite teacher's videos (Ajedrez Guerrero) linked from the lines and plan groups, at the exact minute */
