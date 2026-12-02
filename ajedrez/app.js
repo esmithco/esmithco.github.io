@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=272;
+var APP_VER=273;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3248,6 +3248,10 @@ function expOpen(){
      whole game), else the opponent's last move — so ◀ goes back as far as he wants; ▶ always plays the engine's best move from wherever he
      is (his wording: "if I go further, the board plays the engine's best move; if I move by myself, everything recalculates from there") */
   var X=null;try{if(EXP.chess.history().length){X=new Chess();if(!X.load_pgn(EXP.chess.pgn()))X=null}}catch(e){X=null}
+  /* Dec 2 ("in free analysis I can't go back — I finished the opening line and wanted to check another path"): the demo / line boards are
+     rebuilt from a FEN at every step, so they had no history; rebuild it from the line's own moves */
+  if(!X||X.history().length<2){try{var lm=null;if(cur.demo&&cur.demo.l)lm=cur.demo.l.moves.slice(0,cur.demo.ply);else if(cur.rep&&cur.rep.hist)lm=cur.rep.hist.slice();
+    if(lm&&lm.length){var Y=new Chess();lm.forEach(function(m){Y.move(m,{sloppy:true})});if(Y.fen()===EXP.fen)X=Y}}catch(e){}}
   if(!X&&B.prevFen&&B.prevSan){try{X=new Chess(B.prevFen);if(!X.move(B.prevSan,{sloppy:true}))X=null}catch(e){X=null}}
   if(!X||X.fen()!==EXP.fen)X=new Chess(EXP.fen);
   EXP.pgn0=X.pgn();EXP.base=X.history().length;EXP.hist0=X.history();
