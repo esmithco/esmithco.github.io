@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=267;
+var APP_VER=268;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1268,7 +1268,7 @@ function loadLine(op,i,played,stopAt){
 /* Nov 24 ("learning a new line by watching it all and then playing it all is weird"): LEARN IN CHUNKS — watch only the next two of
    your moves (with their notes), then play the line FROM THE START up to there from memory; then two more… until the whole line. */
 function learnChunks(l,side){var mine=[];l.moves.forEach(function(_,p){if((p%2===0)===(side==='w'))mine.push(p)});var ends=[];for(var k=1;k<mine.length;k+=2)ends.push(mine[k]+1);if(!ends.length||ends[ends.length-1]<l.moves.length)ends.push(l.moves.length);return ends}
-function watchLine(op,i){var o=REP[op],l=o.lines[i];cur.rep=null;cur.demo={op:op,i:i,l:l,ply:0,side:o.side};setBar(null,false);B.locked=true;B.onMove=null;
+function watchLine(op,i){var o=REP[op],l=o.lines[i];cur.rep=null;cur.demo={op:op,i:i,l:l,ply:0,side:o.side};$('trBody').classList.add('canexp');setBar(null,false);B.locked=true;B.onMove=null;
   $('prompt').innerHTML='<div class="op">'+kindPill('rep',esc(tt(o.name))+' · '+esc(tt(l.name)))+'</div><div class="bigq">'+t('watchT')+'</div>';
   $('choices').innerHTML='';$('choices').hidden=true;$('demoBar').hidden=false;$('bDemoPlay').textContent=t('bDemoPlay');setBtns({});demoShow()}
 function learnChunk(op,i,from){
@@ -1280,7 +1280,7 @@ function learnChunk(op,i,from){
 }
 /* new line: watch it first, move by move with its notes, then play it */
 function loadDemo(op,i){
-  var o=REP[op],l=o.lines[i];cur.demo={op:op,i:i,l:l,ply:0,side:o.side};
+  var o=REP[op],l=o.lines[i];cur.demo={op:op,i:i,l:l,ply:0,side:o.side};$('trBody').classList.add('canexp');
   setBar(null,false);B.locked=true;
   $('prompt').innerHTML='<div class="op">'+kindPill('rep',esc(tt(o.name))+' · '+esc(tt(l.name)))+'</div><b>'+t('demoT')+'</b> <span class="small">'+t('demoHint')+'</span>'+(function(){var g0=planOf(op,i);return g0&&g0.gist?'<p class="lgist">'+esc(tt(g0.gist))+'</p>':''})();
   $('demoBar').hidden=false;$('bDemoPlay').textContent=t('bDemoPlay');setBtns({});demoShow();
@@ -1342,7 +1342,7 @@ function repStep(){
     var st=DATA.stats[posKey(fen)],fq='';if(st){var tot=0;Object.keys(st).forEach(function(k){tot+=st[k]});if(st[m.san]&&tot>=3&&st[m.san]/tot>=.05)fq=t('freq',Math.round(st[m.san]/tot*100))}
     var nt=repNote(R.ply);addNote('<b>'+t('oppPlays',esc(m.san))+'</b>'+fq+(nt?' '+chessLinks(esc(nt)):''),'opp');
     R.hist.push(m.san);if(R.book)R.ply++;else repRejoin();
-    if(realNote(nt))noteCard('<b>'+t('oppPlays',esc(m.san))+'</b><br>'+chessLinks(esc(nt)),function(){if(cur&&cur.rep===R)repStep()});else repStep();
+    repStep();
   })},R.hist.length===0?300:550);
 }
 /* opponent: book move, else what your real opponents played here, else the engine */
@@ -1359,8 +1359,7 @@ function onRepMove(mv){
   var R=cur.rep;B.locked=true;var want=R.book?R.l.moves[R.ply]:null;
   if(want&&mv.san===want){
     B.marks[mv.to]='ok';drawBoard();var nt=repNote(R.ply);addNote(t('repOk','<b class="mono">'+esc(mv.san)+'</b>')+(nt?' '+chessLinks(esc(nt)):''),'me');
-    R.hist.push(mv.san);R.ply++;$('fb').innerHTML='';
-    if(realNote(nt))noteCard(t('repOk','<b class="mono">'+esc(mv.san)+'</b>')+'<br>'+chessLinks(esc(nt)),function(){if(cur&&cur.rep===R)repStep()});else repStep();return}
+    R.hist.push(mv.san);R.ply++;$('fb').innerHTML='';repStep();return}   /* Dec 1, later ("I'd rather read them when I learn, not when I test"): no card on a right move */
   var fenAfter=B.chess.fen();B.chess.undo();var fen0=B.chess.fen();B.chess.move(mv.san,{sloppy:true});
   $('fb').className='feedback';$('fb').textContent=t('checking',mv.san);
   analyse(fen0,700).then(function(b){return analyse(fenAfter,700).then(function(a){
@@ -1369,8 +1368,11 @@ function onRepMove(mv){
     var sBefore=b.s,sAfter=-a.s,drop=Math.max(0,wp(sBefore)-wp(sAfter));
     if(drop<REP_OK&&want){   /* Nov 23: "the point is to remember the exact line" — a good move that is not the line's: back and retry */
       R.err++;cur.first=false;R.miss=R.miss||{};R.miss[R.ply]=(R.miss[R.ply]||0)+1;B.marks[mv.to]='hint';drawBoard();
-      $('fb').className='feedback bad';$('fb').innerHTML=t('repNotLine','<span class="mono">'+esc(mv.san)+'</span>')+(R.miss[R.ply]>=2?' '+t('repNo',esc(want)):'');
-      later(function(){if(!cur||cur.rep!==R)return;B.chess.undo();B.marks={};var ar=R.miss[R.ply]>=2?arrowFor(fen0,want,'#0E9488'):null;B.arrows=ar?[ar]:[];drawBoard();B.locked=false},1100);
+      /* Dec 1, later ("a message if I play a move that isn't the line's; if it's not bad — viable, from another line — say it's fine, but this
+         line plays another, with the explanation, and take the move back"): a card under the board, then the move goes back with an arrow */
+      var ntw=repNote(R.ply),oth=repBook(fen0,mv.san);$('fb').innerHTML='';
+      noteCard(t('repNotLineA','<b class="mono">'+esc(mv.san)+'</b>',oth?t('repOther2'):'','<b class="mono">'+esc(want)+'</b>')+(realNote(ntw)?'<br>'+chessLinks(esc(ntw)):''),function(){if(!cur||cur.rep!==R)return;
+        B.chess.undo();B.marks={};var ar=arrowFor(fen0,want,'#0E9488');B.arrows=ar?[ar]:[];drawBoard();B.locked=false});
       return}
     if(drop<REP_OK){
       B.marks[mv.to]='ok';drawBoard();R.hist.push(mv.san);
@@ -1385,9 +1387,10 @@ function repMistake(mv,fen0,good,a,sAfter,drop){
   var R=cur.rep;R.err++;cur.first=false;B.marks[mv.to]='bad';drawBoard();R.miss=R.miss||{};R.miss[R.ply]=(R.miss[R.ply]||0)+1;var showIt=!R.book||R.miss[R.ply]>=2;
   var why=a?chip(mv.san,drop,sAfter)+' '+explainBad(fen0,mv.san,a.pv,sAfter,R.side,R.hist.length).join(' '):'';
   var nt=R.book?repNote(R.ply):'';
-  $('fb').className='feedback bad';
-  $('fb').innerHTML=why+'<br>'+t('repMist','<span class="mono">'+esc(mv.san)+'</span>')+(good&&showIt?' '+(R.book?t('repNo',esc(good)):t('engineBest','<span class="mono">'+esc(good)+'</span>')):'')+(nt&&showIt?' '+esc(nt):'');
-  later(function(){B.chess.undo();B.marks={};var ar=good&&showIt?arrowFor(fen0,good,'#0E9488'):null;B.arrows=ar?[ar]:[];drawBoard();B.locked=false},1000);
+  $('fb').innerHTML='';
+  noteCard((why?why+'<br>':'')+t(R.book?'repMistA':'repMistB','<b class="mono">'+esc(mv.san)+'</b>','<b class="mono">'+esc(good||'')+'</b>')+(realNote(nt)?'<br>'+chessLinks(esc(nt)):''),function(){if(!cur||cur.rep!==R)return;
+    B.chess.undo();B.marks={};var ar=good?arrowFor(fen0,good,'#0E9488'):null;B.arrows=ar?[ar]:[];drawBoard();B.locked=false});
+  void showIt;
 }
 function repHint(color){var R=cur.rep,f=B.chess.fen();
   if(R.book){var a=arrowFor(f,R.l.moves[R.ply],color);if(a){B.marks[a.from]='hint';B.arrows=color==='#0E9488'?[a]:[];drawBoard()}return}
@@ -3225,7 +3228,7 @@ function expOpen(){
   if(EXP||!cur||$('boardwrap').hidden||!B.chess)return;
   /* Nov 30 ("the openings are long now: an analyse button to see whether another move, not the line's one, is also good"): in line
      practice it opens before answering too, costs nothing, and shows no best move at the line's position (that would give the answer away) */
-  var line=!!(cur.it&&cur.it.t==='line'&&cur.rep&&!cur.answered),pre=!cur.answered&&!line;if(pre)cur.first=false;TRK.stop=true;
+  var line=!!(cur.it&&cur.it.t==='line'&&((cur.rep&&!cur.answered)||cur.demo)),pre=!cur.answered&&!line;if(pre)cur.first=false;TRK.stop=true;
   EXP={chess:B.chess,fen:B.chess.fen(),flip:B.flip,marks:B.marks,arrows:B.arrows,locked:B.locked,onMove:B.onMove,onTap:B.onTap,badges:B.badges,rings:B.rings,q:B.q,
     clock:DCLK.run,bar:!$('evalbar').hidden,me:B.flip?'b':'w',pre:pre,line:line,tok:0,best:null};
   if(EXP.clock)dclkPause();
