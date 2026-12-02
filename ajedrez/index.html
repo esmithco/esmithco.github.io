@@ -974,6 +974,11 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   /* the explanation card under the board: plain, full width, no shadow / border, text shrinks instead of scrolling */
   .notesheet .fincard{border-radius:0!important;box-shadow:none!important;border:0!important;width:100%!important;max-width:none!important;background:var(--bg,#E6E3DC)!important;padding:6px 16px 8px!important;overflow:hidden!important}
   .notesheet{padding-left:0!important;padding-right:0!important}
+  .nsphone{position:fixed;inset:0;z-index:200;background:rgba(255,255,255,.3)}
+  .nsphone .ntxtbox{position:absolute;left:0;right:0;background:var(--bg,#E6E3DC);padding:4px 16px;overflow:hidden;box-sizing:border-box}
+  .nsphone .ntxt{margin:0;font-size:1.02rem;line-height:1.4;color:var(--ink);text-align:left}
+  .nsphone .ntxt .nvs{display:block;margin-top:6px;font-size:.92rem;line-height:1.38;color:var(--muted)}.nsphone .ntxt>.nvs:first-child{margin-top:0}
+  .nsphone .nsok{position:absolute;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));height:54px;border-radius:14px!important;font-size:1.05rem}
   .notesheet .ntxt:empty{display:none}.notesheet .ntxt>.nvs:first-child{border-top:0!important;margin-top:0!important;padding-top:0!important}
   #s-train #guide .gsub{display:none!important}
   /* the intro card already said what the exercise is: the question keeps only the counter and the question itself */
@@ -1161,6 +1166,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=4"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=291"></script>
+<script src="app.js?v=292"></script>
 </body>
 </html>

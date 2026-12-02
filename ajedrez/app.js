@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=291;
+var APP_VER=292;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1452,7 +1452,17 @@ function oplanDraw(){
    in line practice a move with a real explanation shows it in a card over the board; the line waits for "Entendido" */
 var NOTE_GEN=['La mejor según el motor.','Saca el caballo hacia el centro.','Saca el alfil.',"The engine's best move.",'Develop the knight toward the center.','Develop the bishop.'];
 function realNote(nt){return !!nt&&NOTE_GEN.indexOf(String(nt))<0}
-function noteCard(html,done){var old=$('noteSheet');if(old)old.remove();var d=document.createElement('div');d.id='noteSheet';d.className='finsheet notesheet';
+function noteCard(html,done){var old=$('noteSheet');if(old)old.remove();
+  /* Dec 2 ("the Entendido card covers the buttons; it doesn't need to be so thick — what matters is that I have to tap Entendido; maybe the
+     whole screen a little lighter so I know"): on phones no card — a light veil over the whole screen, the text as plain page text in the
+     space under the board (shrinks to fit), and Entendido where Siguiente always is, at the bottom */
+  var bw0=$('boardwrap');if(innerWidth<=979&&bw0&&!bw0.hidden){var d2=document.createElement('div');d2.id='noteSheet';d2.className='nsphone';
+    d2.innerHTML=(html?'<div class="ntxtbox"><p class="ntxt">'+html+'</p></div>':'')+'<button class="btn primary nsok" id="bNoteOk" type="button">'+t('noteOk')+'</button>';
+    document.body.appendChild(d2);var ok2=$('bNoteOk');tapLock(ok2);ok2.onclick=function(){d2.remove();done&&done()};
+    var bx=d2.querySelector('.ntxtbox');if(bx){var top=bw0.getBoundingClientRect().bottom+6,bt=ok2.getBoundingClientRect().top-8;bx.style.top=top+'px';bx.style.height=Math.max(40,bt-top)+'px';
+      shrinkFit(bx.querySelector('.ntxt'),function(){return bx.scrollHeight<=bx.clientHeight+1})}
+    return}
+  var d=document.createElement('div');d.id='noteSheet';d.className='finsheet notesheet';
   d.innerHTML='<div class="fincard" role="dialog" aria-modal="true"><p class="ntxt">'+html+'</p><button class="btn primary" id="bNoteOk" type="button">'+t('noteOk')+'</button></div>';
   document.body.appendChild(d);var ok=$('bNoteOk');tapLock(ok);ok.onclick=function(){d.remove();done&&done()};
   /* Dec 1, later ("the sign should be lower — I need to see the board"): the card sits right under the board (over the bubble and the
