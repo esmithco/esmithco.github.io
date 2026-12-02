@@ -156,7 +156,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=295;
+var APP_VER=297;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2982,33 +2982,23 @@ function tradeNext(){
   anOff();cur.answered=false;$('trBody').classList.remove('answered');$('fb').innerHTML='';$('fb').className='feedback';
   setBoard(fen,me==='b');B.locked=true;B.onMove=null;   /* Nov 20: no arrows on the captures — he finds them on the board from the notation, like in a game */
   $('prompt').innerHTML='<div class="op">'+kindPill('idea',t('trT'))+' <span class="counter">'+(T.n+1)+'/'+T.total+' · ✓ '+T.ok+'</span></div><div class="bigq">'+t('trQ')+'</div>';
-  var ch=$('choices');ch.hidden=false;ch.classList.add('grid');
-  ch.classList.remove('four');ch.innerHTML=opts.map(function(o){return '<button class="btn mono" data-s="'+esc(o[0])+'">'+esc(noMate(o[0]))+'</button>'}).join('');
+  /* Dec 2 ("reading each option's notation, working out what moves, calculating, then the next option — it's very slow"): no option
+     buttons — he plays the capture on the board, like in a game, and the counting step is gone (choosing the capture IS the count) */
+  var ch=$('choices');ch.hidden=true;ch.innerHTML='';ch.classList.remove('grid','four');B.locked=false;
+  var cl=function(x){return String(x).replace(/[+#]/g,'')};
+  B.onMove=function(mv){if(cur.answered||cur.trade!==T)return;var o=r[1].filter(function(q){return cl(q[0])===cl(mv.san)})[0];
+    if(!o){B.chess.undo();drawBoard();$('fb').className='feedback bad';$('fb').textContent=t(mv.captured?'trOther':'trNoCap');return}
+    B.locked=true;B.onMove=null;pick(o[0])};
   var pick=function(san){if(cur.answered)return;dclkPause();T.n++;var best=r[1][0],mine=r[1].filter(function(o){return o[0]===san})[0],ok=san===best[0];if(ok)T.ok++;
     var sg=function(v){return v>=99?t('trMate'):v>0?'+'+v:v<0?String(v).replace('-','−'):'='};
     /* Nov 20 fix: step 1 must NOT give the count away (he was told "+6" and then asked to count it) — numbers only after step 2 */
     var h=ok?'✓ '+t('trOk1','<b class="mono">'+esc(noMate(san))+'</b>'):'✗ '+t('trBad1','<b class="mono">'+esc(noMate(san))+'</b>','<b class="mono">'+esc(noMate(best[0]))+'</b>');
     var hFull=ok?'✓ '+t('trOk','<b class="mono">'+esc(san)+'</b>',sg(best[1])):'✗ '+t('trBad','<b class="mono">'+esc(san)+'</b>',sg(mine?mine[1]:0),'<b class="mono">'+esc(best[0])+'</b>',sg(best[1]));
     var tbl='<div class="trtbl">'+r[1].map(function(o){return '<span class="'+(o===best?'best':'')+'"><b class="mono">'+esc(o[0])+'</b> → '+sg(o[1])+'</span>'}).join('')+'</div>';
-    /* step 2 (Nov 20, "I have to be able to hold the material in my head"): the board does NOT move; the winning line is shown as text
-       and he must say how he ends up. The ⚖ counter in the bubble only shows afterwards, to check. */
-    var line=best[2].split(' ');   /* Nov 24: counts are taken when the trade is over (tools/trades_fix.py), so the whole line is shown */
-    var val=best[1]>=99?99:best[1],mk=function(v){return v>=99?t('trMate'):v>0?'+'+v:v<0?String(v).replace('-','−'):'='};
-    /* Nov 20: "mate" is ALWAYS one of the options and, when the answer is mate, the other options are realistic counts (it used to be the
-       only odd one out next to +93/+96) */
-    var ops=val===99?[99]:[val,99],cand=(val===99?[3,5,2,0,1,4,6]:[val-3,val+3,val-2,0,val-6,val+1]).sort(function(){return Math.random()-.5});
-    if(val!==99)cand.sort(function(a,b){return Math.abs(a-val)-Math.abs(b-val)});
-    cand.forEach(function(v){if(ops.length<4&&ops.indexOf(v)<0&&v<99&&v>-9)ops.push(v)});ops.sort(function(a,b){return a-b});
-    /* Dec 1 audit (step 2 overflowed 390×667 by 18 px): the step-1 verdict moves into the question box (no pill, no separate box) */
-    $('prompt').innerHTML='<div class="trv '+(ok?'good':'bad')+'">'+h+'</div><div class="bigq">'+t('trCount','<b class="mono">'+esc(noMate(best[0]))+'</b>')+'</div><div class="cseq">'+line.map(function(m,i){return '<span class="cmv"><small>'+((i%2===0)?t('calcYou'):t('calcOpp'))+'</small> <b class="mono">'+esc(noMate(m))+'</b></span>'}).join(' → ')+'</div>';
+    var line=best[2].split(' '),ba=arrowFor(fen,best[0],'#0E9488');
     $('fb').className='feedback';$('fb').innerHTML='';
-    ch.innerHTML=ops.map(function(v){return '<button class="btn mono" data-v="'+v+'">'+mk(v)+'</button>'}).join('');ch.hidden=false;ch.classList.add('grid');ch.classList.add('four');   /* Nov 30: one row of 4 short answers (+3, =, mate…) so they stay on screen */
-    B.arrows=[];var ba0=arrowFor(fen,best[0],'#0E9488');if(ba0)B.arrows=[ba0];drawBoard();
-    ch.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){var v=+b.getAttribute('data-v'),cok=v===val;if(cok)T.cnt=(T.cnt||0)+1;
-      $('choices').hidden=true;var ba=arrowFor(fen,best[0],'#0E9488');
-      pauseReview(fen,line,ok&&cok,hFull+' '+(cok?'✓ '+t('trCountOk',mk(val)):'✗ '+t('trCountBad',mk(v),mk(val)))+tbl,ba?[ba]:[],tradeNext,'')}});
+    pauseReview(fen,line,ok,hFull+tbl,ba?[ba]:[],tradeNext,'');
   };
-  ch.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){pick(b.getAttribute('data-s'))}});
   var myPos=T.n;dclkStart(45,function(){if(!cur||cur.trade!==T||T.n!==myPos||cur.answered)return;pick('—')});
 }
 function tradeEnd(){dclkStop();
@@ -3669,5 +3659,5 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
     if(location.hash==='#train'){$('syncStatus').textContent=t('newVer');window.addEventListener('hashchange',function h(){if(location.hash!=='#train'){window.removeEventListener('hashchange',h);location.reload()}})}else location.reload()});
 }
 /* local testing only: start any session from the console (never on the real site) */
-if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={go:function(items,src){startSession(items,src||'weak')},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
+if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={go:function(items,src){startSession(items,src||'weak')},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
 })();
