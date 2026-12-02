@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=268;
+var APP_VER=269;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1290,14 +1290,19 @@ function demoShow(){
   setBoard(fenOf(mv),D.side==='b',mv[mv.length-1],mv.length?fenOf(mv.slice(0,-1)):null);B.locked=true;
   $('line').innerHTML=moveLine(mv);
   var n=D.ply>0?l.notes[String(D.ply-1)]:null,who=D.ply>0?(((D.ply-1)%2===0)===(D.side==='w')?'me':'opp'):'';
-  $('fb').className='feedback';$('fb').innerHTML=D.ply>0?'<span class="mono">'+esc(l.moves[D.ply-1])+'</span>'+(n?' — <span class="'+who+'n">'+chessLinks(esc(tt(n)))+'</span>':''):'';
+  var nt0=n?tt(n):'',san0=D.ply>0?l.moves[D.ply-1]:'',dup=nt0&&nt0.replace(/^…/,'').indexOf(san0.replace(/[+#]/g,''))===0;   /* Dec 1: no "d4 — d4: …" */
+  $('fb').className='feedback';$('fb').innerHTML=D.ply>0?(dup?'':'<span class="mono">'+esc(san0)+'</span>'+(n?' — ':''))+(n?'<span class="'+who+'n">'+chessLinks(esc(nt0))+'</span>':''):'';
   var lo=D.learn?D.from:0,hi=D.learn?D.to:l.moves.length;$('bDemoPrev').disabled=D.ply<=lo;$('bDemoNext').disabled=D.ply>=hi;
   $('bDemoPlay').classList.toggle('primary',D.ply>=hi);$('bDemoPlay').disabled=D.learn&&D.ply<hi;
   /* Nov 30 (his screenshot: at the end of a demo the move note + the plan bubble slid under the ◀ ▶ bar): one note block of fixed
      height (scrolls inside), the plan appended to it, the bubble hidden, the board sized to leave that block above the bar */
   var dg=planOf(D.op,D.i);$('guide').hidden=true;$('trBody').classList.add('indemo');
-  if(D.ply>=l.moves.length&&dg)$('fb').insertAdjacentHTML('beforeend',($('fb').innerHTML?'<br>':'')+'<b>'+t('opNow')+'</b> '+esc(tt(dg.goal)));
+  if(D.ply>=l.moves.length&&dg)$('fb').insertAdjacentHTML('beforeend',($('fb').innerHTML?'<br>':'')+'<b>'+t('opNow')+'</b> '+esc(tt(dg.gist||dg.goal)));
   setTimeout(fitIntro,0);
+  /* Dec 1, later (his screenshot of the demo: "no Entendido"): while LEARNING a line (first demo / Ver la línea), each explained move
+     stops in the card under the board; "Entendido ▶" also plays the next move, so it is one tap per move and every note is read */
+  if(D.ply>0&&realNote(nt0)&&D.ply>(D.seen||0)){D.seen=D.ply;var hi2=D.learn?D.to:l.moves.length;
+    noteCard((dup?'':'<b class="mono">'+esc(san0)+'</b> ')+chessLinks(esc(nt0)),function(){if(!cur||cur.demo!==D)return;if(D.ply<hi2){D.ply++;demoShow()}})}
 }
 $('bDemoPrev').onclick=function(){var D=cur&&cur.demo;if(D&&D.ply>(D.learn?D.from:0)){D.ply--;demoShow()}};
 $('bDemoNext').onclick=function(){var D=cur&&cur.demo;if(D&&D.ply<(D.learn?D.to:D.l.moves.length)){D.ply++;demoShow()}};
