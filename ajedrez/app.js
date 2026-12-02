@@ -142,7 +142,7 @@ function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??'};
 /* ---------- board ---------- */
-var APP_VER=250;
+var APP_VER=251;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2594,7 +2594,7 @@ var SAFE_SEC=[0,30,24,18,14,11,9];
    i = he misses what THEIR move attacked · d = he moves the piece that was guarding (or blocking for) another one
    m = he puts the piece on a square where it is taken · f = after his move, their reply threatens and he can't stop it.
    Counts from his own games: window.MYERR (tools/myerr.py). */
-var MK=['i','d','m','f'],MKI={i:'·',d:'·',m:'·',f:'·',w:'·',g:'·'};   /* Nov 29: no emojis (minimal); a neutral marker keeps the rule lines aligned */
+var MK=['i','d','m'],MKI={i:'·',d:'·',m:'·',f:'·',w:'·',g:'·'};   /* Nov 29: no emojis (minimal); a neutral marker keeps the rule lines aligned */
 function safeSt(k){var id=k?'safe_'+k:'safe',s=S.drill[id]||(S.drill[id]={best:0,bestT:0,runs:0});if(!s.lvl)s.lvl=1;return s}
 /* w = a won position thrown away in one move (his #1: 193 times in 406 games) — trained by Remata (conv), not by the safety drill */
 /* Nov 29 ("why is the repeated-mistakes bar almost complete? I have a lot to learn"): it showed Remata positions DONE (60 of a goal
@@ -2606,7 +2606,11 @@ function mkMastery(k){
 function mkOrder(){var me=window.MYERR,ks=MK.filter(function(k){return (window.SAFE||[]).some(function(r){return r[3]===k})}).concat(window.CONV?['w']:[]).concat(window.FREE?['g']:[]);
   return ks.sort(function(a,b){return ((me&&me.n[b])||0)-((me&&me.n[a])||0)})}
 function loadSafe(){
-  var N=(cur.it&&cur.it.n)||12,K=(cur.it&&cur.it.k)||'',st=safeSt(K),rows=window.SAFE||[],key=function(r){return 'sf:'+r[0]+r[2]};
+  /* Dec 1 (his screenshot: "Tras Re8, el rival amenaza con Nd7 y luego Qxd2: pierdes tu caballo" — "the move puts nothing in danger unless,
+     one or two moves later, a totally different move is played; the exercise is wrong"): the 'f' kind (the loss comes only after THEIR
+     threat and HIS answer) is not a "is this move safe?" question. It left the drill and the repeated-mistakes list; that skill is trained
+     where the threat is really played and he answers it: the alarm game and Mantén la ventaja. */
+  var N=(cur.it&&cur.it.n)||12,K=(cur.it&&cur.it.k)||'',rows=window.SAFE||[],key=function(r){return 'sf:'+r[0]+r[2]};if(K==='f')K='';var st=safeSt(K);
   var by={s:[],m:[],i:[],d:[],f:[]};freshFirst(rows,key).forEach(function(r){if(by[r[3]]&&realChoice(r[0]))by[r[3]].push(r)});
   /* Nov 28: the mix follows HIS real blunders (156 games): a knight or the queen takes the piece in ~half of them (21 of 45 free pieces;
      bishops/rooks 17, pawns/king 7). The bank alone has only 34 % knight/queen captures, so half of the lost pieces are taken by those two. */
@@ -2616,7 +2620,7 @@ function loadSafe(){
   if(K){   /* one mistake: 60 % positions where that mistake loses a piece, the rest safe moves that LOOK like it (r[9] = the kind they imitate) */
     list=pick(by[K],Math.round(N*.6));var dec=by.s.filter(function(r){return r[9]===K});list=list.concat(dec.slice(0,N-list.length));
     list=list.concat(by.s.filter(function(r){return r[9]!==K}).slice(0,N-list.length))}
-  else{var nm=Math.round(N*.2),ni=Math.round(N*.15),nd=Math.round(N*.1),nf=by.f.length?Math.round(N*.2):0;   /* Nov 29: f is his weakest in the drill (~42 %) */
+  else{var nm=Math.round(N*.3),ni=Math.round(N*.2),nd=Math.round(N*.1),nf=0;
     list=pick(by.m,nm).concat(pick(by.i,ni),pick(by.d,nd),pick(by.f,nf));list=list.concat(by.s.slice(0,N-list.length))}
   list.sort(function(){return Math.random()-.5});
   cur.safe={list:list,n:0,ok:0,total:list.length,t0:now(),sec:SAFE_SEC[st.lvl],lvl:st.lvl,times:[],k:K};setBar(null,false);setBtns({});
