@@ -113,7 +113,7 @@ slav:{
 (function(){var O=window.OPLAN;if(!O)return;
 O.london.core=[66,57,63,14,61,68,67,27,51];
 O.caro.core=[27,28,31,29,6,20,11,10];
-O.slav.core=[0,18,15,11,8,7];
+O.slav.core=[18,15,11,8,7];
 var stuck={es:['¿Qué atacó su última jugada? ¿Mi jugada deja algo colgando?','Mejora tu pieza peor colocada (la que no hace nada).','Torres a la columna abierta o al centro (d1/e1).','Prepara tu ruptura de peón (está arriba). Si te falta espacio: cambia una pieza y rompe.'],
            en:['What did their last move attack? Does my move leave anything hanging?','Improve your worst-placed piece (the one doing nothing).','Rooks to the open file or to the centre (d1/e1).','Prepare your pawn break (above). If you are cramped: trade a piece and break.']};
 O.london.sys={goal:{es:'Las mismas jugadas contra casi todo: una posición sólida que ya conoces, con tiempo en el reloj para el medio juego.',en:'The same moves against almost everything: a solid position you already know, with time left on the clock for the middlegame.'},

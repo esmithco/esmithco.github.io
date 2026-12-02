@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=261;
+var APP_VER=263;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -870,7 +870,7 @@ function fitIntro(){var db=$('demoBar'),demo=db&&!db.hidden,intro=cur&&cur.lintr
   var top=bw.getBoundingClientRect().top+scrollY,avail=demo?Math.floor(barTop()-22-96-bw.getBoundingClientRect().top):innerHeight-top-150,w=bw.getBoundingClientRect().width;
   if(avail<w)bw.style.setProperty('max-width',Math.max(200,Math.round(avail))+'px','important')}
 function renderItem(){expDrop();$('s-train').classList.remove('exploring');$('trBody').classList.remove('indemo');
-  if(PEEK)peekOff();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('trBody').classList.remove('drillrev','alwatch','canexp','sfwatch');$('prompt').style.minHeight='';$('choices').classList.remove('fixbar');var pin=$('bPlanIn');if(pin)pin.remove();$('choices').classList.remove('four');$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
+  if(PEEK)peekOff();var ns0=$('noteSheet');if(ns0)ns0.remove();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('trBody').classList.remove('drillrev','alwatch','canexp','sfwatch');$('prompt').style.minHeight='';$('choices').classList.remove('fixbar');var pin=$('bPlanIn');if(pin)pin.remove();$('choices').classList.remove('four');$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
   if(X.i>=X.items.length){endSession();return}
   $('boardwrap').style.removeProperty('max-width');setTimeout(fitIntro,80);$('s-train').classList.remove('msgonly');
   $('trBody').classList.remove('answered');  var it=X.items[X.i];cur={it:it,answered:false,first:true,t0:now()};$('bPrevEx').disabled=X.i===0;
@@ -1338,7 +1338,8 @@ function repStep(){
     B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';B.arrows=[];drawBoard();
     var st=DATA.stats[posKey(fen)],fq='';if(st){var tot=0;Object.keys(st).forEach(function(k){tot+=st[k]});if(st[m.san]&&tot>=3&&st[m.san]/tot>=.05)fq=t('freq',Math.round(st[m.san]/tot*100))}
     var nt=repNote(R.ply);addNote('<b>'+t('oppPlays',esc(m.san))+'</b>'+fq+(nt?' '+chessLinks(esc(nt)):''),'opp');
-    R.hist.push(m.san);if(R.book)R.ply++;else repRejoin();repStep();
+    R.hist.push(m.san);if(R.book)R.ply++;else repRejoin();
+    if(realNote(nt))noteCard('<b>'+t('oppPlays',esc(m.san))+'</b><br>'+chessLinks(esc(nt)),function(){if(cur&&cur.rep===R)repStep()});else repStep();
   })},R.hist.length===0?300:550);
 }
 /* opponent: book move, else what your real opponents played here, else the engine */
@@ -1355,7 +1356,8 @@ function onRepMove(mv){
   var R=cur.rep;B.locked=true;var want=R.book?R.l.moves[R.ply]:null;
   if(want&&mv.san===want){
     B.marks[mv.to]='ok';drawBoard();var nt=repNote(R.ply);addNote(t('repOk','<b class="mono">'+esc(mv.san)+'</b>')+(nt?' '+chessLinks(esc(nt)):''),'me');
-    R.hist.push(mv.san);R.ply++;$('fb').innerHTML='';repStep();return}
+    R.hist.push(mv.san);R.ply++;$('fb').innerHTML='';
+    if(realNote(nt))noteCard(t('repOk','<b class="mono">'+esc(mv.san)+'</b>')+'<br>'+chessLinks(esc(nt)),function(){if(cur&&cur.rep===R)repStep()});else repStep();return}
   var fenAfter=B.chess.fen();B.chess.undo();var fen0=B.chess.fen();B.chess.move(mv.san,{sloppy:true});
   $('fb').className='feedback';$('fb').textContent=t('checking',mv.san);
   analyse(fen0,700).then(function(b){return analyse(fenAfter,700).then(function(a){
@@ -1410,6 +1412,13 @@ function oplanDraw(){
   $('why').hidden=false;$('why').innerHTML='<details><summary>📖 '+t('opWritten')+'</summary>'+planBox(P.g,true)+'</details>';
 }
 /* during line practice the notes go in the bubble above the board (they used to land below the buttons, out of sight on phones) */
+/* Dec 1 ("what I have to learn should come up in front of the board and I tap OK / next; below it I keep playing and don't read it"):
+   in line practice a move with a real explanation shows it in a card over the board; the line waits for "Entendido" */
+var NOTE_GEN=['La mejor según el motor.','Saca el caballo hacia el centro.','Saca el alfil.',"The engine's best move.",'Develop the knight toward the center.','Develop the bishop.'];
+function realNote(nt){return !!nt&&NOTE_GEN.indexOf(String(nt))<0}
+function noteCard(html,done){var old=$('noteSheet');if(old)old.remove();var d=document.createElement('div');d.id='noteSheet';d.className='finsheet notesheet';
+  d.innerHTML='<div class="fincard" role="dialog" aria-modal="true"><p class="ntxt">'+html+'</p><button class="btn primary" id="bNoteOk" type="button">'+t('noteOk')+'</button></div>';
+  document.body.appendChild(d);var ok=$('bNoteOk');tapLock(ok);ok.onclick=function(){d.remove();done&&done()}}
 function guideNote(html,cls){var el=$('guide');if(!el)return;el.innerHTML='<div class="gtxt '+(cls==='me'?'me':'')+'"><span class="gic">'+(cls==='me'?'✅':cls==='plan'?'🧭':'♟')+'</span><span>'+html+'</span></div>';el.hidden=false}
 /* opening plans (planes_aperturas.js): the idea behind each setup, shown in Repertorio, in the line prompt and when a line is finished */
 /* Nov 23: his favourite teacher's videos (Ajedrez Guerrero) linked from the lines and plan groups, at the exact minute */
