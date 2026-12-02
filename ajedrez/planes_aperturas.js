@@ -98,7 +98,7 @@ slav:{
    avoid:{es:'No dejes tu alfil dentro con …e6 antes de …Bf5.',en:'Do not shut your bishop in with …e6 before …Bf5.'}},
   {k:'london',g:[14,15,16,17,18],t:{es:'Contra el Londres',en:'Against the London'},
    goal:{es:'Su pirámide c3–d4–e3: golpea la base con …c5, como contra el Avance, y desarrolla con calma.',en:'Their c3–d4–e3 pyramid: hit the base with …c5, as against the Advance, and develop calmly.'},
-   plan:{es:['…c5 y …Nc6 presionan d4.','…Nf6, …e6, …Bd6 y enroca: todo sale solo.','Si cambian en c5, …e6 y recuperas el peón con el alfil.'],en:['…c5 and …Nc6 press d4.','…Nf6, …e6, …Bd6 and castle: everything comes out naturally.','If they take on c5, …e6 and win the pawn back with the bishop.']},
+   plan:{es:['…c5 y …Nc6 presionan d4.','Si su caballo sale a f3: …Bg4 lo clava antes de …e6 (tu alfil queda fuera, como en la Caro-Kann).','Si juegan c3 y Nd2 primero: …Nf6, …e6, …Bd6 y enroca; el alfil sale después con …b6 y …Bb7.','Si cambian en c5, …e6 y recuperas el peón con el alfil.'],en:['…c5 and …Nc6 press d4.','If their knight goes to f3: …Bg4 pins it before …e6 (your bishop stays outside, like in the Caro-Kann).','If they play c3 and Nd2 first: …Nf6, …e6, …Bd6 and castle; the bishop comes out later with …b6 and …Bb7.','If they take on c5, …e6 and win the pawn back with the bishop.']},
    watch:{es:['Su d4, la base.','Tu b7 si su dama sale a b3.'],en:['Their d4, the base.','Your b7 if their queen comes to b3.']},
    avoid:{es:'No saques la dama a b6 a comer b2: se mete en problemas.',en:'Do not send your queen to b6 to grab b2: it gets into trouble.'}},
   {k:'other',g:[6,7,9,10],t:{es:'Colle y Blackmar-Diemer',en:'Colle and Blackmar-Diemer'},
@@ -113,7 +113,7 @@ slav:{
 (function(){var O=window.OPLAN;if(!O)return;
 O.london.core=[66,69,70,63,14,61,68,67,27,51];
 O.caro.core=[27,28,31,29,6,20,11,10];
-O.slav.core=[18,15,11,8,7];
+O.slav.core=[14,18,15,11,8,7];
 var stuck={es:['¿Qué atacó su última jugada? ¿Mi jugada deja algo colgando?','Mejora tu pieza peor colocada (la que no hace nada).','Torres a la columna abierta o al centro (d1/e1).','Prepara tu ruptura de peón (está arriba). Si te falta espacio: cambia una pieza y rompe.'],
            en:['What did their last move attack? Does my move leave anything hanging?','Improve your worst-placed piece (the one doing nothing).','Rooks to the open file or to the centre (d1/e1).','Prepare your pawn break (above). If you are cramped: trade a piece and break.']};
 O.london.sys={goal:{es:'Las mismas jugadas contra casi todo: una posición sólida que ya conoces, con tiempo en el reloj para el medio juego.',en:'The same moves against almost everything: a solid position you already know, with time left on the clock for the middlegame.'},
