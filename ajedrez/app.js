@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=263;
+var APP_VER=264;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2934,6 +2934,16 @@ function endRunningDrill(){
   if(cur.free&&!cur.free.done){cur.free.total=cur.free.n;freeEnd();return true}
   if(cur.alarm&&!cur.alarm.over){alarmEnd('stop');return true}
   return false}
+/* Dec 1, later ("Terminar is too general — it should be specific to each session"): the card names the exercise, the next one and where
+   'end the session' goes */
+function itemName(it){if(!it)return '';try{
+  if(it.t==='drill'){if(it.f==='safe')return it.k&&it.k!=='f'?t('mk_'+it.k):t('sfT');if(it.f==='free')return t('frT');if(it.f==='conv'||it.f==='keep')return t('kpT');var fd=fundById(it.f);return fd?tt(fd.t):t('finThis')}
+  if(it.t==='keep')return t('kpT');if(it.t==='alarm')return t('alT');
+  if(it.t==='line'&&REP[it.op]&&REP[it.op].lines[it.i])return tt(REP[it.op].lines[it.i].name);
+  var m={lpos:'finLpos',opun:'finOpun',card:'finCard',quiz:'finQuiz',puz:'finPuz',idea:'finIdea',name:'finName',plan:'finPlan',play:'finPlay'};
+  if(it.t==='card'){var c=S.cards[it.id];return t(c&&c.kind==='punish'?'chPun':'finCard')}
+  return m[it.t]?t(m[it.t]):t('finThis')}catch(e){return t('finThis')}}
+function backName(b){b=b||'home';if(b==='home')return t('finHome');if(b==='weak')return t('weakBtn');if(b==='learn')return t('navLearn');if(b.indexOf('rep/')===0)return t('opT_'+b.slice(4));if(b==='rep')return t('navRep');return t('finHome')}
 function finClose(){var f=$('finSheet');if(f)f.remove()}
 function finNextItem(){finClose();if(EXP)expClose();closeItemTime();stopTimers();try{dclkStop()}catch(e){}try{if(cur)endRunningDrill()}catch(e){}
   X.i++;saveDaily();renderItem()}
@@ -2945,9 +2955,11 @@ function finSession(){finClose();if(EXP)expClose();closeItemTime();stopTimers();
 $('bFinish').onclick=function(){
   if(!cur||!$('trEnd').hidden){if(EXP)expClose();closeItemTime();go(X.back||'home');return}
   if($('finSheet'))return;var last=X.i>=X.items.length-1&&!X.endless;
+  var nx=null;for(var k=X.i+1;k<X.items.length;k++){if(!/theory$/.test(X.items[k].t)){nx=X.items[k];break}}
+  var curN=itemName(X.items[X.i]),nxN=nx?itemName(nx):'';
   var d=document.createElement('div');d.id='finSheet';d.className='finsheet';
-  d.innerHTML='<div class="fincard" role="dialog" aria-modal="true"><b>'+t('finQ')+'</b>'+(last?'':'<button class="btn" id="bFinNext" type="button">'+t('finNext')+'</button>')+
-    '<button class="btn primary" id="bFinSess" type="button">'+t('finSess')+'</button><button class="btn link" id="bFinStay" type="button">'+t('finStay')+'</button></div>';
+  d.innerHTML='<div class="fincard" role="dialog" aria-modal="true"><b>'+t('finQ')+'</b>'+(last?'':'<button class="btn" id="bFinNext" type="button"><span>'+t('finNextA',esc(curN))+'</span>'+(nxN?'<small>'+t('finNextB',esc(nxN))+'</small>':'')+'</button>')+
+    '<button class="btn primary" id="bFinSess" type="button"><span>'+t('finSess')+'</span><small>'+t(X.src==='today'?'finBackToday':'finBack',esc(backName(X.back)))+'</small></button><button class="btn link" id="bFinStay" type="button">'+t('finStay')+'</button></div>';
   document.body.appendChild(d);
   if($('bFinNext'))$('bFinNext').onclick=finNextItem;$('bFinSess').onclick=finSession;$('bFinStay').onclick=finClose;
   d.onclick=function(e){if(e.target===d)finClose()};
