@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=292;
+var APP_VER=293;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2277,6 +2277,7 @@ function fitSlot(){var tb=$('trBody'),fb=$('fb');if(!tb)return;tb.classList.togg
   ['prompt','fb','expBar'].forEach(function(id){var e=$(id);if(e)new MutationObserver(f).observe(e,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']})});
   var tb=$('trBody');if(tb)new MutationObserver(f).observe(tb,{attributes:true,attributeFilter:['class']});window.addEventListener('resize',f)})();
 function readyGate(title,line,secs,fn){
+  setBtns({});   /* Dec 2 (his screenshot: the intro card showed the previous exercise's Escanear / Pista / Respuesta / Reintentar / Siguiente) */
   anOff();$('boardwrap').hidden=true;$('fb').innerHTML='';$('fb').className='feedback';$('trBody').classList.remove('answered');$('trBody').classList.add('gating');
   $('prompt').innerHTML='<div class="gtitle">'+esc(title)+'</div><div class="bigq gline">'+line+'</div>'+(secs?'<p class="gsecs">⏱ '+t('gateSecs',secs)+'</p>':'');
   var ch=$('choices');ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn primary gatego" id="bGo" type="button">'+t('gateGo')+'</button>';
