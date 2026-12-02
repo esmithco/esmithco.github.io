@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>html,body,button,.board,.btn{touch-action:manipulation}/* Nov 25 ("everything on the home screen without scrolling… it can be a little bigger, use the space"): the phone home fills exactly the
+<style>html,body,button,.board,.btn{touch-action:manipulation}#slotbox{display:contents}/* Nov 25 ("everything on the home screen without scrolling… it can be a little bigger, use the space"): the phone home fills exactly the
    screen between the top bar and the tab bar (iPhone 13 + Chrome + Gemini bar ≈ 667 px); the two tiles take the leftover height */
 @media (max-width:700px){
   #s-home:not([hidden]){display:flex!important;flex-direction:column;gap:10px!important;min-height:calc(100svh - 160px)}
@@ -796,6 +796,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .guide .gnav .ginfo{width:36px;height:36px;min-width:36px!important;padding:0!important;border-radius:50%!important;font-family:Georgia,serif!important;font-style:italic;font-weight:700;font-size:1rem!important;flex:none;margin-left:auto}
   .gchips+.ginfo{margin-left:0}
   #trBody:has(#guide:not([hidden]) .gchip) #bBad,#trBody:has(#guide:not([hidden]) .gchip) #bGood,#trBody:has(#guide:not([hidden]) .gchip) #bYours{display:none!important}
+  #trBody:has(#slotNav .gchip) #bBad,#trBody:has(#slotNav .gchip) #bGood,#trBody:has(#slotNav .gchip) #bYours{display:none!important}
   /* ¿Está segura?: a right answer replaces the question, in green (Nov 29) */
   #prompt .bigq.sfok{color:var(--accent);font-weight:600;font-size:.94rem!important;line-height:1.28}#prompt .bigq.sfok .sfreal{font-size:.78rem;font-weight:400;color:var(--muted)}#prompt .bigq.sfok b{color:inherit;font-size:1em}
   #prompt .bigq.sfok .sfwhy{font-size:.8rem;line-height:1.3;margin-top:2px;font-weight:400}#prompt .bigq.sfok .sfwhy b{color:inherit}
@@ -934,6 +935,49 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .lgist{margin:6px 0 2px;font-size:1rem;line-height:1.35;color:var(--muted)}
   @media (max-width:979px){#s-train:has(#trBody.canexp) #demoBar:not([hidden]){left:78px!important}}
   .notesheet .nvs{display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--card-bd,rgba(0,0,0,.08));font-size:.92rem;line-height:1.38;color:var(--muted)}
+/* Dec 2 ("in the exercise the board stays in one place like Chess.com and never moves; whatever appears goes above or below; cards
+   simpler, no borders taking space, no scrolling inside them"): on phones ONE fixed slot above the board (the question, then the verdict,
+   or the free-analysis card) whose text shrinks to fit (fitSlot), the board always at the same height, the clock under the board on the
+   right like Chess.com's own clock; the intro card before an exercise is centred with the board hidden. */
+@media (max-width:979px){
+  #s-train{--slot:clamp(80px,calc(100svh - 583px),116px)}
+  #s-train #slotbox{display:flex;flex-direction:column;height:var(--slot);flex:none;order:1;width:100%;overflow:hidden}
+  #s-train.exploring #slotbox{display:none}#s-train #trBody.gating #slotbox{height:auto}
+  #s-train #slotNav{order:2;flex:none;display:flex;justify-content:center;align-items:center;gap:6px;padding:0 0 4px}#s-train #slotNav:empty{display:none}
+  #s-train #slotNav .gnav{margin:0!important;display:flex;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:center}
+  #s-train #slotNav .gchips{flex:none;justify-content:center}
+  #s-train #slotNav .gchip{font-size:.85rem!important;padding:5px 12px!important}
+  #s-train #slotNav .ginfo{width:30px;height:30px;min-width:30px!important;padding:0!important;border-radius:50%!important;font-family:Georgia,serif!important;font-style:italic;font-weight:700;font-size:.95rem!important;flex:none;margin:0!important}
+  #s-train #prompt,#s-train #fb{flex:1 1 0;height:auto!important;max-height:none!important}
+  #s-train #expBar{height:var(--slot)!important;max-height:var(--slot)!important}
+  #s-train #prompt,#s-train #fb,#s-train #expBar{min-height:0!important;overflow:hidden!important;margin:0!important;padding:4px 14px!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;text-align:center;order:1!important;box-sizing:border-box!important;visibility:visible!important}
+  #s-train #expBar{padding:4px 12px!important;text-align:left}
+  #s-train #expBar>*{margin-top:0!important;margin-bottom:2px!important}
+  #s-train #expBar{position:relative;gap:2px!important;justify-content:center}#s-train #expBar .exhead{height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible}#s-train #expBar .exhead>span{display:none}#s-train #expBar .exclose{position:fixed!important;left:140px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));height:54px!important;z-index:45;font-size:1rem!important;border-radius:14px!important;display:flex;align-items:center;justify-content:center}#s-train #expBar .exrow{justify-content:center}#s-train #expBar .expos,#s-train #expBar>.small{text-align:center}
+  #s-train #prompt{display:block!important}
+  #s-train #fb{display:none!important}
+  #s-train #trBody.answered #fb,#s-train #trBody.fbon #fb{display:block!important}
+  #s-train #trBody.answered #prompt,#s-train #trBody.fbon #prompt,#s-train.exploring #prompt,#s-train.exploring #fb{display:none!important}
+  #s-train #expBar[hidden]{display:none!important}
+  #s-train #prompt .op{justify-content:center}
+  #s-train #boardwrap{margin-top:4px!important}
+  #s-train #clkrow{order:4!important;margin:6px auto 0!important;justify-content:flex-end}
+  #s-train #sideBadge{order:4!important}
+  #s-train #trBody.gating #fb{display:none!important}#s-train #trBody.gating #prompt{display:flex!important;flex-direction:column}
+  #s-train #trBody.gating #prompt{height:auto!important;max-height:none!important;min-height:calc(100svh - 270px)!important;align-items:center;justify-content:center;padding:0 24px!important}
+  #s-train #trBody.gating .gtitle{font-size:1.6rem!important;margin-bottom:10px;color:var(--ink)!important}
+  #s-train #trBody.gating .gline{font-size:1.1rem!important;line-height:1.4;font-weight:500!important;color:var(--ink)!important;opacity:.82}
+  #s-train #trBody.gating .gsecs{font-size:1rem;margin-top:14px}
+  /* the explanation card under the board: plain, full width, no shadow / border, text shrinks instead of scrolling */
+  .notesheet .fincard{border-radius:0!important;box-shadow:none!important;border:0!important;width:100%!important;max-width:none!important;background:var(--bg,#E6E3DC)!important;padding:6px 16px 8px!important;overflow:hidden!important}
+  .notesheet{padding-left:0!important;padding-right:0!important}
+  #s-train #guide .gsub{display:none!important}
+  /* the intro card already said what the exercise is: the question keeps only the counter and the question itself */
+  #s-train #trBody:not(.gating) #prompt .op .pill.idea,#s-train #trBody:not(.gating) #prompt .op>.small,#s-train #trBody:not(.gating) #prompt .sfhelp{display:none!important}
+  #s-train #guide{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:2px 16px 0!important;margin:4px 0 0!important}
+  #s-train #guide .gnav{margin:0 0 4px!important;justify-content:center}
+  #s-train #guide .gnav button.gchip,#s-train #guide .ginfo{font-size:.85rem!important;padding:5px 11px!important;min-height:0!important}
+}
 </style>
 </head>
 <body>
@@ -1093,7 +1137,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=162"></script>
+<script src="textos.js?v=163"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=38"></script>
 <script src="planes_aperturas.js?v=26"></script>
@@ -1113,6 +1157,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=4"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=283"></script>
+<script src="app.js?v=285"></script>
 </body>
 </html>

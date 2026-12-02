@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=283;
+var APP_VER=285;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -885,7 +885,7 @@ function fitIntro(){var db=$('demoBar'),demo=db&&!db.hidden,intro=cur&&cur.lintr
   var top=bw.getBoundingClientRect().top+scrollY,avail=demo?Math.floor(barTop()-22-96-bw.getBoundingClientRect().top):innerHeight-top-150,w=bw.getBoundingClientRect().width;
   if(avail<w)bw.style.setProperty('max-width',Math.max(200,Math.round(avail))+'px','important')}
 function renderItem(){expDrop();$('s-train').classList.remove('exploring');$('trBody').classList.remove('indemo');
-  if(PEEK)peekOff();var ns0=$('noteSheet');if(ns0)ns0.remove();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('trBody').classList.remove('drillrev','alwatch','canexp','sfwatch');$('prompt').style.minHeight='';$('choices').classList.remove('fixbar');var pin=$('bPlanIn');if(pin)pin.remove();$('choices').classList.remove('four');$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
+  if(PEEK)peekOff();var ns0=$('noteSheet');if(ns0)ns0.remove();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('trBody').classList.remove('drillrev','alwatch','canexp','sfwatch','gating');if($('slotNav'))$('slotNav').innerHTML='';$('prompt').style.minHeight='';$('choices').classList.remove('fixbar');var pin=$('bPlanIn');if(pin)pin.remove();$('choices').classList.remove('four');$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
   if(X.i>=X.items.length){endSession();return}
   $('boardwrap').style.removeProperty('max-width');setTimeout(fitIntro,80);$('s-train').classList.remove('msgonly');
   $('trBody').classList.remove('answered');  var it=X.items[X.i];cur={it:it,answered:false,first:true,t0:now()};$('bPrevEx').disabled=X.i===0;
@@ -893,6 +893,7 @@ function renderItem(){expDrop();$('s-train').classList.remove('exploring');$('tr
   ['fb','why','choices','note'].forEach(function(id){$(id).innerHTML='';$(id).className=id==='fb'?'feedback':id;$(id).hidden=id!=='fb'});
   $('line').textContent='';$('trEnd').hidden=true;$('trBody').hidden=false;$('boardwrap').hidden=false;$('choices').classList.remove('grid');boardEl.classList.remove('nocoords');B.onMove=null;
   if(X.past===X.i&&X.revs&&X.revs[X.i]&&X.revs[X.i].length){X.past=null;cur.revs=X.revs[X.i];cur.past=true;cur.answered=true;setBtns({});showRev(cur.revs.length-1);return}
+  var gg=blockGate(it);if(gg){readyGate(gg[0],gg[1],null,function(){it._g=1;renderItem()});return}
   if(it.t==='card'){var c=S.cards[it.id];if(!c){skip();return}
     /* Nov 30: a daily built earlier may still hold a card he has seen since — skip it (only the review he asks for shows done cards) */
     if(X.src==='today'&&isDone(c)&&(S.cdone&&S.cdone[c.id]||0)<(X.started||0)&&!(c.reps>0&&(c.at||0)>=(X.started||0))){skip();return}
@@ -1154,11 +1155,14 @@ function navFix(){var nf=$('navfix');if(!nf){nf=document.createElement('div');nf
   if(g&&!g.hidden&&!p&&!n&&nf.children.length)return;   /* already moved (the observer fires after the move) */
   if(innerWidth>979||!g||g.hidden||!p||!n||!($('trBody').classList.contains('answered')||$('trBody').classList.contains('alwatch'))||$('s-train').classList.contains('exploring')){if(!p||!n||!g||g.hidden)nf.hidden=true;return}
   nf.innerHTML='';nf.appendChild(p);nf.appendChild(n);nf.hidden=false}
-function fitGuide(){var el=$('guide');if(!el||el.hidden){var nf0=$('navfix');if(nf0)nf0.hidden=true;return}navFix();if(innerWidth>979){el.style.maxHeight='';return}
+function slotNav(){var sn=$('slotNav'),el=$('guide');if(!sn)return;if(innerWidth>979||!el||el.hidden){sn.innerHTML='';return}var gn=el.querySelector('.gnav');if(!gn)return;sn.innerHTML='';
+  if(gn.querySelector('button')&&($('trBody').classList.contains('answered')||$('trBody').classList.contains('alwatch')))sn.appendChild(gn);try{fitSlot()}catch(e){}}
+function fitGuide(){var el=$('guide');if(!el||el.hidden){var nf0=$('navfix');if(nf0)nf0.hidden=true;var sn0=$('slotNav');if(sn0)sn0.innerHTML='';return}navFix();slotNav();if(innerWidth>979){el.style.maxHeight='';return}
   var pr=$('fixProbe');if(!pr){pr=document.createElement('div');pr.id='fixProbe';pr.setAttribute('aria-hidden','true');
     pr.style.cssText='position:fixed;left:0;width:1px;height:54px;bottom:calc(12px + env(safe-area-inset-bottom));visibility:hidden;pointer-events:none';document.body.appendChild(pr)}
   var cs=getComputedStyle(el),ex=cs.boxSizing==='border-box'?0:(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0);
-  var avail=pr.getBoundingClientRect().top-8-el.getBoundingClientRect().top-ex;el.style.maxHeight=Math.max(48,Math.floor(avail))+'px'}   /* tight screens: it scrolls inside rather than push the page */
+  var avail=pr.getBoundingClientRect().top-8-el.getBoundingClientRect().top-ex;el.style.maxHeight=Math.max(48,Math.floor(avail))+'px';
+  shrinkFit(el,function(){return el.scrollHeight<=el.clientHeight+1},.8)}   /* Dec 2: a bit smaller text instead of a scroll bar (never below 80 %) */   /* tight screens: it scrolls inside rather than push the page */
 window.addEventListener('resize',function(){try{fitGuide()}catch(e){}});
 /* any change of the bubble's content (notes, lines, coach steps) or of what sits above it re-fits it to the space left */
 (function(){var g=$('guide');if(!g)return;var f=function(){try{fitGuide()}catch(e){}};
@@ -1455,7 +1459,7 @@ function noteCard(html,done){var old=$('noteSheet');if(old)old.remove();var d=do
   try{var bw=$('boardwrap'),cd=d.querySelector('.fincard'),bot=bw&&!bw.hidden?bw.getBoundingClientRect().bottom:0,h=cd.getBoundingClientRect().height;
     var room=innerHeight-8-(bot+8);
     if(bot&&h<=room){d.style.alignItems='flex-start';d.style.paddingTop=(bot+8)+'px'}
-    else if(bot&&room>=170){d.style.alignItems='flex-start';d.style.paddingTop=(bot+8)+'px';cd.style.maxHeight=room+'px';cd.style.overflowY='auto'}   /* long text (with the comparison): it scrolls inside, the board stays visible */
+    else if(bot&&room>=150){d.style.alignItems='flex-start';d.style.paddingTop=(bot+8)+'px';cd.style.maxHeight=room+'px';shrinkFit(cd.querySelector('.ntxt'),function(){return cd.scrollHeight<=cd.clientHeight+1})}   /* Dec 2: smaller text instead of scrolling inside */   /* long text (with the comparison): it scrolls inside, the board stays visible */
     else{d.style.alignItems='flex-end';d.style.paddingBottom='calc(8px + env(safe-area-inset-bottom))'}}catch(e){}}
 function guideNote(html,cls){var el=$('guide');if(!el)return;el.innerHTML='<div class="gtxt '+(cls==='me'?'me':'')+'"><span class="gic">'+(cls==='me'?'✅':cls==='plan'?'🧭':'♟')+'</span><span>'+html+'</span></div>';el.hidden=false}
 /* opening plans (planes_aperturas.js): the idea behind each setup, shown in Repertorio, in the line prompt and when a line is finished */
@@ -2238,11 +2242,34 @@ function calcPool(lvl,att){
 }
 /* Nov 20 ("I lose time reading what I have to do"): every timed drill starts with a ready screen — what to do in one line and the
    seconds per position, board hidden — and the clock starts only on "¡Listo!". */
+/* Dec 2 ("before the exercise starts, say what it is about — clear, few words, centred — then Siguiente, so the exercise itself has
+   little text"): the first item of a block (cards of one kind, puzzles of one lesson, opening punish, opening positions) gets the same
+   centred intro card the timed drills already had (readyGate). A theory screen right before is already the intro. */
+function blockGate(it){if(!it||it._g)return null;var key=function(q){if(!q)return '';if(q.t==='card'){var c=S.cards[q.id];return 'card:'+(c?c.kind:'')}if(q.t==='puz')return 'puz:'+q.l;return q.t};
+  var k=key(it),prev=X.items[X.i-1];if(prev&&key(prev)===k)return null;if(prev&&prev.t==='theory'&&it.t==='puz'&&prev.l===it.l)return null;
+  if(k==='card:mine')return [t('gMineT'),t('gMineL')];if(k==='card:punish')return [t('gPunT'),t('gPunL')];
+  if(it.t==='puz')return it.l==='w_mnet'?[t('wt_mnet'),t('gMnetL')]:[t('gPuzT'),t('gPuzL')];
+  if(it.t==='opun')return [t('gOpunT'),t('gOpunL')];if(it.t==='lpos')return [t('gLposT'),t('gLposL')];return null}
+/* text that does not fit its box gets smaller (never a scroll bar, never a taller box): every text element inside `root` is scaled down
+   in steps until fits() is true (min 58 %); buttons keep their size */
+function shrinkFit(root,fits,min){if(!root)return;var all=[root].concat([].slice.call(root.querySelectorAll('*'))).filter(function(e){return !(e.closest&&e.closest('button,svg'))});
+  all.forEach(function(e){if(e.dataset&&e.dataset.fz0){e.style.removeProperty('font-size');delete e.dataset.fz0}});
+  if(fits())return;var base=all.map(function(e){return parseFloat(getComputedStyle(e).fontSize)||16});
+  for(var z=.94;z>=(min||.57);z-=.06){all.forEach(function(e,i){e.style.setProperty('font-size',(base[i]*z).toFixed(1)+'px','important');e.dataset.fz0='1'});if(fits())return}}
+function fitSlot(){var tb=$('trBody'),fb=$('fb');if(!tb)return;tb.classList.toggle('fbon',!!(fb&&fb.textContent.trim()));if(innerWidth>979||tb.classList.contains('gating'))return;
+  var el=[$('expBar'),fb,$('prompt')].filter(function(e){return e&&e.offsetHeight})[0];if(!el)return;
+  var H=el.offsetHeight;el.style.removeProperty('padding-top');
+  var meas=function(){el.style.setProperty('height','auto','important');el.style.setProperty('max-height','none','important');el.style.setProperty('flex','none','important');var h=el.offsetHeight;el.style.removeProperty('height');el.style.removeProperty('max-height');el.style.removeProperty('flex');return h};
+  shrinkFit(el,function(){return meas()<=H+1});
+  if(el.id!=='expBar'){var h=meas();if(h<H-2)el.style.setProperty('padding-top',(4+Math.floor((H-h)/2))+'px','important')}}   /* centred vertically in the slot */
+(function(){var q=0,f=function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;try{fitSlot()}catch(e){}})};
+  ['prompt','fb','expBar'].forEach(function(id){var e=$(id);if(e)new MutationObserver(f).observe(e,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']})});
+  var tb=$('trBody');if(tb)new MutationObserver(f).observe(tb,{attributes:true,attributeFilter:['class']});window.addEventListener('resize',f)})();
 function readyGate(title,line,secs,fn){
-  anOff();$('boardwrap').hidden=true;$('fb').innerHTML='';$('fb').className='feedback';$('trBody').classList.remove('answered');
+  anOff();$('boardwrap').hidden=true;$('fb').innerHTML='';$('fb').className='feedback';$('trBody').classList.remove('answered');$('trBody').classList.add('gating');
   $('prompt').innerHTML='<div class="gtitle">'+esc(title)+'</div><div class="bigq gline">'+line+'</div>'+(secs?'<p class="gsecs">⏱ '+t('gateSecs',secs)+'</p>':'');
   var ch=$('choices');ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn primary gatego" id="bGo" type="button">'+t('gateGo')+'</button>';
-  $('bGo').onclick=function(){ch.innerHTML='';ch.hidden=true;$('boardwrap').hidden=false;fn()};
+  $('bGo').onclick=function(){ch.innerHTML='';ch.hidden=true;$('trBody').classList.remove('gating');$('boardwrap').hidden=false;fn()};
 }
 function loadCalc(){
   var N=(cur.it&&cur.it.n)||6,lvl=calcLvl(),A=calcPool(lvl,true),Nn=calcPool(lvl,false),list=[],used={};
@@ -3594,6 +3621,9 @@ document.addEventListener('visibilitychange',function(){if(!cloudOn())return;
 
 /* ---------- start ---------- */
 /* Nov 29 ("put the time closer to the board — up there it's far away"): the drill clock lives right above the board, on the right */
+/* Dec 2: the question / verdict share one box of fixed height above the board (phones); the line chips of the coach bubble sit at its
+   bottom (#slotNav) so the bubble under the board keeps only its sentence */
+(function(){var pr=$('prompt'),fb=$('fb');if(!pr||!fb)return;var sb=document.createElement('div');sb.id='slotbox';pr.parentNode.insertBefore(sb,pr);sb.appendChild(pr);sb.appendChild(fb);var sn=document.createElement('div');sn.id='slotNav';sb.appendChild(sn)})();
 (function(){var c=$('dclk'),bw=$('boardwrap');if(!c||!bw)return;var row=document.createElement('div');row.id='clkrow';bw.parentNode.insertBefore(row,bw);row.appendChild(c)})();
 applyStatic();B.chess=new Chess();drawBoard();boot();
 /* updates: check for a new version on start and whenever the app comes back; when the new one takes over, reload once (unless mid-exercise) */
@@ -3605,4 +3635,6 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
     /* Nov 30 (his screenshot was an old build: an update that arrived mid-exercise was never applied): reload as soon as he leaves the exercise */
     if(location.hash==='#train'){$('syncStatus').textContent=t('newVer');window.addEventListener('hashchange',function h(){if(location.hash!=='#train'){window.removeEventListener('hashchange',h);location.reload()}})}else location.reload()});
 }
+/* local testing only: start any session from the console (never on the real site) */
+if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={go:function(items,src){startSession(items,src||'weak')},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)}};
 })();
