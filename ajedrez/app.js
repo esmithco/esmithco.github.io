@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=276;
+var APP_VER=277;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2511,7 +2511,7 @@ function onAlarmMove(mv){
      bishop: -2 in pieces) even if pawns come back, as in cxb4 … Bb5+ Nxb5 Rxd1+. */
   var b0=bal(new Chess(fenB),A.me),p0=pcsBal(new Chess(fenB),A.me),afterFen=c.fen(),isBest=false;
   var lossOf=function(r){return settleBal(afterFen,r.pv,A.me)-b0},pcsLossOf=function(r){return settlePcs(afterFen,r.pv,A.me)-p0};
-  var isBad=function(r){if(isBest)return false;var sa=-r.s,sb=A.s;if(A.keep)return (sa<=-9000&&sb>-9000)||(sb>=200&&sa<200&&sb-sa>=100)||(sb-sa>=300&&sa<500)||(sb<200&&sb-sa>=150&&wp(sb)-wp(sa)>=10)||(sb-sa>=100&&sa<500&&lossOf(r)<=-1);   /* Dec 2: a pawn given away for nothing rings too (it was where his advantage started to go) */return (sa<=-9000&&sb>-9000)||(sb-sa>=200&&wp(sb)-wp(sa)>=15)||(sb-sa>=100&&lossOf(r)<=-1)||(sb-sa>=70&&(lossOf(r)<=-2||pcsLossOf(r)<=-2))};   /* Dec 1 ("I don't play like the machine"): rings for human blunders — mate allowed, a piece, a pawn given for nothing (1+ worse), or 2+ pawns of evaluation — not for small inaccuracies */
+  var isBad=function(r){if(isBest)return false;var sa=-r.s,sb=A.s;if(A.keep)return (sa<=-9000&&sb>-9000)||(sb>=200&&sa<200&&sb-sa>=100)||(sb<200&&sb-sa>=150&&wp(sb)-wp(sa)>=10)||(sb-sa>=100&&lossOf(r)<=-1)||(sb-sa>=70&&(lossOf(r)<=-2||pcsLossOf(r)<=-2));   /* Dec 2, his rule: a smaller edge (missed mate, they escaped an attack) is playable — no alarm while you stay above +2; giving material for nothing always rings, even when still winning; a loss the best line also has (forced) or a sound sacrifice costs little against the best move, so it does not ring */   /* Dec 2: a pawn given away for nothing rings too (it was where his advantage started to go) */return (sa<=-9000&&sb>-9000)||(sb-sa>=200&&wp(sb)-wp(sa)>=15)||(sb-sa>=100&&lossOf(r)<=-1)||(sb-sa>=70&&(lossOf(r)<=-2||pcsLossOf(r)<=-2))};   /* Dec 1 ("I don't play like the machine"): rings for human blunders — mate allowed, a piece, a pawn given for nothing (1+ worse), or 2+ pawns of evaluation — not for small inaccuracies */
   var preP=(A.pre&&A.pre.fen===fenB)?A.pre.p:analyse(fenB,ALPRE);
   /* a good sacrifice must not ring: a bad verdict is confirmed with a 2.5 s look first */
   Promise.all([preP,analyse(afterFen,ALMS)]).then(function(v){var rb=v[0],r=v[1];
