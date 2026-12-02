@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=293;
+var APP_VER=294;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2625,7 +2625,7 @@ function alarmHint(){
     $('fb').className='feedback';$('fb').innerHTML='💡 '+(loss<=-1?t('alHintLess','<b class="mono">'+esc(best)+'</b>',matTxt(loss)):t('alHintBest','<b class="mono">'+esc(best)+'</b>'))});
 }
 function alarmEnd(why){
-  var A=cur.alarm;if(!A||A.over)return;if(A.keep){keepEnd(why);return}A.over=true;if(A.n>=3){markW(A.bl?'blg':'alarm');markW('play')}dclkStop();B.locked=true;B.onMove=null;$('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;
+  var A=cur.alarm;if(!A||A.over)return;if(A.keep){keepEnd(why);return}A.over=true;if(A.n>=3&&why!=='stop'){markW(A.bl?'blg':'alarm');markW('play')}dclkStop();B.locked=true;B.onMove=null;$('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;
   var st=alSt(),avg=A.tm.length?A.tm.reduce(function(a,b){return a+b},0)/A.tm.length:0,clean=A.alarms===0&&A.n>=Math.min(5,A.N)&&why!=='time';
   if(!A.n&&!A.alarms){$('prompt').innerHTML=alarmHead();$('fb').className='feedback';$('fb').textContent=t('alRes',0,0,0);anOff();setBtns({next:true});return}   /* stopped before playing: not a game */
   st.runs++;if(clean){st.clean++;st.streak=(st.streak||0)+1;st.bestStreak=Math.max(st.bestStreak||0,st.streak)}else st.streak=0;
@@ -2692,7 +2692,7 @@ function keepBack(A,it){B.animTok=(B.animTok||0)+1;A.watching=false;$('trBody').
   $('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;$('prompt').innerHTML=alarmHead();
   $('fb').className='feedback';$('fb').textContent=t('kpTry');B.locked=false;A.tTurn=now();dclkResume()}
 function keepEnd(why){
-  var A=cur.alarm;A.over=true;if(A.n>=3){markW('w');markW('play')}dclkStop();B.locked=true;B.onMove=null;$('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;
+  var A=cur.alarm;A.over=true;if(A.n>=3&&why!=='stop'){markW('w');markW('play')}dclkStop();B.locked=true;B.onMove=null;$('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;
   if(!A.n&&!A.alarms){$('prompt').innerHTML=alarmHead();$('fb').className='feedback';$('fb').textContent='';anOff();setBtns({next:true});return}   /* stopped before playing */
   $('fb').className='feedback';$('fb').textContent=t('thinking');
   var c=B.chess,fin=function(sEnd){if(cur.alarm!==A)return;
@@ -2874,7 +2874,7 @@ function safeWhy(fen,san){try{
   var kg=kingGuard(fa,me,T,att.length);if(kg&&def.indexOf(kg)<0)def.push(kg);
   return ' '+t('sfWhy',T,att.length?att.join(', '):t('sfNone'),def.length?def.join(', '):t('sfNone'))}catch(e){return ''}}
 function safeEnd(){dclkStop();
-  var F=cur.safe;if(F.n>=3){markW('safe');if(F.k)markW(F.k)}var sec=Math.round((now()-F.t0)/1000),st=safeSt(F.k),pct=F.total?F.ok/F.total:0,avg=F.times.length?F.times.reduce(function(a,b){return a+b},0)/F.times.length:99;
+  var F=cur.safe;if(F.n>=3&&!cur.stopped){markW('safe');if(F.k)markW(F.k)}var sec=Math.round((now()-F.t0)/1000),st=safeSt(F.k),pct=F.total?F.ok/F.total:0,avg=F.times.length?F.times.reduce(function(a,b){return a+b},0)/F.times.length:99;
   st.runs++;addTot('safe',F.ok);if(F.ok>st.best){st.best=F.ok;st.bestT=sec}
   var up=F.total>=5&&pct>=.9&&avg<=F.sec*.6&&st.lvl<SAFE_SEC.length-1,down=F.total>=5&&pct<=.65&&st.lvl>1;   /* Dec 1 ("I need 9 of 10 but the round has 6 — how do I go up?"): rounds of 5+ count */
   if(up)st.lvl++;else if(down)st.lvl--;st.h=(st.h||[]).concat([[today(),F.ok,F.total,Math.round(avg*10)/10,F.lvl]]).slice(-60);save();
@@ -2957,7 +2957,7 @@ function freeNext(){
   });
 }
 function freeEnd(){dclkStop();
-  var F=cur.free;if(F.n>=3)markW('g');var sec=Math.round((now()-F.t0)/1000),st=freeSt(),pct=F.total?F.ok/F.total:0,avg=F.times.length?F.times.reduce(function(a,b){return a+b},0)/F.times.length:99;
+  var F=cur.free;if(F.n>=3&&!cur.stopped)markW('g');var sec=Math.round((now()-F.t0)/1000),st=freeSt(),pct=F.total?F.ok/F.total:0,avg=F.times.length?F.times.reduce(function(a,b){return a+b},0)/F.times.length:99;
   st.runs++;addTot('free',F.ok);if(F.ok>st.best){st.best=F.ok;st.bestT=sec}
   var up=F.total>=5&&pct>=.9&&avg<=F.sec*.6&&st.lvl<SAFE_SEC.length-1,down=F.total>=5&&pct<=.65&&st.lvl>1;   /* Dec 1 ("I need 9 of 10 but the round has 6 — how do I go up?"): rounds of 5+ count */
   if(up)st.lvl++;else if(down)st.lvl--;st.h=(st.h||[]).concat([[today(),F.ok,F.total,Math.round(avg*10)/10,F.lvl]]).slice(-60);save();
@@ -3007,7 +3007,7 @@ function tradeNext(){
   var myPos=T.n;dclkStart(45,function(){if(!cur||cur.trade!==T||T.n!==myPos||cur.answered)return;pick('—')});
 }
 function tradeEnd(){dclkStop();
-  if(cur.trade&&cur.trade.n>=3)markW('trd');
+  if(cur.trade&&cur.trade.n>=3&&!cur.stopped)markW('trd');
   var T=cur.trade,sec=Math.round((now()-T.t0)/1000),s=S.drill.trade||(S.drill.trade={best:0,bestT:0,runs:0});s.runs++;addTot('trade',T.ok);if(T.ok>s.best){s.best=T.ok;s.bestT=sec}save();
   anOff();B.locked=true;B.onMove=null;T.done=true;$('choices').hidden=true;$('fb').className='feedback '+(T.ok>=T.total*.7?'good':'bad');$('fb').innerHTML=t('drillRes',T.ok,T.total,mmss(sec))+' · '+t('trCountRes',T.cnt||0,T.total);itemDone(T.total>0&&T.ok>=T.total*.7);setBtns({next:true});
 }
@@ -3015,7 +3015,7 @@ function tradeEnd(){dclkStop();
    exercise or session — exercise = go to the next one, session = back to where the session started (the 6 weak spots, the opening…)"):
    Terminar opens a centred card: "Este ejercicio" (closes the running drill, its result is saved, next item) · "Toda la sesión" (saves and
    goes straight back to where it started — no summary card) · "Seguir aquí". */
-function endRunningDrill(){
+function endRunningDrill(){if(cur)cur.stopped=true;   /* Dec 2: a drill ended with Terminar is saved but never counts as done */
   if(cur.rush&&!cur.rush.ended){cur.rush.ended=true;cur.rush.stopped=true;cur.rush.tok++;rushEnd();return true}
   if(cur.flash&&cur.flash.n<cur.flash.total){anOff();cur.answered=false;B.onMove=null;B.onTap=null;cur.flash.stopped=true;cur.flash.total=cur.flash.n;flashNext();return true}
   if(cur.drill&&cur.drill.n<cur.drill.total){cur.drill.total=cur.drill.n;B.onTap=null;B.onMove=null;drillEnd();return true}
@@ -3041,11 +3041,13 @@ function itemName(it){if(!it)return '';try{
 function backName(b){b=b||'home';if(b==='home')return t('finHome');if(b==='weak')return t('weakBtn');if(b==='learn')return t('navLearn');if(b.indexOf('rep/')===0)return t('opT_'+b.slice(4));if(b==='rep')return t('navRep');return t('finHome')}
 function finClose(){var f=$('finSheet');if(f)f.remove()}
 function finNextItem(){finClose();if(EXP)expClose();closeItemTime();stopTimers();try{dclkStop()}catch(e){}try{if(cur)endRunningDrill()}catch(e){}
-  X.i++;saveDaily();renderItem()}
+  /* Dec 2 ("if I press Terminar on an exercise it can't count"): an exercise left unfinished goes to the end of the session instead of
+     being passed, so the session (and today's practice) is only complete when every exercise was really done */
+  var it=X.items[X.i];if(it&&(!cur||!cur.answered||cur.stopped)){X.items.splice(X.i,1);X.items.push(it);if(X.src==='today'&&S.daily){S.daily.items=X.items.slice();save()}}else X.i++;
+  saveDaily();renderItem()}
 function finSession(){finClose();if(EXP)expClose();closeItemTime();stopTimers();try{dclkStop()}catch(e){}var ended=false;try{if(cur)ended=endRunningDrill()}catch(e){}
-  var done=X.i+((cur&&cur.answered)||ended?1:0);
+  var done=X.i+(cur&&cur.answered&&!cur.stopped?1:0);   /* Dec 2: an exercise stopped with Terminar does not count */
   if(X.src==='today'&&S.daily){X.i=done;saveDaily()}
-  if(X.src==='weak'&&done>=3)wStamp();   /* stopping after 3+ exercises counts for the streak too */
   save();anOff();go(X.back||'home')}
 $('bFinish').onclick=function(){
   if(!cur||!$('trEnd').hidden){if(EXP)expClose();closeItemTime();go(X.back||'home');return}
@@ -3660,5 +3662,5 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
     if(location.hash==='#train'){$('syncStatus').textContent=t('newVer');window.addEventListener('hashchange',function h(){if(location.hash!=='#train'){window.removeEventListener('hashchange',h);location.reload()}})}else location.reload()});
 }
 /* local testing only: start any session from the console (never on the real site) */
-if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={go:function(items,src){startSession(items,src||'weak')},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)}};
+if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={go:function(items,src){startSession(items,src||'weak')},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
 })();
