@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=285;
+var APP_VER=290;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -879,7 +879,7 @@ function closeItemTime(){if(cur&&cur.logI!=null&&S.log&&S.log[cur.logI]&&cur.t0)
    example caption and the Next button all fit on the phone screen. Exercises keep a fixed board size (no jumping). */
 function barTop(){var pr=$('fixProbe');if(!pr){pr=document.createElement('div');pr.id='fixProbe';pr.setAttribute('aria-hidden','true');
     pr.style.cssText='position:fixed;left:0;width:1px;height:54px;bottom:calc(12px + env(safe-area-inset-bottom));visibility:hidden;pointer-events:none';document.body.appendChild(pr)}return pr.getBoundingClientRect().top}
-function fitIntro(){var db=$('demoBar'),demo=db&&!db.hidden,intro=cur&&cur.lintro;if(innerWidth>979||!cur||!cur.it||!(/theory$/.test(cur.it.t)||demo||intro))return;var bw=$('boardwrap');if(!bw||bw.hidden)return;
+function fitIntro(){var db=$('demoBar'),demo=db&&!db.hidden,intro=cur&&cur.lintro;if(innerWidth>0||!cur||!cur.it||!(/theory$/.test(cur.it.t)||demo||intro))return;var bw=$('boardwrap');if(!bw||bw.hidden)return;
   if(intro&&!demo){var av=Math.floor(barTop()-10-bw.getBoundingClientRect().top),w0=bw.getBoundingClientRect().width;if(av<w0)bw.style.setProperty('max-width',Math.max(200,av)+'px','important');return}   /* Nov 30: the line intro's board ends above the bottom bar */
   /* Nov 27: also on the line demo ("I can't see the board": the fixed ◀ ▶ bar covered it) — the board shrinks to end above that bar */
   var top=bw.getBoundingClientRect().top+scrollY,avail=demo?Math.floor(barTop()-22-96-bw.getBoundingClientRect().top):innerHeight-top-150,w=bw.getBoundingClientRect().width;
@@ -1161,7 +1161,7 @@ function fitGuide(){var el=$('guide');if(!el||el.hidden){var nf0=$('navfix');if(
   var pr=$('fixProbe');if(!pr){pr=document.createElement('div');pr.id='fixProbe';pr.setAttribute('aria-hidden','true');
     pr.style.cssText='position:fixed;left:0;width:1px;height:54px;bottom:calc(12px + env(safe-area-inset-bottom));visibility:hidden;pointer-events:none';document.body.appendChild(pr)}
   var cs=getComputedStyle(el),ex=cs.boxSizing==='border-box'?0:(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0);
-  var avail=pr.getBoundingClientRect().top-8-el.getBoundingClientRect().top-ex;el.style.maxHeight=Math.max(48,Math.floor(avail))+'px';
+  var avail=pr.getBoundingClientRect().top-8-el.getBoundingClientRect().top-ex;el.style.maxHeight=Math.max(36,Math.floor(avail))+'px';
   shrinkFit(el,function(){return el.scrollHeight<=el.clientHeight+1},.8)}   /* Dec 2: a bit smaller text instead of a scroll bar (never below 80 %) */   /* tight screens: it scrolls inside rather than push the page */
 window.addEventListener('resize',function(){try{fitGuide()}catch(e){}});
 /* any change of the bubble's content (notes, lines, coach steps) or of what sits above it re-fits it to the space left */
@@ -1322,7 +1322,8 @@ function demoShow(){
   /* Dec 1, later (his screenshot of the demo: "no Entendido"): while LEARNING a line (first demo / Ver la línea), each explained move
      stops in the card under the board; "Entendido ▶" also plays the next move, so it is one tap per move and every note is read */
   if(D.ply>0&&realNote(nt0)&&D.ply>(D.seen||0)){D.seen=D.ply;var hi2=D.learn?D.to:l.moves.length;
-    noteCard((dup?'':'<b class="mono">'+esc(san0)+'</b> ')+chessLinks(esc(nt0))+vsHtml(n),function(){if(!cur||cur.demo!==D)return;if(D.ply<hi2){D.ply++;demoShow()}})}
+    /* Dec 2: on phones the note is already in the box above the board — the card keeps only the pros/cons (or just Entendido) */
+    noteCard(innerWidth<=979?vsHtml(n):(dup?'':'<b class="mono">'+esc(san0)+'</b> ')+chessLinks(esc(nt0))+vsHtml(n),function(){if(!cur||cur.demo!==D)return;if(D.ply<hi2){D.ply++;demoShow()}})}
 }
 $('bDemoPrev').onclick=function(){var D=cur&&cur.demo;if(D&&D.ply>(D.learn?D.from:0)){D.ply--;demoShow()}};
 $('bDemoNext').onclick=function(){var D=cur&&cur.demo;if(D&&D.ply<(D.learn?D.to:D.l.moves.length)){D.ply++;demoShow()}};
@@ -1459,7 +1460,7 @@ function noteCard(html,done){var old=$('noteSheet');if(old)old.remove();var d=do
   try{var bw=$('boardwrap'),cd=d.querySelector('.fincard'),bot=bw&&!bw.hidden?bw.getBoundingClientRect().bottom:0,h=cd.getBoundingClientRect().height;
     var room=innerHeight-8-(bot+8);
     if(bot&&h<=room){d.style.alignItems='flex-start';d.style.paddingTop=(bot+8)+'px'}
-    else if(bot&&room>=150){d.style.alignItems='flex-start';d.style.paddingTop=(bot+8)+'px';cd.style.maxHeight=room+'px';shrinkFit(cd.querySelector('.ntxt'),function(){return cd.scrollHeight<=cd.clientHeight+1})}   /* Dec 2: smaller text instead of scrolling inside */   /* long text (with the comparison): it scrolls inside, the board stays visible */
+    else if(bot&&room>=100){d.style.alignItems='flex-start';d.style.paddingTop=(bot+8)+'px';cd.style.maxHeight=room+'px';shrinkFit(cd.querySelector('.ntxt'),function(){return cd.scrollHeight<=cd.clientHeight+1})}   /* Dec 2: smaller text instead of scrolling inside */   /* long text (with the comparison): it scrolls inside, the board stays visible */
     else{d.style.alignItems='flex-end';d.style.paddingBottom='calc(8px + env(safe-area-inset-bottom))'}}catch(e){}}
 function guideNote(html,cls){var el=$('guide');if(!el)return;el.innerHTML='<div class="gtxt '+(cls==='me'?'me':'')+'"><span class="gic">'+(cls==='me'?'✅':cls==='plan'?'🧭':'♟')+'</span><span>'+html+'</span></div>';el.hidden=false}
 /* opening plans (planes_aperturas.js): the idea behind each setup, shown in Repertorio, in the line prompt and when a line is finished */
@@ -2297,7 +2298,7 @@ function calcNext(){
         seq=done.map(function(s,i){return '<span class="cmv"><small>'+who(i)+'</small> <b class="mono">'+esc(noMate(s))+'</b></span>'}).join(' → ');
     seq+=(seq?' → ':'')+'<span class="cmv cq"><small>'+who(done.length)+'</small> <b>?</b></span>';
     $('prompt').innerHTML=calcHead()+'<div class="bigq">'+q+'</div><p class="small">'+t('calcFrozen')+'</p><div class="cseq">'+seq+'</div>';
-    var ops=calcOpts(h,sol[2*k],2*k===sol.length-1),ch=$('choices');ch.hidden=false;ch.classList.add('grid');
+    var ops=calcOpts(h,sol[2*k],2*k===sol.length-1),ch=$('choices');ch.hidden=false;ch.classList.add('grid');if(ops.length===4)ch.classList.add('four');   /* Dec 2: one row, so the full-width board fits */
     ch.innerHTML=ops.map(function(s){return '<button class="btn mono" data-s="'+esc(s)+'">'+esc(noMate(s))+'</button>'}).join('');
     ch.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){pick(b.getAttribute('data-s'))}});
   };
@@ -2526,7 +2527,7 @@ function loadAlarm(){
   if(running)stopFlag=true;TRK.stop=true;   /* the background game analysis shares the engine: pause it (it resumes on the next start) */
   var N=(cur.it&&cur.it.n)||10;
   cur.alarm={fen0:r[0],prev:r[1],me:new Chess(r[0]).turn(),n:0,N:N,alarms:0,list:[],hist:[],tm:[],t0:now(),over:false,bl:bl?r:null};
-  setBar(null,false);setBtns({});readyGate(t(bl?'blT':'alT'),bl?t('blGate',N,mmss(N*20)):t('alGate',N,mmss(N*20)),'',alarmStart);
+  setBar(null,false);setBtns({});readyGate(t(bl?'blT':'alT'),bl?t('blGate',N,mmss(N*alSecN())):t('alGate',N,mmss(N*alSecN())),'',alarmStart);
 }
 function alarmHead(){var A=cur.alarm;return '<div class="op"><span class="counter">'+t('alCount',A.n,A.N)+(A.keep?' · '+t('kpLvlS',A.keep)+(A.keep<3?' · 🚨 '+A.alarms:''):' · 🚨 '+A.alarms)+'</span></div><div class="bigq">'+(A.lastOpp?'<span class="sfopp">'+t('sfOpp','<b class="mono">'+esc(A.lastOpp)+'</b>')+'</span> ':'')+t('alQ')+'</div>'}
 function alarmStart(){
@@ -2538,7 +2539,7 @@ function alarmStart(){
   A.pre={fen:A.fen0,p:look};look.then(function(r){if(r&&A.s0==null)A.s0=r.s;if(r&&A.mat0==null)A.mat0=capBal(A.fen0,r.pv,A.me)});
   Promise.all([Engine.init(),landed]).then(function(v){if(cur.alarm!==A||A.over)return;if(!v[0]){alarmEnd('noeng');return}
     B.locked=false;A.tTurn=now();
-    dclkStart(A.N*(A.keep?KEEP_SEC:20),function(){if(cur.alarm===A&&!A.over)alarmEnd('time')})});
+    dclkStart(A.N*(A.keep?keepSec():alSecN()),function(){if(cur.alarm===A&&!A.over)alarmEnd('time')})});
 }
 function onAlarmMove(mv){
   var A=cur.alarm;if(!A||A.over)return;B.locked=true;dclkPause();var c=B.chess,san=mv.san,fenB=A.fenCur;$('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;
@@ -2617,6 +2618,7 @@ function alarmEnd(why){
   var st=alSt(),avg=A.tm.length?A.tm.reduce(function(a,b){return a+b},0)/A.tm.length:0,clean=A.alarms===0&&A.n>=Math.min(5,A.N)&&why!=='time';
   if(!A.n&&!A.alarms){$('prompt').innerHTML=alarmHead();$('fb').className='feedback';$('fb').textContent=t('alRes',0,0,0);anOff();setBtns({next:true});return}   /* stopped before playing: not a game */
   st.runs++;if(clean){st.clean++;st.streak=(st.streak||0)+1;st.bestStreak=Math.max(st.bestStreak||0,st.streak)}else st.streak=0;
+  if(clean)st.sec=Math.max(8,alSecN()-2);else if(A.alarms>=2||why==='time')st.sec=Math.min(20,alSecN()+2);
   addTot('alarm',Math.max(0,A.n-A.alarms));st.h=(st.h||[]).concat([[today(),A.n,A.alarms,Math.round(avg)]]).slice(-60);save();
   var msg=(why==='time'?'⏱ '+t('timeOut')+' ':'')+(why==='mate'?'♚ '+t('alMate')+' ':'')+(why==='lost'||why==='lostpos'?t('alLost')+' ':'')+
     t('alRes',A.n,A.alarms,Math.round(avg))+' '+(clean?'✅ '+t('alClean',st.streak):A.alarms?t('alSome'):'')+
@@ -2642,6 +2644,11 @@ function alarmEnd(why){
    with no alarm. 2 kept in a row = level up, 2 failed in a row = level down (S.drill.keep). Start and end are measured the same way (3 s
    look), and only big drops count (the phone's numbers wobble ±0.5). The opponent is the engine: it defends better than his rivals. */
 var KEEP_N=12,KEEP_SEC=15;
+/* Dec 2 ("3 minutes for 10 moves is a lot — can it go down as I keep doing it well?"): the clock of the 10-move games shrinks with clean
+   games and grows back after a bad one. Mantén la ventaja: 15 s per move, −1 per game kept with no alarm, +1 per game not kept (8…15).
+   Juega con alarma / Desde tus errores: 20 s, −2 per clean game, +2 per game with 2+ alarms or lost on time (8…20). */
+function keepSec(){return keepSt().sec||KEEP_SEC}
+function alSecN(){return alSt().sec||20}
 function keepSt(){var s=S.drill.keep||(S.drill.keep={lvl:1,runs:0,kept:0,streak:0,fails:0,h:[]});if(!s.lvl)s.lvl=1;return s}
 function keepPool(){var sn=seenView(),seen={},o=[];(window.CONV||[]).forEach(function(r){if(seen[r[0]])return;seen[r[0]]=1;if(r[1]>=200&&r[1]<=700&&realChoice(r[0]))o.push(r)});
   return o.map(function(r){var v=sn['kp:'+r[0]];return {r:r,k:(v?10+v/1e13:0)+(r[4]?0:2)+Math.random()*3}}).sort(function(a,b){return a.k-b.k}).map(function(x){return x.r})}
@@ -2653,7 +2660,7 @@ function loadKeep(){
   var N=it.n||KEEP_N;
   cur.alarm={keep:lvl,fen0:fen0,prev:prev,prevB:prev,me:new Chess(fen0).turn(),n:0,N:N,alarms:0,list:[],hist:[],tm:[],trace:[],t0:now(),over:false};
   setBar(null,false);setBtns({});
-  readyGate(t('kpT'),'<b>'+t('kpLvl',lvl)+'</b><br>'+t('kpGate'+lvl,N,mmss(N*KEEP_SEC)),'',alarmStart);
+  readyGate(t('kpT'),'<b>'+t('kpLvl',lvl)+'</b><br>'+t('kpGate'+lvl,N,mmss(N*keepSec())),'',alarmStart);
 }
 /* level 2: the bad move is played, the opponent answers, THEN the alarm; he goes back to his move and finds another one */
 function keepLate(A,it,c,rep){
@@ -2682,6 +2689,7 @@ function keepEnd(why){
     var kept=why==='mate'||(why!=='time'&&why!=='noeng'&&sEnd>=200&&A.n>=Math.min(6,A.N)&&(lvl===3||A.alarms<=1));   /* Dec 1: one alarm is allowed — kept means you still end winning, not that you played like the engine */
     var up=0,down=0;
     if(!rep){st.runs++;if(kept){st.kept++;st.streak=(st.streak||0)+1;st.fails=0}else{st.fails=(st.fails||0)+1;st.streak=0}
+      if(kept&&!A.alarms)st.sec=Math.max(8,keepSec()-1);else if(!kept)st.sec=Math.min(KEEP_SEC,keepSec()+1);
       if(lvl===st.lvl){if(st.streak>=2&&st.lvl<3){st.lvl++;st.streak=0;up=1}else if(st.fails>=2&&st.lvl>1){st.lvl--;st.fails=0;down=1}}
       st.h=(st.h||[]).concat([[today(),lvl,kept?1:0,s0,sEnd,A.n]]).slice(-60)}
     addTot('keep',kept?1:0);dlog('keep',A.fen0,kept,Math.round((now()-A.t0)/1000),why==='time'?1:0,A.hist.join(' '));save();
@@ -3555,6 +3563,7 @@ function mergeProgress(R){
   Object.keys(R.cards||{}).forEach(function(k){var c=S.cards[k],r=R.cards[k];if(c&&newer(r,c)){c.box=r.box;c.due=r.due;c.reps=r.reps;c.lapses=r.lapses;c.last=r.last||0}});
   Object.keys(R.drill||{}).forEach(function(k){var a=S.drill[k],r=R.drill[k];
     if(k==='calc'&&a){var seen={},h=(a.h||[]).concat(r.h||[]).filter(function(x){var key=x.join('|');if(seen[key])return false;seen[key]=1;return true});if((r.at||0)>(a.at||0)){a.lvl=r.lvl;a.at=r.at}a.h=h.slice(-60);a.tot=Math.max(a.tot||0,r.tot||0);a.runs=Math.max(a.runs||0,r.runs||0);a.best=Math.max(a.best||0,r.best||0);return}
+    if((k==='keep'||k==='alarm')&&a){if((r.runs||0)>(a.runs||0))S.drill[k]=r;return}   /* Dec 2: the copy with more games carries the level and the clock */
     if(!a||r.best>a.best||(r.best===a.best&&r.bestT&&r.bestT<a.bestT))S.drill[k]=r});
   ['rep','ideas','puz','tech','quiz','plan','opun'].forEach(function(f){S[f]=S[f]||{};Object.keys(R[f]||{}).forEach(function(k){var a=S[f][k],r=R[f][k];if(!a||newer(r,a))S[f][k]=r})});
   S.pathReset=S.pathReset||{};Object.keys(R.pathReset||{}).forEach(function(k){if((R.pathReset[k]||0)>(S.pathReset[k]||0))S.pathReset[k]=R.pathReset[k]});
