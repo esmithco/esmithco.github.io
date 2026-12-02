@@ -67,6 +67,9 @@ function boot(){connectFromLink();
   var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
   if(raw){try{S=JSON.parse(raw)}catch(e){S=blank()}}
   upgrade();applyRule();try{seedCdone();markAllDone();seedBseen();save()}catch(e){}
+  /* Dec 1: rounds of 5-7 positions could never level up (the rule wanted 8+); his last such round, if it met the rule, counts once now */
+  try{if(!S.lvlFix5){Object.keys(S.drill||{}).forEach(function(k){if(!/^(safe|free)/.test(k))return;var st=S.drill[k],h=st&&st.h,l=h&&h[h.length-1];
+    if(l&&l[2]>=5&&l[2]<8&&l[1]/l[2]>=.9&&l[3]<=SAFE_SEC[l[4]]*.6&&st.lvl===l[4]&&st.lvl<SAFE_SEC.length-1)st.lvl++});S.lvlFix5=1;save()}}catch(e){}
   fetch('datos.json?v=14',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(D){
     DATA.stats=D.stats||{};
     if(!S.base||S.base<(D.base||0)){mergeBase(D);save()}
@@ -148,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=254;
+var APP_VER=255;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2752,11 +2755,11 @@ function safeWhy(fen,san){try{
 function safeEnd(){dclkStop();
   var F=cur.safe;if(F.k&&F.n>=3)markW(F.k);var sec=Math.round((now()-F.t0)/1000),st=safeSt(F.k),pct=F.total?F.ok/F.total:0,avg=F.times.length?F.times.reduce(function(a,b){return a+b},0)/F.times.length:99;
   st.runs++;addTot('safe',F.ok);if(F.ok>st.best){st.best=F.ok;st.bestT=sec}
-  var up=F.total>=8&&pct>=.9&&avg<=F.sec*.6&&st.lvl<SAFE_SEC.length-1,down=F.total>=6&&pct<=.65&&st.lvl>1;
+  var up=F.total>=5&&pct>=.9&&avg<=F.sec*.6&&st.lvl<SAFE_SEC.length-1,down=F.total>=5&&pct<=.65&&st.lvl>1;   /* Dec 1 ("I need 9 of 10 but the round has 6 — how do I go up?"): rounds of 5+ count */
   if(up)st.lvl++;else if(down)st.lvl--;st.h=(st.h||[]).concat([[today(),F.ok,F.total,Math.round(avg*10)/10,F.lvl]]).slice(-60);save();
   anOff();B.locked=true;B.onMove=null;B.onTap=null;F.done=true;$('choices').hidden=true;
   $('fb').className='feedback '+(pct>=.8?'good':'bad');
-  $('fb').innerHTML=t('drillRes',F.ok,F.total,mmss(sec))+(F.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+'<br>'+(up?'⬆ '+t('sfUp',st.lvl,SAFE_SEC[st.lvl]):down?'⬇ '+t('sfDown',st.lvl,SAFE_SEC[st.lvl]):t('sfStay',st.lvl,SAFE_SEC[st.lvl]));
+  $('fb').innerHTML=t('drillRes',F.ok,F.total,mmss(sec))+(F.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+'<br>'+(up?'⬆ '+t('sfUp',st.lvl,SAFE_SEC[st.lvl]):down?'⬇ '+t('sfDown',st.lvl,SAFE_SEC[st.lvl]):t('sfStay',st.lvl,SAFE_SEC[st.lvl],Math.round(SAFE_SEC[st.lvl]*.6)));
   if(X.src==='warm')$('fb').innerHTML+='<div class="warmgo">'+t('warmGo')+'</div>';
   itemDone(pct>=.8);setBtns({next:true});
 }
@@ -2835,11 +2838,11 @@ function freeNext(){
 function freeEnd(){dclkStop();
   var F=cur.free;if(F.n>=3)markW('g');var sec=Math.round((now()-F.t0)/1000),st=freeSt(),pct=F.total?F.ok/F.total:0,avg=F.times.length?F.times.reduce(function(a,b){return a+b},0)/F.times.length:99;
   st.runs++;addTot('free',F.ok);if(F.ok>st.best){st.best=F.ok;st.bestT=sec}
-  var up=F.total>=8&&pct>=.9&&avg<=F.sec*.6&&st.lvl<SAFE_SEC.length-1,down=F.total>=6&&pct<=.65&&st.lvl>1;
+  var up=F.total>=5&&pct>=.9&&avg<=F.sec*.6&&st.lvl<SAFE_SEC.length-1,down=F.total>=5&&pct<=.65&&st.lvl>1;   /* Dec 1 ("I need 9 of 10 but the round has 6 — how do I go up?"): rounds of 5+ count */
   if(up)st.lvl++;else if(down)st.lvl--;st.h=(st.h||[]).concat([[today(),F.ok,F.total,Math.round(avg*10)/10,F.lvl]]).slice(-60);save();
   anOff();B.locked=true;B.onMove=null;B.onTap=null;F.done=true;$('choices').hidden=true;
   $('fb').className='feedback '+(pct>=.8?'good':'bad');
-  $('fb').innerHTML=t('drillRes',F.ok,F.total,mmss(sec))+(F.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+'<br>'+(up?'⬆ '+t('sfUp',st.lvl,SAFE_SEC[st.lvl]):down?'⬇ '+t('sfDown',st.lvl,SAFE_SEC[st.lvl]):t('sfStay',st.lvl,SAFE_SEC[st.lvl]));
+  $('fb').innerHTML=t('drillRes',F.ok,F.total,mmss(sec))+(F.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+'<br>'+(up?'⬆ '+t('sfUp',st.lvl,SAFE_SEC[st.lvl]):down?'⬇ '+t('sfDown',st.lvl,SAFE_SEC[st.lvl]):t('sfStay',st.lvl,SAFE_SEC[st.lvl],Math.round(SAFE_SEC[st.lvl]*.6)));
   itemDone(pct>=.8);setBtns({next:true});
 }
 function loadTrade(){
