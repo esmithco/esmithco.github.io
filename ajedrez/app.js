@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=290;
+var APP_VER=291;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3178,9 +3178,13 @@ function onPuzMove(mv){
   cur.first=false;cur.miss=(cur.miss||0)+1;B.marks[mv.to]='bad';drawBoard();$('fb').className='feedback bad';
   var fBad=B.chess.fen(),me=P.me,miss=cur.miss;$('fb').innerHTML=t(miss>=2?'puzWrong2':'puzWrong1','<span class="mono">'+esc(mv.san)+'</span>');
   /* teacher: why that move does not work (quick engine look) */
-  analyse(fBad,600).then(function(r){if(!r||!cur.puz||cur.puz!==P||cur.answered)return;B.chess.undo();var f0b=B.chess.fen();B.chess.move(mv.san,{sloppy:true});
+  /* Dec 2 (his screenshot: after a wrong try the board went back to BEFORE the opponent's move and he could only move Black's pieces): this
+     callback used to undo/redo on the live board; when the engine answered after the 0.9 s take-back below, it undid the opponent's move.
+     The position before the wrong move is read now, and the board is never touched here. */
+  B.chess.undo();var f0b=B.chess.fen();B.chess.move(mv.san,{sloppy:true});
+  analyse(fBad,600).then(function(r){if(!r||!cur.puz||cur.puz!==P||cur.answered)return;
     var tb=teachBad(f0b,mv.san,r.pv,me);if(tb){var x=esFix(tb.txt.charAt(0).toUpperCase()+tb.txt.slice(1));$('fb').innerHTML+=' <span class="small">'+t('puzWhyNot')+' '+x+'</span>'}});
-  later(function(){B.chess.undo();var f0=B.chess.fen();B.marks={};if(miss>=2){var a=arrowFor(f0,want,'#E8730C');if(a)B.marks[a.from]='hint'}drawBoard();B.locked=false},900);
+  later(function(){if(cur.puz!==P||B.chess.fen()!==fBad)return;B.chess.undo();var f0=B.chess.fen();B.marks={};if(miss>=2){var a=arrowFor(f0,want,'#E8730C');if(a)B.marks[a.from]='hint'}drawBoard();B.locked=false},900);
 }
 function puzSolved(){
   var P=cur.puz,s=S.puz[P.p.id]||(S.puz[P.p.id]={box:0,due:0});gradeObj(s,cur.first);
