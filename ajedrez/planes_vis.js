@@ -14,9 +14,9 @@ london:{
   ['Prepara e4 para abrir el centro.','Get ready for e4 to open the center.','e3 e4 g','d5 g'],
   ['Saca piezas y enroca.','Bring out pieces and castle.','g1 f3 g,f1 e2 g','']],
  bf5:[
-  ['Su alfil se fue: b7 quedó solo.','Their bishop left: b7 is alone.','b3 b7 g','b7 g'],
-  ['Tu peón c5 empuja a su dama.','Your c5 pawn pushes their queen.','c5 b6 g','b6 g'],
-  ['Saca piezas y enroca.','Bring out pieces and castle.','g1 f3 g,f1 e2 g','']],
+  ['Nf3 y Nbd2: tus piezas salen sin abrir caminos a su alfil.','Nf3 and Nbd2: your pieces come out without opening lines for their bishop.','g1 f3 g,b1 d2 g',''],
+  ['Sin c4, tu peón de c2 tapa la diagonal hacia b1.','Without c4, your c2 pawn blocks the diagonal to b1.','','c2 g,b1 g'],
+  ['Enroca corto y luego c3: b4 queda cubierta.','Castle short and then c3: b4 is covered.','e1 g1 g','b4 g']],
  nc6:[
   ['El caballo quiere Nc2+ (doble ataque).','The knight wants Nc2+ (double attack).','b4 c2 r','c2 r,e1 r,a1 r'],
   ['a3 lo echa. Listo.','a3 kicks it away. Done.','a3 b4 g','c2 g'],

@@ -18,11 +18,11 @@ london:{
          en:['Qb3: trades queens or makes it decide. If …c4, Qc2 and then e4 opens the center.','With Nc3 instead of c3, …Qxb2 is poison: Nxd5 or Nb5 threaten Nc7+.','After …c4 Qc2, if their bishop comes to f5 unprotected: Qxf5! Qxb2 Qxd5! Qxa1 Qb5 and their queen is trapped. If the bishop is protected (…g6) or your bishop is on e5: Qc1.','After the queens, the normal plan: Nf3, Bd3/Be2, O-O.']},
    watch:{es:['Tu b2 y tu Bf4, que ya no defiende b2.','Su dama lejos de su rey: cada jugada que le gana tiempo es buena.'],en:['Your b2 and your Bf4, which no longer guards b2.','Their queen far from their king: every move that gains time on it is good.']},
    avoid:{es:'Al principio no defiendas b2 con Qc1 (pasiva) ni con b3 (debilita c3). Y tras Qxf5 Qxb2, no defiendas la torre: Qxd5!',en:'Early on, do not defend b2 with Qc1 (passive) or b3 (weakens c3). And after Qxf5 Qxb2, do not defend the rook: Qxd5!'}},
-  {k:'bf5',g:[2,44,45,57,61],vid:[{v:'9_MpNmKYRdM',t:60}],t:{es:'Londres simétrico',en:'Symmetrical London'},
-   goal:{es:'Atacar el punto que el alfil dejó: b7 y d5.',en:'Hit what their bishop left behind: b7 and d5.'},
-   plan:{es:['c4 presiona d5 y Qb3 apunta a b7, que ya no tiene su alfil.','Si …Qb6, c5 gana espacio y empuja su dama.','Luego Nc3, Nf3, Be2 y O-O.'],en:['c4 presses d5 and Qb3 aims at b7, which lost its bishop.','If …Qb6, c5 gains space and kicks the queen.','Then Nc3, Nf3, Be2 and O-O.']},
-   watch:{es:['Su b7 sin defensa natural.','Tu b2 si las damas se miran.'],en:['Their b7 without its natural defender.','Your b2 when the queens face each other.']},
-   avoid:{es:'No juegues Bd3 si ya no puedes cambiar alfiles con ventaja; no pierdas tiempo con h3.',en:'Do not play Bd3 when trading bishops no longer helps; do not waste time with h3.'}},
+  {k:'bf5',g:[69,70,71,72,61],t:{es:'Londres simétrico',en:'Symmetrical London'},
+   goal:{es:'Juega tranquilo: Nf3 y Nbd2 o Bd3, sin c4. Así su alfil no puede atacar tu caballo de b1 ni darte jaque en b4.',en:'Play calmly: Nf3 and Nbd2 or Bd3, no c4. That way their bishop cannot hit your b1 knight or check on b4.'},
+   plan:{es:['Nf3 (lo mejor según Stockfish), luego Nbd2 o Bd3.','Bd3 ofrece cambiar su alfil de f5: si cambia, retomas con la dama.','Enroca corto; después c3 o c4 cuando todo esté desarrollado.'],en:['Nf3 (Stockfish\'s best), then Nbd2 or Bd3.','Bd3 offers to trade their f5 bishop: if they take, recapture with the queen.','Castle short; then c3 or c4 once everything is developed.']},
+   watch:{es:['Su b7: si su alfil se fue y tu dama llega a b3, lo atacas.','Si dan jaque en b4, tapa con un caballo o con c3, nunca moviendo el rey.'],en:['Their b7: if their bishop left and your queen reaches b3, you hit it.','If they check on b4, block with a knight or c3, never by moving your king.']},
+   avoid:{es:'No juegues c4 temprano: abre la diagonal de su alfil hacia b1 y el jaque en b4.',en:'Do not play an early c4: it opens their bishop\'s diagonal to b1 and the check on b4.'}},
   {k:'nc6',g:[3,7,14,28,29,63],vid:[{v:'3vCs60N9VJ4',t:50}],t:{es:'Contra el caballo en c6',en:'Against the knight on c6'},
    goal:{es:'No dejar que sus caballos hagan ruido: cuida c2 y tu alfil de f4.',en:'Do not let their knights make noise: guard c2 and your f4 bishop.'},
    plan:{es:['Contra …Nb4: a3, y c2 queda tranquilo.','Contra …Nh5: Be5 o Bg3, nunca g4 (te abre el rey).','Después, el plan clásico: c3, Bd3, Nbd2, O-O y Ne5.'],en:['Against …Nb4: a3, and c2 is safe.','Against …Nh5: Be5 or Bg3, never g4 (it opens your king).','Then the classical plan: c3, Bd3, Nbd2, O-O and Ne5.']},
@@ -111,7 +111,7 @@ slav:{
    core = the essential lines (the main line + the ones his games since May 2026 reach most), in learning order;
    sys = the general plan of the opening: setup, what to do after castling, what to avoid, and what to do when you don't know what to do. */
 (function(){var O=window.OPLAN;if(!O)return;
-O.london.core=[66,57,63,14,61,68,67,27,51];
+O.london.core=[66,69,70,63,14,61,68,67,27,51];
 O.caro.core=[27,28,31,29,6,20,11,10];
 O.slav.core=[18,15,11,8,7];
 var stuck={es:['¿Qué atacó su última jugada? ¿Mi jugada deja algo colgando?','Mejora tu pieza peor colocada (la que no hace nada).','Torres a la columna abierta o al centro (d1/e1).','Prepara tu ruptura de peón (está arriba). Si te falta espacio: cambia una pieza y rompe.'],
@@ -139,8 +139,8 @@ O.slav.sys={goal:{es:'El mismo esquema que tu Caro-Kann: c6–d5 sólido, alfil 
 (function(){var O=window.OPLAN;if(!O)return;var G={
  london:{classic:['Tu Londres tranquilo: sacas las piezas, enrocas y luego buscas el centro.','Your calm London: develop, castle, then go for the centre.'],
   qb6:['Su dama ataca tu peón del lado de la dama: lo proteges y sigues desarrollando.','Their queen hits your queenside pawn: protect it and keep developing.'],
-  bf5:['Copian tu alfil: tú atacas su centro antes que ellos.','They copy your bishop: you hit their centre first.'],
-  nc6:['Su caballo sale pronto: sigues con tu plan y presionas su centro.','Their knight comes out early: keep your plan and press their centre.'],
+  bf5:['Copian tu alfil: juegas tranquilo con Nf3, sin c4, y cambias su alfil con Bd3.','They copy your bishop: play calmly with Nf3, no c4, and trade their bishop with Bd3.'],
+  nc6:['Su caballo sale pronto: sigues tranquilo con tu plan, sin c4 temprano.','Their knight comes out early: keep your calm plan, no early c4.'],
   kid:['Contra su fianchetto: enroca largo y ataca su rey con tus peones.','Against their fianchetto: castle long and attack their king with your pawns.'],
   englund:['Un gambito: te quedas con el peón y desarrollas sin miedo.','A gambit: keep the pawn and develop without fear.'],
   c5:['Te atacan el centro pronto: avanzas tu peón y ganas espacio.','They hit your centre early: push your pawn and gain space.']},
