@@ -151,7 +151,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=271;
+var APP_VER=272;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1302,7 +1302,7 @@ function demoShow(){
   /* Dec 1, later (his screenshot of the demo: "no Entendido"): while LEARNING a line (first demo / Ver la línea), each explained move
      stops in the card under the board; "Entendido ▶" also plays the next move, so it is one tap per move and every note is read */
   if(D.ply>0&&realNote(nt0)&&D.ply>(D.seen||0)){D.seen=D.ply;var hi2=D.learn?D.to:l.moves.length;
-    noteCard((dup?'':'<b class="mono">'+esc(san0)+'</b> ')+chessLinks(esc(nt0)),function(){if(!cur||cur.demo!==D)return;if(D.ply<hi2){D.ply++;demoShow()}})}
+    noteCard((dup?'':'<b class="mono">'+esc(san0)+'</b> ')+chessLinks(esc(nt0))+vsHtml(n),function(){if(!cur||cur.demo!==D)return;if(D.ply<hi2){D.ply++;demoShow()}})}
 }
 $('bDemoPrev').onclick=function(){var D=cur&&cur.demo;if(D&&D.ply>(D.learn?D.from:0)){D.ply--;demoShow()}};
 $('bDemoNext').onclick=function(){var D=cur&&cur.demo;if(D&&D.ply<(D.learn?D.to:D.l.moves.length)){D.ply++;demoShow()}};
@@ -1329,6 +1329,10 @@ function loadName(op,i){
 }
 function seenLines(){return allLines().filter(function(x){return !!x.st})}
 
+/* Dec 1 ("add comparisons — pros and cons — in the cards, and connect them with my other openings"): a note may carry `vs`
+   (A favor / En contra / the alternative / the same idea elsewhere), shown under the move's explanation in the cards */
+function vsHtml(n){var v=n&&n.vs?tt(n.vs):'';return v?'<span class="nvs">'+chessLinks(esc(v))+'</span>':''}
+function repVs(ply){var R=cur&&cur.rep;if(!R||!R.book)return '';return vsHtml(R.l.notes[String(ply)])}
 function repNote(ply){var R=cur.rep;if(!R.book)return '';var n=R.l.notes[String(ply)];return n?tt(n):''}
 function repRejoin(){var R=cur.rep,k=R.map[posKey(B.chess.fen())];
   if(!R.book&&k){R.book=true;R.l=REP[R.op].lines[k.i];R.ply=k.ply;addNote(t('repBack'),'me')}}
@@ -1376,7 +1380,7 @@ function onRepMove(mv){
       /* Dec 1, later ("a message if I play a move that isn't the line's; if it's not bad — viable, from another line — say it's fine, but this
          line plays another, with the explanation, and take the move back"): a card under the board, then the move goes back with an arrow */
       var ntw=repNote(R.ply),oth=repBook(fen0,mv.san);$('fb').innerHTML='';
-      noteCard(t('repNotLineA','<b class="mono">'+esc(mv.san)+'</b>',oth?t('repOther2'):'','<b class="mono">'+esc(want)+'</b>')+(realNote(ntw)?'<br>'+chessLinks(esc(ntw)):''),function(){if(!cur||cur.rep!==R)return;
+      noteCard(t('repNotLineA','<b class="mono">'+esc(mv.san)+'</b>',oth?t('repOther2'):'','<b class="mono">'+esc(want)+'</b>')+(realNote(ntw)?'<br>'+chessLinks(esc(ntw)):'')+repVs(R.ply),function(){if(!cur||cur.rep!==R)return;
         B.chess.undo();B.marks={};var ar=arrowFor(fen0,want,'#0E9488');B.arrows=ar?[ar]:[];drawBoard();B.locked=false});
       return}
     if(drop<REP_OK){
@@ -1393,7 +1397,7 @@ function repMistake(mv,fen0,good,a,sAfter,drop){
   var why=a?chip(mv.san,drop,sAfter)+' '+explainBad(fen0,mv.san,a.pv,sAfter,R.side,R.hist.length).join(' '):'';
   var nt=R.book?repNote(R.ply):'';
   $('fb').innerHTML='';
-  noteCard((why?why+'<br>':'')+t(R.book?'repMistA':'repMistB','<b class="mono">'+esc(mv.san)+'</b>','<b class="mono">'+esc(good||'')+'</b>')+(realNote(nt)?'<br>'+chessLinks(esc(nt)):''),function(){if(!cur||cur.rep!==R)return;
+  noteCard((why?why+'<br>':'')+t(R.book?'repMistA':'repMistB','<b class="mono">'+esc(mv.san)+'</b>','<b class="mono">'+esc(good||'')+'</b>')+(realNote(nt)?'<br>'+chessLinks(esc(nt)):'')+(R.book?repVs(R.ply):''),function(){if(!cur||cur.rep!==R)return;
     B.chess.undo();B.marks={};var ar=good?arrowFor(fen0,good,'#0E9488'):null;B.arrows=ar?[ar]:[];drawBoard();B.locked=false});
   void showIt;
 }
@@ -1433,7 +1437,10 @@ function noteCard(html,done){var old=$('noteSheet');if(old)old.remove();var d=do
   /* Dec 1, later ("the sign should be lower — I need to see the board"): the card sits right under the board (over the bubble and the
      bottom bar), the board stays fully visible and locked until Entendido; on a short screen it hugs the bottom edge */
   try{var bw=$('boardwrap'),cd=d.querySelector('.fincard'),bot=bw&&!bw.hidden?bw.getBoundingClientRect().bottom:0,h=cd.getBoundingClientRect().height;
-    if(bot&&bot+8+h<=innerHeight-8){d.style.alignItems='flex-start';d.style.paddingTop=(bot+8)+'px'}else{d.style.alignItems='flex-end';d.style.paddingBottom='calc(8px + env(safe-area-inset-bottom))'}}catch(e){}}
+    var room=innerHeight-8-(bot+8);
+    if(bot&&h<=room){d.style.alignItems='flex-start';d.style.paddingTop=(bot+8)+'px'}
+    else if(bot&&room>=170){d.style.alignItems='flex-start';d.style.paddingTop=(bot+8)+'px';cd.style.maxHeight=room+'px';cd.style.overflowY='auto'}   /* long text (with the comparison): it scrolls inside, the board stays visible */
+    else{d.style.alignItems='flex-end';d.style.paddingBottom='calc(8px + env(safe-area-inset-bottom))'}}catch(e){}}
 function guideNote(html,cls){var el=$('guide');if(!el)return;el.innerHTML='<div class="gtxt '+(cls==='me'?'me':'')+'"><span class="gic">'+(cls==='me'?'✅':cls==='plan'?'🧭':'♟')+'</span><span>'+html+'</span></div>';el.hidden=false}
 /* opening plans (planes_aperturas.js): the idea behind each setup, shown in Repertorio, in the line prompt and when a line is finished */
 /* Nov 23: his favourite teacher's videos (Ajedrez Guerrero) linked from the lines and plan groups, at the exact minute */
