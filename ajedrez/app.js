@@ -156,7 +156,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=298;
+var APP_VER=299;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -273,7 +273,7 @@ var barCp=null;
 function setBar(cpW,on){
   var el=$('evalbar');el.hidden=on===false;if(on===false)return;
   var p=cpW==null?50:wp(cpW);el.classList.toggle('flip',B.flip);
-  $('evfill').style.height=p+'%';el.style.setProperty('--p',p+'%');$('evtxt').textContent=cpW==null?'…':evalTxt(B.flip?-cpW:cpW);
+  $('evfill').style.height=p+'%';el.style.setProperty('--p',p+'%');$('evtxt').textContent=cpW==null?'…':evalTxt(cpW);el.classList.toggle('bwin',cpW!=null&&cpW<0);   /* Dec 3 ("like Chess.com"): the number is White's view: + White is better, − Black is better */
   el.classList.remove('pulse');if(barCp!=null&&cpW!=null&&Math.abs(wp(cpW)-wp(barCp))>=10){void el.offsetWidth;el.classList.add('pulse')}
   barCp=cpW;
 }
@@ -2576,7 +2576,7 @@ function onAlarmMove(mv){
   var preP=(A.pre&&A.pre.fen===fenB)?A.pre.p:analyse(fenB,ALPRE);
   /* a good sacrifice must not ring: a bad verdict is confirmed with a 2.5 s look first */
   Promise.all([preP,analyse(afterFen,ALMS)]).then(function(v){var rb=v[0],r=v[1];
-    if(rb){A.s=rb.s;isBest=!!(rb.pv&&rb.pv[0]&&sameMove(fenB,rb.pv[0],san))}else if(A.s==null)A.s=0;
+    if(rb){A.s=rb.s;A.bestPre=rb.pv&&rb.pv[0]||'';isBest=!!(rb.pv&&rb.pv[0]&&sameMove(fenB,rb.pv[0],san))}else if(A.s==null)A.s=0;
     if(!r||!isBad(r)||cur.alarm!==A||A.over)return r;return analyse(afterFen,ALPRE).then(function(r2){return r2||r})}).then(function(r){
     if(cur.alarm!==A||A.over)return;if(!r){alarmEnd('noeng');return}
     var sa=-r.s,bad=isBad(r);
@@ -2596,6 +2596,9 @@ function onAlarmMove(mv){
       A.alarmHtml=A.keep?'🚨 '+why:'🚨 <b>'+t('alAlarm')+'</b> '+why+' '+t('alAgain');
       $('prompt').innerHTML=alarmHead();alarmFb();
       B.locked=false;dclkResume();return}}
+    /* Dec 3 ("in a level position I end up 2 points worse, but with no alarm the app calls it fine"): every accepted move's loss is kept;
+       the game is clean only if, besides no alarm, the whole game did not slip by a pawn or more */
+    if(!A.keep){var cap=function(x){return Math.max(-1000,Math.min(1000,x))};if(A.s0a==null)A.s0a=cap(A.s);A.slips=A.slips||[];if(cap(A.s)-cap(sa)>=40)A.slips.push({k:A.n+1,san:san,d:cap(A.s)-cap(sa),best:isBest?'':(A.bestPre||'')})}
     A.n++;A.here=0;if(A.keep)A.trace.push(sa);A.badLine=null;A.tm.push((now()-A.tTurn)/1000);A.hist.push(san);B.arrows=[];
     var rep2=r.pv[0];if(!rep2||A.n>=A.N){A.s=sa;A.matEnd=capBal(c.fen(),r.pv,A.me);alarmEnd('done');return}
     setTimeout(function(){if(cur.alarm!==A||A.over)return;var mm=new Chess(c.fen()).move(rep2,{sloppy:true});if(!mm){alarmEnd('done');return}
@@ -2631,13 +2634,14 @@ function alarmHint(){
 }
 function alarmEnd(why){
   var A=cur.alarm;if(!A||A.over)return;if(A.keep){keepEnd(why);return}A.over=true;if(A.n>=3&&why!=='stop'){markW(A.bl?'blg':'alarm');markW('play')}dclkStop();B.locked=true;B.onMove=null;$('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;
-  var st=alSt(),avg=A.tm.length?A.tm.reduce(function(a,b){return a+b},0)/A.tm.length:0,clean=A.alarms===0&&A.n>=Math.min(5,A.N)&&why!=='time';
+  var st=alSt(),avg=A.tm.length?A.tm.reduce(function(a,b){return a+b},0)/A.tm.length:0,capE=function(x){return Math.max(-1000,Math.min(1000,x||0))},drift=A.s0a!=null&&A.s!=null?A.s0a-capE(A.s):0,clean=A.alarms===0&&A.n>=Math.min(5,A.N)&&why!=='time'&&drift<100;
   if(!A.n&&!A.alarms){$('prompt').innerHTML=alarmHead();$('fb').className='feedback';$('fb').textContent=t('alRes',0,0,0);anOff();setBtns({next:true});return}   /* stopped before playing: not a game */
   st.runs++;if(clean){st.clean++;st.streak=(st.streak||0)+1;st.bestStreak=Math.max(st.bestStreak||0,st.streak)}else st.streak=0;
   if(clean)st.sec=Math.max(8,alSecN()-2);else if(A.alarms>=2||why==='time')st.sec=Math.min(20,alSecN()+2);
   addTot('alarm',Math.max(0,A.n-A.alarms));st.h=(st.h||[]).concat([[today(),A.n,A.alarms,Math.round(avg)]]).slice(-60);save();
   var msg=(why==='time'?'⏱ '+t('timeOut')+' ':'')+(why==='mate'?'♚ '+t('alMate')+' ':'')+(why==='lost'||why==='lostpos'?t('alLost')+' ':'')+
     t('alRes',A.n,A.alarms,Math.round(avg))+' '+(clean?'✅ '+t('alClean',st.streak):A.alarms?t('alSome'):'')+
+    (drift>=100?'<br>'+t('alSlip',evalTxt(A.s0a),evalTxt(capE(A.s)))+((A.slips||[]).length?' '+t('alSlipW',(A.slips||[]).slice().sort(function(a,b){return b.d-a.d}).slice(0,2).map(function(x){return '<b class="mono">'+x.k+'. '+esc(x.san)+'</b>'+(x.best?' ('+t('alSlipB','<b class="mono">'+esc(x.best)+'</b>')+')':'')}).join(', ')):''):'')+
     (A.bl?'<br><span class="small">'+t('blWas','<b class="mono">'+esc(A.bl[2])+'</b>',evalTxt(A.bl[3]),evalTxt(A.bl[4]))+'</span>':'');
   /* Dec 1 ("it says I won two pawns, but I really lost them"): the start was compared as it stood — often right after THEIR capture, with
      his recapture still to come — so taking back counted as 'winning'. Both ends are now measured once the captures in progress are over,
@@ -3362,12 +3366,12 @@ function expShow(){
     animSq(mv.from,mv.to,260,function(){if(EXP!==E)return;var m=c.move(b,{sloppy:true});if(!m)return;B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';snd(sndFor(m));expShow()})};
   if(c.game_over()){$('expEval').textContent=c.in_checkmate()?(c.turn()===E.me?t('stMated'):t('stMate')):'=';setBar(null,false);return}
   lv(fen).then(function(r){if(EXP!==E||E.tok!==tok||!r)return;var side=c.turn();setBar(toW(r.s,side));
-    var mine=side===E.me?r.s:-r.s;$('expEval').textContent=evalTxt(mine);
+    var mine=side===E.me?r.s:-r.s,wv=E.me==='w'?mine:-mine;$('expEval').textContent=evalTxt(wv);
     /* the same label as everywhere for the move that led here (same quick look before and after) */
     var h=c.history({verbose:true}),lm=h[h.length-1];
     if(lm){var pf=(function(){var x=new Chess();if(!x.load_pgn(c.pgn()))return null;x.undo();return x.fen()})();if(!pf)return;
       lv(pf).then(function(p){if(EXP!==E||E.tok!==tok||!p)return;var d=Math.max(0,wp(p.s)-wp(-r.s)),isB=p.pv&&p.pv[0]&&sameMove(pf,p.pv[0],lm.san),q=repBook(pf,lm.san)?'book':qOf(isB?0:d,isB);
-        B.q={sq:lm.to,c:q};drawBoard();$('expEval').textContent=evalTxt(mine)+' · '+t('q_'+q);$('evtxt').textContent+=' · '+t('q_'+q)})}
+        B.q={sq:lm.to,c:q};drawBoard();$('expEval').textContent=evalTxt(E.me==='w'?mine:-mine)+' · '+t('q_'+q);$('evtxt').textContent+=' · '+t('q_'+q)})}
     if(E.line&&fen===E.fen){$('expBest').innerHTML='<span class="small">'+t('exLineHere')+'</span>';return}
     var best=r.pv&&r.pv[0];if(!best)return;E.best=best;var a=arrowFor(fen,best,'#0E9488');B.arrows=a?[a]:[];drawBoard();
     $('expBest').innerHTML=t('exBestIs','<b class="mono">'+esc(best)+'</b>')+(r.pv.length>1?' <span class="small mono">'+esc(r.pv.slice(1,4).join(' '))+'</span>':'');

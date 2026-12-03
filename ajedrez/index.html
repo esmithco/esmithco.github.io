@@ -981,6 +981,12 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .nsphone .nsok{position:absolute;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));height:54px;border-radius:14px!important;font-size:1.05rem}
   #trBody.gating .tright>.row,#trBody.gating #guide,#s-train:has(#trBody.gating) #navfix,#s-train:has(#trBody.gating)>#bExplore{display:none!important}
   #s-train .tright>.row .btn:empty{display:none!important}
+  /* Dec 3 ("the bar must be much clearer, white and pale white don't show; like Chess.com"): White's share white, Black's share dark;
+     the number is White's view and sits on a chip of the side that is better */
+  #s-train .evalbar{background:#3A3A38!important;border:1px solid #2A2A28!important}
+  #s-train .evalbar .fill{background:#F7F7F4!important;border:0!important}
+  #s-train .evalbar .txt{background:#F7F7F4!important;color:#1E201D!important;font-weight:700}
+  #s-train .evalbar.bwin .txt{background:#2A2A28!important;color:#F7F7F4!important}
   .notesheet .ntxt:empty{display:none}.notesheet .ntxt>.nvs:first-child{border-top:0!important;margin-top:0!important;padding-top:0!important}
   #s-train #guide .gsub{display:none!important}
   /* the intro card already said what the exercise is: the question keeps only the counter and the question itself */
@@ -1148,7 +1154,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=164"></script>
+<script src="textos.js?v=165"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=40"></script>
 <script src="planes_aperturas.js?v=28"></script>
@@ -1168,6 +1174,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=4"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=298"></script>
+<script src="app.js?v=299"></script>
 </body>
 </html>
