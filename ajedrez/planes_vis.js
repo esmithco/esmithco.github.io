@@ -76,8 +76,9 @@ slav:{
   ['…e6, …Bd6 y enroca.','…e6, …Bd6 and castle.','e7 e6 g,f8 d6 g','']],
  london:[
   ['Su pirámide: c3–d4–e3. La base es d4.','Their pyramid: c3–d4–e3. The base is d4.','','c3 r,d4 r,e3 r'],
-  ['…c5 y …Nc6 presionan d4: la misma idea que en el Avance.','…c5 and …Nc6 press d4: the same idea as in the Advance.','c7 c5 g,b8 c6 g','d4 g'],
-  ['Desarrolla: …Nf6, …e6, …Bd6 y enroca.','Develop: …Nf6, …e6, …Bd6 and castle.','g8 f6 g,f8 d6 g','g8 g']],
+  ['Primero …Nf6 y …e6: tu alfil de f8 ya ve c5.','First …Nf6 and …e6: your f8 bishop already sees c5.','','f6 g,e6 g'],
+  ['Luego …c5 y …Nc6 presionan d4. Si comen en c5, el alfil recaptura al momento.','Then …c5 and …Nc6 press d4. If they take on c5, the bishop recaptures at once.','','c5 g,c6 g,d4 r'],
+  ['…Bd6, enroque y …Nd7 contra su caballo de e5.','…Bd6, castle and …Nd7 against their e5 knight.','','d6 g,g8 g,d7 g']],
  other:[
   ['Si atacan tu alfil, retíralo sin miedo.','If they hit your bishop, step back calmly.','','h4 r'],
   ['Luego sácalo otra vez.','Then bring it out again.','c8 f5 g','f5 g'],

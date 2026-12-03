@@ -96,11 +96,12 @@ slav:{
    plan:{es:['…Nc6, …Nf6, …Bf5, …e6, …Bd6 o …Be7 y enroque.','Torre a c8; …Qb6 o …Qa5 según dónde esté su dama.'],en:['…Nc6, …Nf6, …Bf5, …e6, …Bd6 or …Be7 and castle.','Rook to c8; …Qb6 or …Qa5 depending on their queen.']},
    watch:{es:['Tu b7 contra Qb3.','Su casilla b5 (Bb5 clava tu caballo).'],en:['Your b7 against Qb3.','Their b5 square (Bb5 pins your knight).']},
    avoid:{es:'No dejes tu alfil dentro con …e6 antes de …Bf5.',en:'Do not shut your bishop in with …e6 before …Bf5.'}},
-  {k:'london',g:[14,15,16,17,18,19],t:{es:'Contra el Londres',en:'Against the London'},
-   goal:{es:'Su pirámide c3–d4–e3: golpea la base con …c5, como contra el Avance, y desarrolla con calma.',en:'Their c3–d4–e3 pyramid: hit the base with …c5, as against the Advance, and develop calmly.'},
-   plan:{es:['…c5 y …Nc6 presionan d4.','Si su caballo sale a f3: …Bg4 lo clava antes de …e6 (tu alfil queda fuera, como en la Caro-Kann).','Si juegan c3 y Nd2 primero: …Nf6, …e6, …Bd6 y enroca; el alfil sale después con …b6 y …Bb7.','Si cambian en c5, …e6 y recuperas el peón con el alfil.'],en:['…c5 and …Nc6 press d4.','If their knight goes to f3: …Bg4 pins it before …e6 (your bishop stays outside, like in the Caro-Kann).','If they play c3 and Nd2 first: …Nf6, …e6, …Bd6 and castle; the bishop comes out later with …b6 and …Bb7.','If they take on c5, …e6 and win the pawn back with the bishop.']},
-   watch:{es:['Su d4, la base.','Tu b7 si su dama sale a b3.'],en:['Their d4, the base.','Your b7 if their queen comes to b3.']},
-   avoid:{es:'No saques la dama a b6 a comer b2: se mete en problemas.',en:'Do not send your queen to b6 to grab b2: it gets into trouble.'}},
+  {k:'london',g:[20,21,22,23,24,25],t:{es:'Contra el Londres',en:'Against the London'},
+   goal:{es:'Primero tus piezas (…Nf6, …e6), después …c5 contra d4. Si comen en c5, tu alfil recaptura al momento: nunca te queda un peón colgando.',en:'Pieces first (…Nf6, …e6), then …c5 against d4. If they take on c5, your bishop recaptures at once: no pawn is ever left hanging.'},
+   plan:{es:['…Nf6 y …e6: el alfil de f8 queda listo para recapturar en c5.','…c5 y …Nc6 presionan d4; si comen en c5, …Bxc5 enseguida.','…Bd6 contra su alfil, enroca; luego …Qe7 y …Nd7 contra su caballo de e5, o …b6 y …Bb7.','Si juegan Nc3: …c6 y …Bf5, como en la Eslava.','Si juegan c4: …e6, …Be7, enroque y …Nbd7, como el Gambito de Dama rehusado.'],
+         en:['…Nf6 and …e6: the f8 bishop is ready to recapture on c5.','…c5 and …Nc6 press d4; if they take on c5, …Bxc5 at once.','…Bd6 against their bishop, castle; then …Qe7 and …Nd7 against their e5 knight, or …b6 and …Bb7.','If they play Nc3: …c6 and …Bf5, as in the Slav.','If they play c4: …e6, …Be7, castle and …Nbd7, as in the Queen\'s Gambit Declined.']},
+   watch:{es:['Su caballo en e5: desafíalo con …Nd7.','Tu b7 si su dama sale a b3.'],en:['Their knight on e5: challenge it with …Nd7.','Your b7 if their queen comes to b3.']},
+   avoid:{es:'No juegues …c5 antes de …e6: si comen en c5, el peón queda colgando y recuperarlo cuesta jugadas.',en:'Do not play …c5 before …e6: if they take on c5, the pawn hangs and winning it back costs moves.'}},
   {k:'other',g:[6,7,9,10],t:{es:'Colle y Blackmar-Diemer',en:'Colle and Blackmar-Diemer'},
    goal:{es:'Alfil fuera, centro sólido, y juega …c5 o …e5 cuando estés desarrollado.',en:'Bishop out, solid center, and play …c5 or …e5 once developed.'},
    plan:{es:['…Bf5 (si te lo atacan con Nh4, retíralo a c8 o g6 sin miedo).','Contra Nc3 y e4: …dxe4 y desarrolla como en la Caro-Kann.'],en:['…Bf5 (if Nh4 attacks it, retreat to c8 or g6 without fear).','Against Nc3 and e4: …dxe4 and develop as in the Caro-Kann.']},
@@ -113,7 +114,7 @@ slav:{
 (function(){var O=window.OPLAN;if(!O)return;
 O.london.core=[66,69,70,63,14,61,68,67,27,51];
 O.caro.core=[27,32,33,34,6,20,11,10];
-O.slav.core=[14,18,19,15,11,8,7];   /* Dec 2: 19 = …c5 Nf3 Nc6 dxc5 (his game 188563722974) */
+O.slav.core=[20,21,22,23,24,11,8,7];   /* Dec 3: vs the London …Nf6, …e6 and only then …c5 (20-25); the 2…c5 lines 14-19 are retired */
 var stuck={es:['¿Qué atacó su última jugada? ¿Mi jugada deja algo colgando?','Mejora tu pieza peor colocada (la que no hace nada).','Torres a la columna abierta o al centro (d1/e1).','Prepara tu ruptura de peón (está arriba). Si te falta espacio: cambia una pieza y rompe.'],
            en:['What did their last move attack? Does my move leave anything hanging?','Improve your worst-placed piece (the one doing nothing).','Rooks to the open file or to the centre (d1/e1).','Prepare your pawn break (above). If you are cramped: trade a piece and break.']};
 O.london.sys={goal:{es:'Las mismas jugadas contra casi todo: una posición sólida que ya conoces, con tiempo en el reloj para el medio juego.',en:'The same moves against almost everything: a solid position you already know, with time left on the clock for the middlegame.'},
@@ -129,9 +130,9 @@ O.caro.sys={goal:{es:'Una estructura sólida (c6–d5), tu alfil fuera antes de 
   avoid:{es:['…e6 antes de sacar el alfil de c8: queda encerrado.','Dejar b7 solo cuando su dama sale a b3.','Abrir tu rey con …g5 o …h5 sin necesidad.'],en:['…e6 before the c8 bishop is out: it gets shut in.','Leaving b7 alone when their queen comes to b3.','Opening your king with …g5 or …h5 for no reason.']},
   stuck:stuck};
 O.slav.sys={goal:{es:'El mismo esquema que tu Caro-Kann: c6–d5 sólido, alfil fuera, desarrollo y enroque; luego tu ruptura.',en:'The same scheme as your Caro-Kann: solid c6–d5, bishop out, development and castling; then your break.'},
-  setup:{es:['…d5 y …c6 (contra el Londres: …c5).','…Nf6, alfil a f5 o g4 antes de …e6.','…e6, …Nbd7 o …Nc6, …Bd6 o …Be7 y enroque.'],en:['…d5 and …c6 (against the London: …c5).','…Nf6, bishop to f5 or g4 before …e6.','…e6, …Nbd7 or …Nc6, …Bd6 or …Be7 and castle.']},
-  after:{es:['Si juegan c4: tus líneas dicen cuándo comer en c4 y cómo recuperarlo; si dudas, …e6 sólido.','Contra el Londres: …c5 y …Nc6 contra d4, …e6, …Bd6 y enroque.','Tu espacio llega con la ruptura …c5 o …e5 cuando tus piezas están listas.'],
-         en:['If they play c4: your lines say when to take on c4 and how to win it back; if in doubt, solid …e6.','Against the London: …c5 and …Nc6 against d4, …e6, …Bd6 and castle.','Your space comes with the …c5 or …e5 break once your pieces are ready.']},
+  setup:{es:['…d5 y …c6 (contra el Londres: …Nf6, …e6 y después …c5).','…Nf6, alfil a f5 o g4 antes de …e6.','…e6, …Nbd7 o …Nc6, …Bd6 o …Be7 y enroque.'],en:['…d5 and …c6 (against the London: …Nf6, …e6, then …c5).','…Nf6, bishop to f5 or g4 before …e6.','…e6, …Nbd7 or …Nc6, …Bd6 or …Be7 and castle.']},
+  after:{es:['Si juegan c4: tus líneas dicen cuándo comer en c4 y cómo recuperarlo; si dudas, …e6 sólido.','Contra el Londres: …Nf6 y …e6 primero, luego …c5 y …Nc6 contra d4, …Bd6 y enroque.','Tu espacio llega con la ruptura …c5 o …e5 cuando tus piezas están listas.'],
+         en:['If they play c4: your lines say when to take on c4 and how to win it back; if in doubt, solid …e6.','Against the London: …Nf6 and …e6 first, then …c5 and …Nc6 against d4, …Bd6 and castle.','Your space comes with the …c5 or …e5 break once your pieces are ready.']},
   avoid:{es:['Quedarte sin casillas: si tus piezas no tienen dónde ir, rompe con …c5 o …e5.','Dejar b7 solo cuando su dama sale a b3.','Sacar la dama a comer b2: se mete en problemas.'],en:['Running out of squares: if your pieces have nowhere to go, break with …c5 or …e5.','Leaving b7 alone when their queen comes to b3.','Sending your queen to grab b2: it gets into trouble.']},
   stuck:stuck};
 })();
@@ -153,6 +154,6 @@ O.slav.sys={goal:{es:'El mismo esquema que tu Caro-Kann: c6–d5 sólido, alfil 
   other:['Jugadas raras: sacas tus piezas y enrocas, sin complicarte.','Odd moves: develop and castle, keep it simple.']},
  slav:{qg:['Juegan el peón al lado: sostienes el centro y desarrollas con calma.','They push the side pawn: hold the centre and develop calmly.'],
   exch:['Cambian peones: posición simétrica y tranquila.','They trade pawns: a calm, symmetrical position.'],
-  london:['Juegan el Londres: golpeas su centro desde abajo y desarrollas.','They play the London: hit their centre from below and develop.'],
+  london:['Juegan el Londres: primero tus piezas, después golpeas su centro con …c5.','They play the London: pieces first, then hit their centre with …c5.'],
   other:['Sistemas tranquilos o gambitos: sacas piezas y enrocas.','Quiet systems or gambits: develop and castle.']}};
 Object.keys(G).forEach(function(op){if(!O[op])return;O[op].groups.forEach(function(g){var x=G[op][g.k];if(x)g.gist={es:x[0],en:x[1]}})})})();
