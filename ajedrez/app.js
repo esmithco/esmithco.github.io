@@ -156,7 +156,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=301;
+var APP_VER=302;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2609,7 +2609,6 @@ function onAlarmMove(mv){
       B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';drawBoard();snd(sndFor(m));
       if(c.in_checkmate()){alarmEnd('lost');return}if(c.in_stalemate()||c.in_draw()){alarmEnd('draw');return}
       A.s=sa;A.fenCur=c.fen();A.pre={fen:A.fenCur,p:analyse(A.fenCur,ALPRE)};if(A.s<=-900){alarmEnd('lostpos');return}
-      if(A.win)DCLK.left+=2000;   /* Gana la partida: 2 s per move, like a real increment */
       $('prompt').innerHTML=alarmHead();$('fb').textContent='';B.locked=false;A.tTurn=now();dclkResume()})},250);
   });
 }
@@ -2641,7 +2640,7 @@ function alarmEnd(why){
   var st=alSt(),avg=A.tm.length?A.tm.reduce(function(a,b){return a+b},0)/A.tm.length:0,capE=function(x){return Math.max(-1000,Math.min(1000,x||0))},drift=A.s0a!=null&&A.s!=null?A.s0a-capE(A.s):0,clean=A.alarms===0&&A.n>=Math.min(5,A.N)&&why!=='time'&&drift<100;
   if(!A.n&&!A.alarms){$('prompt').innerHTML=alarmHead();$('fb').className='feedback';$('fb').textContent=t('alRes',0,0,0);anOff();setBtns({next:true});return}   /* stopped before playing: not a game */
   st.runs++;if(clean){st.clean++;st.streak=(st.streak||0)+1;st.bestStreak=Math.max(st.bestStreak||0,st.streak)}else st.streak=0;
-  if(clean)st.sec=Math.max(8,alSecN()-2);else if(A.alarms>=2||why==='time')st.sec=Math.min(20,alSecN()+2);
+  if(clean)st.sec=Math.max(8,alSecN()-2);   /* Dec 3: never more time after a bad game */
   addTot('alarm',Math.max(0,A.n-A.alarms));st.h=(st.h||[]).concat([[today(),A.n,A.alarms,Math.round(avg)]]).slice(-60);save();
   var msg=(why==='time'?'⏱ '+t('timeOut')+' ':'')+(why==='mate'?'♚ '+t('alMate')+' ':'')+(why==='lost'||why==='lostpos'?t('alLost')+' ':'')+
     t('alRes',A.n,A.alarms,Math.round(avg))+' '+(clean?'✅ '+t('alClean',st.streak):A.alarms?t('alSome'):'')+
@@ -2723,7 +2722,7 @@ function winEnd(why){
   var A=cur.alarm;A.over=true;dclkStop();B.locked=true;B.onMove=null;$('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;TRK.stop=false;
   if(!A.n&&!A.alarms){$('prompt').innerHTML=alarmHead();$('fb').className='feedback';$('fb').textContent='';anOff();setBtns({next:true});return}
   var st=winSt(),won=why==='mate',used=Math.round((now()-A.t0)/1000);
-  if(why!=='stop'){st.runs++;if(won){st.wins++;st.sec=Math.max(90,winSec()-15)}else st.sec=Math.min(240,winSec()+15);st.h=(st.h||[]).concat([[today(),won?1:0,A.n,A.alarms,why]]).slice(-60);if(A.n>=3){markW('w');markW('play')}}
+  if(why!=='stop'){st.runs++;if(won){st.wins++;st.sec=Math.max(90,winSec()-15)}   /* Dec 3 ("don't give me more time: if I didn't make it, I didn't"): the clock only goes down */st.h=(st.h||[]).concat([[today(),won?1:0,A.n,A.alarms,why]]).slice(-60);if(A.n>=3){markW('w');markW('play')}}
   addTot('win',won?1:0);save();
   var msg=won?'✅ '+t('winWon',A.n,A.alarms):why==='time'?'⏱ '+t('winTime'):why==='draw'?'½ '+t('winDraw'):why==='done'?t('winCap'):why==='stop'?'':'✗ '+t('winLost');
   msg+='<br><span class="small">'+t('winNext',mmss(winSec()))+'</span>';
@@ -2740,7 +2739,7 @@ function keepEnd(why){
     var kept=why==='mate'||(why!=='time'&&why!=='noeng'&&sEnd>=200&&A.n>=Math.min(6,A.N)&&(lvl===3||A.alarms<=1));   /* Dec 1: one alarm is allowed — kept means you still end winning, not that you played like the engine */
     var up=0,down=0;
     if(!rep){st.runs++;if(kept){st.kept++;st.streak=(st.streak||0)+1;st.fails=0}else{st.fails=(st.fails||0)+1;st.streak=0}
-      if(kept&&!A.alarms)st.sec=Math.max(8,keepSec()-1);else if(!kept)st.sec=Math.min(KEEP_SEC,keepSec()+1);
+      if(kept&&!A.alarms)st.sec=Math.max(8,keepSec()-1);
       if(lvl===st.lvl){if(st.streak>=2&&st.lvl<3){st.lvl++;st.streak=0;up=1}else if(st.fails>=2&&st.lvl>1){st.lvl--;st.fails=0;down=1}}
       st.h=(st.h||[]).concat([[today(),lvl,kept?1:0,s0,sEnd,A.n]]).slice(-60)}
     addTot('keep',kept?1:0);dlog('keep',A.fen0,kept,Math.round((now()-A.t0)/1000),why==='time'?1:0,A.hist.join(' '));save();
