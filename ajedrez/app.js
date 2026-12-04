@@ -156,7 +156,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=303;
+var APP_VER=304;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3407,6 +3407,11 @@ function expOpen(){
      rebuilt from a FEN at every step, so they had no history; rebuild it from the line's own moves */
   if(!X||X.history().length<2){try{var lm=null;if(cur.demo&&cur.demo.l)lm=cur.demo.l.moves.slice(0,cur.demo.ply);else if(cur.rep&&cur.rep.hist)lm=cur.rep.hist.slice();
     if(lm&&lm.length){var Y=new Chess();lm.forEach(function(m){Y.move(m,{sloppy:true})});if(Y.fen()===EXP.fen)X=Y}}catch(e){}}
+  /* Dec 3 ("I lost the advantage and wanted to analyse, but it only let me go back 3 moves"): in the game exercises (alarm, keep, win) the
+     whole game is rebuilt from its start position, so ◀ goes back to move 1 of the exercise */
+  var GA=cur.alarm;if(GA&&GA.fen0&&GA.hist&&GA.hist.length&&(!X||X.history().length<GA.hist.length)){try{var Z=new Chess(GA.fen0),hit=Z.fen()===EXP.fen?new Chess(GA.fen0):null;
+    for(var zi=0;zi<GA.hist.length;zi++){if(!Z.move(GA.hist[zi],{sloppy:true}))break;if(Z.fen()===EXP.fen){hit=new Chess(GA.fen0);for(var zj=0;zj<=zi;zj++)hit.move(GA.hist[zj],{sloppy:true})}}
+    if(hit&&(!X||hit.history().length>X.history().length))X=hit}catch(e){}}
   if(!X&&B.prevFen&&B.prevSan){try{X=new Chess(B.prevFen);if(!X.move(B.prevSan,{sloppy:true}))X=null}catch(e){X=null}}
   if(!X||X.fen()!==EXP.fen)X=new Chess(EXP.fen);
   EXP.pgn0=X.pgn();EXP.base=X.history().length;EXP.hist0=X.history();
