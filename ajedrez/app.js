@@ -156,7 +156,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=305;
+var APP_VER=306;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2556,11 +2556,16 @@ function alarmStart(){
   var look=analyse(A.fen0,ALPRE),landed=new Promise(function(res){oppMoveIn(A.prev,A.lastOpp,A.fen0,A.me==='b',function(){B.locked=true;B.onMove=onAlarmMove;$('prompt').innerHTML=alarmHead();res()})});
   A.pre={fen:A.fen0,p:look};look.then(function(r){if(r&&A.s0==null)A.s0=r.s;if(r&&A.mat0==null)A.mat0=capBal(A.fen0,r.pv,A.me)});
   Promise.all([Engine.init(),landed]).then(function(v){if(cur.alarm!==A||A.over)return;if(!v[0]){alarmEnd('noeng');return}
-    B.locked=false;A.tTurn=now();
+    B.locked=false;A.tTurn=now();A.swN=0;slowWatch(A);
     dclkStart(A.win?winSec():A.N*(A.keep?keepSec():alSecN()),function(){if(cur.alarm===A&&!A.over)alarmEnd('time')})});
 }
+/* Dec 4 ("I don't even notice the time going: I think a few seconds have passed and the minutes are gone"): in the game exercises, after
+   30 s on one move the clock turns amber and knocks once; after 60 s it turns red and knocks again — so the feeling of time is trained */
+function slowWatch(A){if(A.sw)return;A.sw=setInterval(function(){if(cur.alarm!==A||A.over){clearInterval(A.sw);var c0=$('dclk');if(c0)c0.classList.remove('slow','vslow');return}
+  var el=$('dclk');if(!el||B.locked||!A.tTurn)return;var e=(now()-A.tTurn)/1000;el.classList.toggle('slow',e>=30&&e<60);el.classList.toggle('vslow',e>=60);
+  if(e>=30&&A.swN<1){A.swN=1;try{snd('check')}catch(_){}}if(e>=60&&A.swN<2){A.swN=2;try{snd('check')}catch(_){}}},300)}
 function onAlarmMove(mv){
-  var A=cur.alarm;if(!A||A.over)return;B.locked=true;dclkPause();var c=B.chess,san=mv.san,fenB=A.fenCur;$('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;
+  var A=cur.alarm;if(!A||A.over)return;B.locked=true;dclkPause();A.swN=0;var dk=$('dclk');if(dk)dk.classList.remove('slow','vslow');var c=B.chess,san=mv.san,fenB=A.fenCur;$('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;
   if(c.in_checkmate()){A.n++;A.hist.push(san);alarmEnd('mate');return}
   if(A.win&&c.in_stalemate()){c.undo();B.marks={};drawBoard();A.alarms++;A.list.push({san:san,rep:'',why:t('winStale')});A.badLine=null;
     A.alarmHtml='🚨 <b>'+t('alAlarm')+'</b> '+t('winStale');$('prompt').innerHTML=alarmHead();$('fb').className='feedback bad';$('fb').innerHTML=A.alarmHtml;B.locked=false;dclkResume();return}   /* Dec 3: he stalemated a +18 game — here it rings and goes back */
@@ -2953,12 +2958,15 @@ function freeWhy(fen,sq){try{var c=new Chess(fen),me=c.turn(),opp=me==='w'?'b':'
    asked to be pushed ("treat me badly if needed; I don't need exercises just to get them right — I need to change habits, be faster").
    THREATS (amenazas.js, scratch deep/gen.py) = his own blunders: the position right after HIS move; he plays the opponent's best reply.
    20 s, no second try, accepted = any reply within 0.8 of the best that wins ≥ 1.5 for them; review = their line on the board. */
-var THR_SEC=20;
-function thrSt(){return S.drill.threat||(S.drill.threat={runs:0,tot:0,h:[]})}
-function loadThreat(){var N=(cur.it&&cur.it.n)||10,key=function(r){return 'th:'+r[0]};
-  var rows=freshFirst(window.THREATS||[],key).slice(0,N);if(!rows.length){skip();return}
-  cur.thr={list:rows,n:0,ok:0,total:rows.length,t0:now(),times:[]};setBar(null,false);setBtns({});
-  readyGate(t('thT'),t('thGate'),String(THR_SEC),thrNext)}
+/* Dec 4 ("some don't punish me right away but 2-3 moves later; start with the quick punishments, by levels; some need more thinking"):
+   rows carry a level (r[8]: 1 = their reply itself wins material, 2 = within 3 plies, 3 = within 6; positional ones were dropped);
+   the time grows with the level (15 / 25 / 35 s). 8 of 10 = up, 4 or less = down. */
+var THR_SEC=20,THR_LV=[0,15,25,35];
+function thrSt(){var s=S.drill.threat||(S.drill.threat={runs:0,tot:0,h:[]});if(!s.lvl)s.lvl=1;return s}
+function loadThreat(){var N=(cur.it&&cur.it.n)||10,key=function(r){return 'th:'+r[0]},lv=thrSt().lvl,all=freshFirst(window.THREATS||[],key);
+  var rows=all.filter(function(r){return (r[8]||2)===lv});if(rows.length<N)rows=rows.concat(all.filter(function(r){return (r[8]||2)<lv}));rows=rows.slice(0,N);if(!rows.length){skip();return}
+  THR_SEC=THR_LV[lv]||20;cur.thr={list:rows,n:0,ok:0,total:rows.length,t0:now(),times:[],lvl:lv};setBar(null,false);setBtns({});
+  readyGate(t('thT')+' · '+t('kpLvl',lv),t('thGate'+lv),String(THR_SEC),thrNext)}
 function thrNext(){var T=cur.thr;if(T.n>=T.total){thrEnd();return}
   var r=T.list[T.n],fenA=r[0],my=r[1],fenB=r[2],me=new Chess(fenB).turn();seenPuz('th:'+fenA);
   anOff();cur.answered=false;$('trBody').classList.remove('answered');$('fb').innerHTML='';$('fb').className='feedback';
@@ -2974,9 +2982,10 @@ function thrNext(){var T=cur.thr;if(T.n>=T.total){thrEnd();return}
   B.onMove=function(mv){B.locked=true;B.onMove=null;pick(mv.san)};
   var myPos=T.n;dclkStart(THR_SEC,function(){if(!cur||cur.thr!==T||T.n!==myPos||cur.answered)return;B.locked=true;B.onMove=null;pick(null)})}
 function thrEnd(){dclkStop();var T=cur.thr;T.done=true;if(T.n>=3&&!cur.stopped)markW('threat');
-  var st=thrSt(),avg=T.times.length?T.times.reduce(function(a,b){return a+b},0)/T.times.length:0;st.runs++;st.tot=(st.tot||0)+T.ok;st.h=(st.h||[]).concat([[today(),T.ok,T.total,Math.round(avg*10)/10]]).slice(-60);save();
+  var st=thrSt(),avg=T.times.length?T.times.reduce(function(a,b){return a+b},0)/T.times.length:0;st.runs++;st.tot=(st.tot||0)+T.ok;st.h=(st.h||[]).concat([[today(),T.ok,T.total,Math.round(avg*10)/10,T.lvl]]).slice(-60);
+  var up=!cur.stopped&&T.total>=8&&T.ok>=T.total*.8&&st.lvl<3,down=!cur.stopped&&T.total>=5&&T.ok<=T.total*.4&&st.lvl>1;if(up)st.lvl++;else if(down)st.lvl--;save();
   anOff();B.locked=true;B.onMove=null;$('choices').hidden=true;var pct=T.total?T.ok/T.total:0;
-  $('fb').className='feedback '+(pct>=.8?'good':'bad');$('fb').innerHTML=t('drillRes',T.ok,T.total,mmss(Math.round((now()-T.t0)/1000)))+' · '+t('sfAvg',avg.toFixed(1))+'<br>'+t(pct>=.8?'thGood':'thHard');
+  $('fb').className='feedback '+(pct>=.8?'good':'bad');$('fb').innerHTML=t('drillRes',T.ok,T.total,mmss(Math.round((now()-T.t0)/1000)))+' · '+t('sfAvg',avg.toFixed(1))+'<br>'+t(pct>=.8?'thGood':'thHard')+(up?'<br>⬆ '+t('thUp',st.lvl):down?'<br>⬇ '+t('thDown',st.lvl):'');
   itemDone(pct>=.8);setBtns({next:true})}
 function loadFree(){
   var N=(cur.it&&cur.it.n)||12,st=freeSt(),key=function(r){return 'fr:'+r[0]};
@@ -3073,7 +3082,7 @@ function tradeNext(){
 function tradeEnd(){dclkStop();
   if(cur.trade&&cur.trade.n>=3&&!cur.stopped)markW('trd');
   var T=cur.trade,sec=Math.round((now()-T.t0)/1000),s=S.drill.trade||(S.drill.trade={best:0,bestT:0,runs:0});s.runs++;addTot('trade',T.ok);if(T.ok>s.best){s.best=T.ok;s.bestT=sec}save();
-  anOff();B.locked=true;B.onMove=null;T.done=true;$('choices').hidden=true;$('fb').className='feedback '+(T.ok>=T.total*.7?'good':'bad');$('fb').innerHTML=t('drillRes',T.ok,T.total,mmss(sec))+' · '+t('trCountRes',T.cnt||0,T.total);itemDone(T.total>0&&T.ok>=T.total*.7);setBtns({next:true});
+  anOff();B.locked=true;B.onMove=null;T.done=true;$('choices').hidden=true;$('fb').className='feedback '+(T.ok>=T.total*.7?'good':'bad');$('fb').innerHTML=t('drillRes',T.ok,T.total,mmss(sec));   /* Dec 4: the counting step is gone, so no 'cuentas bien 0/10' */itemDone(T.total>0&&T.ok>=T.total*.7);setBtns({next:true});
 }
 /* Dec 1 ("to leave it says Terminar twice, I don't know why; ending should be in the centre of the phone: when I tap Terminar, ask
    exercise or session — exercise = go to the next one, session = back to where the session started (the 6 weak spots, the opening…)"):
