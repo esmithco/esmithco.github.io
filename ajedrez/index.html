@@ -942,8 +942,8 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 @media (max-width:979px){
   #s-train{--slot:clamp(64px,calc(100svh - 603px),116px)}
   /* later the same day ("always the same size, almost the whole screen, 1-2 mm from the edge"): one board size for every state */
-  #s-train #boardwrap{width:calc(100vw - 16px)!important;max-width:none!important;min-width:0!important}
-  #s-train #clkrow{width:calc(100vw - 16px)!important;margin-top:3px!important}#s-train #clkrow .clock{font-size:1.15rem!important;padding:2px 10px!important;line-height:1.3}#s-train #trBody.answered #clkrow{display:none!important}
+  #s-train #boardwrap{width:min(calc(100vw - 16px),calc(100svh - 290px))!important;max-width:none!important;min-width:0!important}
+  #s-train #clkrow{width:min(calc(100vw - 16px),calc(100svh - 290px))!important;margin-top:3px!important}#s-train #clkrow .clock{font-size:1.15rem!important;padding:2px 10px!important;line-height:1.3}#s-train #trBody.answered #clkrow{display:none!important}
   #s-train #slotbox{display:flex;flex-direction:column;height:var(--slot);flex:none;order:1;width:100%;overflow:hidden}
   #s-train.exploring #slotbox{display:none}#s-train #trBody.gating #slotbox{height:auto}
   #s-train #slotNav{order:2;flex:none;display:flex;justify-content:center;align-items:center;gap:6px;padding:0 0 4px}#s-train #slotNav:empty{display:none}
@@ -1154,7 +1154,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=165"></script>
+<script src="textos.js?v=167"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=40"></script>
 <script src="planes_aperturas.js?v=28"></script>
@@ -1174,6 +1174,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="gratis.js?v=4"></script>
 <script src="conv.js?v=4"></script>
 <script src="trades.js?v=3"></script>
-<script src="app.js?v=299"></script>
+<script src="app.js?v=301"></script>
 </body>
 </html>
