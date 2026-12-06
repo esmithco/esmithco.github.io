@@ -140,7 +140,7 @@ es: {
   onlyRep: 'Solo mi repertorio', allOpen: 'Todas las aperturas', tapRow: 'Toca una fila para entrenarla.',
   // ideas
   ideasTitle: 'Ideas clave', ideasIntro: 'Principios que te ayudan a encontrar buenas jugadas sin calcular todo. Cada uno con un ejercicio.',
-  ideaDo: 'Ejercicio', ideaTap: 'Toca la casilla correcta.', ideaChoose: 'Elige una respuesta.',
+  partOf: 'Parte {0} de {1}', sBtn: 'Aprende planes', sSub: 'Lección {1} de {2}: {0}', sQ: 'Juega el plan.', sGamePlayed: 'En tu partida jugaste {0}.', sGameSame: 'En tu partida también lo jugaste: bien.', sPlanAlt: '✓ {0} también vale. El plan de la lección: {1}.', sUnit: 'Planes del medio juego y finales', ideaDo: 'Ejercicio', ideaTap: 'Toca la casilla correcta.', ideaChoose: 'Elige una respuesta.',
   // data
   dataTitle: 'Analizar y respaldo', user: 'Usuario', speed: 'Velocidad', fast: 'Rápido', normal: 'Normal', deep: 'Profundo',
   aRecent: 'Analizar partidas nuevas', aStop: 'Detener',
@@ -314,7 +314,7 @@ en: {
   trainN: 'Train ({0} due)', trainAll: 'Train', colPos: 'Position', colPlayed: 'You played', colBest: 'Best', colOpp: 'Opponent', colSwing: 'Drop', colGain: 'Edge',
   onlyRep: 'Only my repertoire', allOpen: 'All openings', tapRow: 'Tap a row to train it.',
   ideasTitle: 'Key ideas', ideasIntro: 'Principles that help you find good moves without calculating everything. Each one has an exercise.',
-  ideaDo: 'Exercise', ideaTap: 'Tap the right square.', ideaChoose: 'Pick an answer.',
+  partOf: 'Part {0} of {1}', sBtn: 'Learn plans', sSub: 'Lesson {1} of {2}: {0}', sQ: 'Play the plan.', sGamePlayed: 'In your game you played {0}.', sGameSame: 'You played it in your game too: good.', sPlanAlt: '✓ {0} works too. The lesson plan: {1}.', sUnit: 'Middlegame and endgame plans', ideaDo: 'Exercise', ideaTap: 'Tap the right square.', ideaChoose: 'Pick an answer.',
   dataTitle: 'Analysis and backup', user: 'User', speed: 'Speed', fast: 'Fast', normal: 'Normal', deep: 'Deep',
   aRecent: 'Analyze new games', aStop: 'Stop',
   aInfo: 'Analysis runs on your device with Stockfish and skips games already checked. You can stop and continue another day.',
