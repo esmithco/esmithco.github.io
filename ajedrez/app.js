@@ -100,6 +100,13 @@ function flipTurn(fen,col){var p=fen.split(' ');p[1]=col;p[3]='-';return p.join(
 /* material for `col` after playing the engine line from `fen` until the captures stop (4 plies, then while the last move was a capture, max 8) */
 function settleBal(fen,pv,col){var c=new Chess(fen),i=0,last=null;pv=pv||[];
   while(i<pv.length&&i<8&&(i<4||(last&&last.captured))){var m=c.move(pv[i],{sloppy:true});if(!m)break;last=m;i++}return bal(c,col)}
+/* Dec 6 (his screenshot: "after Re6 you lose a rook: Rxe6+" — but Kxe6 takes back; it was a rook trade into a lost pawn ending): the
+   phone engine's line sometimes stops right after a capture; finish the obvious recaptures (cheapest piece first, up to 4 plies) */
+function padPv(fen,pv){pv=(pv||[]).slice();var c=new Chess(fen),last=null;
+  for(var i=0;i<pv.length;i++){var m=c.move(pv[i],{sloppy:true});if(!m){pv=pv.slice(0,i);break}last=m}
+  for(var k=0;k<4&&last&&last.captured;k++){var to=last.to,best=null;c.moves({verbose:true}).forEach(function(m){if(m.to===to&&m.captured&&(!best||VAL[m.piece]<VAL[best.piece]))best=m});if(!best)break;last=c.move(best);pv.push(last.san)}
+  return pv}
+function onlyPawns(c){var n=0;c.board().forEach(function(r){r.forEach(function(p){if(p&&p.type!=='p'&&p.type!=='k')n++})});return n===0}
 var ALMS=1500,ALPRE=3000;   /* the alarm: 3 s on the position he is thinking about (runs while he thinks), 1.5 s after his move, 3 s to confirm (it was 0.7 s; at 1.5 s the phone engine still flagged an equal move, Bf2) */
 function pcsBal(c,col){var s=0;c.board().forEach(function(r){r.forEach(function(p){if(p&&p.type!=='p')s+=(p.color===col?1:-1)*VAL[p.type]})});return s}
 function settlePcs(fen,pv,col){var c=new Chess(fen),i=0,last=null;pv=pv||[];
@@ -156,7 +163,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=306;
+var APP_VER=307;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -951,7 +958,7 @@ function itemDone(ok){
 /* Nov 23 ("I tap Next by mistake because the buttons move; and Previous shows a NEW set, not the position I just saw"):
    (1) every reviewed drill position is kept (cur.revs, X.revs per item) and ‹ Anterior steps back through them — same positions, with
    their solution — before going to the previous item; (2) a next-button ignores taps for 0.7 s after it appears (tapLock). */
-function tapLock(el){if(!el)return;el.disabled=true;setTimeout(function(){el.disabled=false},700)}
+function tapLock(el,ms){if(!el)return;el.disabled=true;setTimeout(function(){el.disabled=false},ms||700)}
 /* Dec 1 ("I tapped Siguiente and it was as if I had answered the next exercise wrong"): a new question's answer buttons often appear exactly
    where Siguiente was; they ignore taps for 0.4 s, so a double tap on Siguiente cannot answer the next position */
 (function(){var ch=$('choices');if(!ch||!window.MutationObserver)return;new MutationObserver(function(){if(!cur||cur.answered)return;
@@ -1460,18 +1467,20 @@ function oplanDraw(){
 var NOTE_GEN=['La mejor según el motor.','Saca el caballo hacia el centro.','Saca el alfil.',"The engine's best move.",'Develop the knight toward the center.','Develop the bishop.'];
 function realNote(nt){return !!nt&&NOTE_GEN.indexOf(String(nt))<0}
 function noteCard(html,done){var old=$('noteSheet');if(old)old.remove();
+  /* Dec 6 ("when I learn a new opening, Entendido makes the whole app feel slow"): the button used to ignore taps for 0.7 s every time it
+     appeared, so a quick tap did nothing — now 0.25 s, just enough to stop a double tap */
   /* Dec 2 ("the Entendido card covers the buttons; it doesn't need to be so thick — what matters is that I have to tap Entendido; maybe the
      whole screen a little lighter so I know"): on phones no card — a light veil over the whole screen, the text as plain page text in the
      space under the board (shrinks to fit), and Entendido where Siguiente always is, at the bottom */
   var bw0=$('boardwrap');if(innerWidth<=979&&bw0&&!bw0.hidden){var d2=document.createElement('div');d2.id='noteSheet';d2.className='nsphone';
     d2.innerHTML=(html?'<div class="ntxtbox"><p class="ntxt">'+html+'</p></div>':'')+'<button class="btn primary nsok" id="bNoteOk" type="button">'+t('noteOk')+'</button>';
-    document.body.appendChild(d2);var ok2=$('bNoteOk');tapLock(ok2);ok2.onclick=function(){d2.remove();done&&done()};
+    document.body.appendChild(d2);var ok2=$('bNoteOk');tapLock(ok2,250);ok2.onclick=function(){d2.remove();done&&done()};
     var bx=d2.querySelector('.ntxtbox');if(bx){var top=bw0.getBoundingClientRect().bottom+6,bt=ok2.getBoundingClientRect().top-8;bx.style.top=top+'px';bx.style.height=Math.max(40,bt-top)+'px';
       shrinkFit(bx.querySelector('.ntxt'),function(){return bx.scrollHeight<=bx.clientHeight+1})}
     return}
   var d=document.createElement('div');d.id='noteSheet';d.className='finsheet notesheet';
   d.innerHTML='<div class="fincard" role="dialog" aria-modal="true"><p class="ntxt">'+html+'</p><button class="btn primary" id="bNoteOk" type="button">'+t('noteOk')+'</button></div>';
-  document.body.appendChild(d);var ok=$('bNoteOk');tapLock(ok);ok.onclick=function(){d.remove();done&&done()};
+  document.body.appendChild(d);var ok=$('bNoteOk');tapLock(ok,250);ok.onclick=function(){d.remove();done&&done()};
   /* Dec 1, later ("the sign should be lower — I need to see the board"): the card sits right under the board (over the bubble and the
      bottom bar), the board stays fully visible and locked until Entendido; on a short screen it hugs the bottom edge */
   try{var bw=$('boardwrap'),cd=d.querySelector('.fincard'),bot=bw&&!bw.hidden?bw.getBoundingClientRect().bottom:0,h=cd.getBoundingClientRect().height;
@@ -2584,15 +2593,19 @@ function onAlarmMove(mv){
   var isBad=function(r){if(isBest)return false;var sa=-r.s,sb=A.s;if(A.keep)return (sa<=-9000&&sb>-9000)||(sb>=200&&sa<200&&sb-sa>=100)||(sb<200&&sb-sa>=150&&wp(sb)-wp(sa)>=10)||(sb-sa>=100&&lossOf(r)<=-1)||(sb-sa>=70&&(lossOf(r)<=-2||pcsLossOf(r)<=-2));   /* Dec 2, his rule: a smaller edge (missed mate, they escaped an attack) is playable — no alarm while you stay above +2; giving material for nothing always rings, even when still winning; a loss the best line also has (forced) or a sound sacrifice costs little against the best move, so it does not ring */   /* Dec 2: a pawn given away for nothing rings too (it was where his advantage started to go) */return (sa<=-9000&&sb>-9000)||(sb-sa>=200&&wp(sb)-wp(sa)>=15)||(sb-sa>=100&&lossOf(r)<=-1)||(sb-sa>=70&&(lossOf(r)<=-2||pcsLossOf(r)<=-2))};   /* Dec 1 ("I don't play like the machine"): rings for human blunders — mate allowed, a piece, a pawn given for nothing (1+ worse), or 2+ pawns of evaluation — not for small inaccuracies */
   var preP=(A.pre&&A.pre.fen===fenB)?A.pre.p:analyse(fenB,ALPRE);
   /* a good sacrifice must not ring: a bad verdict is confirmed with a 2.5 s look first */
-  Promise.all([preP,analyse(afterFen,ALMS)]).then(function(v){var rb=v[0],r=v[1];
+  var padR=function(r){return r&&r.pv?Object.assign({},r,{pv:padPv(afterFen,r.pv)}):r};
+  Promise.all([preP,analyse(afterFen,ALMS)]).then(function(v){var rb=v[0],r=padR(v[1]);
     if(rb){A.s=rb.s;A.bestPre=rb.pv&&rb.pv[0]||'';isBest=!!(rb.pv&&rb.pv[0]&&sameMove(fenB,rb.pv[0],san))}else if(A.s==null)A.s=0;
-    if(!r||!isBad(r)||cur.alarm!==A||A.over)return r;return analyse(afterFen,ALPRE).then(function(r2){return r2||r})}).then(function(r){
+    if(!r||!isBad(r)||cur.alarm!==A||A.over)return r;return analyse(afterFen,ALPRE).then(function(r2){return padR(r2)||r})}).then(function(r){
     if(cur.alarm!==A||A.over)return;if(!r){alarmEnd('noeng');return}
     var sa=-r.s,bad=isBad(r);
     dlog('alarm',fenB,!bad,Math.round((now()-A.tTurn)/1000),0,san);
     if(bad){var tb=null;try{tb=teachBad(fenB,san,r.pv,A.me)}catch(e){}
       var rep=r.pv[0],ra=rep?arrowFor(c.fen(),rep,'#C0392B'):null,ma=arrowFor(fenB,san,'#64748B');
       var why=tb&&tb.txt?tb.txt:'',lo=lossOf(r);
+      /* a trade into a lost pawn ending: say so (the material is even; the king and pawns decide) */
+      try{if(!onlyPawns(new Chess(fenB))&&lo>-1){var cpe=new Chess(afterFen),pvq=r.pv||[];for(var qi=0;qi<pvq.length&&qi<4;qi++){if(onlyPawns(cpe))break;if(!cpe.move(pvq[qi],{sloppy:true}))break}
+        if(onlyPawns(cpe)&&sa<=-150)why=t('alPawnEnd',sanH(san),evalTxt(sa))}}catch(e){}
       if(!why&&lo<=-1)why=t('alLose',sanH(san),matTxt(lo));
       if(!why&&pcsLossOf(r)<=-2)why=t('alLoseQ',sanH(san));
       if(!why){var cm=new Chess(fenB);cm.move(san,{sloppy:true});if(rep)cm.move(rep,{sloppy:true});var mt0=rep?mateIn1For(cm.fen(),A.me==='w'?'b':'w'):null;
