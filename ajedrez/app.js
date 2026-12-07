@@ -163,7 +163,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=311;
+var APP_VER=314;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -899,7 +899,7 @@ function fitIntro(){var db=$('demoBar'),demo=db&&!db.hidden,intro=cur&&cur.lintr
   /* Nov 27: also on the line demo ("I can't see the board": the fixed ◀ ▶ bar covered it) — the board shrinks to end above that bar */
   var top=bw.getBoundingClientRect().top+scrollY,avail=demo?Math.floor(barTop()-22-96-bw.getBoundingClientRect().top):innerHeight-top-150,w=bw.getBoundingClientRect().width;
   if(avail<w)bw.style.setProperty('max-width',Math.max(200,Math.round(avail))+'px','important')}
-function renderItem(){expDrop();$('s-train').classList.remove('exploring');$('trBody').classList.remove('indemo');
+function renderItem(){expDrop();var sdc=document.querySelector('.sdcard');if(sdc)sdc.remove();$('s-train').classList.remove('exploring');$('trBody').classList.remove('indemo');
   if(PEEK)peekOff();var ns0=$('noteSheet');if(ns0)ns0.remove();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('trBody').classList.remove('drillrev','alwatch','canexp','sfwatch','gating');if($('slotNav'))$('slotNav').innerHTML='';$('prompt').style.minHeight='';$('choices').classList.remove('fixbar');var pin=$('bPlanIn');if(pin)pin.remove();$('choices').classList.remove('four');$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
   if(X.i>=X.items.length){endSession();return}
   $('boardwrap').style.removeProperty('max-width');setTimeout(fitIntro,80);$('s-train').classList.remove('msgonly');
@@ -1792,6 +1792,7 @@ function sdMove(mv){var D=cur.sd;if(!D||cur.answered)return;B.locked=true;var r=
   $('fb').className='feedback';$('fb').textContent=t('checking',mv.san);var after=B.chess.fen(),c=new Chess(D.r[0]);c.move(r[3][0],{sloppy:true});
   analyse(after,900).then(function(a){return analyse(c.fen(),900).then(function(b){if(cur.sd!==D)return;var ok=a&&b&&(wp(-b.s)-wp(-a.s))<5;B.marks[mv.to]=ok?'ok':'bad';drawBoard();sdResult(ok,mv.san,a&&b?{m:-a.s,b:-b.s}:null)})})}
 function sdWhy(D){var r=D.r,L=D.L,pm='<span class="mono">'+esc(r[5]||'')+'</span>';
+  if(r[12])return chessLinks(esc(tt(r[12]))).replace(/\. (?=[A-ZÁÉÍÓÚ])/g,'.<br>').replace(/: (?=(Si|If) )/g,':<br>');   /* Dec 7: each position's own explanation (tools/struct_explain.py), checked with Stockfish */
   if(r[2]==='now')return tt(L.whyNow);
   if(r[2]==='after')return tt(L.whyAfter);
   if(r[10]!=null&&r[10]<=-1)return t('sdNotLose',pm,matTxt(r[10]));
@@ -1801,7 +1802,7 @@ function sdResult(ok,san,lv){var D=cur.sd,r=D.r,L=D.L,s=S.ideas[D.key]||(S.ideas
   var best='<span class="mono">'+esc(r[3][0])+'</span>',mine='<span class="mono">'+esc(san)+'</span>';
   var head=ok?(r[2]==='not'?t('sdOkNot',mine,'<span class="mono">'+esc(r[5])+'</span>'):t('sdOk',mine)):(r[2]==='not'&&sdSan(san)===sdSan(r[5])?t('sdBadPlan',mine):t('sdBad',best));
   var gm=r[4]?(r[3].map(sdSan).indexOf(sdSan(r[4]))>=0?t('sGameSame'):t('sGamePlayed','<span class="mono">'+esc(r[4])+'</span>')):'';
-  $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML='<b>'+head+'</b> '+(!ok&&lv?t('sdWorse',mine,evalTxt(lv.m),best,evalTxt(lv.b)):sdWhy(D))+(gm?' <span class="small">'+gm+'</span>':'');
+  $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML='<b>'+head+'</b> '+(!ok&&lv?t('sdWorse',mine,evalTxt(lv.m),best,evalTxt(lv.b)):(r[12]?'':sdWhy(D)))+(gm?' <span class="small">'+gm+'</span>':'');
   /* the board goes back to the exercise position: green = the right move, red = the plan move when it was a mistake */
   later(function(){if(cur.sd!==D)return;B.chess=new Chess(r[0]);B.marks={};var A=[],g=arrowFor(r[0],r[3][0],'#0E9488');if(g)A.push(g);
     if(r[2]==='not'&&r[5]){var x=arrowFor(r[0],r[5],'#DC2626');if(x)A.push(x)}B.arrows=A;drawBoard();sdLines()},ok?300:900);
@@ -1809,10 +1810,17 @@ function sdResult(ok,san,lv){var D=cur.sd,r=D.r,L=D.L,s=S.ideas[D.key]||(S.ideas
 /* the two lines, stepped by hand in the bubble: what the right move leads to, and (when the plan was wrong) what goes wrong with it */
 function sdLines(){var D=cur.sd;if(!D)return;var r=D.r,g=$('guide'),pv=function(x){return String(x||'').replace(/\d+\.(\.\.)?\s*/g,'').split(/\s+/).filter(Boolean)};
   var bt='<button class="btn" id="sdB" type="button">▶ '+t('sdSeeBest',esc(r[3][0]))+'</button>'+(r[2]==='not'&&r[7]?'<button class="btn" id="sdP" type="button">▶ '+t('sdSeePlan',esc(r[5]))+'</button>':'');
+  /* the position's own explanation sits in the bubble under the board (more room than the verdict box above it) */
+  if(r[12])bt+='<button class="btn" id="sdW" type="button">'+t('sdWhyB')+'</button>';
   g.innerHTML='<div class="gtxt sdbtns">'+bt+'</div>';g.hidden=false;
   var run=function(moves,ev){lineShow(r[0],moves,D.me,D.flip,function(){lsAdd(bt);wire()},true,ev)};
-  var wire=function(){var b=$('sdB'),p=$('sdP');if(b)b.onclick=function(){run(pv(r[6]),null)};if(p)p.onclick=function(){run(pv(r[7]),{before:r[8],after:r[9]})}};
-  wire();try{fitGuide()}catch(e){}}
+  var wire=function(){var b=$('sdB'),p=$('sdP'),w=$('sdW');if(w)w.onclick=function(){sdCard(sdWhy(D))};if(b)b.onclick=function(){run(pv(r[6]),null)};if(p)p.onclick=function(){run(pv(r[7]),{before:r[8],after:r[9]})}};
+  wire();try{fitGuide()}catch(e){}
+  if(r[12]&&!D.shown){D.shown=1;sdCard(sdWhy(D))}}
+/* Dec 7: 'what I have to learn should come up in front of the board and I tap OK' — a card over the board; the arrows show after Entendido */
+function sdCard(html){var w=$('boardwrap'),o=w.querySelector('.sdcard');if(o)o.remove();var d=document.createElement('div');d.className='sdcard';
+  d.innerHTML='<div class="sdctxt">'+html+'</div><button class="btn primary" type="button">'+t('noteOk')+'</button>';w.appendChild(d);
+  var b=d.querySelector('button');tapLock(b,250);b.onclick=function(ev){ev.stopPropagation();d.remove()}}
 
 /* ---------- repertoire screen ---------- */
 var repTab='london';
