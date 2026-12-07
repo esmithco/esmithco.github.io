@@ -36,6 +36,7 @@ if __name__ == '__main__':
                 gone = x.get('pq') is None and 'bq' in x and not selfmade
                 concrete = 'bq' in x and (gone or (x.get('pq') is not None and x['bq'] - x['pq'] >= 80))   # waiting really kills the break
                 if gap < GAP and not (gap >= 20 and concrete): continue
+                if gap > 300: continue          # waiting loses 3+ pawns: that is a tactic (take back the piece), not a plan decision
                 if gone:
                     es = '¿Y si esperas y juegas %s? %s y %s ya no se puede jugar.' % (prep, rep, plan)
                     en = 'What if you wait and play %s? %s and %s is no longer possible.' % (prep, rep, plan)

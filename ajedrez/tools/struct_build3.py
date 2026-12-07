@@ -26,6 +26,6 @@ if __name__ == '__main__':
                 if n >= WANT[kind] or games.get(x['url'], 0) >= 2 or fk in seen: continue
                 games[x['url']] = games.get(x['url'], 0) + 1; seen.add(fk); pick.append(x); n += 1
         L['ex'] = [[x['fen'], x['prev'], x['kind'], x['ansSan'], None if x.get('opp') else x['playedSan'], x.get('planSan'), pv(x['pvBest']), pv(x.get('pvPlan')),
-                    x['ev'], x.get('evPlan'), x.get('matPlan'), day(x['end'])] for x in pick]
+                    x['ev'], x.get('evPlan'), x.get('matPlan'), x.get('src') or day(x['end'])] for x in pick]   # r[11] = 'lichess' for Lichess Elite games
         print(L['id'], sum(1 for r in L['ex'] if r[2] == 'now'), 'now', sum(1 for r in L['ex'] if r[2] == 'not'), 'not')
     open(path, 'w').write(s[:i] + json.dumps(S, ensure_ascii=False, separators=(',', ':')) + ';\n')

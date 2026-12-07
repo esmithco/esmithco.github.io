@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=317;
+var APP_VER=318;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1738,8 +1738,8 @@ function ideaResult(ok,san){
    estructuras.js (window.SPLAN, tools/struct in the scratch) = lessons for the structures of HIS openings and his endgames: a few board
    steps (one sentence each, arrows/rings) and exercises taken from HIS games where the plan move was (one of) the engine's best. */
 function sLesson(id){return (window.SPLAN||[]).filter(function(l){return l.id===id})[0]||null}
-function sKey(id,k){return 's4:'+id+':'+k}   /* Dec 7: s4 = the yes/not-yet positions (s3 lived a few hours); every lesson starts over (he asked) */
-function sSeen(id){return 'p4_'+id}
+function sKey(id,k){return 's5:'+id+':'+k}   /* Dec 7: s5 = the yes/not-yet positions incl. Lichess Elite games (s3, s4 lived a few hours); every lesson starts over (he asked) */
+function sSeen(id){return 'p5_'+id}
 function sProg(L){var ok=0;L.ex.forEach(function(_,k){var s=S.ideas[sKey(L.id,k)];if(s&&s.last===1)ok++});return {ok:ok,n:L.ex.length,goal:Math.min(4,L.ex.length)}}
 function sCur(){var Ls=window.SPLAN||[];return Ls.filter(function(L){var p=sProg(L);return p.ok<p.goal})[0]||null}
 /* the path ("it's okay if you check what I already did, I don't need to do it twice — repeat, but not redo"): the structure lessons,
@@ -1826,7 +1826,7 @@ function sdResult(ok){var D=cur.sd,r=D.r,s=S.ideas[D.key]||(S.ideas[D.key]={box:
   else head=t('sdOkNot2',pm)+' '+(D.prepOk?t('sdPrepOk','<span class="mono">'+esc(D.prep)+'</span>'):t('sdPrepBest','<span class="mono">'+esc(r[3][0])+'</span>'));
   /* what he played in the game: "también lo jugaste" only when he also got it right here */
   var gRight=r[4]&&(r[2]==='now'?sdSan(r[4])===sdSan(sdPlan(r)):r[3].map(sdSan).indexOf(sdSan(r[4]))>=0),
-      gm=r[4]?(gRight&&ok?t('sGameSame'):t('sGamePlayed','<span class="mono">'+esc(r[4])+'</span>')):'';
+      gm=r[4]?(gRight&&ok?t('sGameSame'):t('sGamePlayed','<span class="mono">'+esc(r[4])+'</span>')):(r[11]==='lichess'?t('sdLich'):'');   /* Dec 7: positions from Lichess Elite games (2400+) */
   $('prompt').innerHTML='<div class="bigq">'+t('sdAsk',pm)+'</div>';
   $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML='<b>'+head+'</b>'+(gm?' <span class="small">'+gm+'</span>':'');
   /* the board goes back to the exercise position: green = the right move, red = the break when it was too early */
