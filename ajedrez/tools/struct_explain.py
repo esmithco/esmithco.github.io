@@ -114,6 +114,7 @@ def run(path):
     s = open(path).read(); i = s.index('SPLAN=') + 6; D = json.loads(s[i:].rstrip().rstrip(';'))
     for L in D:
         for r in L['ex']:
+            if '--missing' in sys.argv and len(r) > 12 and r[12]: continue   # only rows without an explanation yet
             b = chess.Board(r[0]); me = b.turn; kind = r[2]
             m = b.parse_san(r[3][0]); ms = r[3][0]; es, en = [], []
             if kind in ('now', 'after'):
@@ -147,7 +148,8 @@ def run(path):
                 else:
                     fe, fn = effects(b, m, me)
                     es.append('Primero %s%s.' % (ms, (': ' + ' y '.join(fe)) if fe else '')); en.append('First %s%s.' % (ms, (': ' + ' and '.join(fn)) if fn else ''))
-            r[12:] = [{'es': ' '.join(es), 'en': ' '.join(en)}]
+            if len(r) < 13: r += [None] * (13 - len(r))
+            r[12] = {'es': ' '.join(es), 'en': ' '.join(en)}   # keeps r[13] (struct_wait_apply.py)
             print(L['id'], kind, ms, '|', r[12]['es'], flush=True)
     open(path, 'w').write(s[:i] + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + ';\n')
 if __name__ == '__main__':

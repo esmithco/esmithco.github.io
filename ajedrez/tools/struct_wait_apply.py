@@ -4,8 +4,9 @@
   - 'not' rows stay (the break is already >= 1 pawn worse there);
   - adds r[13] = {g, w:{es,en}, p, pl, sp}: what happens with the other option, the preparing move and its line.
 usage: struct_wait_apply.py <estructuras.js> <wait.json>"""
-import json, sys
+import json, sys, chess
 GAP = 50
+MAXK = 6   # per lesson and kind, in the order the rows come (his misses first, newest first)
 
 def ev(cp):
     if cp is None: return '?'
@@ -29,8 +30,13 @@ if __name__ == '__main__':
             plan, prep = (x['plan'], x['prep']) if mew else ('…' + x['plan'], '…' + x['prep'])
             if r[2] == 'now':
                 gap = x['pb'] - x['sp']
-                if gap < GAP: continue
-                if x.get('pq') is None and 'bq' in x:
+                b0 = chess.Board(r[0]); pmv = b0.parse_san(x['plan']); qmv = b0.parse_san(x['prep'])
+                if qmv.to_square == pmv.to_square: continue          # the 'other' move is the same plan with another piece (Rec1 vs Rac1)
+                selfmade = qmv.from_square == pmv.from_square         # the break 'can no longer be played' only because he moved that piece
+                gone = x.get('pq') is None and 'bq' in x and not selfmade
+                concrete = 'bq' in x and (gone or (x.get('pq') is not None and x['bq'] - x['pq'] >= 80))   # waiting really kills the break
+                if gap < GAP and not (gap >= 20 and concrete): continue
+                if gone:
                     es = '¿Y si esperas y juegas %s? %s y %s ya no se puede jugar.' % (prep, rep, plan)
                     en = 'What if you wait and play %s? %s and %s is no longer possible.' % (prep, rep, plan)
                 elif x.get('pq') is not None and x['bq'] - x['pq'] >= 80:
@@ -49,6 +55,10 @@ if __name__ == '__main__':
                     en = 'After %s %s, %s works.' % (prep, rep, plan)
                 r[13] = {'g': x['best'] - x['pb'], 'w': {'es': es, 'en': en} if es else None, 'p': x['prep'], 'pl': x['prepLine'], 'sp': x['best']}
             keep.append(r)
-        L['ex'] = keep
+        kept = []
+        for kind in ('now', 'not'):
+            kept += [r for r in keep if r[2] == kind][:MAXK]
+        L['ex'] = [r for r in keep if r in kept]
+        keep = L['ex']
         print(L['id'], len(keep), sum(1 for r in keep if r[2] == 'now'), sum(1 for r in keep if r[2] == 'not'))
     open(path, 'w').write(s[:i] + json.dumps(S, ensure_ascii=False, separators=(',', ':')) + ';\n')

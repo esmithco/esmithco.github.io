@@ -33,4 +33,8 @@ if __name__ == '__main__':
             if len(r) > 12 and r[12]:
                 mb = r[0].split()[1] == 'b'
                 r[12] = {k: fix(v, mb) for k, v in r[12].items()}
+                # 'that pawn ending is yours' only when it really is (eval of the trade >= +1.5); else it is just the best option
+                if L['id'] == 'pend' and r[2] == 'now' and (r[8] or 0) < 150:
+                    r[12]['es'] = r[12]['es'].replace('Ese final de peones es tuyo: cambia.', 'Cambia: es lo mejor que tienes aquí.')
+                    r[12]['en'] = r[12]['en'].replace('That pawn ending is yours: trade.', 'Trade: it is the best you have here.')
     open(p, 'w').write(s[:i] + json.dumps(S, ensure_ascii=False, separators=(',', ':')) + ';\n')
