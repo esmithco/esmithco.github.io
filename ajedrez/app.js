@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=315;
+var APP_VER=316;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1738,7 +1738,8 @@ function ideaResult(ok,san){
    estructuras.js (window.SPLAN, tools/struct in the scratch) = lessons for the structures of HIS openings and his endgames: a few board
    steps (one sentence each, arrows/rings) and exercises taken from HIS games where the plan move was (one of) the engine's best. */
 function sLesson(id){return (window.SPLAN||[]).filter(function(l){return l.id===id})[0]||null}
-function sKey(id,k){return 's2:'+id+':'+k}
+function sKey(id,k){return 's3:'+id+':'+k}   /* Dec 7: s3 = the yes/not-yet positions; every lesson starts over (he asked) */
+function sSeen(id){return 'p3_'+id}
 function sProg(L){var ok=0;L.ex.forEach(function(_,k){var s=S.ideas[sKey(L.id,k)];if(s&&s.last===1)ok++});return {ok:ok,n:L.ex.length,goal:Math.min(4,L.ex.length)}}
 function sCur(){var Ls=window.SPLAN||[];return Ls.filter(function(L){var p=sProg(L);return p.ok<p.goal})[0]||null}
 /* the path ("it's okay if you check what I already did, I don't need to do it twice — repeat, but not redo"): the structure lessons,
@@ -1748,25 +1749,28 @@ function sPath(){var o=(window.SPLAN||[]).map(function(L){return {k:'s',L:L,t:L.
   (CURSO.tech||[]).forEach(function(x){var st=S.tech[x.id];o.push({k:'tech',x:x,t:x.t,done:!!(st&&st.box>=2)})});return o}
 function sStep(){var P=sPath();return P.filter(function(p){return !p.done})[0]||P[0]||null}
 /* review questions of lessons already seen: never-asked first, then the ones due (spaced like the key ideas) */
-function sQuestion(){var o=[];(window.SPLAN||[]).forEach(function(L){if(!S.seenLesson['s_'+L.id])return;(L.qz||[]).forEach(function(_,k){var st=S.quiz['sq:'+L.id+':'+k];if(!st||(st.due||0)<=now())o.push({t:'sq',id:L.id,k:k,n:st?1:0})})});
+function sQuestion(){var o=[];(window.SPLAN||[]).forEach(function(L){if(!S.seenLesson[sSeen(L.id)])return;(L.qz||[]).forEach(function(_,k){var st=S.quiz['sq:'+L.id+':'+k];if(!st||(st.due||0)<=now())o.push({t:'sq',id:L.id,k:k,n:st?1:0})})});
   o.sort(function(a,b){return a.n-b.n||Math.random()-.5});return o[0]||null}
 function sPick(L,n){var sn=seenView(),done=function(k){var s=S.ideas[sKey(L.id,k)];return s&&s.box>=2};
   var ks=L.ex.map(function(_,k){return k}),fresh=ks.filter(function(k){return !done(k)}).sort(function(a,b){return (sn[sKey(L.id,a)]||0)-(sn[sKey(L.id,b)]||0)}),
       old=ks.filter(done).sort(function(a,b){return (sn[sKey(L.id,a)]||0)-(sn[sKey(L.id,b)]||0)});
-  return fresh.concat(old).slice(0,n).map(function(k){return {t:'sex',id:L.id,k:k}})}
-function sItems(L,theory){if(!L)return [];var it=(theory||!S.seenLesson['s_'+L.id]?[{t:'ptheory',id:L.id}]:[]).concat(sPick(L,4));
+  /* yes / not-yet mixed, so the answer can't be guessed from the lesson (most London positions are 'not yet') */
+  var all=fresh.concat(old),yes=all.filter(function(k){return L.ex[k][2]==='now'}),no=all.filter(function(k){return L.ex[k][2]!=='now'}),mix=[],f=Math.random()<.5;
+  while(yes.length||no.length){var a=f?yes:no,b=f?no:yes;mix.push(a.length?a.shift():b.shift());f=!f}
+  return mix.slice(0,n).map(function(k){return {t:'sex',id:L.id,k:k}})}
+function sItems(L,theory){if(!L)return [];var it=(theory||!S.seenLesson[sSeen(L.id)]?[{t:'ptheory',id:L.id}]:[]).concat(sPick(L,4));
   /* one position from a lesson already learned, so it is not forgotten */
-  var prev=(window.SPLAN||[]).filter(function(x){return x!==L&&S.seenLesson['s_'+x.id]});if(!theory&&prev.length)it=it.concat(sPick(prev[Math.floor(Math.random()*prev.length)],1));
+  var prev=(window.SPLAN||[]).filter(function(x){return x!==L&&S.seenLesson[sSeen(x.id)]});if(!theory&&prev.length)it=it.concat(sPick(prev[Math.floor(Math.random()*prev.length)],1));
   return it}
 function startPlans(){var p=sStep();if(!p)return;var it=p.k==='s'?sItems(p.L):p.k==='strat'?stratItems(p.x.id,5):[{t:'play',id:p.x.id}];
-  var q=sQuestion();if(q&&p.k!=='s')it=it.concat(sPick((window.SPLAN||[]).filter(function(L){return S.seenLesson['s_'+L.id]})[0]||SPLAN[0],1));if(q)it.push(q);
+  var q=sQuestion();if(q&&p.k!=='s')it=it.concat(sPick((window.SPLAN||[]).filter(function(L){return S.seenLesson[sSeen(L.id)]})[0]||SPLAN[0],1));if(q)it.push(q);
   startSession(it,'plans');X.back='home'}
 function renderPlans(){var b=$('bPlans');if(!b)return;var P=sPath(),p=P.filter(function(x){return !x.done})[0]||P[0];if(!p){b.hidden=true;return}
   var pn=pstreakN(),pg=p.k==='s'?sProg(p.L):null;
   $('plansSub').textContent=(pn?'🔥 '+t(pn===1?'streak1':'streak',pn)+' · ':'')+t('sSub',tt(p.t),P.indexOf(p)+1,P.length)+(pg?' · '+Math.min(pg.ok,pg.goal)+'/'+pg.goal:'');b.onclick=startPlans}
 function loadSQ(id,k){var L=sLesson(id),q=L&&L.qz&&L.qz[k];if(!q){skip();return}
   seenPuz('sq:'+id+':'+k);loadQuiz({id:'sq:'+id+':'+k,sp:1,q:q[0],o:{es:q[1].map(function(x){return x.es}),en:q[1].map(function(x){return x.en})},a:q[2],w:q[3]})}
-function loadPTheory(id){var L=sLesson(id);if(!L){skip();return}S.seenLesson['s_'+id]=1;
+function loadPTheory(id){var L=sLesson(id);if(!L){skip();return}S.seenLesson[sSeen(id)]=1;
   cur.splan={L:L,i:0};setBar(null,false);B.locked=true;
   $('prompt').innerHTML='<div class="op">'+kindPill('idea',esc(t('sBtn')))+'</div><div class="bigq">'+esc(tt(L.t))+'</div>';
   $('trBody').classList.add('answered');$('fb').className='feedback';$('fb').innerHTML='<b>'+esc(tt(L.t))+'</b>';setBtns({next:true});splanDraw()}
@@ -1779,7 +1783,7 @@ function splanDraw(){var P=cur.splan,L=P.L,st=L.steps[P.i],es=LANG==='es';setBoa
   el.hidden=false;$('gPrev').onclick=function(){if(P.i>0){P.i--;splanDraw()}};$('gNext').onclick=function(){if(P.i<L.steps.length-1){P.i++;splanDraw()}};
   try{fitGuide()}catch(e){}}
 function loadSEx(id,k){var L=sLesson(id),r=L&&L.ex[k];if(!r){skip();return}seenPuz(sKey(id,k));
-  if(typeof r[2]==='string'&&/^(now|not|after)$/.test(r[2])){loadSDec(id,k,L,r);return}
+  if(typeof r[2]==='string'&&/^(now|not)$/.test(r[2])){loadSDec(id,k,L,r);return}
   var pl=r[2],inAns=pl&&r[1].indexOf(pl)>=0,gn=pl?(inAns?t('sGameSame'):t('sGamePlayed',pl)):'',w=tt(L.rule);
   loadIdea({id:sKey(id,k),type:'move',fen:r[0],answer:r[1],tol:6,splan:1,gnote:gn,t:L.t,body:{es:[],en:[]},q:L.q||{es:t('sQ'),en:t('sQ')},why:{es:w,en:w}})}
 /* Dec 7 ("the first lesson just asks for e4 in different positions… what's the point? I don't see the plan, I don't see what I can learn"):
@@ -1788,43 +1792,59 @@ function loadSEx(id,k){var L=sLesson(id),r=L&&L.ex[k];if(!r){skip();return}seenP
    clearly better than anything else; 'not' = the plan move is a mistake here (≥ 1 pawn worse) — do the preparing move; 'after' = the
    plan move was just played: the follow-up. The prompt never says which (the 3 steps are shown), and the review shows both lines. */
 function sdSan(x){return String(x||'').replace(/[+#]/g,'')}
+/* Dec 7, later ("it forces me to break; sometimes I'd rather prepare first — positions where the break is good, positions where it is
+   not yet, the yes and the why not"): the question is the decision itself, two buttons: "e4 ya" / "Todavía no: preparo". Only positions
+   where the difference is clear are kept (tools/struct_wait.py + struct_wait_apply.py: the break vs the best preparing move, depth 18);
+   r[13] = {g: gap in cp, w:{es,en} what happens with the other option, p: the preparing move, pl: its line}. After "todavía no" (right),
+   he plays the preparing move on the board (not graded: "the one that helps most"). The card then explains both sides. */
+function sdPlan(r){return r[2]==='now'?r[3][0]:r[5]}
 function loadSDec(id,k,L,r){var key=sKey(id,k),fen=r[0],me=new Chess(fen).turn(),flip=me==='b';cur.sd={L:L,r:r,key:key,me:me,flip:flip};cur.fen=fen;
-  setBar(null,false);setBtns({});
-  $('prompt').innerHTML='<div class="bigq">'+esc(tt(L.dq||{es:t('sQ'),en:t('sQ')}))+'</div>'+(L.dsteps?'<div class="sdsteps">'+esc(tt(L.dsteps))+'</div>':'');
+  setBar(null,false);setBtns({});var pm=sdPlan(r),ch=$('choices');ch.hidden=true;ch.innerHTML='';
+  $('prompt').innerHTML='<div class="bigq">'+t('sdAsk','<span class="mono">'+esc(pm)+'</span>')+'</div>'+(L.dsteps?'<div class="sdsteps">'+esc(tt(L.dsteps))+'</div>':'');
   var san=r[1]?lastSanTo(r[1],fen):null;
-  oppMoveIn(r[1]&&san?r[1]:null,san,fen,flip,function(){if(cur.sd&&cur.sd.key===key){B.locked=false;B.onMove=sdMove}})}
-function sdMove(mv){var D=cur.sd;if(!D||cur.answered)return;B.locked=true;var r=D.r,ans=r[3].map(sdSan),s=sdSan(mv.san);
-  if(ans.indexOf(s)>=0){B.marks[mv.to]='ok';drawBoard();sdResult(true,mv.san);return}
-  if(r[2]==='not'&&s===sdSan(r[5])){B.marks[mv.to]='bad';drawBoard();sdResult(false,mv.san);return}
-  /* any other move: the same quick look for his move and the best one (one source, one scale) */
-  $('fb').className='feedback';$('fb').textContent=t('checking',mv.san);var after=B.chess.fen(),c=new Chess(D.r[0]);c.move(r[3][0],{sloppy:true});
-  analyse(after,900).then(function(a){return analyse(c.fen(),900).then(function(b){if(cur.sd!==D)return;var ok=a&&b&&(wp(-b.s)-wp(-a.s))<5;B.marks[mv.to]=ok?'ok':'bad';drawBoard();sdResult(ok,mv.san,a&&b?{m:-a.s,b:-b.s}:null)})})}
-function sdWhy(D){var r=D.r,L=D.L,pm='<span class="mono">'+esc(r[5]||'')+'</span>';
-  if(r[12])return chessLinks(esc(tt(r[12]))).replace(/\. (?=[A-ZÁÉÍÓÚ])/g,'.<br>').replace(/: (?=(Si|If) )/g,':<br>');   /* Dec 7: each position's own explanation (tools/struct_explain.py), checked with Stockfish */
-  if(r[2]==='now')return tt(L.whyNow);
-  if(r[2]==='after')return tt(L.whyAfter);
-  if(r[10]!=null&&r[10]<=-1)return t('sdNotLose',pm,matTxt(r[10]));
-  if(/^O-O/.test(r[3][0]||''))return t('sdNotCastle',pm);
-  return t('sdNotEval',pm,evalTxt(r[8]),evalTxt(r[9]))}
-function sdResult(ok,san,lv){var D=cur.sd,r=D.r,L=D.L,s=S.ideas[D.key]||(S.ideas[D.key]={box:0,due:0});gradeObj(s,ok&&cur.first);
-  var best='<span class="mono">'+esc(r[3][0])+'</span>',mine='<span class="mono">'+esc(san)+'</span>';
-  var head=ok?(r[2]==='not'?t('sdOkNot',mine,'<span class="mono">'+esc(r[5])+'</span>'):t('sdOk',mine)):(r[2]==='not'&&sdSan(san)===sdSan(r[5])?t('sdBadPlan',mine):t('sdBad',best));
-  var gm=r[4]?(r[3].map(sdSan).indexOf(sdSan(r[4]))>=0?t('sGameSame'):t('sGamePlayed','<span class="mono">'+esc(r[4])+'</span>')):'';
-  $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML='<b>'+head+'</b> '+(!ok&&lv?t('sdWorse',mine,evalTxt(lv.m),best,evalTxt(lv.b)):(r[12]?'':sdWhy(D)))+(gm?' <span class="small">'+gm+'</span>':'');
-  /* the board goes back to the exercise position: green = the right move, red = the plan move when it was a mistake */
+  oppMoveIn(r[1]&&san?r[1]:null,san,fen,flip,function(){if(!cur.sd||cur.sd.key!==key||cur.answered)return;B.locked=true;
+    ch.hidden=false;ch.classList.add('grid');
+    ch.innerHTML='<button class="btn" id="sdY" type="button">'+t('sdYes',esc(pm))+'</button><button class="btn" id="sdN" type="button">'+t('sdNo')+'</button>';
+    $('sdY').onclick=function(){sdPick('now')};$('sdN').onclick=function(){sdPick('not')}})}
+function sdPick(c){var D=cur.sd;if(!D||cur.answered||D.picked)return;D.picked=c;var r=D.r,ok=c===r[2],ch=$('choices');ch.hidden=true;ch.innerHTML='';
+  if(c==='not'&&ok){   /* right: now show what to prepare with, on the board */
+    $('fb').className='feedback good';$('fb').innerHTML='<b>'+t('sdOkNot2','<span class="mono">'+esc(r[5])+'</span>')+'</b><br>'+t('sdPrep');
+    B.locked=false;B.onMove=function(mv){B.locked=true;B.onMove=null;var good=r[3].map(sdSan).indexOf(sdSan(mv.san))>=0||sdSan(mv.san)===sdSan(r[3][0]);
+      if(sdSan(mv.san)===sdSan(r[5]))good=false;D.prep=mv.san;D.prepOk=good;sdResult(true)};return}
+  sdResult(ok)}
+function sdWhy(D){var r=D.r,L=D.L,pm='<span class="mono">'+esc(r[5]||'')+'</span>',br=function(h){return h.replace(/\. (?=[A-ZÁÉÍÓÚ¿])/g,'.<br>').replace(/: (?=(Si|If) )/g,':<br>')};
+  var w=r[13]&&r[13].w?'<div class="sdwait">'+chessLinks(esc(tt(r[13].w)))+'</div>':'';
+  if(r[12])return br(chessLinks(esc(tt(r[12]))))+w;   /* Dec 7: each position's own explanation (tools/struct_explain.py), checked with Stockfish */
+  if(r[2]==='now')return tt(L.whyNow)+w;
+  if(r[10]!=null&&r[10]<=-1)return t('sdNotLose',pm,matTxt(r[10]))+w;
+  if(/^O-O/.test(r[3][0]||''))return t('sdNotCastle',pm)+w;
+  return t('sdNotEval',pm,evalTxt(r[8]),evalTxt(r[9]))+w}
+function sdResult(ok){var D=cur.sd,r=D.r,s=S.ideas[D.key]||(S.ideas[D.key]={box:0,due:0});gradeObj(s,ok&&cur.first);
+  var pm='<span class="mono">'+esc(sdPlan(r))+'</span>',head;
+  if(r[2]==='now')head=ok?t('sdOkNow',pm):t('sdBadNow',pm);
+  else if(!ok)head=t('sdBadPlan2',pm);
+  else head=t('sdOkNot2',pm)+' '+(D.prepOk?t('sdPrepOk','<span class="mono">'+esc(D.prep)+'</span>'):t('sdPrepBest','<span class="mono">'+esc(r[3][0])+'</span>'));
+  /* what he played in the game: "también lo jugaste" only when he also got it right here */
+  var gRight=r[4]&&(r[2]==='now'?sdSan(r[4])===sdSan(sdPlan(r)):r[3].map(sdSan).indexOf(sdSan(r[4]))>=0),
+      gm=r[4]?(gRight&&ok?t('sGameSame'):t('sGamePlayed','<span class="mono">'+esc(r[4])+'</span>')):'';
+  $('prompt').innerHTML='<div class="bigq">'+t('sdAsk',pm)+'</div>';
+  $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML='<b>'+head+'</b>'+(gm?' <span class="small">'+gm+'</span>':'');
+  /* the board goes back to the exercise position: green = the right move, red = the break when it was too early */
   later(function(){if(cur.sd!==D)return;B.chess=new Chess(r[0]);B.marks={};var A=[],g=arrowFor(r[0],r[3][0],'#0E9488');if(g)A.push(g);
-    if(r[2]==='not'&&r[5]){var x=arrowFor(r[0],r[5],'#DC2626');if(x)A.push(x)}B.arrows=A;drawBoard();sdLines()},ok?300:900);
+    if(r[2]==='not'&&r[5]){var x=arrowFor(r[0],r[5],'#DC2626');if(x)A.push(x)}B.arrows=A;drawBoard();sdLines()},ok?300:700);
   cur.anPath=null;itemDone(ok)}
-/* the two lines, stepped by hand in the bubble: what the right move leads to, and (when the plan was wrong) what goes wrong with it */
-function sdLines(){var D=cur.sd;if(!D)return;var r=D.r,g=$('guide'),pv=function(x){return String(x||'').replace(/\d+\.(\.\.)?\s*/g,'').split(/\s+/).filter(Boolean)};
-  var bt='<button class="btn" id="sdB" type="button">▶ '+t('sdSeeBest',esc(r[3][0]))+'</button>'+(r[2]==='not'&&r[7]?'<button class="btn" id="sdP" type="button">▶ '+t('sdSeePlan',esc(r[5]))+'</button>':'');
-  /* the position's own explanation sits in the bubble under the board (more room than the verdict box above it) */
-  if(r[12])bt+='<button class="btn" id="sdW" type="button">'+t('sdWhyB')+'</button>';
+/* the two lines, stepped by hand in the bubble: the break, and the other option (preparing first / the preparing move) */
+function sdLines(){var D=cur.sd;if(!D)return;var r=D.r,g=$('guide'),w=r[13]||{},pv=function(x){return String(x||'').replace(/\d+\.(\.\.)?\s*/g,'').split(/\s+/).filter(Boolean)};
+  var now=r[2]==='now',pm=sdPlan(r),planLine=now?r[6]:r[7],otherMv=now?w.p:r[3][0],otherLine=now?w.pl:r[6];
+  var bt=(planLine?'<button class="btn" id="sdP" type="button">▶ '+t('sdSeePlan',esc(pm))+'</button>':'')+
+    (otherLine&&otherMv?'<button class="btn" id="sdB" type="button">▶ '+t(now?'sdSeeWait':'sdSeePrep',esc(otherMv))+'</button>':'')+
+    '<button class="btn" id="sdW" type="button">'+t('sdWhyB')+'</button>';
   g.innerHTML='<div class="gtxt sdbtns">'+bt+'</div>';g.hidden=false;
   var run=function(moves,ev){lineShow(r[0],moves,D.me,D.flip,function(){lsAdd(bt);wire()},true,ev)};
-  var wire=function(){var b=$('sdB'),p=$('sdP'),w=$('sdW');if(w)w.onclick=function(){sdCard(sdWhy(D))};if(b)b.onclick=function(){run(pv(r[6]),null)};if(p)p.onclick=function(){run(pv(r[7]),{before:r[8],after:r[9]})}};
+  var wire=function(){var b=$('sdB'),p=$('sdP'),x=$('sdW');if(x)x.onclick=function(){sdCard(sdWhy(D))};
+    if(p)p.onclick=function(){run(pv(planLine),now?null:{before:r[8],after:r[9]})};if(b)b.onclick=function(){run(pv(otherLine),now&&w.sp!=null?{before:r[8],after:w.sp}:null)}};
   wire();try{fitGuide()}catch(e){}
-  if(r[12]&&!D.shown){D.shown=1;sdCard(sdWhy(D))}}
+  if(!D.shown){D.shown=1;sdCard(sdWhy(D))}}
 /* Dec 7: 'what I have to learn should come up in front of the board and I tap OK' — a card over the board; the arrows show after Entendido */
 function sdCard(html){var w=$('boardwrap'),o=w.querySelector('.sdcard');if(o)o.remove();var d=document.createElement('div');d.className='sdcard';
   d.innerHTML='<div class="sdctxt">'+html+'</div><button class="btn primary" type="button">'+t('noteOk')+'</button>';w.appendChild(d);
@@ -3330,7 +3350,7 @@ function reviewPuz(n){var o=[],sn=seenView(),old=now()-3*864e5;CURSO.lessons.for
 function renderLearn(){
   try{renderCourse()}catch(e){}
   var hs=(window.SPLAN||[]).length?'<div class="unit"><h3>'+t('sUnit')+'</h3>'+SPLAN.map(function(L){var p=sProg(L);
-    return '<button class="lrow" data-sp="'+L.id+'"><span class="dotst '+(p.ok>=p.goal?'ok':S.seenLesson['s_'+L.id]?'due':'new')+'"></span><span class="lname">'+esc(tt(L.t))+'<span class="small">'+p.ok+'/'+p.n+'</span><span class="bar2"><span style="width:'+Math.round(p.ok/Math.max(1,p.goal)*100)+'%"></span></span></span></button>'}).join('')+'</div>':'';
+    return '<button class="lrow" data-sp="'+L.id+'"><span class="dotst '+(p.ok>=p.goal?'ok':S.seenLesson[sSeen(L.id)]?'due':'new')+'"></span><span class="lname">'+esc(tt(L.t))+'<span class="small">'+p.ok+'/'+p.n+'</span><span class="bar2"><span style="width:'+Math.round(p.ok/Math.max(1,p.goal)*100)+'%"></span></span></span></button>'}).join('')+'</div>':'';
   var h=hs+'<div class="unit"><h3>'+t('unitFund')+'</h3>'+FUND.map(function(f){var sub;
     if(f.id==='quiz'){var k=QUIZ.filter(function(q){return S.quiz[q.id]&&S.quiz[q.id].box>=2}).length;sub=t('learned',k,QUIZ.length)}
     var pct=null;if(f.id!=='quiz'){var d=S.drill[f.id],g=GOAL[f.id]||50,tot=(d&&d.tot)||0;pct=Math.min(1,tot/g);
