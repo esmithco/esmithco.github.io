@@ -163,7 +163,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=308;
+var APP_VER=309;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -526,6 +526,9 @@ function today(){return dkey(new Date())}
 function yesterday(){var d=new Date();d.setDate(d.getDate()-1);return dkey(d)}
 /* streak = consecutive days with the daily session finished, counted back from today (or yesterday if today is not done yet) */
 /* Dec 1 ("maybe a card with the streak of the weak spots too"): days a 'Arregla tus errores' session was finished, synced */
+function runN(D){D=D||{};var d=new Date();if(!D[dkey(d)])d.setDate(d.getDate()-1);var n=0;while(D[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+/* Dec 6 ("a streak in Aprende planes too"): days a plans session was finished to the end (Terminar never counts), synced */
+function pstreakN(){return runN(S.pdays)}
 function wstreakN(){var D=S.wdays||{},d=new Date();if(!D[dkey(d)])d.setDate(d.getDate()-1);var n=0;while(D[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function streakN(){var D=S.days||{},d=new Date();if(!D[dkey(d)])d.setDate(d.getDate()-1);var n=0;while(D[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function syncStreak(){S.streak={n:streakN(),last:Object.keys(S.days||{}).sort().pop()||''}}
@@ -992,6 +995,10 @@ function endSession(){closeItemTime();
   $('trEndT').textContent=X.items.length?t('sessDone'):t('sessEmpty');
   $('trEndS').textContent=X.items.length?t('sessSum',X.ok,X.items.length):'';
   if(X.src==='weak'&&X.items.length){wStamp();var wn=wstreakN();if(wn)$('trEndS').textContent+='  🔥 '+t(wn===1?'streak1':'streak',wn)}
+  if(X.src==='plans'&&X.items.length){S.pdays=S.pdays||{};S.pdays[today()]=1;save();var pn=pstreakN();
+    var P=sPath(),L=X.items[0]&&X.items[0].id&&sLesson(X.items[0].id),pg=L&&sProg(L);
+    if(pg)$('trEndS').textContent+='  '+(pg.ok>=pg.goal?t('sLessDone',tt(L.t)):(pg.goal-pg.ok===1?t('sLessMore1'):t('sLessMore',pg.goal-Math.min(pg.ok,pg.goal))));
+    if(pn)$('trEndS').textContent+='  🔥 '+t(pn===1?'streak1':'streak',pn)}
   if(X.src==='today'){saveDaily();$('trEndS').textContent+=S.streak.n?'  🔥 '+t(S.streak.n===1?'streak1':'streak',S.streak.n):''}
   $('trEndA').innerHTML=advTxt();
 }
@@ -1724,7 +1731,7 @@ function ideaResult(ok,san){
    steps (one sentence each, arrows/rings) and exercises taken from HIS games where the plan move was (one of) the engine's best. */
 function sLesson(id){return (window.SPLAN||[]).filter(function(l){return l.id===id})[0]||null}
 function sKey(id,k){return 's:'+id+':'+k}
-function sProg(L){var ok=0;L.ex.forEach(function(_,k){var s=S.ideas[sKey(L.id,k)];if(s&&s.box>=2)ok++});return {ok:ok,n:L.ex.length,goal:Math.min(4,L.ex.length)}}
+function sProg(L){var ok=0;L.ex.forEach(function(_,k){var s=S.ideas[sKey(L.id,k)];if(s&&s.last===1)ok++});return {ok:ok,n:L.ex.length,goal:Math.min(4,L.ex.length)}}
 function sCur(){var Ls=window.SPLAN||[];return Ls.filter(function(L){var p=sProg(L);return p.ok<p.goal})[0]||null}
 /* the path ("it's okay if you check what I already did, I don't need to do it twice — repeat, but not redo"): the structure lessons,
    then the strategy lessons from his own games, then the endgame techniques; anything already done is skipped */
@@ -1747,7 +1754,8 @@ function startPlans(){var p=sStep();if(!p)return;var it=p.k==='s'?sItems(p.L):p.
   var q=sQuestion();if(q&&p.k!=='s')it=it.concat(sPick((window.SPLAN||[]).filter(function(L){return S.seenLesson['s_'+L.id]})[0]||SPLAN[0],1));if(q)it.push(q);
   startSession(it,'plans');X.back='home'}
 function renderPlans(){var b=$('bPlans');if(!b)return;var P=sPath(),p=P.filter(function(x){return !x.done})[0]||P[0];if(!p){b.hidden=true;return}
-  $('plansSub').textContent=t('sSub',tt(p.t),P.indexOf(p)+1,P.length);b.onclick=startPlans}
+  var pn=pstreakN(),pg=p.k==='s'?sProg(p.L):null;
+  $('plansSub').textContent=(pn?'🔥 '+t(pn===1?'streak1':'streak',pn)+' · ':'')+t('sSub',tt(p.t),P.indexOf(p)+1,P.length)+(pg?' · '+Math.min(pg.ok,pg.goal)+'/'+pg.goal:'');b.onclick=startPlans}
 function loadSQ(id,k){var L=sLesson(id),q=L&&L.qz&&L.qz[k];if(!q){skip();return}
   seenPuz('sq:'+id+':'+k);loadQuiz({id:'sq:'+id+':'+k,sp:1,q:q[0],o:{es:q[1].map(function(x){return x.es}),en:q[1].map(function(x){return x.en})},a:q[2],w:q[3]})}
 function loadPTheory(id){var L=sLesson(id);if(!L){skip();return}S.seenLesson['s_'+id]=1;
@@ -3721,7 +3729,7 @@ function payload(){
   Object.keys(S.games).forEach(function(k){if(S.games[k].src==='app')games[k]=S.games[k]});
   var m=function(o){var r={};Object.keys(o||{}).forEach(function(k){r[k]=prog(o[k])});return r};
   return {v:1,at:now(),user:S.user,cards:cards,appCards:app,games:games,rep:m(S.rep),ideas:m(S.ideas),puz:m(S.puz),tech:m(S.tech),quiz:m(S.quiz),plan:m(S.plan),opun:m(S.opun),dlog:(S.dlog||[]).slice(-400),pathReset:S.pathReset||{},cdone:S.cdone||{},bseen:S.bseen||{},drill:S.drill,
-    seenLesson:S.seenLesson,log:S.log,daily:S.daily,streak:S.streak,days:S.days,wdays:S.wdays||{},wdone:S.wdone||null,lastSync:S.lastSync};
+    seenLesson:S.seenLesson,log:S.log,daily:S.daily,streak:S.streak,days:S.days,wdays:S.wdays||{},pdays:S.pdays||{},wdone:S.wdone||null,lastSync:S.lastSync};
 }
 function newer(a,b){return (a.reps||0)>(b.reps||0)||((a.reps||0)===(b.reps||0)&&(a.due||0)>(b.due||0))}
 function mergeProgress(R){
@@ -3745,6 +3753,7 @@ function mergeProgress(R){
   if(R.dlog){var dk={};S.dlog=(S.dlog||[]).concat(R.dlog).filter(function(e){var k=e[0]+e[2];if(dk[k])return false;dk[k]=1;return true}).sort(function(a,b){return a[0]-b[0]}).slice(-600)}
   S.days=S.days||{};Object.keys(R.days||{}).forEach(function(k){S.days[padKey(k)]=1});
   S.wdays=S.wdays||{};Object.keys(R.wdays||{}).forEach(function(k){S.wdays[k]=1});
+  S.pdays=S.pdays||{};Object.keys(R.pdays||{}).forEach(function(k){S.pdays[k]=1});
   if(R.wdone&&R.wdone.date){if(!S.wdone||R.wdone.date>S.wdone.date)S.wdone=R.wdone;else if(R.wdone.date===S.wdone.date)Object.keys(R.wdone.k||{}).forEach(function(k){S.wdone.k[k]=1})}
   if(R.streak&&R.streak.last&&R.streak.n&&!R.days){var p=padKey(R.streak.last).split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);for(var i=0;i<R.streak.n;i++){S.days[dkey(d)]=1;d.setDate(d.getDate()-1)}}
   syncStreak();
