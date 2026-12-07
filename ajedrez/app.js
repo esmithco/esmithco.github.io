@@ -163,7 +163,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=309;
+var APP_VER=311;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1730,7 +1730,7 @@ function ideaResult(ok,san){
    estructuras.js (window.SPLAN, tools/struct in the scratch) = lessons for the structures of HIS openings and his endgames: a few board
    steps (one sentence each, arrows/rings) and exercises taken from HIS games where the plan move was (one of) the engine's best. */
 function sLesson(id){return (window.SPLAN||[]).filter(function(l){return l.id===id})[0]||null}
-function sKey(id,k){return 's:'+id+':'+k}
+function sKey(id,k){return 's2:'+id+':'+k}
 function sProg(L){var ok=0;L.ex.forEach(function(_,k){var s=S.ideas[sKey(L.id,k)];if(s&&s.last===1)ok++});return {ok:ok,n:L.ex.length,goal:Math.min(4,L.ex.length)}}
 function sCur(){var Ls=window.SPLAN||[];return Ls.filter(function(L){var p=sProg(L);return p.ok<p.goal})[0]||null}
 /* the path ("it's okay if you check what I already did, I don't need to do it twice — repeat, but not redo"): the structure lessons,
@@ -1762,7 +1762,7 @@ function loadPTheory(id){var L=sLesson(id);if(!L){skip();return}S.seenLesson['s_
   cur.splan={L:L,i:0};setBar(null,false);B.locked=true;
   $('prompt').innerHTML='<div class="op">'+kindPill('idea',esc(t('sBtn')))+'</div><div class="bigq">'+esc(tt(L.t))+'</div>';
   $('trBody').classList.add('answered');$('fb').className='feedback';$('fb').innerHTML='<b>'+esc(tt(L.t))+'</b>';setBtns({next:true});splanDraw()}
-function splanDraw(){var P=cur.splan,L=P.L,st=L.steps[P.i],es=LANG==='es';setBoard(L.fen,!!L.flip,L.last||null,L.prev||null);B.locked=true;
+function splanDraw(){var P=cur.splan,L=P.L,st=L.steps[P.i],es=LANG==='es';setBoard(st[4]||L.fen,!!L.flip,st[4]?null:(L.last||null),st[4]?null:(L.prev||null));B.locked=true;
   B.arrows=(st[2]?st[2].split(','):[]).map(function(a){var x=a.trim().split(' ');return {from:x[0],to:x[1],c:x[2]==='r'?'#DC2626':'#0E9488'}});
   B.rings={};(st[3]?st[3].split(','):[]).forEach(function(r){var x=r.trim().split(' ');if(x[0])B.rings[x[0]]=x[1]==='r'?'r':'g'});drawBoard();
   var el=$('guide'),last=P.i>=L.steps.length-1;
@@ -1771,8 +1771,48 @@ function splanDraw(){var P=cur.splan,L=P.L,st=L.steps[P.i],es=LANG==='es';setBoa
   el.hidden=false;$('gPrev').onclick=function(){if(P.i>0){P.i--;splanDraw()}};$('gNext').onclick=function(){if(P.i<L.steps.length-1){P.i++;splanDraw()}};
   try{fitGuide()}catch(e){}}
 function loadSEx(id,k){var L=sLesson(id),r=L&&L.ex[k];if(!r){skip();return}seenPuz(sKey(id,k));
+  if(typeof r[2]==='string'&&/^(now|not|after)$/.test(r[2])){loadSDec(id,k,L,r);return}
   var pl=r[2],inAns=pl&&r[1].indexOf(pl)>=0,gn=pl?(inAns?t('sGameSame'):t('sGamePlayed',pl)):'',w=tt(L.rule);
   loadIdea({id:sKey(id,k),type:'move',fen:r[0],answer:r[1],tol:6,splan:1,gnote:gn,t:L.t,body:{es:[],en:[]},q:L.q||{es:t('sQ'),en:t('sQ')},why:{es:w,en:w}})}
+/* Dec 7 ("the first lesson just asks for e4 in different positions… what's the point? I don't see the plan, I don't see what I can learn"):
+   every lesson position is now a DECISION from his games (tools/struct_deep.py, depth 18): r = [fen, prevFen, kind, answers[], his move,
+   plan move, best line, plan line, eval best, eval plan, material after the plan line, date]. kind 'now' = the plan move is right and
+   clearly better than anything else; 'not' = the plan move is a mistake here (≥ 1 pawn worse) — do the preparing move; 'after' = the
+   plan move was just played: the follow-up. The prompt never says which (the 3 steps are shown), and the review shows both lines. */
+function sdSan(x){return String(x||'').replace(/[+#]/g,'')}
+function loadSDec(id,k,L,r){var key=sKey(id,k),fen=r[0],me=new Chess(fen).turn(),flip=me==='b';cur.sd={L:L,r:r,key:key,me:me,flip:flip};cur.fen=fen;
+  setBar(null,false);setBtns({});
+  $('prompt').innerHTML='<div class="bigq">'+esc(tt(L.dq||{es:t('sQ'),en:t('sQ')}))+'</div>'+(L.dsteps?'<div class="sdsteps">'+esc(tt(L.dsteps))+'</div>':'');
+  var san=r[1]?lastSanTo(r[1],fen):null;
+  oppMoveIn(r[1]&&san?r[1]:null,san,fen,flip,function(){if(cur.sd&&cur.sd.key===key){B.locked=false;B.onMove=sdMove}})}
+function sdMove(mv){var D=cur.sd;if(!D||cur.answered)return;B.locked=true;var r=D.r,ans=r[3].map(sdSan),s=sdSan(mv.san);
+  if(ans.indexOf(s)>=0){B.marks[mv.to]='ok';drawBoard();sdResult(true,mv.san);return}
+  if(r[2]==='not'&&s===sdSan(r[5])){B.marks[mv.to]='bad';drawBoard();sdResult(false,mv.san);return}
+  /* any other move: the same quick look for his move and the best one (one source, one scale) */
+  $('fb').className='feedback';$('fb').textContent=t('checking',mv.san);var after=B.chess.fen(),c=new Chess(D.r[0]);c.move(r[3][0],{sloppy:true});
+  analyse(after,900).then(function(a){return analyse(c.fen(),900).then(function(b){if(cur.sd!==D)return;var ok=a&&b&&(wp(-b.s)-wp(-a.s))<5;B.marks[mv.to]=ok?'ok':'bad';drawBoard();sdResult(ok,mv.san,a&&b?{m:-a.s,b:-b.s}:null)})})}
+function sdWhy(D){var r=D.r,L=D.L,pm='<span class="mono">'+esc(r[5]||'')+'</span>';
+  if(r[2]==='now')return tt(L.whyNow);
+  if(r[2]==='after')return tt(L.whyAfter);
+  if(r[10]!=null&&r[10]<=-1)return t('sdNotLose',pm,matTxt(r[10]));
+  if(/^O-O/.test(r[3][0]||''))return t('sdNotCastle',pm);
+  return t('sdNotEval',pm,evalTxt(r[8]),evalTxt(r[9]))}
+function sdResult(ok,san,lv){var D=cur.sd,r=D.r,L=D.L,s=S.ideas[D.key]||(S.ideas[D.key]={box:0,due:0});gradeObj(s,ok&&cur.first);
+  var best='<span class="mono">'+esc(r[3][0])+'</span>',mine='<span class="mono">'+esc(san)+'</span>';
+  var head=ok?(r[2]==='not'?t('sdOkNot',mine,'<span class="mono">'+esc(r[5])+'</span>'):t('sdOk',mine)):(r[2]==='not'&&sdSan(san)===sdSan(r[5])?t('sdBadPlan',mine):t('sdBad',best));
+  var gm=r[4]?(r[3].map(sdSan).indexOf(sdSan(r[4]))>=0?t('sGameSame'):t('sGamePlayed','<span class="mono">'+esc(r[4])+'</span>')):'';
+  $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML='<b>'+head+'</b> '+(!ok&&lv?t('sdWorse',mine,evalTxt(lv.m),best,evalTxt(lv.b)):sdWhy(D))+(gm?' <span class="small">'+gm+'</span>':'');
+  /* the board goes back to the exercise position: green = the right move, red = the plan move when it was a mistake */
+  later(function(){if(cur.sd!==D)return;B.chess=new Chess(r[0]);B.marks={};var A=[],g=arrowFor(r[0],r[3][0],'#0E9488');if(g)A.push(g);
+    if(r[2]==='not'&&r[5]){var x=arrowFor(r[0],r[5],'#DC2626');if(x)A.push(x)}B.arrows=A;drawBoard();sdLines()},ok?300:900);
+  cur.anPath=null;itemDone(ok)}
+/* the two lines, stepped by hand in the bubble: what the right move leads to, and (when the plan was wrong) what goes wrong with it */
+function sdLines(){var D=cur.sd;if(!D)return;var r=D.r,g=$('guide'),pv=function(x){return String(x||'').replace(/\d+\.(\.\.)?\s*/g,'').split(/\s+/).filter(Boolean)};
+  var bt='<button class="btn" id="sdB" type="button">▶ '+t('sdSeeBest',esc(r[3][0]))+'</button>'+(r[2]==='not'&&r[7]?'<button class="btn" id="sdP" type="button">▶ '+t('sdSeePlan',esc(r[5]))+'</button>':'');
+  g.innerHTML='<div class="gtxt sdbtns">'+bt+'</div>';g.hidden=false;
+  var run=function(moves,ev){lineShow(r[0],moves,D.me,D.flip,function(){lsAdd(bt);wire()},true,ev)};
+  var wire=function(){var b=$('sdB'),p=$('sdP');if(b)b.onclick=function(){run(pv(r[6]),null)};if(p)p.onclick=function(){run(pv(r[7]),{before:r[8],after:r[9]})}};
+  wire();try{fitGuide()}catch(e){}}
 
 /* ---------- repertoire screen ---------- */
 var repTab='london';
