@@ -106,6 +106,14 @@ function padPv(fen,pv){pv=(pv||[]).slice();var c=new Chess(fen),last=null;
   for(var i=0;i<pv.length;i++){var m=c.move(pv[i],{sloppy:true});if(!m){pv=pv.slice(0,i);break}last=m}
   for(var k=0;k<4&&last&&last.captured;k++){var to=last.to,best=null;c.moves({verbose:true}).forEach(function(m){if(m.to===to&&m.captured&&(!best||VAL[m.piece]<VAL[best.piece]))best=m});if(!best)break;last=c.move(best);pv.push(last.san)}
   return pv}
+/* Dec 7 ("my pawn goes first in the race, so I don't get it"): in a pawn ending, say which passed pawns queen and which get caught — the rule of the square.
+   A king catches a passed pawn when its distance to the queening square, minus one if the king's side is to move, is not more than the pawn's moves to queen. */
+function pawnRace(c,me){var B0=c.board(),P=[],K={};for(var r=0;r<8;r++)for(var f=0;f<8;f++){var p=B0[r][f];if(!p)continue;var sq={f:f,r:8-r,c:p.color};if(p.type==='k')K[p.color]=sq;else if(p.type==='p')P.push(sq)}
+  if(!K.w||!K.b)return '';var out=[],stm=c.turn(),nm=function(x){return 'abcdefgh'[x.f]+x.r};
+  P.forEach(function(x){var up=x.c==='w',passed=!P.some(function(y){return y.c!==x.c&&Math.abs(y.f-x.f)<=1&&(up?y.r>x.r:y.r<x.r)});if(!passed)return;
+    var n=up?8-x.r:x.r-1;if(n>=6)n=5;var qr=up?8:1,k=K[up?'b':'w'],d=Math.max(Math.abs(k.f-x.f),Math.abs(k.r-qr))-((up?'b':'w')===stm?1:0),caught=d<=n,mine=x.c===me;
+    if(mine&&caught)out.push(t('prMineCaught',nm(x)));else if(!mine&&!caught)out.push(t('prTheirFree',nm(x)));else if(mine&&!caught)out.push(t('prMineFree',nm(x)))});
+  return out.length?' '+out.slice(0,3).join(' '):''}
 function onlyPawns(c){var n=0;c.board().forEach(function(r){r.forEach(function(p){if(p&&p.type!=='p'&&p.type!=='k')n++})});return n===0}
 var ALMS=1500,ALPRE=3000;   /* the alarm: 3 s on the position he is thinking about (runs while he thinks), 1.5 s after his move, 3 s to confirm (it was 0.7 s; at 1.5 s the phone engine still flagged an equal move, Bf2) */
 function pcsBal(c,col){var s=0;c.board().forEach(function(r){r.forEach(function(p){if(p&&p.type!=='p')s+=(p.color===col?1:-1)*VAL[p.type]})});return s}
@@ -163,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=314;
+var APP_VER=315;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2718,7 +2726,7 @@ function onAlarmMove(mv){
       var why=tb&&tb.txt?tb.txt:'',lo=lossOf(r);
       /* a trade into a lost pawn ending: say so (the material is even; the king and pawns decide) */
       try{if(!onlyPawns(new Chess(fenB))&&lo>-1){var cpe=new Chess(afterFen),pvq=r.pv||[];for(var qi=0;qi<pvq.length&&qi<4;qi++){if(onlyPawns(cpe))break;if(!cpe.move(pvq[qi],{sloppy:true}))break}
-        if(onlyPawns(cpe)&&sa<=-150)why=t('alPawnEnd',sanH(san),evalTxt(sa))}}catch(e){}
+        if(onlyPawns(cpe)&&sa<=-150)why=t('alPawnEnd',sanH(san),evalTxt(sa))+pawnRace(cpe,A.me)}}catch(e){}
       if(!why&&lo<=-1)why=t('alLose',sanH(san),matTxt(lo));
       if(!why&&pcsLossOf(r)<=-2)why=t('alLoseQ',sanH(san));
       if(!why){var cm=new Chess(fenB);cm.move(san,{sloppy:true});if(rep)cm.move(rep,{sloppy:true});var mt0=rep?mateIn1For(cm.fen(),A.me==='w'?'b':'w'):null;
