@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=320;
+var APP_VER=321;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1765,7 +1765,6 @@ function sItems(L,theory){if(!L)return [];var it=(theory||!S.seenLesson[sSeen(L.
   var prev=(window.SPLAN||[]).filter(function(x){return x!==L&&S.seenLesson[sSeen(x.id)]});if(!theory&&prev.length)it=it.concat(sPick(prev[Math.floor(Math.random()*prev.length)],1));
   return it}
 function startPlans(){var p=sStep();if(!p)return;var it=p.k==='s'?sItems(p.L):p.k==='strat'?stratItems(p.x.id,5):[{t:'play',id:p.x.id}];
-  it=it.concat(midItems('rk',1));   /* Dec 7: one rook ending from a 2400 game in every plans session */
   var q=sQuestion();if(q&&p.k!=='s')it=it.concat(sPick((window.SPLAN||[]).filter(function(L){return S.seenLesson[sSeen(L.id)]})[0]||SPLAN[0],1));if(q)it.push(q);
   startSession(it,'plans');X.back='home'}
 function renderPlans(){var b=$('bPlans');if(!b)return;var P=sPath(),p=P.filter(function(x){return !x.done})[0]||P[0];if(!p){b.hidden=true;return}
@@ -2911,8 +2910,8 @@ function longThinks(A){var L=(A.tm||[]).filter(function(x){return x>30});if(!(A.
   return '<br><span class="'+(L.length?'bad':'')+'">'+(L.length?t('thinkLong',L.length,Math.round(Math.max.apply(null,L))):t('thinkOk'))+' '+t('thinkAvg',avg.toFixed(1))+'</span>'}
 function winSt(){return S.drill.win||(S.drill.win={runs:0,wins:0,sec:180,h:[]})}
 function winSec(){return winSt().sec||180}
-function winPool(){var sn=seenView(),seen={},o=[];(window.WINPOOL||[]).map(function(w){return [w[0],w[1],null,null,1,w[3],null,null,w[2]]}).concat(window.CONV||[]).forEach(function(r){if(seen[r[0]])return;seen[r[0]]=1;if(r[1]>=(r[2]===null&&r[3]===null?200:300)&&r[1]<=1000&&realChoice(r[0]))o.push(r)});
-  return o.map(function(r){var v=sn['wn:'+r[0]];return {r:r,k:(v?10+v/1e13:0)+(r[4]?0:1)+(r[2]===null&&r[3]===null?-1:0)+Math.random()*3}}).sort(function(a,b){return a.k-b.k}).map(function(x){return x.r})}
+function winPool(){var sn=seenView(),seen={},o=[];(window.WINPOOL||[]).map(function(w){return [w[0],w[1],null,null,1,w[3],null,null,w[2],w[4]||0]}).concat(window.CONV||[]).forEach(function(r){if(seen[r[0]])return;seen[r[0]]=1;if(r[1]>=(r[2]===null&&r[3]===null?200:300)&&r[1]<=1000&&realChoice(r[0]))o.push(r)});
+  return o.map(function(r){var v=sn['wn:'+r[0]];return {r:r,k:(v?10+v/1e13:0)+(r[4]?0:1)+(r[2]===null&&r[3]===null?-1:0)-(r[9]?2:0)+Math.random()*3}}   /* Dec 7: his own endgames entered winning and not won come first */).sort(function(a,b){return a.k-b.k}).map(function(x){return x.r})}
 function loadWin(){
   var it=cur.it||{},r=winPool()[0];if(!r){skip();return}var fen0=r[0],prev=r[8]||null;seenPuz('wn:'+fen0);
   if(running)stopFlag=true;TRK.stop=true;

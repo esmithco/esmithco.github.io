@@ -13,7 +13,7 @@ for x in D:   # 'your worst piece' only when nothing concrete was said; never ne
     en = re.sub(r'It threatens …?[^x+,]+, winning [^.]+\. ', '', en)
     x['row'][4] = {'es': es, 'en': en}
 D = [x for x in D if not x['row'][4]['es'].startswith('La siguiente')]
-CAP = {'london': 40, 'caro': 40, 'slav': 40, 'rk': 60}
+CAP = {'london': 40, 'caro': 40, 'slav': 40, 'rk': 0}   # rk: Dec 7, his data — only 1 of 32 endgame slips was a pure rook ending; dropped
 for g in CAP:
     R = [x for x in D if x['op'] == g]; random.shuffle(R)
     # prefer rows whose explanation has a concrete reason (threat / stop / plan tag), not only the 'next best' sentence
