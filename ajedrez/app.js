@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=326;
+var APP_VER=327;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1750,7 +1750,7 @@ function ideaResult(ok,san){
    estructuras.js (window.SPLAN, tools/struct in the scratch) = lessons for the structures of HIS openings and his endgames: a few board
    steps (one sentence each, arrows/rings) and exercises taken from HIS games where the plan move was (one of) the engine's best. */
 function sLesson(id){return (window.SPLAN||[]).filter(function(l){return l.id===id})[0]||null}
-function sKey(id,k){return 's5:'+id+':'+k}   /* Dec 7: s5 = the yes/not-yet positions incl. Lichess Elite games (s3, s4 lived a few hours); every lesson starts over (he asked) */
+function sKey(id,k){return 's6:'+id+':'+k}   /* s6 (Dec 7, later): only CLEAR positions — waiting / breaking early costs >= 1.5 pawns or material */   /* Dec 7: s5 = the yes/not-yet positions incl. Lichess Elite games (s3, s4 lived a few hours); every lesson starts over (he asked) */
 function sSeen(id){return 'p5_'+id}
 function sProg(L){var ok=0;L.ex.forEach(function(_,k){var s=S.ideas[sKey(L.id,k)];if(s&&s.last===1)ok++});return {ok:ok,n:L.ex.length,goal:Math.min(4,L.ex.length)}}
 function sCur(){var Ls=window.SPLAN||[];return Ls.filter(function(L){var p=sProg(L);return p.ok<p.goal})[0]||null}

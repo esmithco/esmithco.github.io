@@ -5,7 +5,8 @@
   - adds r[13] = {g, w:{es,en}, p, pl, sp}: what happens with the other option, the preparing move and its line.
 usage: struct_wait_apply.py <estructuras.js> <wait.json>"""
 import json, sys, chess
-GAP = 50
+GAP = 150   # Dec 7 (later, "if I don't follow the line it stays the same — how do I learn when to break?"): a 'now' row needs waiting to cost >= 1.5 pawns (was 0.5)
+NOT_GAP = 150   # a 'not' row: the break costs >= 1.5 pawns or loses >= 2 points of material
 MAXK = 6   # per lesson and kind, in the order the rows come (his misses first, newest first)
 
 def ev(cp):
@@ -21,6 +22,8 @@ if __name__ == '__main__':
     W = {(x['li'], x['k']): x for x in json.load(open(sys.argv[2]))}
     for li, L in enumerate(S):
         keep = []
+        nclear = sum(1 for k, r in enumerate(L['ex']) if r[2] == 'now' and (li, k) in W and W[(li, k)]['pb'] - W[(li, k)]['sp'] >= GAP)
+        fb_ok = nclear < 2
         for k, r in enumerate(L['ex']):
             x = W.get((li, k))
             if r[2] == 'after' or not x: continue
@@ -35,8 +38,8 @@ if __name__ == '__main__':
                 selfmade = qmv.from_square == pmv.from_square         # the break 'can no longer be played' only because he moved that piece
                 gone = x.get('pq') is None and 'bq' in x and not selfmade
                 concrete = 'bq' in x and (gone or (x.get('pq') is not None and x['bq'] - x['pq'] >= 80))   # waiting really kills the break
-                if gap < GAP and not (gap >= 20 and concrete): continue
-                if gap > 300: continue          # waiting loses 3+ pawns: that is a tactic (take back the piece), not a plan decision
+                if gap < GAP and not (gap >= 120 and fb_ok): continue   # a lesson with < 2 clear 'now' rows may take 1.2+ ones
+                if gap > 400: continue          # waiting loses 3+ pawns: that is a tactic (take back the piece), not a plan decision
                 if gone:
                     es = '¿Y si esperas y juegas %s? %s y %s ya no se puede jugar.' % (prep, rep, plan)
                     en = 'What if you wait and play %s? %s and %s is no longer possible.' % (prep, rep, plan)
@@ -50,6 +53,7 @@ if __name__ == '__main__':
                 en += ' Waiting leaves you at %s; %s now, at %s.' % (ev(x['sp']), plan, ev(x['pb']))
                 r[13] = {'g': gap, 'w': {'es': es, 'en': en}, 'p': x['prep'], 'pl': x['prepLine'], 'sp': x['sp']}
             else:
+                if x['best'] - x['pb'] < NOT_GAP and (r[10] if r[10] is not None else 0) > -2: continue
                 es = en = ''
                 if x.get('pq') is not None and x['bq'] - x['pq'] <= 30:
                     es = 'Después de %s %s, %s ya funciona.' % (prep, rep, plan)

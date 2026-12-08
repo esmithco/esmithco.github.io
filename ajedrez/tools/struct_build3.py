@@ -5,7 +5,7 @@ Order: his misses first, newest first; at most 2 positions per game; fair positi
 unrelated big blunder (material after the plan line > -5).
 usage: struct_build3.py <estructuras.js> <deep.json>  (then: struct_wait.py, struct_wait_apply.py, struct_explain.py, struct_dots.py)"""
 import json, re, sys, datetime
-WANT = {'now': 16, 'not': 10}
+WANT = {'now': 40, 'not': 16}   # Dec 7 (later): more 'now' candidates, struct_wait_apply.py keeps only the clear ones (waiting costs >= 1.5)
 def pv(x): return ' '.join(t for t in re.sub(r'\d+\.(\.\.)?', ' ', x or '').split())
 def day(e):
     e = str(e)
