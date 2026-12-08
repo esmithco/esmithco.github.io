@@ -15,8 +15,8 @@ for fen, opts, rating in rows:
     for san, val, line in opts:
         b = chess.Board(fen); mv = line.split()
         for m in mv: b.push_san(m)
-        if val >= 99 or b.is_checkmate():
-            new.append([san, 99 if b.is_checkmate() or val >= 99 else val, ' '.join(mv)]); continue
+        if abs(val) >= 99 or b.is_checkmate():   # Dec 7: who is mated matters (a line ending in HIS mate was counted as +mate)
+            new.append([san, (99 if b.turn != me else -99) if b.is_checkmate() else val, ' '.join(mv)]); continue
         for _ in range(4):
             last = b.peek()
             if not b.is_capture(last) and len(b.move_stack) and False: break
@@ -27,7 +27,7 @@ for fen, opts, rating in rows:
             nx = r['pv'][0] if r.get('pv') else None
             if nx is None or not b.is_capture(nx) or nx.to_square != last.to_square: break
             mv.append(b.san(nx)); b.push(nx)
-        v = 99 if b.is_checkmate() else bal(b, me) - start
+        v = (99 if b.turn != me else -99) if b.is_checkmate() else bal(b, me) - start
         if v != val: changed += 1
         new.append([san, v, ' '.join(mv)])
     new.sort(key=lambda o: -o[1])

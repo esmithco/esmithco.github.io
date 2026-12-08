@@ -18,7 +18,7 @@ for fen, opts, rating in rows:
             x = b.parse_san(m)
             if keep and not b.is_capture(x): break
             keep.append(m); b.push(x)
-        cv = 99 if b.is_checkmate() else bal(b, me) - start
+        cv = ((99 if b.turn != me else -99) if b.is_checkmate() else bal(b, me) - start)   # Dec 7: who is mated matters (Qxb7?? Qxg4# was counted as 'mate' for him)
         if abs(cv - val) > 1: new = None; break
         new.append([san, cv, ' '.join(keep)]); lens.append(len(keep))
     if new is None: continue

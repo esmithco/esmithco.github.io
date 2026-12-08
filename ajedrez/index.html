@@ -198,6 +198,7 @@ h3{margin:0;font-size:1rem}
 .board{position:relative;width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));border-radius:6px;overflow:hidden;box-shadow:0 10px 26px rgba(23,32,51,.14);user-select:none;-webkit-user-select:none;touch-action:none}
 .arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .sq{position:relative;min-width:0;min-height:0}
+.sq.hflash::after{content:'';position:absolute;inset:0;background:rgba(37,99,235,.30);pointer-events:none;transition:opacity .5s;z-index:1}.sq.hflash.hfade::after{opacity:0}
 .sq.l{background:var(--sq-light)} .sq.d{background:var(--sq-dark)}
 .sq .pc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .sq.last{box-shadow:inset 0 0 0 999px rgba(246,246,105,.5)}
@@ -1163,7 +1164,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=186"></script>
+<script src="textos.js?v=187"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=40"></script>
 <script src="planes_aperturas.js?v=28"></script>
@@ -1184,9 +1185,9 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="amenazas.js?v=3"></script>
 <script src="gratis.js?v=4"></script>
 <script src="conv.js?v=4"></script>
-<script src="trades.js?v=3"></script>
+<script src="trades.js?v=4"></script>
 <script src="medio.js?v=3"></script>
 <script src="ganar.js?v=1"></script>
-<script src="app.js?v=327"></script>
+<script src="app.js?v=329"></script>
 </body>
 </html>

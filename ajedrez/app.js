@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=327;
+var APP_VER=329;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -221,6 +221,10 @@ function oppMoveIn(prevFen,san,fen,flip,done){
   setBoard(prevFen,flip);B.locked=true;var tok=(B.animTok=(B.animTok||0)+1);
   setTimeout(function(){if(B.animTok!==tok)return;animSq(m.from,m.to,260,function(){if(B.animTok!==tok)return;setBoard(fen,flip,san,prevFen);snd(sndFor(m));done()})},380);
 }
+function hintFlash(sqs,ms){ms=ms||1000;var t0=Date.now(),F={sqs:sqs.filter(Boolean),fade:t0+ms,end:t0+ms+600};B.flash=F;
+  var cls=function(){if(B.flash!==F)return;var n=Date.now();F.sqs.forEach(function(q){var e=boardEl.querySelector('[data-sq="'+q+'"]');if(!e)return;
+    e.classList.toggle('hflash',n<F.end);e.classList.toggle('hfade',n>=F.fade)});if(n>=F.end)B.flash=null};
+  cls();setTimeout(cls,ms);setTimeout(cls,ms+620)}   /* B.flash keeps it through board redraws (drawBoard re-applies it) */
 function drawBoard(){
   var h='';
   for(var vr=0;vr<8;vr++)for(var vf=0;vf<8;vf++){
@@ -231,7 +235,8 @@ function drawBoard(){
     if(vr===7)inner+='<span class="cf">'+'abcdefgh'[f]+'</span>';if(vf===0)inner+='<span class="cr">'+(r+1)+'</span>';
     h+='<div class="'+cls+'" data-sq="'+n+'">'+inner+'</div>';
   }
-  boardEl.innerHTML=h;if(B.drag&&B.drag.ghost)boardEl.appendChild(B.drag.ghost);drawArrows();
+  if(B.flash){var fn=Date.now();if(fn<B.flash.end)h=h.replace(/data-sq="(\w\d)"/g,function(m0,q){return B.flash.sqs.indexOf(q)>=0?m0+' data-hf':m0});else B.flash=null}
+  boardEl.innerHTML=h;if(B.flash)boardEl.querySelectorAll('[data-hf]').forEach(function(e){e.classList.add('hflash');if(Date.now()>=B.flash.fade)e.classList.add('hfade')});if(B.drag&&B.drag.ghost)boardEl.appendChild(B.drag.ghost);drawArrows();
   /* coordinates outside the board (they no longer cover the pieces) and a clear "you play white/black" badge */
   var fl=B.flip?'hgfedcba':'abcdefgh',rk=B.flip?'12345678':'87654321';
   $('files').innerHTML=fl.split('').map(function(x){return '<span>'+x+'</span>'}).join('');$('ranks').innerHTML=rk.split('').map(function(x){return '<span>'+x+'</span>'}).join('');
@@ -278,7 +283,7 @@ function endDrag(e){if(!B.drag)return;var d=B.drag;B.drag=null;var to=e&&e.type=
   if(to===d.from&&d.wasSel&&!d.moved){B.sel=null;B.targets=[]}drawBoard()}
 boardEl.addEventListener('pointerup',endDrag);boardEl.addEventListener('pointercancel',endDrag);
 function setBoard(fen,flip,lastSan,prevFen){
-  B.chess=new Chess(fen);B.flip=flip;B.sel=null;B.targets=[];B.marks={};B.arrows=[];B.drag=null;B.onTap=null;B.badges={};B.rings={};B.q=null;
+  B.chess=new Chess(fen);B.flip=flip;B.sel=null;B.targets=[];B.marks={};B.flash=null;B.arrows=[];B.drag=null;B.onTap=null;B.badges={};B.rings={};B.q=null;
   B.prevFen=prevFen||null;B.prevSan=lastSan||null;   /* free analysis can step back to it */
   if(lastSan&&prevFen){var m=new Chess(prevFen).move(lastSan,{sloppy:true});if(m){B.marks[m.from]='last';B.marks[m.to]='last'}}
   drawBoard();
@@ -1817,6 +1822,7 @@ function loadSDec(id,k,L,r){var key=sKey(id,k),fen=r[0],me=new Chess(fen).turn()
   $('prompt').innerHTML='<div class="bigq">'+t('sdAsk','<span class="mono">'+esc(pm)+'</span>')+'</div>'+(L.dsteps?'<div class="sdsteps">'+esc(tt(L.dsteps))+'</div>':'');
   var san=r[1]?lastSanTo(r[1],fen):null;
   oppMoveIn(r[1]&&san?r[1]:null,san,fen,flip,function(){if(!cur.sd||cur.sd.key!==key||cur.answered)return;B.locked=true;
+    var pa=arrowFor(fen,pm,'#2563EB');if(pa)hintFlash([pa.from,pa.to],1100);   /* Dec 8: the plan move's piece and square glow ~1 s */
     ch.hidden=false;ch.classList.add('grid');
     ch.innerHTML='<button class="btn" id="sdY" type="button">'+t('sdYes',esc(pm))+'</button><button class="btn" id="sdN" type="button">'+t('sdNo')+'</button>';
     $('sdY').onclick=function(){sdPick('now')};$('sdN').onclick=function(){sdPick('not')}})}
@@ -2538,6 +2544,7 @@ function calcNext(){
     var ops=calcOpts(h,sol[2*k],2*k===sol.length-1),ch=$('choices');ch.hidden=false;ch.classList.add('grid');if(ops.length===4)ch.classList.add('four');   /* Dec 2: one row, so the full-width board fits */
     ch.innerHTML=ops.map(function(s){return '<button class="btn mono" data-s="'+esc(s)+'">'+esc(noMate(s))+'</button>'}).join('');
     ch.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){pick(b.getAttribute('data-s'))}});
+    var hv=h.history({verbose:true}),lm=hv[hv.length-1];if(lm)hintFlash([lm.from,lm.to],1100);   /* Dec 8: the reply's squares glow ~1 s (the board stays still) */
   };
   var finish=function(ok,html,wrong){
     dclkPause();var sec=Math.round((now()-t0)/1000);C.secs.push(sec);C.n++;if(ok)C.ok++;markPuz(p,ok);$('choices').hidden=true;
@@ -3066,6 +3073,9 @@ function safeNext(){
   var ls=lastSanTo(r[1],fen);
   $('prompt').innerHTML=safeHead()+'<div class="bigq">'+(ls?'<span class="sfopp">'+t('sfOpp','<b class="mono">'+esc(noMate(ls))+'</b>')+'</span> ':'')+t('sfQ','<b class="mono">'+esc(noMate(r[2]))+'</b>')+'</div>'+help;
   slotMin();
+  /* Dec 8 ("I spend the time finding which piece and which square the notation means, not doing the exercise; in a game I know my piece
+     and the square"): the piece and its square glow softly for ~1 s when the question appears — like the move in his head. No arrow. */
+  if(ar)hintFlash([ar.from,ar.to],1100);
   /* Nov 29 (his screenshot: "I can move the piece, so how can I see it is safe? I don't understand the exercise"): tapping a piece used to
      BE the answer, so trying to move his knight answered "I lose the knight". Now two clear steps: ✓ Segura | ✗ Pierdo una pieza → tap it.
      The board never moves pieces here. */
@@ -3303,7 +3313,7 @@ function tradeNext(){
     if(!o){B.chess.undo();drawBoard();$('fb').className='feedback bad';$('fb').textContent=t(mv.captured?'trOther':'trNoCap');return}
     B.locked=true;B.onMove=null;pick(o[0])};
   var pick=function(san){if(cur.answered)return;dclkPause();T.n++;var best=r[1][0],mine=r[1].filter(function(o){return o[0]===san})[0],ok=san===best[0];if(ok)T.ok++;
-    var sg=function(v){return v>=99?t('trMate'):v>0?'+'+v:v<0?String(v).replace('-','−'):'='};
+    var sg=function(v){return v>=99?t('trMate'):v<=-99?t('trMated'):v>0?'+'+v:v<0?String(v).replace('-','−'):'='};
     /* Nov 20 fix: step 1 must NOT give the count away (he was told "+6" and then asked to count it) — numbers only after step 2 */
     var h=ok?'✓ '+t('trOk1','<b class="mono">'+esc(noMate(san))+'</b>'):'✗ '+t('trBad1','<b class="mono">'+esc(noMate(san))+'</b>','<b class="mono">'+esc(noMate(best[0]))+'</b>');
     var hFull=ok?'✓ '+t('trOk','<b class="mono">'+esc(san)+'</b>',sg(best[1])):'✗ '+t('trBad','<b class="mono">'+esc(san)+'</b>',sg(mine?mine[1]:0),'<b class="mono">'+esc(best[0])+'</b>',sg(best[1]));
