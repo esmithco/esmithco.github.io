@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=321;
+var APP_VER=322;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -604,10 +604,11 @@ function buildToday(n){
   /* later ("one White and TWO Black: with Black they choose which of my two defences I get, so I need both"): London + Caro-Kann + Slav every day */
   var ln=function(op){var i=pathNow(op);return i==null?null:{t:'line',op:op,i:i}};
   /* Dec 7: one of the two position exercises per opening is now 'after the book' (a 2400 game that followed his line: what to do next) */
-  var it=[ln('london')].concat(lposItems('london',null,1),midItems('london',1),[ln('caro')],lposItems('caro',null,1),midItems('caro',1),[ln('slav')],lposItems('slav',null,1),midItems('slav',1),opunPick(1),oqPick(['london','caro','slav'][dd%3],1)).filter(Boolean);
+  /* Dec 7: one game of the win ladder opens the daily (converting won positions is where his games leak; ~40 % of his practice went to openings) */
+  var it=[{t:'win'},ln('london')].concat(lposItems('london',null,1),midItems('london',1),[ln('caro')],lposItems('caro',null,1),midItems('caro',1),[ln('slav')],lposItems('slav',null,1),midItems('slav',1),opunPick(1)).filter(Boolean);
   while(it.length>5&&estSec(it)>720)it.splice(it.length-1,1);
   while(it.length&&it[it.length-1].t==='theory')it.pop();
-  S.daily={v:31,date:today(),items:it,idx:0,ok:0,done:false,n:n};save();
+  S.daily={v:32,date:today(),items:it,idx:0,ok:0,done:false,n:n};save();
 }
 /* how long things take him: median of his last logged times per type, defaults otherwise */
 var EST={mid:50,keep:240,alarm:200,lpos:20,opun:30,drill:75,line:80,puz:60,card:90,plan:60,quiz:25,idea:60,name:25,theory:40,ftheory:40,stheory:40,play:150};
@@ -620,7 +621,7 @@ function estOne(it){
   return a.length>=4?med(a):(EST[it.t]||60);
 }
 function estSec(items){return items.reduce(function(a,x){return a+estOne(x)},0)}
-function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<31&&!S.daily.idx&&!S.daily.done))buildToday();return S.daily}
+function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<32&&!S.daily.idx&&!S.daily.done))buildToday();return S.daily}
 
 /* ---------- routing / screens ---------- */
 var SCREENS=['home','train','rep','learn','progress','data','weak'],LISTS={mine:1,punish:1},TABS={weak:'weakScrT',home:'navToday',rep:'navRep',learn:'navLearn',progress:'navProg',data:'tData'};
@@ -2748,8 +2749,8 @@ function alarmStart(){
 /* Dec 4 ("I don't even notice the time going: I think a few seconds have passed and the minutes are gone"): in the game exercises, after
    30 s on one move the clock turns amber and knocks once; after 60 s it turns red and knocks again — so the feeling of time is trained */
 function slowWatch(A){if(A.sw)return;A.sw=setInterval(function(){if(cur.alarm!==A||A.over){clearInterval(A.sw);var c0=$('dclk');if(c0)c0.classList.remove('slow','vslow');return}
-  var el=$('dclk');if(!el||B.locked||!A.tTurn)return;var e=(now()-A.tTurn)/1000;el.classList.toggle('slow',e>=30&&e<60);el.classList.toggle('vslow',e>=60);
-  if(e>=30&&A.swN<1){A.swN=1;try{snd('check')}catch(_){}}if(e>=60&&A.swN<2){A.swN=2;try{snd('check')}catch(_){}}},300)}
+  var el=$('dclk');if(!el||B.locked||!A.tTurn)return;var e=(now()-A.tTurn)/1000,t1=A.win?10:30,t2=A.win?20:60;el.classList.toggle('slow',e>=t1&&e<t2);el.classList.toggle('vslow',e>=t2);
+  if(e>=t1&&A.swN<1){A.swN=1;try{snd('check')}catch(_){}}if(e>=t2&&A.swN<2){A.swN=2;try{snd('check')}catch(_){}}},300)}   /* Dec 7: in Gana la partida 10 s / 20 s — in his winning endgames moves thought > 20 s slipped 33 % of the time, < 5 s 11 % */
 function onAlarmMove(mv){
   var A=cur.alarm;if(!A||A.over)return;B.locked=true;dclkPause();A.swN=0;var dk=$('dclk');if(dk)dk.classList.remove('slow','vslow');var c=B.chess,san=mv.san,fenB=A.fenCur;$('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;
   if(c.in_checkmate()){A.n++;A.hist.push(san);alarmEnd('mate');return}
@@ -2908,24 +2909,36 @@ function keepBack(A,it){B.animTok=(B.animTok||0)+1;A.watching=false;$('trBody').
    losses): every game exercise ends by counting the moves he thought for more than 30 s */
 function longThinks(A){var L=(A.tm||[]).filter(function(x){return x>30});if(!(A.tm||[]).length)return '';var avg=A.tm.reduce(function(a,b){return a+b},0)/A.tm.length;
   return '<br><span class="'+(L.length?'bad':'')+'">'+(L.length?t('thinkLong',L.length,Math.round(Math.max.apply(null,L))):t('thinkOk'))+' '+t('thinkAvg',avg.toFixed(1))+'</span>'}
-function winSt(){return S.drill.win||(S.drill.win={runs:0,wins:0,sec:180,h:[]})}
-function winSec(){return winSt().sec||180}
-function winPool(){var sn=seenView(),seen={},o=[];(window.WINPOOL||[]).map(function(w){return [w[0],w[1],null,null,1,w[3],null,null,w[2],w[4]||0]}).concat(window.CONV||[]).forEach(function(r){if(seen[r[0]])return;seen[r[0]]=1;if(r[1]>=(r[2]===null&&r[3]===null?200:300)&&r[1]<=1000&&realChoice(r[0]))o.push(r)});
+/* Dec 7 ("I have the advantage, I don't see the mate and I lose it… I practise and I just fail in the app and then in the game, as if I learnt
+   nothing"; "do what can help me — I can't be my own coach; the examples don't all have to be my games"): his synced results were Gana la
+   partida 0/4 (all on time), Mantén la ventaja 0/5, Remata 19 % — failing every time teaches nothing (learning happens at ~70 % success),
+   and in his games only 6 of 79 lost +3 positions had a mate: the advantage leaks through give-aways and the clock. So Gana la partida is a
+   LADDER that starts where he wins: level 1 = +7 or more with 5:00, then smaller advantages and less clock. 2 wins in a row = up, 2 losses
+   in a row = down. Positions: his own (WINPOOL, CONV) + new ones from 2400 games (ganar.js, WINLAD by band). */
+var WLV=[null,{b:1,lo:700,hi:2500,sec:300},{b:2,lo:450,hi:700,sec:240},{b:3,lo:300,hi:450,sec:210},{b:3,lo:300,hi:450,sec:170},{b:5,lo:200,hi:300,sec:170}];
+function winSt(){var st=S.drill.win||(S.drill.win={runs:0,wins:0,h:[]});if(!st.lvl)st.lvl=1;return st}
+function winLvl(){return Math.min(5,Math.max(1,winSt().lvl||1))}
+function winSec(){return WLV[winLvl()].sec}
+function winPool(){var L=WLV[winLvl()],sn=seenView(),seen={},o=[];
+  var neu=((window.WINLAD||{})[L.b]||[]).map(function(w){return [w[0],w[1],null,null,1,'lichess',null,null,w[2],0]});
+  (window.WINPOOL||[]).map(function(w){return [w[0],w[1],null,null,1,w[3],null,null,w[2],w[4]||0]}).concat(window.CONV||[],neu).forEach(function(r){if(seen[r[0]])return;seen[r[0]]=1;if(r[1]>=L.lo&&r[1]<L.hi&&realChoice(r[0]))o.push(r)});
   return o.map(function(r){var v=sn['wn:'+r[0]];return {r:r,k:(v?10+v/1e13:0)+(r[4]?0:1)+(r[2]===null&&r[3]===null?-1:0)-(r[9]?2:0)+Math.random()*3}}   /* Dec 7: his own endgames entered winning and not won come first */).sort(function(a,b){return a.k-b.k}).map(function(x){return x.r})}
 function loadWin(){
   var it=cur.it||{},r=winPool()[0];if(!r){skip();return}var fen0=r[0],prev=r[8]||null;seenPuz('wn:'+fen0);
   if(running)stopFlag=true;TRK.stop=true;
   cur.alarm={keep:1,win:true,fen0:fen0,prev:prev,prevB:prev,me:new Chess(fen0).turn(),n:0,N:60,alarms:0,list:[],hist:[],tm:[],trace:[],t0:now(),over:false};
-  setBar(null,false);setBtns({});readyGate(t('winT'),t('winGate',mmss(winSec())),'',alarmStart);
+  setBar(null,false);setBtns({});readyGate(t('winT')+' · '+t('winLv',winLvl()),t('winGate2',t('winB'+winLvl()),mmss(winSec())),'',alarmStart);
 }
 function winEnd(why){
   var A=cur.alarm;A.over=true;dclkStop();B.locked=true;B.onMove=null;$('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;TRK.stop=false;
   if(!A.n&&!A.alarms){$('prompt').innerHTML=alarmHead();$('fb').className='feedback';$('fb').textContent='';anOff();setBtns({next:true});return}
   var st=winSt(),won=why==='mate',used=Math.round((now()-A.t0)/1000);
-  if(why!=='stop'){st.runs++;if(won){st.wins++;st.sec=Math.max(90,winSec()-15)}   /* Dec 3 ("don't give me more time: if I didn't make it, I didn't"): the clock only goes down */st.h=(st.h||[]).concat([[today(),won?1:0,A.n,A.alarms,why]]).slice(-60);if(A.n>=3){markW('w');markW('play')}}
+  var lv0=winLvl(),mv='';
+  if(why!=='stop'){st.runs++;if(won){st.wins++;st.wr=(st.wr||0)+1;st.fr=0;if(st.wr>=2&&lv0<5){st.lvl=lv0+1;st.wr=0;mv='up'}}else{st.fr=(st.fr||0)+1;st.wr=0;if(st.fr>=2&&lv0>1){st.lvl=lv0-1;st.fr=0;mv='down'}}
+    st.h=(st.h||[]).concat([[today(),won?1:0,A.n,A.alarms,why,lv0]]).slice(-60);if(A.n>=3){markW('w');markW('play')}}
   addTot('win',won?1:0);save();
   var msg=won?'✅ '+t('winWon',A.n,A.alarms):why==='time'?'⏱ '+t('winTime'):why==='draw'?'½ '+t('winDraw'):why==='done'?t('winCap'):why==='stop'?'':'✗ '+t('winLost');
-  msg+=longThinks(A)+'<br><span class="small">'+t('winNext',mmss(winSec()))+'</span>';
+  msg+=longThinks(A)+'<br><span class="small">'+(mv==='up'?'⬆ '+t('winUp',winLvl(),t('winB'+winLvl())):mv==='down'?'⬇ '+t('winDown',winLvl(),t('winB'+winLvl())):t('winStay',winLvl(),(winSt().wr||0)))+'<br>'+t('winNext',mmss(winSec()))+'</span>';
   $('prompt').innerHTML=alarmHead();$('fb').className='feedback '+(won?'good':'bad');$('fb').innerHTML=msg;
   showWhy(['<p><b>'+t('winRulesT')+'</b></p><ul class="ideaB"><li>'+t('winR1')+'</li><li>'+t('winR2')+'</li><li>'+t('winR3')+'</li></ul>'+(A.list.length?'<p><b>'+t('alList')+'</b></p><ul class="ideaB">'+A.list.map(function(x){return '<li><b class="mono">'+esc(x.san)+'</b>'+(x.rep?' → <b class="mono">'+esc(x.rep)+'</b>':'')+'</li>'}).join('')+'</ul>':'')]);
   itemDone(won);anOff();setBtns({next:true});
@@ -3346,7 +3359,7 @@ function wKinds(){return (window.SAFE?['look']:[]).concat(WEAKL.mnet||window.TRA
    your own move (is it safe?); CALC = what YOU can win: something free (short), a long trade, or a mate — free ×3, trade ×3, mate ×3. */
 function lookItems(skip){var dn=skip?wDone():{},o=[];if(!dn.safe){if(!S.seenLesson.f_safe)o.push({t:'ftheory',f:'safe'});o.push({t:'drill',f:'safe',n:10})}if(window.THREATS&&!dn.threat)o.push({t:'drill',f:'threat',n:10});return o}
 function calcItems(skip){var dn=skip?wDone():{},o=[];if(window.FREE&&!dn.g){if(!S.seenLesson.f_free)o.push({t:'ftheory',f:'free'});o.push({t:'drill',f:'free',n:10})}if(window.TRADES&&!dn.trd){if(!S.seenLesson.f_trade)o.push({t:'ftheory',f:'trade'});o.push({t:'drill',f:'trade',n:10})}if(WEAKL.mnet&&!dn.mnet)o=o.concat(bankItems('mnet',10));return o}   /* Dec 3: "six is very little, let's make it 10" */
-function playItem(){var r=(S.playRot||0)%4;S.playRot=r+1;save();return (r===0||r===2)&&window.CONV?{t:'win'}:r===1&&window.BLPOOL&&BLPOOL.length?{t:'alarm',n:10,src:'bl'}:{t:'alarm',n:10}}   /* Dec 3: Gana la partida twice in every 4 (it replaces Mantén la ventaja) */
+function playItem(){var r=(S.playRot||0)%6;S.playRot=r+1;save();return r!==2&&r!==5?{t:'win'}:r===2&&window.BLPOOL&&BLPOOL.length?{t:'alarm',n:10,src:'bl'}:{t:'alarm',n:10}}   /* Dec 7: the win ladder 2 of every 3 (converting is his leak); the alarm game the third */   /* Dec 3: Gana la partida twice in every 4 (it replaces Mantén la ventaja) */
 /* days he trained his repeated mistakes before the streak existed: 8+ positions of ¿Está segura? / ¿Algo gratis? / alarm / keep in the per-position log */
 function seedWdays(){S.wdays=S.wdays||{};var per={};(S.dlog||[]).forEach(function(e){var k=String(e[1]||'');if(/^(safe|free|alarm|keep)/.test(k)){var d=dkey(new Date(e[0]));per[d]=(per[d]||0)+1}});
   Object.keys(per).forEach(function(d){if(per[d]>=8)S.wdays[d]=1})}
@@ -3942,5 +3955,5 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
     if(location.hash==='#train'){$('syncStatus').textContent=t('newVer');window.addEventListener('hashchange',function h(){if(location.hash!=='#train'){window.removeEventListener('hashchange',h);location.reload()}})}else location.reload()});
 }
 /* local testing only: start any session from the console (never on the real site) */
-if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={go:function(items,src){startSession(items,src||'weak')},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
+if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={go:function(items,src){startSession(items,src||'weak')},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
 })();
