@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=325;
+var APP_VER=326;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1868,10 +1868,11 @@ function sdScenes(D){var r=D.r,w=r[13]||{},pm=sdPlan(r),S0=r[0],o=[],m=function(
 function sdLines(k){var D=cur.sd;if(!D)return;var r=D.r,g=$('guide'),w=r[13]||{},pv=function(x){return String(x||'').replace(/\d+\.(\.\.)?\s*/g,'').split(/\s+/).filter(Boolean)};
   var now=r[2]==='now',pm=sdPlan(r),planLine=now?r[6]:r[7],otherMv=now?w.p:r[3][0],otherLine=now?w.pl:r[6];
   var bt=(planLine?'<button class="btn" id="sdP" type="button">▶ '+t('sdSeePlan',esc(pm))+'</button>':'')+
-    (otherLine&&otherMv?'<button class="btn" id="sdB" type="button">▶ '+t(now?'sdSeeWait':'sdSeePrep',esc(otherMv))+'</button>':'');
+    (otherLine&&otherMv?'<button class="btn" id="sdB" type="button">▶ '+t(now?'sdSeeWait':'sdSeePrep',esc(otherMv))+'</button>':'')+
+    '<button class="btn" id="sdA" type="button">'+t('sdAnal')+'</button>';   /* Dec 7 ("until I analyse the situation myself I won't understand it"): free analysis from the exercise position */
   var sc=D.sc||(D.sc=sdScenes(D)),i=Math.max(0,Math.min(sc.length-1,k||0));
   var run=function(moves,ev){lineShow(r[0],moves,D.me,D.flip,function(){lsAdd('<button class="btn" id="sdW" type="button">↩ '+t('sdWhyB')+'</button>'+bt);wire()},true,ev)};
-  var wire=function(){var b=$('sdB'),p=$('sdP'),x=$('sdW');if(x)x.onclick=function(){sdLines(0)};
+  var wire=function(){var b=$('sdB'),p=$('sdP'),x=$('sdW'),an=$('sdA');if(x)x.onclick=function(){sdLines(0)};if(an)an.onclick=function(){sdLines(0);try{expOpen()}catch(e){}};
     if(p)p.onclick=function(){run(pv(planLine),now?null:{before:r[8],after:r[9]})};if(b)b.onclick=function(){run(pv(otherLine),now&&w.sp!=null?{before:r[8],after:w.sp}:null)}};
   if(sc.length){var s0=sc[i];B.animTok=(B.animTok||0)+1;B.chess=new Chess(s0.fen);B.marks={};if(s0.last){B.marks[s0.last.from]='last';B.marks[s0.last.to]='last'}
     B.arrows=s0.ar.map(function(a){return arrowFor(a[0],a[1],a[2])}).filter(Boolean);B.locked=true;drawBoard()}
