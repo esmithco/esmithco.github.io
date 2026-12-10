@@ -71,7 +71,7 @@ function boot(){connectFromLink();
      practice goes back to its start and today leaves the streak until it is really done. Once per device, only on that day. */
   try{if(today()==='2026-12-02'&&!localStorage.getItem('taller-aperturas.fix1202')&&S.daily&&padKey(S.daily.date)==='2026-12-02'&&!S.daily.rs){
     S.daily.idx=0;S.daily.ok=0;S.daily.done=false;S.daily.n=1;S.daily.rs=1;if(S.days)delete S.days['2026-12-02'];try{syncStreak()}catch(e){}}
-    if(today()==='2026-12-02')localStorage.setItem('taller-aperturas.fix1202','1')}catch(e){}try{seedCdone();markAllDone();seedBseen();save()}catch(e){}
+    if(today()==='2026-12-02')localStorage.setItem('taller-aperturas.fix1202','1')}catch(e){}try{seedCdone();markAllDone();seedPos();seedBseen();save()}catch(e){}
   /* Dec 1: rounds of 5-7 positions could never level up (the rule wanted 8+); his last such round, if it met the rule, counts once now */
   try{if(!S.lvlFix5){Object.keys(S.drill||{}).forEach(function(k){if(!/^(safe|free)/.test(k))return;var st=S.drill[k],h=st&&st.h,l=h&&h[h.length-1];
     if(l&&l[2]>=5&&l[2]<8&&l[1]/l[2]>=.9&&l[3]<=SAFE_SEC[l[4]]*.6&&st.lvl===l[4]&&st.lvl<SAFE_SEC.length-1)st.lvl++});S.lvlFix5=1;save()}}catch(e){}
@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=333;
+var APP_VER=334;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -510,7 +510,7 @@ function dueList(kind,onlyRep){var sn=seenView(),rec=now()-20*36e5;
    daily, Game mode, Tus partidas, the judge drill), synced and merged as a union, so the installed app and the browser agree. The tiles
    and the daily only offer cards never shown; everything else waits in "Repasar los que ya hiciste", which he opens only if he wants. */
 function cardShown(c){if(!c||!c.id)return;S.cdone=S.cdone||{};S.cdone[c.id]=now()}
-function isDone(c){return (c.reps||0)>0||!!(S.cdone&&S.cdone[c.id])}
+function isDone(c){if((c.reps||0)>0||(S.cdone&&S.cdone[c.id]))return true;var p=posOf(c.id);return !!(p&&seenView()[p])}   /* Dec 10: a card whose position he already saw in a drill (¿Algo gratis?, ¿Qué responde él?…) counts as done */
 function notDoneFirst(arr){var cd=S.cdone||{};return arr.map(function(c){var t=cd[c.id]||((c.reps||0)>0?1:0);return {c:c,k:t?1e13+t:Math.random()}}).sort(function(a,b){return a.k-b.k}).map(function(o){return o.c})}
 /* Nov 30, third message ("how else can I tell you: you show me the same exercises over and over; look at my real data"): his synced data
    has 673 card answers for ~175 usable cards, and the same positions were also served by Game mode, Tus partidas and the judge drill
@@ -2214,7 +2214,15 @@ function planAnswer(i){
 /* drill pools: course puzzles + the drill banks in debiles.js (d_*), positions NOT seen in the last 7 days first (Nov 19: "you always show me the same mate") */
 var DBANK={mate1:'d_mate1',hanging:'d_hang',fork:'d_fork',backrank:'d_back',mate2:'d_mate2'};
 /* Nov 22 ("I'm seeing repeated exercises"): order any pool unseen-first; things seen in the last 7 days go last, oldest-seen first */
-function freshFirst(arr,key){var sn=seenView();return arr.map(function(x){var t=sn[key(x)]||0;return {x:x,k:t?1e13+t:Math.random()}}).sort(function(a,b){return a.k-b.k}).map(function(o){return o.x})}
+/* Dec 10 ("I keep repeating exercises in different sessions, I just know the answer"): banks share positions — 54 of 203 ¿Qué responde él?
+   rows are the same move as a ¿Está segura? row, 212 ¿Está segura? positions are also ¿Algo gratis? positions, every alarm start is a
+   ¿Está segura? position. Every id that holds a FEN also stamps 'pos:'+its first 4 fields, and the pools order by EITHER stamp, so a
+   position seen in one drill counts as seen in all of them. */
+function posOf(id){if(!id||String(id).indexOf('pos:')===0)return null;var m=/([pnbrqkPNBRQK1-8]+(?:\/[pnbrqkPNBRQK1-8]+){7} [wb] [KQkq-]+ [a-h1-8-]+)/.exec(String(id));return m?'pos:'+m[1]:null}
+function seenAny(id){var sn=seenView(),p=posOf(id);return Math.max(sn[id]||0,p?sn[p]||0:0)}
+function seedPos(){S.seen=S.seen||{};var st=function(p,t){if(p&&t&&(S.seen[p]||0)<t)S.seen[p]=t};
+  Object.keys(S.seen).forEach(function(k){st(posOf(k),S.seen[k])});(S.dlog||[]).forEach(function(x){if(x&&x[2])st('pos:'+x[2],x[0])})}
+function freshFirst(arr,key,pos2){var sn=seenView();return arr.map(function(x){var t=Math.max(seenAny(key(x)),pos2?sn['pos:'+String(pos2(x)).split(' ').slice(0,4).join(' ')]||0:0);return {x:x,k:t?1e13+t:Math.random()}}).sort(function(a,b){return a.k-b.k}).map(function(o){return o.x})}
 /* Nov 23: every drill position he answers is kept (type, position, right?, seconds, timed out?, his move) so his practice can be reviewed */
 function dlog(type,fen,ok,sec,to,san){S.dlog=S.dlog||[];S.dlog.push([now(),type,fen.split(' ').slice(0,4).join(' '),ok?1:0,sec,to?1:0,san||'']);if(S.dlog.length>600)S.dlog=S.dlog.slice(-600)}
 /* Nov 30 ("I still see exercises that repeat; I've said it many times"): what he has seen lived only on each device (S.seen, local,
@@ -2223,7 +2231,7 @@ function dlog(type,fen,ok,sec,to,san){S.dlog=S.dlog||[];S.dlog.push([now(),type,
 function hkey(k){var h=2166136261;for(var i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
 var SVP=null;function seenView(){if(SVP)return SVP;SVP=new Proxy({},{get:function(_,k){if(typeof k!=='string')return undefined;var a=(S.seen||{})[k]||0,b=((S.bseen||{})[hkey(k)]||0)*36e5;return Math.max(a,b)||undefined}});return SVP}
 function seedBseen(){S.bseen=S.bseen||{};Object.keys(S.seen||{}).forEach(function(k){var h=hkey(k),v=Math.floor(S.seen[k]/36e5);if((S.bseen[h]||0)<v)S.bseen[h]=v})}
-function seenPuz(id){if(!id)return;S.seen=S.seen||{};S.seen[id]=now();S.bseen=S.bseen||{};S.bseen[hkey(id)]=Math.floor(now()/36e5);
+function seenPuz(id){if(!id)return;S.seen=S.seen||{};S.seen[id]=now();S.bseen=S.bseen||{};S.bseen[hkey(id)]=Math.floor(now()/36e5);var ps=posOf(id);if(ps){S.seen[ps]=now();S.bseen[hkey(ps)]=Math.floor(now()/36e5)}
   var bk=Object.keys(S.bseen);if(bk.length>9000){bk.sort(function(a,b){return S.bseen[a]-S.bseen[b]}).slice(0,1500).forEach(function(x){delete S.bseen[x]})}var k=Object.keys(S.seen);if(k.length>4000){k.sort(function(a,b){return S.seen[a]-S.seen[b]}).slice(0,1000).forEach(function(x){delete S.seen[x]})}}
 function puzPool(ids,maxR){var o=[];CURSO.lessons.forEach(function(l){if(ids.indexOf(l.id)>=0)l.p.forEach(function(p){if(p.r<=maxR)o.push({l:l,p:p})})});
   ids.forEach(function(id){var b=DBANK[id],L=b&&weakL(b);if(L)L.p.forEach(function(p){if(p.r<=maxR)o.push({l:L,p:p})})});
@@ -3058,7 +3066,7 @@ function loadSafe(){
   var by={s:[],m:[],i:[],d:[],f:[],p:[]};freshFirst(rows,key).forEach(function(r){if(by[r[3]]&&realChoice(r[0]))by[r[3]].push(r)});
   /* Nov 28: the mix follows HIS real blunders (156 games): a knight or the queen takes the piece in ~half of them (21 of 45 free pieces;
      bishops/rooks 17, pawns/king 7). The bank alone has only 34 % knight/queen captures, so half of the lost pieces are taken by those two. */
-  var nq=function(r){return /^[NQ]/.test(r[5])?0:1},pick=function(arr,n){arr.sort(function(a,b){var sa=seenView()[key(a)]?1:0,sb=seenView()[key(b)]?1:0;return (sa-sb)||(b[7]-a[7])});
+  var nq=function(r){return /^[NQ]/.test(r[5])?0:1},pick=function(arr,n){arr.sort(function(a,b){var sa=seenAny(key(a))?1:0,sb=seenAny(key(b))?1:0;return (sa-sb)||(b[7]-a[7])});
     var A=arr.filter(function(r){return !nq(r)}),Bq=arr.filter(nq),k=Math.round(n/2),o=A.slice(0,k);return o.concat(Bq.slice(0,n-o.length))};
   var list;
   if(K){   /* one mistake: 60 % positions where that mistake loses a piece, the rest safe moves that LOOK like it (r[9] = the kind they imitate) */
@@ -3225,12 +3233,17 @@ function freeWhy(fen,sq){try{var c=new Chess(fen),me=c.turn(),opp=me==='w'?'b':'
    the time grows with the level (15 / 25 / 35 s). 8 of 10 = up, 4 or less = down. */
 var THR_SEC=20,THR_LV=[0,15,25,35];
 function thrSt(){var s=S.drill.threat||(S.drill.threat={runs:0,tot:0,h:[]});if(!s.lvl)s.lvl=1;return s}
-function loadThreat(){var N=(cur.it&&cur.it.n)||10,key=function(r){return 'th:'+r[0]},lv=thrSt().lvl,all=freshFirst(window.THREATS||[],key);
-  var rows=all.filter(function(r){return (r[8]||2)===lv});if(rows.length<N)rows=rows.concat(all.filter(function(r){return (r[8]||2)<lv}));rows=rows.slice(0,N);if(!rows.length){skip();return}
+function loadThreat(){var N=(cur.it&&cur.it.n)||10,key=function(r){return 'th:'+r[0]},lv=thrSt().lvl,all=freshFirst(window.THREATS||[],key,function(r){return r[2]});
+  /* Dec 10: level 3 holds only 39 positions and he had played 60 there, so the 'seen last' order still served old ones. New positions of
+     any level now come before a position he has already answered (his level first, then the easier ones, then the harder ones) */
+  var sn=function(r){return !!(seenAny(key(r))||seenView()['pos:'+r[2].split(' ').slice(0,4).join(' ')])},lvOf=function(r){return r[8]||2};
+  var fresh=all.filter(function(r){return !sn(r)}),old=all.filter(sn);
+  var rows=fresh.filter(function(r){return lvOf(r)===lv}).concat(fresh.filter(function(r){return lvOf(r)<lv}).reverse(),fresh.filter(function(r){return lvOf(r)>lv}),old.filter(function(r){return lvOf(r)<=lv}));
+  rows=rows.slice(0,N);if(!rows.length){skip();return}
   THR_SEC=THR_LV[lv]||20;cur.thr={list:rows,n:0,ok:0,total:rows.length,t0:now(),times:[],lvl:lv};setBar(null,false);setBtns({});
   readyGate(t('thT')+' · '+t('kpLvl',lv),t('thGate'+lv),String(THR_SEC),thrNext)}
 function thrNext(){var T=cur.thr;if(T.n>=T.total){thrEnd();return}
-  var r=T.list[T.n],fenA=r[0],my=r[1],fenB=r[2],me=new Chess(fenB).turn();seenPuz('th:'+fenA);
+  var r=T.list[T.n],fenA=r[0],my=r[1],fenB=r[2],me=new Chess(fenB).turn();seenPuz('th:'+fenA);seenPuz('pos:'+fenB.split(' ').slice(0,4).join(' '));
   anOff();cur.answered=false;$('trBody').classList.remove('answered');$('fb').innerHTML='';$('fb').className='feedback';
   setBoard(fenA,me==='b',my,fenB);B.locked=false;
   $('prompt').innerHTML='<div class="op"><span class="counter">'+(T.n+1)+'/'+T.total+' · ✓ '+T.ok+'</span></div><div class="bigq">'+t('thQ','<b class="mono">'+esc(my)+'</b>')+'</div>';
@@ -3254,9 +3267,9 @@ function loadFree(){
   var g=[],n=[],w=[];freshFirst(window.FREE||[],key).forEach(function(r){(r[2]==='g'?g:r[8]==='was'?w:n).push(r)});
   /* Dec 1 (his 30.Nxc6??: c6 was free before 29...Bxe4, and Bxe4 guarded it): about half of the 'nothing free' positions are moments of his
      games where the piece WAS free before their move and their move defended it — the plan looks still on, the board says no */
-  w.sort(function(a,b){var sa=seenView()[key(a)]?1:0,sb=seenView()[key(b)]?1:0;return (sa-sb)||(b[6]-a[6])});
+  w.sort(function(a,b){var sa=seenAny(key(a))?1:0,sb=seenAny(key(b))?1:0;return (sa-sb)||(b[6]-a[6])});
   var nn=N-Math.round(N*.6),nw=Math.min(w.length,Math.ceil(nn/2));n=w.slice(0,nw).concat(n);
-  g.sort(function(a,b){var sa=seenView()[key(a)]?1:0,sb=seenView()[key(b)]?1:0;return (sa-sb)||(b[6]-a[6])});   /* his real misses first */
+  g.sort(function(a,b){var sa=seenAny(key(a))?1:0,sb=seenAny(key(b))?1:0;return (sa-sb)||(b[6]-a[6])});   /* his real misses first */
   var list=g.slice(0,Math.round(N*.6));list=list.concat(n.slice(0,N-list.length)).sort(function(){return Math.random()-.5});
   cur.free={list:list,n:0,ok:0,total:list.length,t0:now(),sec:SAFE_SEC[st.lvl],lvl:st.lvl,times:[]};setBar(null,false);setBtns({});
   readyGate(t('frT')+' · '+t('sfLvl',st.lvl),'<span class="mkrule">'+MKI.g+' '+t('mr_g')+'</span><br>'+t('frGate'),String(cur.free.sec),freeNext);
