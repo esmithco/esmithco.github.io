@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=337;
+var APP_VER=338;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1518,7 +1518,18 @@ function oplanDraw(){
   var rx=/^…?(?:O-O(?:-O)?|[NBRQK]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)[+#]?:\s*/,n=0;
   var R=window.REP||{};Object.keys(R).forEach(function(op){(R[op].lines||[]).forEach(function(l){var N=l.notes;if(!N||typeof N!=='object')return;
     Object.keys(N).forEach(function(p){var x=N[p],e=String(x&&(x.es!=null?x.es:x)||'');if(x&&x.vs)return;if(OBV.indexOf(e.replace(rx,''))>=0){delete N[p];n++}})})});
-  window.NOTE_DROPPED=n})();
+  window.NOTE_DROPPED=n;
+  /* Dec 10, later ("the first four, five moves are the same in every line — d4, I know d4 is the first move of the London; stop saying
+     the same things with the same moves, I already know them"): inside one opening, a note on a position+move that an earlier line
+     already explains, or with exactly the same text, is shown only in that first line (essential lines first, then the rest in order).
+     The moment a line is about (its key move) always stays. */
+  var d=0,O=window.OPLAN||{};Object.keys(R).forEach(function(op){var Ls=R[op].lines||[],core=(O[op]&&O[op].core)||[],ord=core.slice();
+    Ls.forEach(function(_,i){if(ord.indexOf(i)<0)ord.push(i)});var seenP={},seenT={};
+    ord.forEach(function(i){var l=Ls[i];if(!l||l.off||!l.notes||typeof l.notes!=='object')return;var c=new Chess(),N=l.notes;
+      (l.moves||[]).forEach(function(mv,p){var k=c.fen().split(' ').slice(0,4).join(' ')+'|'+mv,x=N[p],e=x&&String(x.es!=null?x.es:x);
+        if(x&&p!==l.key){if(seenP[k]||seenT[e]){delete N[p];d++}else{seenP[k]=1;seenT[e]=1}}else if(x){seenP[k]=1}
+        if(!c.move(mv,{sloppy:true}))return})})});
+  window.NOTE_DEDUP=d})();
 var NOTE_GEN=['La mejor según el motor.','Saca el caballo hacia el centro.','Saca el alfil.',"The engine's best move.",'Develop the knight toward the center.','Develop the bishop.'];
 function realNote(nt){return !!nt&&NOTE_GEN.indexOf(String(nt))<0}
 function noteCard(html,done){var old=$('noteSheet');if(old)old.remove();
