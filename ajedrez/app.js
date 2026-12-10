@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=336;
+var APP_VER=337;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1506,6 +1506,19 @@ function oplanDraw(){
 /* during line practice the notes go in the bubble above the board (they used to land below the buttons, out of sight on phones) */
 /* Dec 1 ("what I have to learn should come up in front of the board and I tap OK / next; below it I keep playing and don't read it"):
    in line practice a move with a real explanation shows it in a card over the board; the line waits for "Entendido" */
+/* Dec 10 ("explanations must be useful, period; if there is nothing more than the obvious, it's not needed"): opening notes that only
+   say what the move is ('Saca el alfil.', '…Bxf3: cambias tu alfil por su caballo.', 'Enroca: rey seguro.') are removed at load, so the
+   bubble, the learning cards and the demos show nothing there. Notes that give a reason (what it attacks, prevents, prepares) stay. */
+(function(){var OBV=['Saca el alfil.','Saca el caballo hacia el centro.','Saca el caballo.','Desarrolla una pieza nueva.','La dama sale y deja libres a tus torres.',
+  'Torre al centro, donde se abrirá el juego.','La jugada sólida según el motor.','La mejor según el motor.','Enroca: rey seguro.','Enroca: tu rey queda a salvo.',
+  'Enroca: tu rey queda a salvo y tu torre entra en juego.','Captura y cambia: cuenta lo que ganas.','desarrollas y preparas el enroque.','recapturas hacia el centro.',
+  'cambias caballos.','desarrollo normal.','desarrolla.','recapturas el alfil.','preparas el enroque.','desarrolla y prepara el enroque.','desarrollo tranquilo.',
+  'recapturas con la dama.','desarrolla el último caballo.','cambias alfiles.','cambias tu alfil por su caballo.','el centro, como siempre.',
+  'Peón al centro: más espacio y casillas para tus piezas.','avanzas en el flanco de dama.','el alfil se aparta de g4.'];
+  var rx=/^…?(?:O-O(?:-O)?|[NBRQK]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)[+#]?:\s*/,n=0;
+  var R=window.REP||{};Object.keys(R).forEach(function(op){(R[op].lines||[]).forEach(function(l){var N=l.notes;if(!N||typeof N!=='object')return;
+    Object.keys(N).forEach(function(p){var x=N[p],e=String(x&&(x.es!=null?x.es:x)||'');if(x&&x.vs)return;if(OBV.indexOf(e.replace(rx,''))>=0){delete N[p];n++}})})});
+  window.NOTE_DROPPED=n})();
 var NOTE_GEN=['La mejor según el motor.','Saca el caballo hacia el centro.','Saca el alfil.',"The engine's best move.",'Develop the knight toward the center.','Develop the bishop.'];
 function realNote(nt){return !!nt&&NOTE_GEN.indexOf(String(nt))<0}
 function noteCard(html,done){var old=$('noteSheet');if(old)old.remove();
