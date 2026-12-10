@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=330;
+var APP_VER=331;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3026,7 +3026,7 @@ var SAFE_SEC=[0,30,24,18,14,11,9];
    i = he misses what THEIR move attacked · d = he moves the piece that was guarding (or blocking for) another one
    m = he puts the piece on a square where it is taken · f = after his move, their reply threatens and he can't stop it.
    Counts from his own games: window.MYERR (tools/myerr.py). */
-var MK=['i','d','m'],MKI={i:'·',d:'·',m:'·',f:'·',w:'·',g:'·'};   /* Nov 29: no emojis (minimal); a neutral marker keeps the rule lines aligned */
+var MK=['i','d','m','p'],MKI={i:'·',d:'·',m:'·',f:'·',w:'·',g:'·',p:'·'};   /* Nov 29: no emojis (minimal); a neutral marker keeps the rule lines aligned */
 function safeSt(k){var id=k?'safe_'+k:'safe',s=S.drill[id]||(S.drill[id]={best:0,bestT:0,runs:0});if(!s.lvl)s.lvl=1;return s}
 /* w = a won position thrown away in one move (his #1: 193 times in 406 games) — trained by Remata (conv), not by the safety drill */
 /* Nov 29 ("why is the repeated-mistakes bar almost complete? I have a lot to learn"): it showed Remata positions DONE (60 of a goal
@@ -3043,7 +3043,7 @@ function loadSafe(){
      threat and HIS answer) is not a "is this move safe?" question. It left the drill and the repeated-mistakes list; that skill is trained
      where the threat is really played and he answers it: the alarm game and Mantén la ventaja. */
   var N=(cur.it&&cur.it.n)||12,K=(cur.it&&cur.it.k)||'',rows=window.SAFE||[],key=function(r){return 'sf:'+r[0]+r[2]};if(K==='f')K='';var st=safeSt(K);
-  var by={s:[],m:[],i:[],d:[],f:[]};freshFirst(rows,key).forEach(function(r){if(by[r[3]]&&realChoice(r[0]))by[r[3]].push(r)});
+  var by={s:[],m:[],i:[],d:[],f:[],p:[]};freshFirst(rows,key).forEach(function(r){if(by[r[3]]&&realChoice(r[0]))by[r[3]].push(r)});
   /* Nov 28: the mix follows HIS real blunders (156 games): a knight or the queen takes the piece in ~half of them (21 of 45 free pieces;
      bishops/rooks 17, pawns/king 7). The bank alone has only 34 % knight/queen captures, so half of the lost pieces are taken by those two. */
   var nq=function(r){return /^[NQ]/.test(r[5])?0:1},pick=function(arr,n){arr.sort(function(a,b){var sa=seenView()[key(a)]?1:0,sb=seenView()[key(b)]?1:0;return (sa-sb)||(b[7]-a[7])});
@@ -3052,8 +3052,9 @@ function loadSafe(){
   if(K){   /* one mistake: 60 % positions where that mistake loses a piece, the rest safe moves that LOOK like it (r[9] = the kind they imitate) */
     list=pick(by[K],Math.round(N*.6));var dec=by.s.filter(function(r){return r[9]===K});list=list.concat(dec.slice(0,N-list.length));
     list=list.concat(by.s.filter(function(r){return r[9]!==K}).slice(0,N-list.length))}
-  else{var nm=Math.round(N*.3),ni=Math.round(N*.2),nd=Math.round(N*.1),nf=0;
-    list=pick(by.m,nm).concat(pick(by.i,ni),pick(by.d,nd),pick(by.f,nf));list=list.concat(by.s.slice(0,N-list.length))}
+  else{/* Dec 10 ("before moving I don't see that two of my pieces end up where a pawn can attack both"): 20 % pawn forks (kind p, tenedores.js) */
+    var nm=Math.round(N*.25),ni=Math.round(N*.15),nd=Math.round(N*.1),np=Math.round(N*.2),nf=0;
+    list=pick(by.m,nm).concat(pick(by.i,ni),pick(by.d,nd),pick(by.p,np),pick(by.f,nf));list=list.concat(by.s.slice(0,N-list.length))}
   list.sort(function(){return Math.random()-.5});
   cur.safe={list:list,n:0,ok:0,total:list.length,t0:now(),sec:SAFE_SEC[st.lvl],lvl:st.lvl,times:[],k:K};setBar(null,false);setBtns({});
   readyGate((K?t('mk_'+K):t('sfT'))+' · '+t('sfLvl',st.lvl),(K?'<span class="mkrule">'+MKI[K]+' '+t('mr_'+K)+'</span><br>':'')+t('sfGate'),String(cur.safe.sec),safeNext);
@@ -3082,10 +3083,14 @@ function safeNext(){
   var ch=$('choices');ch.hidden=false;
   var t1=now(),myPos=F.n;
   var answer=function(sq){if(cur.answered||F.n!==myPos)return;cur.answered=true;dclkPause();B.locked=true;B.onTap=null;F.n++;
-    var dt=(now()-t1)/1000,fr=ar?ar.from:null,ok=r[3]==='s'?sq==='safe':(sq===r[4]||(ar&&r[4]===ar.to&&sq===fr));if(ok){F.ok++;F.times.push(dt)}
+    var dt=(now()-t1)/1000,fr=ar?ar.from:null,pq=String(r[4]).split(','),ok=r[3]==='s'?sq==='safe':(pq.indexOf(sq)>=0||(ar&&pq.indexOf(ar.to)>=0&&sq===fr));if(ok){F.ok++;F.times.push(dt)}
     dlog('safe:'+r[3]+(F.k?':'+F.k:''),fen,ok,Math.round(dt),sq==='—',r[2]+'>'+sq);   /* Nov 29: every position saved, so his answers can be analysed */
     var c=new Chess(fen),m=c.move(r[2],{sloppy:true}),mv='<b class="mono">'+esc(r[2])+'</b>',h,arr=ar?[ar]:[],moves=[r[2]];
-    if(r[3]==='f'){   /* their reply threatens; after his answer they take: walk the line */
+    if(r[3]==='p'){   /* Dec 10: a pawn attacks two of his pieces at once (r[4] = both squares, r[5] = the pawn move, r[9] = the engine line) */
+      var tk=String(r[9]||'').split(/\s+/).filter(Boolean),a1=arrowFor(c.fen(),r[5],'#C0392B');if(a1)arr.push(a1);moves=moves.concat(tk.length?tk.slice(0,4):[r[5]]);
+      B.marks={};pq.forEach(function(q){B.marks[q]='bad'});var pn=pq.map(function(q){var pc=c.get(q);return pc?pcName(pc.type):''});
+      h=(ok?'✓ ':'✗ ')+t('sfLostP',mv,'<b class="mono">'+esc(noMate(r[5]))+'</b>',pn[0],pn[1])+(r[7]?' '+t('sfReal'):'')}
+    else if(r[3]==='f'){   /* their reply threatens; after his answer they take: walk the line */
       var tk=String(r[9]||'').replace(/\d+\.(\.\.)?/g,' ').trim().split(/\s+/),c2=new Chess(c.fen()),a1=arrowFor(c2.fen(),tk[0],'#C0392B');if(a1)arr.push(a1);
       c2.move(tk[0],{sloppy:true});c2.move(tk[1],{sloppy:true});var lpf=c2.get(r[4]);moves=moves.concat(tk.slice(0,3));B.marks={};B.marks[r[4]]='bad';
       h=(ok?'✓ ':'✗ ')+t('sfLostF',mv,'<b class="mono">'+esc(tk[0]||'')+'</b>','<b class="mono">'+esc(tk[2]||'')+'</b>',lpf?pcName(lpf.type):'')+(r[7]?' '+t('sfReal'):'')}
@@ -3101,7 +3106,7 @@ function safeNext(){
     var hh=h+(r[3]==='s'?'<span class="sfwhy">'+safeWhy(fen,r[2])+'</span>':'');   /* Dec 1: no rule repeated under the verdict (it pushed the board down; the question already shows it) */
     var cls='feedback '+(ok?'good':'bad');
     cur.revs=cur.revs||[];cur.revs.push({fen:fen,moves:moves,ok:ok,html:hh,arrows:arr.slice(),why:'',flip:B.flip});cur.revNext=safeNext;
-    var show=function(){B.animTok=(B.animTok||0)+1;$('guide').hidden=true;$('trBody').classList.remove('sfwatch');setBoard(fen,me==='b');B.locked=true;B.arrows=arr.slice();if(r[3]!=='s'){B.marks={};B.marks[r[4]]='bad'}drawBoard();$('fb').className=cls;$('fb').innerHTML=hh;
+    var show=function(){B.animTok=(B.animTok||0)+1;$('guide').hidden=true;$('trBody').classList.remove('sfwatch');setBoard(fen,me==='b');B.locked=true;B.arrows=arr.slice();if(r[3]!=='s'){B.marks={};String(r[4]).split(',').forEach(function(q){B.marks[q]='bad'})}drawBoard();$('fb').className=cls;$('fb').innerHTML=hh;
       ch.hidden=false;ch.classList.add('grid');ch.innerHTML='<button class="btn" id="sfWatch" type="button">▶ '+t(r[3]==='s'?'sfWatchS':'sfWatch')+'</button><button class="btn primary" id="sfNext" type="button">'+t('flashNextR')+'</button>';
       tapLock($('sfNext'));$('sfNext').onclick=function(){B.marks={};B.arrows=[];$('trBody').classList.remove('sfwatch');safeNext()};
       $('sfWatch').onclick=function(){$('sfWatch').hidden=true;$('trBody').classList.add('sfwatch');lineShow(fen,moves,me,me==='b',function(){})}};   /* Nov 30: no 'Volver' (◀ goes back), the rule text steps aside */
@@ -3640,7 +3645,7 @@ function mkTrend(k){var W=mkWeeks(),ix={i:1,d:2,m:3,f:4,w:5,g:7}[k],cw=monKey(no
   var bars=ks.slice(-6).map(function(x){return W[x][0]?W[x][ix]/W[x][0]:0});
   return {g:cur_[0],c:cur_[ix],rate:cur_[0]?cur_[ix]/cur_[0]*10:null,before:pg?pc/pg*10:null,bars:bars,last:ks.slice(-6).map(function(x){return x===cw})}}
 /* one short line for the compact rows: "3,2 cada 10 (antes 5,3) ✅" */
-function trendShort(k){var T=mkTrend(k),f=function(v){return v==null?'–':(Math.round(v*10)/10).toLocaleString(LANG)};
+function trendShort(k){if(k==='p')return t('pfS');var T=mkTrend(k),f=function(v){return v==null?'–':(Math.round(v*10)/10).toLocaleString(LANG)};
   if(T.g<3)return t('mkFew2');return t('mkShort',f(T.rate),f(T.before))+(T.before!=null&&T.rate!=null?(T.rate<T.before*0.8?' ✅':T.rate>T.before*1.2?' ⚠️':''):'')}
 function trendHtml(k){var T=mkTrend(k),mx=Math.max.apply(null,T.bars.concat([0.01]));
   var spk='<span class="spk">'+T.bars.map(function(v,i){return '<i class="'+(T.last[i]?'now':'')+'" style="height:'+Math.max(6,Math.round(v/mx*100))+'%"></i>'}).join('')+'</span>';
