@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=331;
+var APP_VER=332;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -611,7 +611,7 @@ function buildToday(n){
   /* Dec 7: one of the two position exercises per opening is now 'after the book' (a 2400 game that followed his line: what to do next) */
   /* Dec 7 (later): the win ladder lives in Arregla tus errores only — he wants the daily for openings ("I still fail sometimes, I haven't memorized them"); a game here pushed opening exercises out of the time budget */
   /* Dec 7 (later): the position exercise of each opening comes from the line he knows least (weakLine), not a random learned one */
-  var wk=function(op,l){var w=weakLine(op,l&&l.i),r=w!=null?lposItems(op,w,1):[];return r.length?r:lposItems(op,null,1)};
+  var wk=function(op,l){var w=weakLine(op,l&&l.i),r=w!=null?lposItems(op,w,1):l?lposItems(op,l.i,1):[];return r.length?r:lposItems(op,null,1)};   /* Dec 10: nothing learned yet → a position from the line just played */
   var lL=ln('london'),lC=ln('caro'),lS=ln('slav');
   var it=[lL].concat(wk('london',lL),midItems('london',1),[lC],wk('caro',lC),midItems('caro',1),[lS],wk('slav',lS),midItems('slav',1),opunPick(1)).filter(Boolean);
   while(it.length>5&&estSec(it)>720)it.splice(it.length-1,1);
@@ -1531,7 +1531,8 @@ function opunList(){var o=[];Object.keys(REP).forEach(function(op){REP[op].lines
 /* Dec 2 ("those punish exercises were from lines I hadn't seen yet — hard to punish; I like them, though"): lines he has practised come
    first; a line he has never seen is shown (and played) before its punish moment, so he punishes what he has learned */
 function opunPick(n){var sn=seenView(),rec=now()-20*36e5;S.opun=S.opun||{};
-  var picked=opunList().map(function(x){var st=S.opun[x.id],known=!!S.rep[lineId(x.op,x.i)];return {x:x,known:known,k:(known?0:30)+(st&&(st.due||0)>now()?100:0)+((sn[x.id]||0)>rec?50:0)+(st?st.box||0:-1)+Math.random()}}).sort(function(a,b){return a.k-b.k}).slice(0,n);
+  /* Dec 10 ("you ask me openings I don't know"): only lines he has learned since the last start-over (pathDone); no more inserting an unseen line */
+  var picked=opunList().filter(function(x){return pathDone(x.op,x.i)}).map(function(x){var st=S.opun[x.id],known=true;return {x:x,known:known,k:(known?0:30)+(st&&(st.due||0)>now()?100:0)+((sn[x.id]||0)>rec?50:0)+(st?st.box||0:-1)+Math.random()}}).sort(function(a,b){return a.k-b.k}).slice(0,n);
   var out=[];picked.forEach(function(o){if(!o.known)out.push({t:'line',op:o.x.op,i:o.x.i});out.push({t:'opun',op:o.x.op,i:o.x.i})});return out}
 function loadOPun(op,i){
   var o=REP[op],l=REP[op].lines[i],k=l.key,id='op:'+op+':'+i,pre=l.moves.slice(0,k),fen=fenOf(pre),want=l.moves[k];seenPuz(id);
@@ -1600,7 +1601,7 @@ function pathNow(op){var seq=linePath(op);for(var k=0;k<seq.length;k++)if(!S.rep
   var due=seq.filter(function(i){return (S.rep[lineId(op,i)].due||0)<=now()}).sort(function(a,b){var x=S.rep[lineId(op,a)],y=S.rep[lineId(op,b)];return (x.box||0)-(y.box||0)||(y.lapses||0)-(x.lapses||0)||(x.due||0)-(y.due||0)});
   return due.length?due[0]:seq[0]}
 /* the learned line he knows least (misses, low box, overdue) — its position exercise in the daily, so the line comes back from memory */
-function weakLine(op,skip){var best=null,bs=-1;linePath(op).forEach(function(i){if(i===skip)return;var st=S.rep[lineId(op,i)];if(!st||!st.reps)return;
+function weakLine(op,skip){var best=null,bs=-1;linePath(op).forEach(function(i){if(i===skip)return;var st=S.rep[lineId(op,i)];if(!st||!st.reps||!pathDone(op,i))return;   /* Dec 10: only lines learned since the last start-over */
   var sc=(st.lapses||0)*2+Math.max(0,4-(st.box||0))+Math.max(0,(now()-(st.due||now()))/864e5);if(sc>bs){bs=sc;best=i}});return best}
 function pathNext(op,i){var seq=linePath(op),k=seq.indexOf(i);return k>=0&&k<seq.length-1?seq[k+1]:null}
 /* Nov 24 (his idea, like Lotus Chess): POSITION EXERCISES — a position from the middle of one of his lines, right after the
@@ -1899,7 +1900,8 @@ function sdCard(html){var w=$('boardwrap'),o=w.querySelector('.sdcard');if(o)o.r
    best line, eval, url, date]. One retry, then the answer; the why in a card over the board, the line with ▶. */
 function midKey(g,k){return 'mp:'+g+':'+k}
 function midItems(g,n){var A=(window.MIDP||{})[g]||[],sn=seenView();
-  var ks=A.map(function(_,k){return k}).filter(function(k){var s=S.ideas[midKey(g,k)];return !(s&&s.last===1)});
+  /* Dec 10: r[9] = his repertoire lines that game followed; only games whose line he has learned since the last start-over */
+  var ks=A.map(function(_,k){return k}).filter(function(k){var s=S.ideas[midKey(g,k)],L=A[k][9];return !(s&&s.last===1)&&(!L||L.some(function(i){var l=REP[g]&&REP[g].lines[i];return l&&!l.off&&pathDone(g,i)}))});
   ks.sort(function(a,b){return (sn[midKey(g,a)]||0)-(sn[midKey(g,b)]||0)||Math.random()-.5});
   return ks.slice(0,n).map(function(k){return {t:'mid',g:g,k:k}})}
 function loadMid(g,k){var r=((window.MIDP||{})[g]||[])[k];if(!r){skip();return}var key=midKey(g,k);seenPuz(key);
@@ -4002,5 +4004,5 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
     if(location.hash==='#train'){$('syncStatus').textContent=t('newVer');window.addEventListener('hashchange',function h(){if(location.hash!=='#train'){window.removeEventListener('hashchange',h);location.reload()}})}else location.reload()});
 }
 /* local testing only: start any session from the console (never on the real site) */
-if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={go:function(items,src){startSession(items,src||'weak')},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},scn:function(){var o={};SPLAN.forEach(function(L){var c={};(L.ex||[]).forEach(function(r){var n=sdScenes({r:r}).length;c[r[2]+':'+n]=(c[r[2]+':'+n]||0)+1});o[L.id]=c});return o},sd:function(id,k){var L=window.SPLAN.filter(function(x){return x.id===id})[0];startSession([{t:'sex',id:id,k:k}],'plans')},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
+if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={go:function(items,src){startSession(items,src||'weak')},S:function(){return S},today:function(n){return buildToday(n)},mid:function(g,n){return midItems(g,n)},wl:function(op){return weakLine(op)},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},scn:function(){var o={};SPLAN.forEach(function(L){var c={};(L.ex||[]).forEach(function(r){var n=sdScenes({r:r}).length;c[r[2]+':'+n]=(c[r[2]+':'+n]||0)+1});o[L.id]=c});return o},sd:function(id,k){var L=window.SPLAN.filter(function(x){return x.id===id})[0];startSession([{t:'sex',id:id,k:k}],'plans')},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
 })();
