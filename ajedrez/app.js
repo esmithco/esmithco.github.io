@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=339;
+var APP_VER=340;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -607,16 +607,22 @@ function buildToday(n){
      (London) + 3 position exercises from it, the next line of a Black opening (Caro-Kann / Slav by day) + 3 exercises, 2 'punish in the
      opening' moments and 1 opening question. No notation, no cards (they stay on the home chips). */
   /* later ("one White and TWO Black: with Black they choose which of my two defences I get, so I need both"): London + Caro-Kann + Slav every day */
-  var ln=function(op){var i=pathNow(op);return i==null?null:{t:'line',op:op,i:i}};
+  /* Dec 10 ("another session of the openings shows the same opening I did the first time today; a new session should bring new ones"):
+     the lines of today's earlier sessions (S.daily.used, kept across sessions of the same day) are skipped — for the line to play and for
+     the position exercises — while other lines exist */
+  var D0=S.daily&&S.daily.date===today()?S.daily:null,used=(D0&&D0.used||[]).slice();
+  if(D0)(D0.items||[]).forEach(function(x){if(x&&(x.t==='line'||x.t==='lpos')&&x.op!=null&&x.i!=null){var k=x.op+':'+x.i;if(used.indexOf(k)<0)used.push(k)}});
+  var ux=function(op){return used.filter(function(k){return k.indexOf(op+':')===0}).map(function(k){return +k.split(':')[1]})};
+  var ln=function(op){var i=pathNow(op,ux(op));return i==null?null:{t:'line',op:op,i:i}};
   /* Dec 7: one of the two position exercises per opening is now 'after the book' (a 2400 game that followed his line: what to do next) */
   /* Dec 7 (later): the win ladder lives in Arregla tus errores only — he wants the daily for openings ("I still fail sometimes, I haven't memorized them"); a game here pushed opening exercises out of the time budget */
   /* Dec 7 (later): the position exercise of each opening comes from the line he knows least (weakLine), not a random learned one */
-  var wk=function(op,l){var w=weakLine(op,l&&l.i),r=w!=null?lposItems(op,w,1):l?lposItems(op,l.i,1):[];return r.length?r:lposItems(op,null,1)};   /* Dec 10: nothing learned yet → a position from the line just played */
+  var wk=function(op,l){var w=weakLine(op,ux(op).concat(l?[l.i]:[])),r=w!=null?lposItems(op,w,1):l?lposItems(op,l.i,1):[];return r.length?r:lposItems(op,null,1)};   /* Dec 10: nothing learned yet → a position from the line just played */
   var lL=ln('london'),lC=ln('caro'),lS=ln('slav');
   var it=[lL].concat(wk('london',lL),midItems('london',1),[lC],wk('caro',lC),midItems('caro',1),[lS],wk('slav',lS),midItems('slav',1),opunPick(1)).filter(Boolean);
   while(it.length>5&&estSec(it)>720)it.splice(it.length-1,1);
   while(it.length&&it[it.length-1].t==='theory')it.pop();
-  S.daily={v:34,date:today(),items:it,idx:0,ok:0,done:false,n:n};save();
+  S.daily={v:34,date:today(),items:it,idx:0,ok:0,done:false,n:n,used:used};save();
 }
 /* how long things take him: median of his last logged times per type, defaults otherwise */
 var EST={mid:50,keep:240,alarm:200,lpos:20,opun:30,drill:75,line:80,puz:60,card:90,plan:60,quiz:25,idea:60,name:25,theory:40,ftheory:40,stheory:40,play:150};
@@ -1628,13 +1634,13 @@ function sectionItems(op,L){var it=[];L.forEach(function(i){it.push({t:'line',op
 function corePath(op){var o=window.OPLAN&&OPLAN[op],L=REP[op].lines;return o&&o.core?o.core.filter(function(i){return L[i]&&!L[i].off}):null}
 function linePath(op){var cp=corePath(op);if(cp)return cp.slice();var seq=[],L=REP[op].lines,o=window.OPLAN&&OPLAN[op];(o?o.groups:[]).forEach(function(g){g.g.forEach(function(i){if(L[i]&&!L[i].off&&seq.indexOf(i)<0)seq.push(i)})});
   L.forEach(function(l,i){if(!l.off&&seq.indexOf(i)<0)seq.push(i)});return seq}
-function pathNow(op){var seq=linePath(op);for(var k=0;k<seq.length;k++)if(!S.rep[lineId(op,seq[k])])return seq[k];
+function pathNow(op,ex){var seq=linePath(op);if(ex&&ex.length){var s0=seq;seq=seq.filter(function(i){return ex.indexOf(i)<0});if(!seq.length)seq=s0}for(var k=0;k<seq.length;k++)if(!S.rep[lineId(op,seq[k])])return seq[k];
   /* Dec 7 ("I still fail sometimes, I haven't memorized them all"): his synced data had 6-7 overdue lines per opening and one review a day,
      so the backlog only grew. Due lines now go weakest first: lowest box, then most misses, then the most overdue. */
   var due=seq.filter(function(i){return (S.rep[lineId(op,i)].due||0)<=now()}).sort(function(a,b){var x=S.rep[lineId(op,a)],y=S.rep[lineId(op,b)];return (x.box||0)-(y.box||0)||(y.lapses||0)-(x.lapses||0)||(x.due||0)-(y.due||0)});
   return due.length?due[0]:seq[0]}
 /* the learned line he knows least (misses, low box, overdue) — its position exercise in the daily, so the line comes back from memory */
-function weakLine(op,skip){var best=null,bs=-1;linePath(op).forEach(function(i){if(i===skip)return;var st=S.rep[lineId(op,i)];if(!st||!st.reps||!pathDone(op,i))return;   /* Dec 10: only lines learned since the last start-over */
+function weakLine(op,skip){var best=null,bs=-1;linePath(op).forEach(function(i){if(i===skip||(skip&&skip.indexOf&&skip.indexOf(i)>=0))return;var st=S.rep[lineId(op,i)];if(!st||!st.reps||!pathDone(op,i))return;   /* Dec 10: only lines learned since the last start-over */
   var sc=(st.lapses||0)*2+Math.max(0,4-(st.box||0))+Math.max(0,(now()-(st.due||now()))/864e5);if(sc>bs){bs=sc;best=i}});return best}
 function pathNext(op,i){var seq=linePath(op),k=seq.indexOf(i);return k>=0&&k<seq.length-1?seq[k+1]:null}
 /* Nov 24 (his idea, like Lotus Chess): POSITION EXERCISES — a position from the middle of one of his lines, right after the
