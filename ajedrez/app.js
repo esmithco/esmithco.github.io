@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=340;
+var APP_VER=341;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -748,7 +748,7 @@ function weakItems(){
    lessons whose theory he has seen: a position he answered before and is due again (spaced like everything else: right = it comes back
    later and later, wrong = soon), else a new position of a learned lesson; and a concept question that is due (never-asked first). */
 function rvItems(){var Ls=(window.SPLAN||[]).filter(function(L){return S.seenLesson[sSeen(L.id)]});if(!Ls.length)return [];
-  var due=[];Ls.forEach(function(L){L.ex.forEach(function(_,k){var st=S.ideas[sKey(L.id,k)];if(st&&st.last!=null&&(st.due||0)<=now())due.push({it:{t:'sex',id:L.id,k:k},d:st.due||0})})});
+  var due=[];Ls.forEach(function(L){L.ex.forEach(function(_,k){var st=S.ideas[sKey(L.id,k)];if(!L.ex[k].off&&st&&st.last!=null&&(st.due||0)<=now())due.push({it:{t:'sex',id:L.id,k:k},d:st.due||0})})});
   due.sort(function(a,b){return a.d-b.d});
   var o=due.length?[due[0].it]:sPick(Ls[Math.floor(Math.random()*Ls.length)],1),q=sQuestion();if(q)o.push(q);return o}
 function renderWeak(){
@@ -1797,7 +1797,17 @@ function ideaResult(ok,san){
 function sLesson(id){return (window.SPLAN||[]).filter(function(l){return l.id===id})[0]||null}
 function sKey(id,k){return 's6:'+id+':'+k}   /* s6 (Dec 7, later): only CLEAR positions — waiting / breaking early costs >= 1.5 pawns or material */   /* Dec 7: s5 = the yes/not-yet positions incl. Lichess Elite games (s3, s4 lived a few hours); every lesson starts over (he asked) */
 function sSeen(id){return 'p5_'+id}
-function sProg(L){var ok=0;L.ex.forEach(function(_,k){var s=S.ideas[sKey(L.id,k)];if(s&&s.last===1)ok++});return {ok:ok,n:L.ex.length,goal:Math.min(4,L.ex.length)}}
+/* Dec 10 (his screenshot of the pyramid lesson: "e4 was right because they lose castling and my knight gets good squares — but I found
+   that out after moving; I could also take back with the queen and nothing happens; I could also want to castle first. That subtlety is
+   what the explanations need. Everything must be well calculated, well explained, or well chosen"): every 'now' position was re-checked
+   with Stockfish depth 20 (and the 'not yet' ones): half were tactics, free pieces or lost either way, so they are switched off (r.off),
+   the Alfil bueno y malo lesson is dropped (taught in Cambios), and each kept position gets hand-written scenes (explic.js, tools/explic.py):
+   the move, THEIR best answer and YOUR right recapture, the natural alternative (castle first, wait) and what goes wrong, his game move. */
+(function(){var X=window.SDX;if(!X||!window.SPLAN)return;var k2=function(f){return String(f).split(' ').slice(0,2).join(' ')};
+  window.SPLAN=window.SPLAN.filter(function(L){return X.dropL.indexOf(L.id)<0});
+  window.SPLAN.forEach(function(L){(L.ex||[]).forEach(function(r){var k=k2(r[0]);if(X.drop.indexOf(k)>=0||X.dropIn.some(function(d){return d[0]===L.id&&d[1]===k}))r.off=1;if(X.sc[k])r.sc=X.sc[k]})})})();
+function sLive(L){return L.ex.map(function(_,k){return k}).filter(function(k){return !L.ex[k].off})}
+function sProg(L){var ok=0,ks=sLive(L);ks.forEach(function(k){var s=S.ideas[sKey(L.id,k)];if(s&&s.last===1)ok++});return {ok:ok,n:ks.length,goal:Math.min(4,ks.length)}}
 function sCur(){var Ls=window.SPLAN||[];return Ls.filter(function(L){var p=sProg(L);return p.ok<p.goal})[0]||null}
 /* the path ("it's okay if you check what I already did, I don't need to do it twice — repeat, but not redo"): the structure lessons,
    then the strategy lessons from his own games, then the endgame techniques; anything already done is skipped */
@@ -1809,7 +1819,7 @@ function sStep(){var P=sPath();return P.filter(function(p){return !p.done})[0]||
 function sQuestion(){var o=[];(window.SPLAN||[]).forEach(function(L){if(!S.seenLesson[sSeen(L.id)])return;(L.qz||[]).forEach(function(_,k){var st=S.quiz['sq:'+L.id+':'+k];if(!st||(st.due||0)<=now())o.push({t:'sq',id:L.id,k:k,n:st?1:0})})});
   o.sort(function(a,b){return a.n-b.n||Math.random()-.5});return o[0]||null}
 function sPick(L,n){var sn=seenView(),done=function(k){var s=S.ideas[sKey(L.id,k)];return s&&s.box>=2};
-  var ks=L.ex.map(function(_,k){return k}),fresh=ks.filter(function(k){return !done(k)}).sort(function(a,b){return (sn[sKey(L.id,a)]||0)-(sn[sKey(L.id,b)]||0)}),
+  var ks=sLive(L),fresh=ks.filter(function(k){return !done(k)}).sort(function(a,b){return (sn[sKey(L.id,a)]||0)-(sn[sKey(L.id,b)]||0)}),
       old=ks.filter(done).sort(function(a,b){return (sn[sKey(L.id,a)]||0)-(sn[sKey(L.id,b)]||0)});
   /* yes / not-yet mixed, so the answer can't be guessed from the lesson (most London positions are 'not yet') */
   var all=fresh.concat(old),yes=all.filter(function(k){return L.ex[k][2]==='now'}),no=all.filter(function(k){return L.ex[k][2]!=='now'}),mix=[],f=Math.random()<.5;
@@ -1839,7 +1849,7 @@ function splanDraw(){var P=cur.splan,L=P.L,st=L.steps[P.i],es=LANG==='es';setBoa
     '<div class="gnav"><button class="btn" id="gPrev" type="button"'+(P.i===0?' disabled':'')+'>◀</button><button class="btn" id="gNext" type="button"'+(last?' disabled':'')+'>▶</button></div>';
   el.hidden=false;$('gPrev').onclick=function(){if(P.i>0){P.i--;splanDraw()}};$('gNext').onclick=function(){if(P.i<L.steps.length-1){P.i++;splanDraw()}};
   try{fitGuide()}catch(e){}}
-function loadSEx(id,k){var L=sLesson(id),r=L&&L.ex[k];if(!r){skip();return}seenPuz(sKey(id,k));
+function loadSEx(id,k){var L=sLesson(id),r=L&&L.ex[k];if(!r||r.off){skip();return}seenPuz(sKey(id,k));
   if(L.trade){loadTDec(id,k,L,r);return}
   if(typeof r[2]==='string'&&/^(now|not)$/.test(r[2])){loadSDec(id,k,L,r);return}
   var pl=r[2],inAns=pl&&r[1].indexOf(pl)>=0,gn=pl?(inAns?t('sGameSame'):t('sGamePlayed',pl)):'',w=tt(L.rule);
@@ -1900,7 +1910,14 @@ function sdResult(ok){var D=cur.sd,r=D.r,s=S.ideas[D.key]||(S.ideas[D.key]={box:
    is gone. The why is now 2-3 scenes ON THE BOARD, one short sentence each, stepped with ◀ ▶: the right move (arrow); for 'now' —
    what happens if you wait: their reply drawn as a red arrow (e.g. O-O? …Bd3: the bishop jumps into d3 and e4 no longer works); for
    'not' — what the break allows (their reply in red) and the preparing move in green. No evaluations, no long lines. */
-function sdScenes(D){var r=D.r,w=r[13]||{},pm=sdPlan(r),S0=r[0],o=[],m=function(x){return '<span class="mono">'+esc(x)+'</span>'},
+/* hand-written scenes (explic.js): [moves from the exercise position, marks 'SAN:c' / 'e4f6:c' / '@e6:c', es, en] */
+var SDC={g:'#0E9488',r:'#DC2626',b:'#2563EB'};
+function sdHand(r){return r.sc.map(function(s){var c=new Chess(r[0]),last=null;String(s[0]||'').split(' ').filter(Boolean).forEach(function(m){var mv=c.move(m,{sloppy:true});if(mv)last=mv});
+  var fen=c.fen(),ar=[],rings={};String(s[1]||'').split(' ').filter(Boolean).forEach(function(mk){var i=mk.lastIndexOf(':'),x=mk.slice(0,i),col=mk.slice(i+1);
+    if(x[0]==='@')rings[x.slice(1)]=col==='g'?'g':'r';else if(/^[a-h][1-8][a-h][1-8]$/.test(x))ar.push({sq:[x.slice(0,2),x.slice(2)],c:SDC[col]});else ar.push([fen,x,SDC[col]])});
+  var tx=esc(LANG==='en'?s[3]:s[2]).replace(/(…?(?:O-O(?:-O)?|[NBRQK]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)[+#]?)(?=[\s.,:;)]|$)/g,'<span class="mono">$1</span>');
+  return {fen:fen,last:last,ar:ar,rings:rings,tx:tx}})}
+function sdScenes(D){if(D.r.sc)return sdHand(D.r);var r=D.r,w=r[13]||{},pm=sdPlan(r),S0=r[0],o=[],m=function(x){return '<span class="mono">'+esc(x)+'</span>'},
     pv=function(x){return String(x||'').replace(/\d+\.(\.\.)?\s*/g,'').split(/\s+/).filter(Boolean)},
     aft=function(f,san){var c=new Chess(f),mv=c.move(san,{sloppy:true});return mv?{fen:c.fen(),mv:mv}:null},ww=String((w.w&&(w.w.es||w.w))||'');
   if(r[2]==='now'){o.push({fen:S0,ar:[[S0,pm,'#0E9488']],tx:t('sdS1now',m(pm))});
@@ -1915,14 +1932,14 @@ function sdScenes(D){var r=D.r,w=r[13]||{},pm=sdPlan(r),S0=r[0],o=[],m=function(
 function sdLines(k){var D=cur.sd;if(!D)return;var r=D.r,g=$('guide'),w=r[13]||{},pv=function(x){return String(x||'').replace(/\d+\.(\.\.)?\s*/g,'').split(/\s+/).filter(Boolean)};
   var now=r[2]==='now',pm=sdPlan(r),planLine=now?r[6]:r[7],otherMv=now?w.p:r[3][0],otherLine=now?w.pl:r[6];
   var bt=(planLine?'<button class="btn" id="sdP" type="button">▶ '+t('sdSeePlan',esc(pm))+'</button>':'')+
-    (otherLine&&otherMv?'<button class="btn" id="sdB" type="button">▶ '+t(now?'sdSeeWait':'sdSeePrep',esc(otherMv))+'</button>':'')+
+    (otherLine&&otherMv&&!r.sc?'<button class="btn" id="sdB" type="button">▶ '+t(now?'sdSeeWait':'sdSeePrep',esc(otherMv))+'</button>':'')+
     '<button class="btn" id="sdA" type="button">'+t('sdAnal')+'</button>';   /* Dec 7 ("until I analyse the situation myself I won't understand it"): free analysis from the exercise position */
   var sc=D.sc||(D.sc=sdScenes(D)),i=Math.max(0,Math.min(sc.length-1,k||0));
   var run=function(moves,ev){lineShow(r[0],moves,D.me,D.flip,function(){lsAdd('<button class="btn" id="sdW" type="button">↩ '+t('sdWhyB')+'</button>'+bt);wire()},true,ev)};
   var wire=function(){var b=$('sdB'),p=$('sdP'),x=$('sdW'),an=$('sdA');if(x)x.onclick=function(){sdLines(0)};if(an)an.onclick=function(){sdLines(0);try{expOpen()}catch(e){}};
     if(p)p.onclick=function(){run(pv(planLine),now?null:{before:r[8],after:r[9]})};if(b)b.onclick=function(){run(pv(otherLine),now&&w.sp!=null?{before:r[8],after:w.sp}:null)}};
   if(sc.length){var s0=sc[i];B.animTok=(B.animTok||0)+1;B.chess=new Chess(s0.fen);B.marks={};if(s0.last){B.marks[s0.last.from]='last';B.marks[s0.last.to]='last'}
-    B.arrows=s0.ar.map(function(a){return arrowFor(a[0],a[1],a[2])}).filter(Boolean);B.locked=true;drawBoard()}
+    B.arrows=s0.ar.map(function(a){return a.sq?{from:a.sq[0],to:a.sq[1],c:a.c}:arrowFor(a[0],a[1],a[2])}).filter(Boolean);B.rings=s0.rings||{};B.locked=true;drawBoard()}
   g.innerHTML='<div class="gnav"><button class="btn" id="lsPrev" type="button"'+(i?'':' disabled')+'>◀</button><button class="btn primary" id="lsNext" type="button"'+(i<sc.length-1?'':' disabled')+'>▶</button></div>'+
     (sc.length?'<div class="gtxt"><div class="lsbody">'+sc[i].tx+'</div></div>':'')+(i===sc.length-1||!sc.length?'<div class="gtxt sdbtns">'+bt+'</div>':'');
   g.hidden=false;$('lsPrev').onclick=function(){sdLines(i-1)};$('lsNext').onclick=function(){sdLines(i+1)};
@@ -4102,5 +4119,5 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
     if(location.hash==='#train'){$('syncStatus').textContent=t('newVer');window.addEventListener('hashchange',function h(){if(location.hash!=='#train'){window.removeEventListener('hashchange',h);location.reload()}})}else location.reload()});
 }
 /* local testing only: start any session from the console (never on the real site) */
-if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={go:function(items,src){startSession(items,src||'weak')},rv:function(){return rvItems()},wk:function(){return weakItems().items},S:function(){return S},today:function(n){return buildToday(n)},mid:function(g,n){return midItems(g,n)},wl:function(op){return weakLine(op)},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},scn:function(){var o={};SPLAN.forEach(function(L){var c={};(L.ex||[]).forEach(function(r){var n=sdScenes({r:r}).length;c[r[2]+':'+n]=(c[r[2]+':'+n]||0)+1});o[L.id]=c});return o},sd:function(id,k){var L=window.SPLAN.filter(function(x){return x.id===id})[0];startSession([{t:'sex',id:id,k:k}],'plans')},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
+if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={go:function(items,src){startSession(items,src||'weak')},sdh:function(r){return sdHand(r)},sl:function(L){return sLive(L)},rv:function(){return rvItems()},wk:function(){return weakItems().items},S:function(){return S},today:function(n){return buildToday(n)},mid:function(g,n){return midItems(g,n)},wl:function(op){return weakLine(op)},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},scn:function(){var o={};SPLAN.forEach(function(L){var c={};(L.ex||[]).forEach(function(r){var n=sdScenes({r:r}).length;c[r[2]+':'+n]=(c[r[2]+':'+n]||0)+1});o[L.id]=c});return o},sd:function(id,k){var L=window.SPLAN.filter(function(x){return x.id===id})[0];startSession([{t:'sex',id:id,k:k}],'plans')},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
 })();
