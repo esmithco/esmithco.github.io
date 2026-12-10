@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=335;
+var APP_VER=336;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -733,9 +733,18 @@ function weakItems(){
      alarm game that uses them all. Nothing is trimmed. */
   var dn=wDone(),ks=wKinds().filter(function(k){return !dn[k]}),more=!ks.length;if(more)ks=wKinds();   /* Dec 3 (he got 'Una ronda más' and only 2 exercises): a new round is the WHOLE routine */   /* Dec 1: continue with what is not ticked today; all ticked = one more round */
   ks.forEach(function(k){if(k==='look'){it=it.concat(lookItems(!more));return}if(k==='calc'){it=it.concat(calcItems(!more));return}if(k==='safe'){ft('safe');it.push({t:'drill',f:'safe',n:10});return}if(k==='play'){it.push(playItem());return}if(k==='mnet'){it=it.concat(bankItems('mnet',6));return}if(k==='trd'){ft('trade');it.push({t:'drill',f:'trade',n:5});return}if(k==='blg')it.push({t:'alarm',n:10,src:'bl'});else if(k==='alarm')it.push({t:'alarm',n:10});else if(k==='g'){ft('free');it.push({t:'drill',f:'free',n:6})}else if(k==='w'){ft('keep');it.push({t:'keep'})}else{ft('safe');it.push({t:'drill',f:'safe',n:6,k:k})}});
+  it=it.concat(rvItems());   /* Dec 10: what he learned comes back here, spaced */
   it=it.filter(Boolean);
   return {items:it.filter(Boolean)};
 }
+/* Dec 10 ("learning it once, then the next lesson and the next, and maybe I never see it again — remember and ask again, things I have
+   already seen, varying day by day, so it becomes a habit"): every weak-spots round ends with 2 reminders from the Aprende planes
+   lessons whose theory he has seen: a position he answered before and is due again (spaced like everything else: right = it comes back
+   later and later, wrong = soon), else a new position of a learned lesson; and a concept question that is due (never-asked first). */
+function rvItems(){var Ls=(window.SPLAN||[]).filter(function(L){return S.seenLesson[sSeen(L.id)]});if(!Ls.length)return [];
+  var due=[];Ls.forEach(function(L){L.ex.forEach(function(_,k){var st=S.ideas[sKey(L.id,k)];if(st&&st.last!=null&&(st.due||0)<=now())due.push({it:{t:'sex',id:L.id,k:k},d:st.due||0})})});
+  due.sort(function(a,b){return a.d-b.d});
+  var o=due.length?[due[0].it]:sPick(Ls[Math.floor(Math.random()*Ls.length)],1),q=sQuestion();if(q)o.push(q);return o}
 function renderWeak(){
   var b=$('bWeak');if(!b)return;var R=weakRank();
   /* Nov 30 ("it says 1º: Ibas ganando, as if I'd only do the first one"): the button opens all of them, so it says how many */
@@ -4063,5 +4072,5 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
     if(location.hash==='#train'){$('syncStatus').textContent=t('newVer');window.addEventListener('hashchange',function h(){if(location.hash!=='#train'){window.removeEventListener('hashchange',h);location.reload()}})}else location.reload()});
 }
 /* local testing only: start any session from the console (never on the real site) */
-if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={go:function(items,src){startSession(items,src||'weak')},S:function(){return S},today:function(n){return buildToday(n)},mid:function(g,n){return midItems(g,n)},wl:function(op){return weakLine(op)},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},scn:function(){var o={};SPLAN.forEach(function(L){var c={};(L.ex||[]).forEach(function(r){var n=sdScenes({r:r}).length;c[r[2]+':'+n]=(c[r[2]+':'+n]||0)+1});o[L.id]=c});return o},sd:function(id,k){var L=window.SPLAN.filter(function(x){return x.id===id})[0];startSession([{t:'sex',id:id,k:k}],'plans')},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
+if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={go:function(items,src){startSession(items,src||'weak')},rv:function(){return rvItems()},wk:function(){return weakItems().items},S:function(){return S},today:function(n){return buildToday(n)},mid:function(g,n){return midItems(g,n)},wl:function(op){return weakLine(op)},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},scn:function(){var o={};SPLAN.forEach(function(L){var c={};(L.ex||[]).forEach(function(r){var n=sdScenes({r:r}).length;c[r[2]+':'+n]=(c[r[2]+':'+n]||0)+1});o[L.id]=c});return o},sd:function(id,k){var L=window.SPLAN.filter(function(x){return x.id===id})[0];startSession([{t:'sex',id:id,k:k}],'plans')},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
 })();
