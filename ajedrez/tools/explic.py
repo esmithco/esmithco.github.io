@@ -162,6 +162,53 @@ sc('2k1r3/1p6/p1p5/P1P1p1pP/3P2K1/8/1P6/5R2 b',
  ('','Rg8:r','¿…Rg8 para defender g5?','…Rg8 to guard g5?'),
  ('Rg8','dxe5:r','dxe5 y pierdes tu peón e.','dxe5 and your e-pawn is gone.'),
  ('','e4:g','Mejor …e4: tu peón pasado avanza y tu torre lo empuja desde atrás (e8).','Better …e4: your passed pawn advances and your rook pushes it from behind (e8).'))
+
+# ---------- Cambios (Dec 10): only positions whose why fits in one or two concrete sentences; every other trade row is turned off ----------
+# (lesson, row index in cambios.js, es, en, rings 'sq c,...')  — indexes resolved to board+side keys below
+TD=[
+ ('tb',1,'Tu alfil de f4 es el malo: tus peones de d4, e3 y f2 están en casillas oscuras. Su alfil lo ataca: cámbialo. Si te retiras a g3, …f4 lo encierra todavía más y abre la columna f contra tu peón de f2.',
+  'Your f4 bishop is the bad one: your d4, e3 and f2 pawns are on dark squares. Their bishop attacks it: trade. If you retreat to g3, …f4 shuts it in even more and opens the f-file against your f2 pawn.','d4 r,e3 r,f2 r'),
+ ('tb',7,'Bxd1 obliga a retomar con el rey: la torre de a1 no llega, su caballo de b1 la tapa. Su rey pierde el enroque y tu …O-O-O llega con jaque.',
+  'Bxd1 forces the king to take back: the a1 rook cannot, its b1 knight is in the way. Their king loses castling and your …O-O-O comes with check.','e1 r,b1 r'),
+ ('tb',8,'Su alfil de f8 ataca el tuyo. Si te retiras (Be3), …Ncxe5 y pierdes el peón de e5. Bxf8: retome como retome, pierde el enroque corto y tú ganas tiempo para Re1, que cuida e5.',
+  'Their f8 bishop attacks yours. If you retreat (Be3), …Ncxe5 and your e5 pawn is gone. Bxf8: whatever takes back, they lose short castling and you gain time for Re1, guarding e5.','e5 r,c6 r,g6 r'),
+ ('tb',11,'Su alfil de d7 es el malo: sus peones de d5, e6 y f7 están en casillas claras. El tuyo es el bueno: no lo cambies. Bd3 apunta a su rey (h7) y su alfil sigue tapado.',
+  'Their d7 bishop is the bad one: their d5, e6 and f7 pawns are on light squares. Yours is the good one: keep it. Bd3 aims at their king (h7) and their bishop stays blocked.','d5 g,e6 g,f7 g,h7 g'),
+ ('tb',12,'Su alfil de g7 es el malo: sus peones de c7, d6 y e5 están en casillas oscuras. No se lo cambies. Si él cambia (…Bxf6 Qxf6), tu dama entra y su caballo de h6 queda atrapado. g4 le quita además la casilla f5.',
+  'Their g7 bishop is the bad one: their c7, d6 and e5 pawns are on dark squares. Do not trade it. If they trade (…Bxf6 Qxf6), your queen gets in and their h6 knight is trapped. g4 also takes f5 away from it.','c7 g,d6 g,e5 g,h6 r'),
+ ('tb',13,'Su alfil de c3 es el malo: sus peones de d4, e3 y f2 están en casillas oscuras. El tuyo es el bueno: retíralo (…Be7) y que se quede con su alfil malo. Si cambias, su caballo de b5 vuelve a c3 y presiona d5.',
+  'Their c3 bishop is the bad one: their d4, e3 and f2 pawns are on dark squares. Yours is the good one: retreat it (…Be7) and leave them their bad bishop. If you trade, their b5 knight comes back to c3 and hits d5.','d4 g,e3 g,f2 g'),
+ ('tn',3,'Su caballo de b4 ataca tu peón de d3, que nadie cuida. Bxb4 cxb4: le quitas el caballo y sus peones de b quedan doblados, una debilidad para siempre.',
+  'Their b4 knight attacks your d3 pawn, which nothing guards. Bxb4 cxb4: the knight is gone and their b-pawns are doubled, a weakness for good.','d3 r,b4 g'),
+ ('tn',4,'Su caballo de f5 ataca tu dama y tu peón de d6. …Bxf5 exf5: se lo quitas y sus peones de f quedan doblados. Si mueves la dama (…Qh5), al final pierdes el peón de d6.',
+  'Their f5 knight attacks your queen and your d6 pawn. …Bxf5 exf5: it is gone and their f-pawns are doubled. If you move the queen (…Qh5), you end up losing d6.','h4 r,d6 r,f2 g'),
+ ('tn',7,'…Bxc3: retome con el peón o con la dama, después …Bxf3 gxf3 le rompe los peones de su enroque. Ese daño vale más que tu alfil.',
+  '…Bxc3: whether they take back with the pawn or the queen, then …Bxf3 gxf3 breaks the pawns in front of their king. That damage is worth more than your bishop.','f3 g,g2 g'),
+ ('tn',9,'Su caballo de h5 ataca tu alfil de f4. Si cambias tu otro alfil (Bxd7), …Nxf4 y te quedas con un alfil contra sus dos. Bh6: salvas el alfil y le cambias el de g7, el que cuida su rey.',
+  'Their h5 knight attacks your f4 bishop. If you trade your other bishop (Bxd7), …Nxf4 and you have one bishop against their two. Bh6: you save it and trade off their g7 bishop, the one guarding their king.','f4 r,g7 g'),
+ ('tn',10,'Tu rey sigue en e8 y el centro está abierto. Si cambias (…Bxf3 Bxf3), él se queda con los dos alfiles y empuja d5 contra tu centro. Mejor …a6 y enroca primero.',
+  'Your king is still on e8 and the centre is open. If you trade (…Bxf3 Bxf3), they keep both bishops and push d5 against your centre. Better …a6 and castle first.','e8 r,d4 r'),
+ ('ta',3,'Vas dos peones arriba. Su alfil ataca el tuyo: cámbialo, una pieza menos para que él te ataque. Si te retiras (Bb2), …f5 abre el juego contra tu rey, todavía en e1.',
+  'You are two pawns up. Their bishop attacks yours: trade it, one piece fewer to attack you. If you retreat (Bb2), …f5 opens the game against your king, still on e1.','e1 r,f8 g'),
+ ('ta',4,'Vas una calidad arriba y su caballo ataca tu torre de h1 y tu peón de f5. Rxg8+ Kxg8 Rg1: cambias una torre y la otra clava su caballo contra su rey. Si mueves la torre (R1h3), …Nxf5.',
+  'You are an exchange up and their knight attacks your h1 rook and your f5 pawn. Rxg8+ Kxg8 Rg1: one pair of rooks goes and your other rook pins the knight to their king. If you move the rook (R1h3), …Nxf5.','h1 r,f5 r,g3 g'),
+ ('ta',7,'Vas una calidad arriba y sus dos caballos (d4, g4) te atacan. Nxd4 exd4 Bxg4: se cambian dos piezas cada uno. Ya no queda nadie cerca de tu rey y sigues con la calidad de más.',
+  'You are an exchange up and their two knights (d4, g4) are attacking. Nxd4 exd4 Bxg4: two pieces each come off. Nothing is left near your king and you keep the extra exchange.','d4 r,g4 r'),
+ ('ta',8,'Vas dos peones arriba. Rxb7 Bxb7: cambias torres y su peón de b3 se queda sin defensa; tu dama lo gana.',
+  'You are two pawns up. Rxb7 Bxb7: the rooks come off and their b3 pawn is left without a defender; your queen wins it.','b3 r'),
+ ('ta',11,'Vas abajo: una pieza por un peón. No cambies tu caballo por su alfil (…Nxc2): te quedas sin ataque. …Nf3: tu caballo y tu dama apuntan a su rey (h2) y él tiene que defenderse.',
+  'You are behind: a piece for a pawn. Do not trade your knight for their bishop (…Nxc2): your attack is gone. …Nf3: your knight and queen aim at their king (h2) and they must defend.','h2 r,c2 g'),
+ ('ta',17,'Vas dos peones abajo. Si cambias (Bxe4 fxe4), su peón de e4 queda fuerte, protegido por d5, y con menos piezas sus peones de más deciden. Bf3: guarda tu alfil y sigue luchando.',
+  'You are two pawns down. If you trade (Bxe4 fxe4), their e4 pawn is strong, protected by d5, and with fewer pieces their extra pawns decide. Bf3: keep your bishop and fight on.','e4 r,d5 r'),
+ ('tp',1,'Su caballo de d5 es su mejor pieza: ataca tu alfil de e7 y la casilla c7. …Nxd5 exd5: se lo quitas. Si mueves el rey (…Kd8), Nxe7 y te quedas sin tu alfil.',
+  'Their d5 knight is their best piece: it attacks your e7 bishop and c7. …Nxd5 exd5: it is gone. If you move the king (…Kd8), Nxe7 and your bishop is gone.','d5 r,e7 r,c7 r'),
+ ('tp',11,'Tu alfil de d3 es tu mejor pieza. Si lo cambias (Bxg6 hxg6), le abres la columna h a su torre. h4: amenazas h5 y su caballo se va al rincón.',
+  'Your d3 bishop is your best piece. If you trade it (Bxg6 hxg6), you open the h-file for their rook. h4: you threaten h5 and their knight goes to the corner.','d3 g,h8 r'),
+ ('tp',12,'Tu caballo de f5 es tu mejor pieza: presiona d4 y e3. Si lo cambias (…Nxe3 fxe3), su peón de e3 cuida d4 y tu presión se acaba. …Bd6 sale atacando su dama.',
+  'Your f5 knight is your best piece: it presses d4 and e3. If you trade it (…Nxe3 fxe3), their e3 pawn guards d4 and your pressure is over. …Bd6 develops hitting their queen.','f5 g,d4 r'),
+ ('tp',13,'Tu alfil de g4 está fuera de tu cadena de peones: en f5 ningún peón lo puede echar y mira toda su posición. Bxd7+ lo cambia por un caballo que no hacía nada.',
+  'Your g4 bishop is outside your pawn chain: on f5 no pawn can chase it and it sees their whole position. Bxd7+ trades it for a knight that was doing nothing.','f5 g,d7 r'),
+]
 # ---------- validate against the real rows (node dump of SPLAN: python3 tools/explic.py out.json rows.json) ----------
 rows=json.load(open(sys.argv[2]))
 real={}
@@ -186,6 +233,20 @@ for fen,scenes in S.items():
             else:
                 try: b.parse_san(x)
                 except Exception as e: print('arrow bad',fen,pre,x,e);bad+=1
+
+td={}
+trows={}
+for L in rows:
+    if L.get('trade'):
+        for k,r in enumerate(L['ex']): trows[(L['id'],k)]=r
+for lid,k,es,en,rg in TD:
+    r=trows.get((lid,k))
+    if not r: print('trade row not found',lid,k);bad+=1;continue
+    b=chess.Board(r[0])
+    for x in rg.split(','):
+        q,c=x.strip().split(' ')
+        if c not in 'rg' or q not in chess.SQUARE_NAMES: print('ring',lid,k,x);bad+=1
+    td[' '.join(r[0].split(' ')[:2])]=[{'es':es,'en':en},rg]
 if bad: sys.exit('errors: %d'%bad)
-json.dump({'dropL':DROP_LESSONS,'drop':DROP,'dropIn':DROP_IN,'sc':{k:[list(s) for s in v] for k,v in S.items()}},open(sys.argv[1],'w'),ensure_ascii=False)
-print(len(S),'positions')
+json.dump({'dropL':DROP_LESSONS,'drop':DROP,'dropIn':DROP_IN,'sc':{k:[list(s) for s in v] for k,v in S.items()},'td':td},open(sys.argv[1],'w'),ensure_ascii=False)
+print(len(S),'positions,',len(td),'trade positions')

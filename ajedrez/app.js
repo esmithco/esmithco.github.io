@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=341;
+var APP_VER=342;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1805,7 +1805,7 @@ function sSeen(id){return 'p5_'+id}
    the move, THEIR best answer and YOUR right recapture, the natural alternative (castle first, wait) and what goes wrong, his game move. */
 (function(){var X=window.SDX;if(!X||!window.SPLAN)return;var k2=function(f){return String(f).split(' ').slice(0,2).join(' ')};
   window.SPLAN=window.SPLAN.filter(function(L){return X.dropL.indexOf(L.id)<0});
-  window.SPLAN.forEach(function(L){(L.ex||[]).forEach(function(r){var k=k2(r[0]);if(X.drop.indexOf(k)>=0||X.dropIn.some(function(d){return d[0]===L.id&&d[1]===k}))r.off=1;if(X.sc[k])r.sc=X.sc[k]})})})();
+  window.SPLAN.forEach(function(L){(L.ex||[]).forEach(function(r){var k=k2(r[0]);if(X.drop.indexOf(k)>=0||X.dropIn.some(function(d){return d[0]===L.id&&d[1]===k}))r.off=1;if(X.sc[k])r.sc=X.sc[k];if(L.trade&&X.td){var d=X.td[k];if(d){r[9]=d[0];r[10]=d[1]}else r.off=1}})})})();   /* Cambios (Dec 10): only rows with a hand reason stay */
 function sLive(L){return L.ex.map(function(_,k){return k}).filter(function(k){return !L.ex[k].off})}
 function sProg(L){var ok=0,ks=sLive(L);ks.forEach(function(k){var s=S.ideas[sKey(L.id,k)];if(s&&s.last===1)ok++});return {ok:ok,n:ks.length,goal:Math.min(4,ks.length)}}
 function sCur(){var Ls=window.SPLAN||[];return Ls.filter(function(L){var p=sProg(L);return p.ok<p.goal})[0]||null}
@@ -1971,13 +1971,18 @@ function tdPick(c){var D=cur.td;if(!D||cur.answered||D.picked)return;D.picked=c;
   cur.anPath=null;itemDone(ok);later(function(){if(cur.td===D)tdWhy()},ok?250:600)}
 /* the why ON the board: rings on what decides (the pawns that make a bishop bad, the locked center, the pieces compared), green = the right
    move, red = the other; one or two short sentences; both lines stepped by hand; free analysis */
-function tdWhy(){var D=cur.td;if(!D)return;var r=D.r,g=$('guide');B.animTok=(B.animTok||0)+1;B.chess=new Chess(r[0]);B.marks={};B.locked=true;
+function tdPages(x){var ps=[],cu='';String(x||'').split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿…(])/).forEach(function(z){if(cu&&(cu+' '+z).length>95){ps.push(cu);cu=z}else cu=cu?cu+' '+z:z});if(cu)ps.push(cu);return ps.length?ps:['']}
+/* Dec 10: the reason comes in short pages (◀ ▶ in the bottom bar) — a whole paragraph did not fit under the board at 390×667 */
+function tdWhy(k){var D=cur.td;if(!D)return;var r=D.r,g=$('guide');B.animTok=(B.animTok||0)+1;B.chess=new Chess(r[0]);B.marks={};B.locked=true;
   var good=r[2]==='now'?r[3]:r[4],bad=r[2]==='now'?r[4]:r[3],A=[];var a1=arrowFor(r[0],good,'#0E9488'),a2=arrowFor(r[0],bad,'#DC2626');if(a1)A.push(a1);if(a2)A.push(a2);
   B.arrows=A;B.rings={};String(r[10]||'').split(',').forEach(function(x){x=x.trim().split(' ');if(x[0])B.rings[x[0]]=x[1]==='r'?'r':'g'});drawBoard();
+  var P=tdPages(tt(r[9])),i=Math.max(0,Math.min(P.length-1,k||0)),last=i===P.length-1;
   var bt='<button class="btn" id="tdT" type="button">▶ '+t('tdSeeT',esc(r[3]))+'</button><button class="btn" id="tdA" type="button">▶ '+t('tdSeeA',esc(r[4]))+'</button>';   /* free analysis = the magnifier in the bottom bar */
-  g.innerHTML='<div class="gtxt sdbtns">'+bt+'</div><div class="gtxt"><div class="lsbody tdtx">'+chessLinks(esc(tt(r[9])))+'</div></div>';g.hidden=false;   /* buttons first: the text may shrink, the buttons never hide under the bottom bar */
-  var run=function(mv){B.rings={};lineShow(r[0],mv,D.me,D.flip,function(){lsAdd('<button class="btn" id="tdW" type="button">↩ '+t('sdWhyB')+'</button>');var w=$('tdW');if(w)w.onclick=tdWhy},true)};
-  $('tdT').onclick=function(){run(r[5])};$('tdA').onclick=function(){run(r[6])};
+  g.innerHTML=(P.length>1?'<div class="gnav"><button class="btn" id="lsPrev" type="button"'+(i?'':' disabled')+'>◀</button><button class="btn primary" id="lsNext" type="button"'+(last?' disabled':'')+'>▶</button></div>':'')+
+    '<div class="gtxt"><div class="lsbody tdtx">'+chessLinks(esc(P[i]))+'</div></div>'+(last?'<div class="gtxt sdbtns">'+bt+'</div>':'');g.hidden=false;
+  if(P.length>1){$('lsPrev').onclick=function(){tdWhy(i-1)};$('lsNext').onclick=function(){tdWhy(i+1)}}
+  var run=function(mv){B.rings={};lineShow(r[0],mv,D.me,D.flip,function(){lsAdd('<button class="btn" id="tdW" type="button">↩ '+t('sdWhyB')+'</button>');var w=$('tdW');if(w)w.onclick=function(){tdWhy(0)}},true)};
+  if(last){$('tdT').onclick=function(){run(r[5])};$('tdA').onclick=function(){run(r[6])}}
   try{fitGuide()}catch(e){}}
 /* Dec 7: 'what I have to learn should come up in front of the board and I tap OK' — a card over the board; the arrows show after Entendido */
 function sdCard(html){var w=$('boardwrap'),o=w.querySelector('.sdcard');if(o)o.remove();var d=document.createElement('div');d.className='sdcard';
