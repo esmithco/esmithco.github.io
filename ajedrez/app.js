@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=338;
+var APP_VER=339;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -926,7 +926,7 @@ function fitIntro(){var db=$('demoBar'),demo=db&&!db.hidden,intro=cur&&cur.lintr
   /* Nov 27: also on the line demo ("I can't see the board": the fixed ◀ ▶ bar covered it) — the board shrinks to end above that bar */
   var top=bw.getBoundingClientRect().top+scrollY,avail=demo?Math.floor(barTop()-22-96-bw.getBoundingClientRect().top):innerHeight-top-150,w=bw.getBoundingClientRect().width;
   if(avail<w)bw.style.setProperty('max-width',Math.max(200,Math.round(avail))+'px','important')}
-function renderItem(){expDrop();var sdc=document.querySelector('.sdcard');if(sdc)sdc.remove();$('s-train').classList.remove('exploring');$('trBody').classList.remove('indemo');
+function renderItem(){try{$('guide').classList.remove('dvs')}catch(e){}expDrop();var sdc=document.querySelector('.sdcard');if(sdc)sdc.remove();$('s-train').classList.remove('exploring');$('trBody').classList.remove('indemo');
   if(PEEK)peekOff();var ns0=$('noteSheet');if(ns0)ns0.remove();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('trBody').classList.remove('drillrev','alwatch','canexp','sfwatch','gating');if($('slotNav'))$('slotNav').innerHTML='';$('prompt').style.minHeight='';$('choices').classList.remove('fixbar');var pin=$('bPlanIn');if(pin)pin.remove();$('choices').classList.remove('four');$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
   if(X.i>=X.items.length){endSession();return}
   $('boardwrap').style.removeProperty('max-width');setTimeout(fitIntro,80);$('s-train').classList.remove('msgonly');
@@ -1375,11 +1375,11 @@ function demoShow(){
   var dg=planOf(D.op,D.i);$('guide').hidden=true;$('trBody').classList.add('indemo');
   if(D.ply>=l.moves.length&&dg)$('fb').insertAdjacentHTML('beforeend',($('fb').innerHTML?'<br>':'')+'<b>'+t('opNow')+'</b> '+esc(tt(dg.gist||dg.goal)));
   setTimeout(fitIntro,0);
-  /* Dec 1, later (his screenshot of the demo: "no Entendido"): while LEARNING a line (first demo / Ver la línea), each explained move
-     stops in the card under the board; "Entendido ▶" also plays the next move, so it is one tap per move and every note is read */
-  if(D.ply>0&&realNote(nt0)&&D.ply>(D.seen||0)){D.seen=D.ply;var hi2=D.learn?D.to:l.moves.length;
-    /* Dec 2: on phones the note is already in the box above the board — the card keeps only the pros/cons (or just Entendido) */
-    noteCard(innerWidth<=979?vsHtml(n):(dup?'':'<b class="mono">'+esc(san0)+'</b> ')+chessLinks(esc(nt0))+vsHtml(n),function(){if(!cur||cur.demo!==D)return;if(D.ply<hi2){D.ply++;demoShow()}})}
+  /* Dec 10 ("two explanations in some moves, above and below, and when I go back I see the lower one; I don't want the Entendido button,
+     I prefer just next, next"): no card and no stop — the note is only in the box above the board; the pros/cons of a key move (vs), when
+     there are any, sit as plain text under the board, for that move only, going forward or back */
+  var oc=$('noteSheet');if(oc)oc.remove();var vh=D.ply>0?vsHtml(n):'';$('guide').classList.toggle('dvs',!!vh);
+  if(vh){var g=$('guide');g.innerHTML='<div class="gtxt"><div class="lsbody">'+vh+'</div></div>';g.hidden=false;try{fitGuide()}catch(e){}}
 }
 $('bDemoPrev').onclick=function(){var D=cur&&cur.demo;if(D&&D.ply>(D.learn?D.from:0)){D.ply--;demoShow()}};
 $('bDemoNext').onclick=function(){var D=cur&&cur.demo;if(D&&D.ply<(D.learn?D.to:D.l.moves.length)){D.ply++;demoShow()}};
