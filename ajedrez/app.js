@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=332;
+var APP_VER=333;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2769,7 +2769,7 @@ function alSt(){return S.drill.alarm||(S.drill.alarm={best:0,bestT:0,runs:0,clea
    alarm game, item {t:'alarm',n:10,src:'bl'} */
 function loadAlarm(){
   var bl=!!(cur.it&&cur.it.src==='bl'&&window.BLPOOL&&BLPOOL.length),pool=bl?BLPOOL:alarmPool(),kp=bl?'bl:':'al:';
-  var r=freshFirst(pool,function(r){return kp+r[0]})[0];if(!r){skip();return}seenPuz(kp+r[0]);
+  var r=cur.it&&cur.it.fen?(cur.it.bl||[cur.it.fen,cur.it.prev]):freshFirst(pool,function(r){return kp+r[0]})[0];if(!r){skip();return}seenPuz(kp+r[0]);
   if(running)stopFlag=true;TRK.stop=true;   /* the background game analysis shares the engine: pause it (it resumes on the next start) */
   var N=(cur.it&&cur.it.n)||10;
   cur.alarm={fen0:r[0],prev:r[1],me:new Chess(r[0]).turn(),n:0,N:N,alarms:0,list:[],hist:[],tm:[],t0:now(),over:false,bl:bl?r:null};
@@ -2873,6 +2873,12 @@ function alarmHint(){
     var loss=bal(c,A.me)-b0,ga=arrowFor(A.fenCur,best,'#0E9488');B.arrows=ga?[ga]:[];drawBoard();
     $('fb').className='feedback';$('fb').innerHTML='💡 '+(loss<=-1?t('alHintLess','<b class="mono">'+esc(best)+'</b>',matTxt(loss)):t('alHintBest','<b class="mono">'+esc(best)+'</b>'))});
 }
+/* Dec 10 ("I see I fail, but I want to try again and do it right"): a failed game exercise ends with ↺ Otra vez (the same start,
+   inserted as the next item; a repeat never moves the level ladder) beside Siguiente, both in the bottom bar */
+function gameAgain(item){var ch=$('choices');ch.hidden=false;ch.className='choices';
+  ch.innerHTML='<button class="btn" id="bGmAgain" type="button">↺ '+t('gmAgain')+'</button><button class="btn primary" id="bGmNext" type="button">'+t('flashNextR')+'</button>';
+  $('bNext').hidden=true;tapLock($('bGmNext'));tapLock($('bGmAgain'));
+  $('bGmAgain').onclick=function(){keepRevs();X.items.splice(X.i+1,0,item);X.i++;renderItem()};$('bGmNext').onclick=function(){$('bNext').onclick()}}
 function alarmEnd(why){
   var A=cur.alarm;if(!A||A.over)return;if(A.win){winEnd(why);return}if(A.keep){keepEnd(why);return}A.over=true;if(A.n>=3&&why!=='stop'){markW(A.bl?'blg':'alarm');markW('play')}dclkStop();B.locked=true;B.onMove=null;$('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;
   var st=alSt(),avg=A.tm.length?A.tm.reduce(function(a,b){return a+b},0)/A.tm.length:0,capE=function(x){return Math.max(-1000,Math.min(1000,x||0))},drift=A.s0a!=null&&A.s!=null?A.s0a-capE(A.s):0,clean=A.alarms===0&&A.n>=Math.min(5,A.N)&&why!=='time'&&drift<100;
@@ -2892,6 +2898,7 @@ function alarmEnd(why){
   $('prompt').innerHTML=alarmHead();$('fb').className='feedback '+(clean?'good':'bad');$('fb').innerHTML=msg;
   if(A.list.length)showWhy(['<p><b>'+t('alList')+'</b></p><ul class="ideaB">'+A.list.map(function(x){return '<li><b class="mono">'+esc(x.san)+'</b>'+(x.rep?' → <b class="mono">'+esc(x.rep)+'</b>':'')+'</li>'}).join('')+'</ul><p class="small">'+t('sfRule')+'</p>']);
   itemDone(clean);anOff();$('guide').hidden=true;setBtns({next:true});   /* no analysis bar here: summary + the list + Next */
+  if(!clean&&why!=='stop')gameAgain({t:'alarm',n:A.N,fen:A.fen0,prev:A.prev,src:A.bl?'bl':undefined,bl:A.bl||undefined,again:1});
 }
 /* "Mantén la ventaja" (Nov 30; replaces the one-position Remata drill). His words: "Remata is weird — I was looking for a winning blow, but
    it is really about keeping a good position… take my winning positions and play 10-15 moves in a row, and at the end validate". Remata
@@ -2965,7 +2972,7 @@ function winPool(){var L=WLV[winLvl()],sn=seenView(),seen={},o=[];
   (window.WINPOOL||[]).map(function(w){return [w[0],w[1],null,null,1,w[3],null,null,w[2],w[4]||0]}).concat(window.CONV||[],neu).forEach(function(r){if(seen[r[0]])return;seen[r[0]]=1;if(r[1]>=L.lo&&r[1]<L.hi&&realChoice(r[0]))o.push(r)});
   return o.map(function(r){var v=sn['wn:'+r[0]];return {r:r,k:(v?10+v/1e13:0)+(r[4]?0:1)+(r[2]===null&&r[3]===null?-1:0)-(r[9]?2:0)+Math.random()*3}}   /* Dec 7: his own endgames entered winning and not won come first */).sort(function(a,b){return a.k-b.k}).map(function(x){return x.r})}
 function loadWin(){
-  var it=cur.it||{},r=winPool()[0];if(!r){skip();return}var fen0=r[0],prev=r[8]||null;seenPuz('wn:'+fen0);
+  var it=cur.it||{},r=it.fen?[it.fen,0,0,0,0,0,0,0,it.prev]:winPool()[0];if(!r){skip();return}var fen0=r[0],prev=r[8]||null;seenPuz('wn:'+fen0);
   if(running)stopFlag=true;TRK.stop=true;
   cur.alarm={keep:1,win:true,fen0:fen0,prev:prev,prevB:prev,me:new Chess(fen0).turn(),n:0,N:60,alarms:0,list:[],hist:[],tm:[],trace:[],t0:now(),over:false};
   setBar(null,false);setBtns({});readyGate(t('winT')+' · '+t('winLv',winLvl()),t('winGate2',t('winB'+winLvl()),mmss(winSec())),'',alarmStart);
@@ -2975,14 +2982,16 @@ function winEnd(why){
   if(!A.n&&!A.alarms){$('prompt').innerHTML=alarmHead();$('fb').className='feedback';$('fb').textContent='';anOff();setBtns({next:true});return}
   var st=winSt(),won=why==='mate',used=Math.round((now()-A.t0)/1000);
   var lv0=winLvl(),mv='';
-  if(why!=='stop'){st.runs++;if(won){st.wins++;st.wr=(st.wr||0)+1;st.fr=0;if(st.wr>=2&&lv0<5){st.lvl=lv0+1;st.wr=0;mv='up'}}else{st.fr=(st.fr||0)+1;st.wr=0;if(st.fr>=2&&lv0>1){st.lvl=lv0-1;st.fr=0;mv='down'}}
+  var again=!!(cur.it&&cur.it.again);
+  if(why!=='stop'&&!again){st.runs++;if(won){st.wins++;st.wr=(st.wr||0)+1;st.fr=0;if(st.wr>=2&&lv0<5){st.lvl=lv0+1;st.wr=0;mv='up'}}else{st.fr=(st.fr||0)+1;st.wr=0;if(st.fr>=2&&lv0>1){st.lvl=lv0-1;st.fr=0;mv='down'}}
     st.h=(st.h||[]).concat([[today(),won?1:0,A.n,A.alarms,why,lv0]]).slice(-60);if(A.n>=3){markW('w');markW('play')}}
   addTot('win',won?1:0);save();
   var msg=won?'✅ '+t('winWon',A.n,A.alarms):why==='time'?'⏱ '+t('winTime'):why==='draw'?'½ '+t('winDraw'):why==='done'?t('winCap'):why==='stop'?'':'✗ '+t('winLost');
-  msg+=longThinks(A)+'<br><span class="small">'+(mv==='up'?'⬆ '+t('winUp',winLvl(),t('winB'+winLvl())):mv==='down'?'⬇ '+t('winDown',winLvl(),t('winB'+winLvl())):t('winStay',winLvl(),(winSt().wr||0)))+'<br>'+t('winNext',mmss(winSec()))+'</span>';
+  msg+=longThinks(A)+'<br><span class="small">'+(again?'':mv==='up'?'⬆ '+t('winUp',winLvl(),t('winB'+winLvl())):mv==='down'?'⬇ '+t('winDown',winLvl(),t('winB'+winLvl())):t('winStay',winLvl(),(winSt().wr||0)))+'<br>'+t('winNext',mmss(winSec()))+'</span>';
   $('prompt').innerHTML=alarmHead();$('fb').className='feedback '+(won?'good':'bad');$('fb').innerHTML=msg;
   showWhy(['<p><b>'+t('winRulesT')+'</b></p><ul class="ideaB"><li>'+t('winR1')+'</li><li>'+t('winR2')+'</li><li>'+t('winR3')+'</li></ul>'+(A.list.length?'<p><b>'+t('alList')+'</b></p><ul class="ideaB">'+A.list.map(function(x){return '<li><b class="mono">'+esc(x.san)+'</b>'+(x.rep?' → <b class="mono">'+esc(x.rep)+'</b>':'')+'</li>'}).join('')+'</ul>':'')]);
   itemDone(won);anOff();setBtns({next:true});
+  if(!won&&why!=='stop')gameAgain({t:'win',fen:A.fen0,prev:A.prev,again:1});
 }
 function keepEnd(why){
   var A=cur.alarm;A.over=true;if(A.n>=3&&why!=='stop'){markW('w');markW('play')}dclkStop();B.locked=true;B.onMove=null;$('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;
@@ -3010,6 +3019,7 @@ function keepEnd(why){
       $('bKpWatch').onclick=function(){B.arrows=[];lineShow(w.fen,w.line,A.me,A.me==='b',function(){lsAdd('<button class="btn" id="bKpRetry2" type="button">↩ '+t('kpRetry')+'</button>');var b=$('bKpRetry2');if(b)b.onclick=retry},false,{before:w.sb,after:w.sa})}}
     else $('guide').hidden=true;
     setBtns({next:true});
+    if(!kept&&why!=='stop')gameAgain({t:'keep',fen:A.fen0,prev:A.prev,lvl:lvl,n:A.N});
   };
   if(why==='mate'){fin(10000);return}if(why==='lost'){fin(-10000);return}if(why==='time'||why==='noeng'||why==='draw'){fin(why==='draw'?0:(A.s!=null?A.s:0));return}
   analyse(c.fen(),ALPRE).then(function(r){fin(r?(c.turn()===A.me?r.s:-r.s):(A.s||0))});

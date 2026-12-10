@@ -819,11 +819,11 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #s-train.exploring .exbtns{grid-template-columns:1fr 1fr}
     #s-train.exploring .exbtns .btn{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--card-bd)!important;box-shadow:none!important}
     #s-train.exploring .exbtns .btn:disabled{opacity:.4}
-    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo):not([hidden]){position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;margin:0}
-    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo) .btn{padding:14px 10px;font-size:1rem;margin:0;min-height:54px}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bGo):not([hidden]){position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;margin:0}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bGo) .btn{padding:14px 10px;font-size:1rem;margin:0;min-height:54px}
     #bNext:not([hidden]){min-height:54px}
-    #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo){left:78px}
-    #s-train:has(#choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo):not([hidden])) #trBody,
+    #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bGo){left:78px}
+    #s-train:has(#choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bGo):not([hidden])) #trBody,
     #s-train:has(#bNext:not([hidden])) #trBody,#s-train:has(#choices .pathnext) #trBody,#s-train:has(#demoBar:not([hidden])) #trBody{padding-bottom:calc(62px + env(safe-area-inset-bottom))!important}
   }
   .almatend{font-weight:500;font-size:.92em}
@@ -831,8 +831,8 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
      bar and covered the coach's text): the fixed bottom bar is always ONE row, short labels; the paused clock hides once he has answered
      (its space stays, so the board does not move) */
   @media (max-width:979px){
-    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo):not([hidden]){display:flex!important;flex-direction:row!important;gap:8px;align-items:stretch}
-    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo)>*{flex:1 1 0;min-width:0;width:auto!important;margin:0!important;white-space:nowrap}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bGo):not([hidden]){display:flex!important;flex-direction:row!important;gap:8px;align-items:stretch}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bGo)>*{flex:1 1 0;min-width:0;width:auto!important;margin:0!important;white-space:nowrap}
     #s-train:has(#trBody.answered) #dclk{visibility:hidden}
   }
   /* Nov 30: the alarm's buttons use the same fixed bottom bar; lines play in the bubble (lineShow) with any extra buttons inside it */
@@ -888,7 +888,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #guide .gnav:empty{display:none}
     /* Dec 1: once ◀ ▶ moved to the bottom bar, an empty bubble (no text yet) is not drawn */
     #guide:has(>.gnav:empty):not(:has(.gtxt)):not(:has(.lsbody:not([hidden]))){display:none!important}
-    #s-train#s-train#s-train:has(>#navfix:not([hidden])) .tright>.row.rowfix,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGo),#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices.fixbar,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices .pathnext,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #bNext:not([hidden]){left:140px!important}
+    #s-train#s-train#s-train:has(>#navfix:not([hidden])) .tright>.row.rowfix,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bGo),#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices.fixbar,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices .pathnext,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #bNext:not([hidden]){left:140px!important}
     /* Nov 30 (his screenshot: magnifier · ◀ · ▶ · Volver · Siguiente — "I don't like the distribution"): with ◀ ▶ at the bottom the magnifier
        steps aside (touching a piece opens the analysis), so the bar is ◀ · ▶ · Siguiente */
     #s-train#s-train#s-train:has(>#navfix:not([hidden]))>#bExplore{display:none!important}
@@ -1164,7 +1164,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=188"></script>
+<script src="textos.js?v=189"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=42"></script>
 <script src="planes_aperturas.js?v=29"></script>
@@ -1189,6 +1189,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="trades.js?v=4"></script>
 <script src="medio.js?v=4"></script>
 <script src="ganar.js?v=1"></script>
-<script src="app.js?v=332"></script>
+<script src="app.js?v=333"></script>
 </body>
 </html>
