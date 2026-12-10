@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=334;
+var APP_VER=335;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1801,6 +1801,7 @@ function splanDraw(){var P=cur.splan,L=P.L,st=L.steps[P.i],es=LANG==='es';setBoa
   el.hidden=false;$('gPrev').onclick=function(){if(P.i>0){P.i--;splanDraw()}};$('gNext').onclick=function(){if(P.i<L.steps.length-1){P.i++;splanDraw()}};
   try{fitGuide()}catch(e){}}
 function loadSEx(id,k){var L=sLesson(id),r=L&&L.ex[k];if(!r){skip();return}seenPuz(sKey(id,k));
+  if(L.trade){loadTDec(id,k,L,r);return}
   if(typeof r[2]==='string'&&/^(now|not)$/.test(r[2])){loadSDec(id,k,L,r);return}
   var pl=r[2],inAns=pl&&r[1].indexOf(pl)>=0,gn=pl?(inAns?t('sGameSame'):t('sGamePlayed',pl)):'',w=tt(L.rule);
   loadIdea({id:sKey(id,k),type:'move',fen:r[0],answer:r[1],tol:6,splan:1,gnote:gn,t:L.t,body:{es:[],en:[]},q:L.q||{es:t('sQ'),en:t('sQ')},why:{es:w,en:w}})}
@@ -1887,6 +1888,41 @@ function sdLines(k){var D=cur.sd;if(!D)return;var r=D.r,g=$('guide'),w=r[13]||{}
     (sc.length?'<div class="gtxt"><div class="lsbody">'+sc[i].tx+'</div></div>':'')+(i===sc.length-1||!sc.length?'<div class="gtxt sdbtns">'+bt+'</div>':'');
   g.hidden=false;$('lsPrev').onclick=function(){sdLines(i-1)};$('lsNext').onclick=function(){sdLines(i+1)};
   wire();try{fitGuide()}catch(e){}}
+/* Dec 10 ("start with much more basic lessons… the good and bad bishop, knight versus bishop, when not to trade, trading queens when
+   ahead — things I can notice quickly in a game; small moves that improve or keep the position"): the first unit of Aprende planes is
+   'Cambios: cuándo sí y cuándo no' (cambios.js, lessons with trade:1, put in front of SPLAN). Every position is ONE question he meets in
+   every game: "¿Cambias?" — the trade move glows, Sí / No. Positions from his games and Lichess Elite where Stockfish (depth 18) says the
+   difference is clear (≥ 7 win-% points), neither line loses material in the next moves (a plan, not a tactic), and the lesson's rule
+   agrees with the engine (tools/fund_build.py). Row: [fen, prevFen, 'now'|'not', trade SAN, best other SAN, trade line[], other line[],
+   eval trade, eval other (cp, his side), {es,en} reason, rings 'sq g|r,…', src, date, his game move]. */
+function loadTDec(id,k,L,r){var key=sKey(id,k),fen=r[0],me=new Chess(fen).turn(),flip=me==='b';cur.td={L:L,r:r,key:key,me:me,flip:flip};cur.fen=fen;
+  setBar(null,false);setBtns({});var ch=$('choices');ch.hidden=true;ch.innerHTML='';var tm='<span class="mono">'+esc(r[3])+'</span>';
+  $('prompt').innerHTML='<div class="bigq">'+t('tdAsk',tm)+'</div>';
+  var san=r[1]?lastSanTo(r[1],fen):null;
+  oppMoveIn(r[1]&&san?r[1]:null,san,fen,flip,function(){if(!cur.td||cur.td.key!==key||cur.answered)return;B.locked=true;
+    var pa=arrowFor(fen,r[3],'#2563EB');if(pa)hintFlash([pa.from,pa.to],1100);
+    ch.hidden=false;ch.classList.add('grid');
+    ch.innerHTML='<button class="btn" id="tdY" type="button">'+t('tdYes')+'</button><button class="btn" id="tdN" type="button">'+t('tdNo')+'</button>';
+    $('tdY').onclick=function(){tdPick('now')};$('tdN').onclick=function(){tdPick('not')}})}
+function tdPick(c){var D=cur.td;if(!D||cur.answered||D.picked)return;D.picked=c;var r=D.r,ok=c===r[2],ch=$('choices');ch.hidden=true;ch.innerHTML='';
+  var s=S.ideas[D.key]||(S.ideas[D.key]={box:0,due:0});gradeObj(s,ok&&cur.first);
+  var tm='<span class="mono">'+esc(r[3])+'</span>',am='<span class="mono">'+esc(r[4])+'</span>';
+  var head=r[2]==='now'?(ok?t('tdOkNow',tm):t('tdBadNow',tm)):(ok?t('tdOkNot',am):t('tdBadNot',am));
+  var gRight=r[13]&&(r[2]==='now'?sdSan(r[13])===sdSan(r[3]):sdSan(r[13])!==sdSan(r[3])),
+      gm=r[13]?(gRight&&ok?t('sGameSame'):t('sGamePlayed','<span class="mono">'+esc(r[13])+'</span>')):(r[11]==='lichess'?t('sdLich'):'');
+  $('prompt').innerHTML='<div class="bigq">'+t('tdAsk',tm)+'</div>';
+  $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML='<b>'+head+'</b>'+(gm?' <span class="small">'+gm+'</span>':'');
+  cur.anPath=null;itemDone(ok);later(function(){if(cur.td===D)tdWhy()},ok?250:600)}
+/* the why ON the board: rings on what decides (the pawns that make a bishop bad, the locked center, the pieces compared), green = the right
+   move, red = the other; one or two short sentences; both lines stepped by hand; free analysis */
+function tdWhy(){var D=cur.td;if(!D)return;var r=D.r,g=$('guide');B.animTok=(B.animTok||0)+1;B.chess=new Chess(r[0]);B.marks={};B.locked=true;
+  var good=r[2]==='now'?r[3]:r[4],bad=r[2]==='now'?r[4]:r[3],A=[];var a1=arrowFor(r[0],good,'#0E9488'),a2=arrowFor(r[0],bad,'#DC2626');if(a1)A.push(a1);if(a2)A.push(a2);
+  B.arrows=A;B.rings={};String(r[10]||'').split(',').forEach(function(x){x=x.trim().split(' ');if(x[0])B.rings[x[0]]=x[1]==='r'?'r':'g'});drawBoard();
+  var bt='<button class="btn" id="tdT" type="button">▶ '+t('tdSeeT',esc(r[3]))+'</button><button class="btn" id="tdA" type="button">▶ '+t('tdSeeA',esc(r[4]))+'</button>';   /* free analysis = the magnifier in the bottom bar */
+  g.innerHTML='<div class="gtxt sdbtns">'+bt+'</div><div class="gtxt"><div class="lsbody tdtx">'+chessLinks(esc(tt(r[9])))+'</div></div>';g.hidden=false;   /* buttons first: the text may shrink, the buttons never hide under the bottom bar */
+  var run=function(mv){B.rings={};lineShow(r[0],mv,D.me,D.flip,function(){lsAdd('<button class="btn" id="tdW" type="button">↩ '+t('sdWhyB')+'</button>');var w=$('tdW');if(w)w.onclick=tdWhy},true)};
+  $('tdT').onclick=function(){run(r[5])};$('tdA').onclick=function(){run(r[6])};
+  try{fitGuide()}catch(e){}}
 /* Dec 7: 'what I have to learn should come up in front of the board and I tap OK' — a card over the board; the arrows show after Entendido */
 function sdCard(html){var w=$('boardwrap'),o=w.querySelector('.sdcard');if(o)o.remove();var d=document.createElement('div');d.className='sdcard';
   d.innerHTML='<div class="sdctxt">'+html+'</div><button class="btn primary" type="button">'+t('noteOk')+'</button>';w.appendChild(d);
