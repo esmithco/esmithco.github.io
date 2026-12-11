@@ -176,3 +176,25 @@ Object.keys(G).forEach(function(op){if(!O[op])return;O[op].groups.forEach(functi
 ;(function(){var O=window.OPLAN&&window.OPLAN.london;if(!O)return;O.groups.forEach(function(g){if(g.k!=='qb6')return;
 g.plan={es:['Qc2: cuida b2 y tu dama queda segura (no Qb3: …c4 te gana tiempos).','Con Nc3 en vez de c3, …Qxb2 es veneno: Nxd5 o Nb5 amenazan Nc7+.','Si su caballo va a h5, Bg3: si lo cambia, hxg3 te abre la columna h.','Luego lo de siempre: Nf3, Bd3, O-O.'],en:['Qc2: guards b2 and your queen is safe (not Qb3: …c4 gains time on it).','With Nc3 instead of c3, …Qxb2 is poison: Nxd5 or Nb5 threaten Nc7+.','If their knight goes to h5, Bg3: if it takes, hxg3 opens the h-file for you.','Then the usual: Nf3, Bd3, O-O.']};
 g.avoid={es:'Contra …c5 y …Qb6 no juegues Qb3: …c4 te persigue la dama y pierdes tiempos.',en:'Against …c5 and …Qb6 do not play Qb3: …c4 chases your queen and you lose time.'};})})();
+;(function(){var O=window.OPLAN;if(!O)return;function grp(op,k){return O[op].groups.filter(function(g){return g.k===k})[0]}
+function add(op,k,ids){var g=grp(op,k);if(g)ids.forEach(function(i){if(g.g.indexOf(i)<0)g.g.push(i)})}
+add('london','c5',[74,75]);add('caro','panov',[43,44]);add('slav','other',[38,39]);
+O.london.groups.push({k:'rare',g:[73,76,77,78,79],t:{es:'Gambitos y aperturas raras',en:'Gambits and odd openings'},
+ goal:{es:'Si te regalan un peón, cómelo con una pieza que ya querías sacar, y sigue con tu Londres.',en:'If they give you a pawn, take it with a piece you wanted to develop anyway, and keep playing your London.'},
+ plan:{es:['Contra …e5 (Budapest, Englund, …Nc6 y …e5): dxe5 y te quedas con el peón.','Contra 1…g5: Bxg5, peón gratis.','Contra …f5 o …Nc6 sin …d5: Bf4, e3, Nf3 y enroque, como siempre.','Con el peón de más: desarrolla y enroca antes de buscar más.'],en:['Against …e5 (Budapest, Englund, …Nc6 and …e5): dxe5 and keep the pawn.','Against 1…g5: Bxg5, a free pawn.','Against …f5 or …Nc6 without …d5: Bf4, e3, Nf3 and castle, as always.','With the extra pawn: develop and castle before looking for more.']},
+ watch:{es:['Su caballo o su alfil que vienen a cambiar tu alfil de f4.'],en:['Their knight or bishop coming to trade your f4 bishop.']},
+ avoid:{es:'No devuelvas el peón por defenderlo con prisas: desarrolla y enroca.',en:'Do not hand the pawn back by defending it in a hurry: develop and castle.'},
+ gist:{es:'Te regalan un peón: lo tomas, desarrollas y enrocas.',en:'They give you a pawn: take it, develop and castle.'}});
+O.caro.groups.push({k:'gam',g:[38,39,40,41,42],t:{es:'Contra gambitos y ataques',en:'Against gambits and attacks'},
+ goal:{es:'Contra el jugador agresivo: cambia damas si puedes y golpea su centro.',en:'Against the aggressive player: trade queens if you can and hit their center.'},
+ plan:{es:['Gambito con f3: …Nf6 y …e5; si dxe5, …Qxd1+ y se acabó el ataque.','Contra g4: el alfil se aparta (…Bd7 o …Bg6) y sigues con …e6 y …c5.','Contra 2.Nc3 y 3.Nf3: …Bg4 y …Bxf3, luego …e6.'],en:['f3 gambit: …Nf6 and …e5; if dxe5, …Qxd1+ and the attack is over.','Against g4: the bishop steps aside (…Bd7 or …Bg6) and you go on with …e6 and …c5.','Against 2.Nc3 and 3.Nf3: …Bg4 and …Bxf3, then …e6.']},
+ watch:{es:['Su peón de g4/h4 corriendo contra tu alfil.'],en:['Their g4/h4 pawns running at your bishop.']},
+ avoid:{es:'No te quedes con el peón a cualquier precio: devolverlo para cambiar damas es lo más tranquilo.',en:'Do not keep the pawn at any cost: giving it back to trade queens is the calmest.'},
+ gist:{es:'Contra los ataques: cambia damas o frena sus peones, y golpea el centro.',en:'Against attacks: trade queens or stop their pawns, and hit the center.'}});
+O.slav.groups.push({k:'gam',g:[34,35,36,37],t:{es:'Contra gambitos con e4',en:'Against e4 gambits'},
+ goal:{es:'Comes el peón de e4 y, cuando te ataquen el centro, …e5 o …Bf5 para quedar sólido.',en:'Take the e4 pawn and, when they hit your center, …e5 or …Bf5 to stay solid.'},
+ plan:{es:['2.e4 (Blackmar-Diemer): …dxe4, …Nf6, …c6 y …e5: fuera damas.','3.e4: …dxe4 y …e5.','Con Nc3 y e4: …dxe4 y …Bf5 cuidando el peón.'],en:['2.e4 (Blackmar-Diemer): …dxe4, …Nf6, …c6 and …e5: queens off.','3.e4: …dxe4 and …e5.','With Nc3 and e4: …dxe4 and …Bf5 guarding the pawn.']},
+ watch:{es:['Su f3 abriendo la columna f contra tu rey.'],en:['Their f3 opening the f-file against your king.']},
+ avoid:{es:'No dejes tu rey en el centro con damas en el tablero: cambia damas o enroca rápido.',en:'Do not leave your king in the center with queens on: trade queens or castle quickly.'},
+ gist:{es:'Te ofrecen un peón para atacar: lo tomas y cambias damas o enrocas rápido.',en:'They offer a pawn to attack: take it and trade queens or castle quickly.'}});
+})();
