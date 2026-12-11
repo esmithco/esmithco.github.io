@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=346;
+var APP_VER=347;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2003,6 +2003,31 @@ function midItems(g,n){var A=(window.MIDP||{})[g]||[],sn=seenView();
   var ks=A.map(function(_,k){return k}).filter(function(k){var s=S.ideas[midKey(g,k)],L=A[k][9];return !(s&&s.last===1)&&(!L||L.some(function(i){var l=REP[g]&&REP[g].lines[i];return l&&!l.off&&pathDone(g,i)}))});
   ks.sort(function(a,b){return (sn[midKey(g,a)]||0)-(sn[midKey(g,b)]||0)||Math.random()-.5});
   return ks.slice(0,n).map(function(k){return {t:'mid',g:g,k:k}})}
+/* Dec 11 (his screenshot of the card over the board: "this way I can't understand it — I don't see the board or the line; better to see the
+   line step by step"): the why is split into scenes ON the board, one sentence each, stepped with ◀ ▶: the move (green arrow) → what it
+   stops (their threat as a red arrow, from the position with them to move) → what it threatens next (green arrow after the move) → the plan
+   idea (rings on the squares named) → the next best move (blue arrow). The last scene offers the line step by step and free analysis. */
+function nullFen(f){var p=f.split(' ');p[1]=p[1]==='w'?'b':'w';p[3]='-';return p.join(' ')}
+function midScenes(r){var fen=r[0],best=r[3][0],c=new Chess(fen),mv=c.move(best,{sloppy:true}),aft=mv?c.fen():fen,G='#0E9488',RD='#DC2626',BL='#2563EB';
+  var mono=function(x){return '<span class="mono">'+esc(x)+'</span>'},ag=arrowFor(fen,best,G),o=[{fen:fen,ar:ag?[ag]:[],tx:t('mdS0',mono(best))}];
+  String(tt(r[4])||'').split(/(?<=\.)\s+/).filter(Boolean).forEach(function(x){
+    var tk=(x.match(/…?(?:O-O(?:-O)?|[NBRQK]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)[+#]?/g)||[]).map(function(z){return z.replace(/^…/,'')}),a=null,sc;
+    try{if(/^(Frena|It stops)/.test(x)){if(tk[0])a=arrowFor(nullFen(fen),tk[0],RD);sc={fen:fen,ar:[a,ag].filter(Boolean)}}
+    else if(/^(Amenaza|It threatens)/.test(x)&&mv){if(tk[0])a=arrowFor(nullFen(aft),tk[0],G);sc={fen:aft,last:mv,ar:a?[a]:[]}}
+    else if(/^(La siguiente|The next best)/.test(x)){if(tk[0])a=arrowFor(fen,tk[0],BL);sc={fen:fen,ar:[ag,a].filter(Boolean)}}
+    else{var rg={};(x.match(/\b[a-h][1-8]\b/g)||[]).forEach(function(q){rg[q]='g'});sc={fen:aft,last:mv,ar:[],rings:rg}}}catch(e){sc=null}
+    if(sc){sc.tx=chessLinks(esc(x));o.push(sc)}});
+  return o}
+function midWhy(k){var D=cur.md;if(!D)return;var g=$('guide'),sc=D.sc||(D.sc=midScenes(D.r)),i=Math.max(0,Math.min(sc.length-1,k||0)),s0=sc[i],last=i===sc.length-1;
+  B.animTok=(B.animTok||0)+1;B.chess=new Chess(s0.fen);B.flip=D.flip;B.marks={};if(s0.last){B.marks[s0.last.from]='last';B.marks[s0.last.to]='last'}
+  B.arrows=s0.ar;B.rings=s0.rings||{};B.locked=true;drawBoard();
+  var bt='<button class="btn" id="mdL" type="button">▶ '+t('mdSeeLine')+'</button><button class="btn" id="mdA" type="button">'+t('sdAnal')+'</button>';
+  g.innerHTML='<div class="gnav"><button class="btn" id="lsPrev" type="button"'+(i?'':' disabled')+'>◀</button><button class="btn primary" id="lsNext" type="button"'+(last?' disabled':'')+'>▶</button></div>'+
+    '<div class="gtxt"><div class="lsbody">'+s0.tx+'</div></div>'+(last?'<div class="gtxt sdbtns">'+bt+'</div>':'');g.hidden=false;
+  $('lsPrev').onclick=function(){midWhy(i-1)};$('lsNext').onclick=function(){midWhy(i+1)};
+  if(last){$('mdL').onclick=function(){B.rings={};lineShow(D.fen,D.line,D.me,D.flip,function(){lsAdd('<button class="btn" id="mdW" type="button">↩ '+t('sdWhyB')+'</button>');var w=$('mdW');if(w)w.onclick=function(){midWhy(0)}},true)};
+    $('mdA').onclick=function(){midWhy(0);try{expOpen()}catch(e){}}}
+  try{fitGuide()}catch(e){}}
 function loadMid(g,k){var r=((window.MIDP||{})[g]||[])[k];if(!r){skip();return}var key=midKey(g,k);seenPuz(key);
   var fen=r[0],me=new Chess(fen).turn(),flip=me==='b',ans=r[3].map(sdSan),tries=0;cur.fen=fen;
   var pv=function(x){return String(x||'').replace(/\d+\.(\.\.)?\s*/g,'').split(/\s+/).filter(Boolean)},line=pv(r[5]);
@@ -2016,8 +2041,7 @@ function loadMid(g,k){var r=((window.MIDP||{})[g]||[])[k];if(!r){skip();return}v
   var fin=function(ok,head){B.locked=true;B.onMove=null;setBoard(fen,flip,r[2],r[1]);B.locked=true;var ar=arrowFor(fen,r[3][0],'#0E9488');B.arrows=ar?[ar]:[];drawBoard();
     var s=S.ideas[key]||(S.ideas[key]={box:0,due:0});gradeObj(s,ok&&cur.first);
     $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML=head+' <span class="small">'+t('sdLich')+'</span>';
-    itemDone(ok);var gd=$('guide');gd.innerHTML='<div class="gtxt sdbtns">'+bt+'</div>';gd.hidden=false;wire();try{fitGuide()}catch(e){}
-    sdCard(why())};
+    itemDone(ok);cur.md={r:r,fen:fen,me:me,flip:flip,line:line};midWhy(0)};
   B.onMove=function(mv){var a=sdSan(mv.san);
     if(ans.indexOf(a)>=0){fin(true,'✓ '+t(a===sdSan(r[3][0])?'midOk':'midOk2','<b class="mono">'+esc(mv.san)+'</b>','<b class="mono">'+esc(r[3][0])+'</b>'));return}
     tries++;cur.first=false;B.chess.undo();drawBoard();
