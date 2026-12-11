@@ -173,3 +173,6 @@ Object.keys(G).forEach(function(op){if(!O[op])return;O[op].groups.forEach(functi
   O.slav.core=[20,21,22,23,24,26,28,27,31,29,7];
   if(O.slav.sys&&O.slav.sys.after){O.slav.sys.after.es[0]='Si juegan c4: …e6, …Nbd7, …Be7, enroque, …b6 y …Bb7; luego …c5. No comas en c4 al principio.';
     O.slav.sys.after.en[0]='If they play c4: …e6, …Nbd7, …Be7, castle, …b6 and …Bb7; then …c5. Do not take on c4 early.'}})();
+;(function(){var O=window.OPLAN&&window.OPLAN.london;if(!O)return;O.groups.forEach(function(g){if(g.k!=='qb6')return;
+g.plan={es:['Qc2: cuida b2 y tu dama queda segura (no Qb3: …c4 te gana tiempos).','Con Nc3 en vez de c3, …Qxb2 es veneno: Nxd5 o Nb5 amenazan Nc7+.','Si su caballo va a h5, Bg3: si lo cambia, hxg3 te abre la columna h.','Luego lo de siempre: Nf3, Bd3, O-O.'],en:['Qc2: guards b2 and your queen is safe (not Qb3: …c4 gains time on it).','With Nc3 instead of c3, …Qxb2 is poison: Nxd5 or Nb5 threaten Nc7+.','If their knight goes to h5, Bg3: if it takes, hxg3 opens the h-file for you.','Then the usual: Nf3, Bd3, O-O.']};
+g.avoid={es:'Contra …c5 y …Qb6 no juegues Qb3: …c4 te persigue la dama y pierdes tiempos.',en:'Against …c5 and …Qb6 do not play Qb3: …c4 chases your queen and you lose time.'};})})();
