@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=343;
+var APP_VER=344;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -192,7 +192,9 @@ var ACX=null;
 /* Dec 1 ("the moves don't make any sound in the app"): on an iPhone, Web Audio is silenced by the ring/silent switch and the context can be
    left 'interrupted' after the app was in the background. audioSession 'playback' (Safari 16.4+) lets the moves sound with the switch on
    silent, like a game; any non-running context is resumed, a closed one is recreated. */
-try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+/* Dec 11 ("why can't I play Spotify while I'm in my app? it pauses"): 'playback' takes the audio for itself, so iOS paused Spotify (and every tap
+   resumed the context and took it again). 'ambient' mixes the move sounds with his music; the price is that the silent switch mutes them. */
+try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
 function sndCtx(){if(ACX&&ACX.state==='closed')ACX=null;if(!ACX){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{ACX=new C()}catch(e){return null}}if(ACX.state!=='running'){try{ACX.resume()}catch(e){}}return ACX}
 document.addEventListener('pointerdown',function(){if(SOUND)sndCtx()},{passive:true});document.addEventListener('touchend',function(){if(SOUND)sndCtx()},{passive:true});   /* iPhone: audio unlocks on a tap */
 /* Nov 28 ("it sounds double and a little light"): ONE fuller hit per move — a short pitched "thock" (triangle, falling pitch) plus a tiny
