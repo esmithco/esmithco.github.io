@@ -157,3 +157,19 @@ O.slav.sys={goal:{es:'El mismo esquema que tu Caro-Kann: c6–d5 sólido, alfil 
   london:['Juegan el Londres: primero tus piezas, después golpeas su centro con …c5.','They play the London: pieces first, then hit their centre with …c5.'],
   other:['Sistemas tranquilos o gambitos: sacas piezas y enrocas.','Quiet systems or gambits: develop and castle.']}};
 Object.keys(G).forEach(function(op){if(!O[op])return;O[op].groups.forEach(function(g){var x=G[op][g.k];if(x)g.gist={es:x[0],en:x[1]}})})})();
+
+/* Dec 11 ("I'm not ready for openings where the position gets weird — I can lose a knight, the position opens, doubled pawns; long lines,
+   weird opponent moves"): against the Queen's Gambit one solid setup instead of the …dxc4 lines (slav 0, 1, 4, 8, 11 retired):
+   …Nf6, …e6, …Nbd7, …Be7, castle, then …b6/…Bb7 and …c5 — the same idea as against the London. Lines 26-33. */
+(function(){var O=window.OPLAN;if(!O||!O.slav)return;var g=O.slav.groups.filter(function(x){return x.k==='qg'})[0];if(!g)return;
+  g.g=[26,27,28,29,30,31,32,33,12];g.vid=[];
+  g.t={es:'Gambito de Dama: el esquema sólido',en:"Queen's Gambit: the solid setup"};
+  g.goal={es:'Sostener d5 sin dar peones: …Nf6, …e6, …Nbd7, …Be7 y enroque; luego …b6, …Bb7 y …c5.',en:'Hold d5 without giving pawns: …Nf6, …e6, …Nbd7, …Be7 and castle; then …b6, …Bb7 and …c5.'};
+  g.plan={es:['Contra todo lo mismo: …Nf6, …e6, …Nbd7, …Be7 y enroque.','Tu alfil de c8 sale por b7 (…b6 y …Bb7): e6 le tapa f5.','Con todo fuera, …c5 golpea d4, como contra el Londres.','Si su alfil va a g5, …Be7 deshace la clavada; si te falta espacio, cambia piezas (…dxc4 cuando su alfil ya está en d3, luego …Nd5).'],
+    en:['Same against everything: …Nf6, …e6, …Nbd7, …Be7 and castle.','Your c8 bishop comes out via b7 (…b6 and …Bb7): e6 blocks f5.','With everything out, …c5 hits d4, as against the London.','If their bishop goes to g5, …Be7 breaks the pin; if you are cramped, trade pieces (…dxc4 once their bishop is on d3, then …Nd5).']};
+  g.watch={es:['Su alfil en g5 clava tu caballo contra la dama: …Be7.','Si cambian en d5, retoma con el peón de e (…exd5) y saca …Bf5.'],en:['Their bishop on g5 pins your knight to the queen: …Be7.','If they take on d5, recapture with the e-pawn (…exd5) and play …Bf5.']};
+  g.avoid={es:'No comas en c4 al principio ni intentes quedarte con ese peón: abre el centro con tu rey todavía en e8.',en:'Do not take on c4 early or try to keep that pawn: it opens the centre with your king still on e8.'};
+  g.gist={es:'Sostienes d5 con peones y sacas todo sin prisa; luego …c5.',en:'Hold d5 with pawns and develop calmly; then …c5.'};
+  O.slav.core=[20,21,22,23,24,26,28,27,31,29,7];
+  if(O.slav.sys&&O.slav.sys.after){O.slav.sys.after.es[0]='Si juegan c4: …e6, …Nbd7, …Be7, enroque, …b6 y …Bb7; luego …c5. No comas en c4 al principio.';
+    O.slav.sys.after.en[0]='If they play c4: …e6, …Nbd7, …Be7, castle, …b6 and …Bb7; then …c5. Do not take on c4 early.'}})();

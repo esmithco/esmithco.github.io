@@ -83,3 +83,10 @@ slav:{
   ['Si atacan tu alfil, retíralo sin miedo.','If they hit your bishop, step back calmly.','','h4 r'],
   ['Luego sácalo otra vez.','Then bring it out again.','c8 f5 g','f5 g'],
   ['Rompe con …c5 o …e5.','Break with …c5 or …e5.','c6 c5 g,e7 e5 g','']]}};
+
+/* Dec 11: the Queen's Gambit section is the solid …e6 setup now (end of slav:26) */
+if(window.OVIS&&window.OVIS.slav)window.OVIS.slav.qg=[
+  ['Todo fuera: …Nbd7, …Be7, enroque y el alfil en b7.','Everything out: …Nbd7, …Be7, castled and the bishop on b7.','','b7 g,e7 g,d7 g'],
+  ['d5 sostenido por dos peones: no comas en c4 al principio.','d5 held by two pawns: do not take on c4 early.','','d5 g,c6 g,e6 g'],
+  ['El plan: …c5 contra d4, la base de su cadena.','The plan: …c5 against d4, the base of their chain.','c6 c5 g','d4 r'],
+  ['Si te falta espacio: …dxc4 y cambia piezas.','If you are cramped: …dxc4 and trade pieces.','d5 c4 g','']];
