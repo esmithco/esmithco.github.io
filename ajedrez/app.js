@@ -171,7 +171,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=347;
+var APP_VER=348;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3226,7 +3226,7 @@ function safeNext(){
   var ch=$('choices');ch.hidden=false;
   var t1=now(),myPos=F.n;
   var answer=function(sq){if(cur.answered||F.n!==myPos)return;cur.answered=true;dclkPause();B.locked=true;B.onTap=null;F.n++;
-    var dt=(now()-t1)/1000,fr=ar?ar.from:null,pq=String(r[4]).split(','),ok=r[3]==='s'?sq==='safe':(pq.indexOf(sq)>=0||(ar&&pq.indexOf(ar.to)>=0&&sq===fr));if(ok){F.ok++;F.times.push(dt)}
+    var dt=(now()-t1)/1000,fr=ar?ar.from:null,pq=String(r[4]).split(','),ok=r[3]==='s'?sq==='safe':(pq.indexOf(sq)>=0||(ar&&pq.indexOf(ar.to)>=0&&sq===fr));if(ok){F.ok++;F.times.push(dt)}(F.res=F.res||[]).push(ok);
     dlog('safe:'+r[3]+(F.k?':'+F.k:''),fen,ok,Math.round(dt),sq==='—',r[2]+'>'+sq);   /* Nov 29: every position saved, so his answers can be analysed */
     var c=new Chess(fen),m=c.move(r[2],{sloppy:true}),mv='<b class="mono">'+esc(r[2])+'</b>',h,arr=ar?[ar]:[],moves=[r[2]];
     if(r[3]==='p'){   /* Dec 10: a pawn attacks two of his pieces at once (r[4] = both squares, r[5] = the pawn move, r[9] = the engine line) */
@@ -3315,6 +3315,9 @@ function safeWhy(fen,san){try{
   var dd={};def=def.filter(function(x){if(dd[x])return false;dd[x]=1;return true});
   var kg=kingGuard(fa,me,T,att.length);if(kg&&def.indexOf(kg)<0)def.push(kg);
   return ' '+t('sfWhy',T,att.length?att.join(', '):t('sfNone'),def.length?def.join(', '):t('sfNone'))}catch(e){return ''}}
+/* Dec 11 (his screenshot of 7/10: "I'm sure I failed more than three"): the summary shows every answer in order (✓ green / ✗ red), so the
+   count can be checked against what he remembers; ‹ steps back through the positions themselves */
+function resDots(F){var R=F.res||[];return R.length?'<div class="sfdots">'+R.map(function(o,i){return '<span class="'+(o?'ok':'no')+'">'+(i+1)+(o?'✓':'✗')+'</span>'}).join('')+'</div>':''}
 function safeEnd(){dclkStop();
   var F=cur.safe;if(F.n>=3&&!cur.stopped){markW('safe');if(F.k)markW(F.k)}var sec=Math.round((now()-F.t0)/1000),st=safeSt(F.k),pct=F.total?F.ok/F.total:0,avg=F.times.length?F.times.reduce(function(a,b){return a+b},0)/F.times.length:99;
   st.runs++;addTot('safe',F.ok);if(F.ok>st.best){st.best=F.ok;st.bestT=sec}
@@ -3322,7 +3325,7 @@ function safeEnd(){dclkStop();
   if(up)st.lvl++;else if(down)st.lvl--;st.h=(st.h||[]).concat([[today(),F.ok,F.total,Math.round(avg*10)/10,F.lvl]]).slice(-60);save();
   anOff();B.locked=true;B.onMove=null;B.onTap=null;F.done=true;$('choices').hidden=true;
   $('fb').className='feedback '+(pct>=.8?'good':'bad');
-  $('fb').innerHTML=t('drillRes',F.ok,F.total,mmss(sec))+(F.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+'<br>'+(up?'⬆ '+t('sfUp',st.lvl,SAFE_SEC[st.lvl]):down?'⬇ '+t('sfDown',st.lvl,SAFE_SEC[st.lvl]):t('sfStay',st.lvl,SAFE_SEC[st.lvl],Math.round(SAFE_SEC[st.lvl]*.6)));
+  $('fb').innerHTML=resDots(F)+t('drillRes',F.ok,F.total,mmss(sec))+(F.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+'<br>'+(up?'⬆ '+t('sfUp',st.lvl,SAFE_SEC[st.lvl]):down?'⬇ '+t('sfDown',st.lvl,SAFE_SEC[st.lvl]):t('sfStay',st.lvl,SAFE_SEC[st.lvl],Math.round(SAFE_SEC[st.lvl]*.6)));
   if(X.src==='warm')$('fb').innerHTML+='<div class="warmgo">'+t('warmGo')+'</div>';
   itemDone(pct>=.8);setBtns({next:true});
 }
@@ -3413,7 +3416,7 @@ function freeNext(){
     slotMin();
     var ch=$('choices');ch.hidden=false;var t1=now();
     var answer=function(sq){if(cur.answered||F.n!==myPos0)return;cur.answered=true;dclkPause();B.locked=true;B.onTap=null;F.n++;
-      var dt=(now()-t1)/1000,ok=r[2]==='n'?sq==='none':(sq!=='none'&&sq!=='—'&&freeGain(fen,sq)>=2);if(ok){F.ok++;F.times.push(dt)}
+      var dt=(now()-t1)/1000,ok=r[2]==='n'?sq==='none':(sq!=='none'&&sq!=='—'&&freeGain(fen,sq)>=2);if(ok){F.ok++;F.times.push(dt)}(F.res=F.res||[]).push(ok);
       dlog('free:'+r[2],fen,ok,Math.round(dt),sq==='—',sq);
       var arr=[],h,moves=[];
       if(r[2]==='g'){var a=arrowFor(fen,r[4],'#0E9488');if(a)arr.push(a);moves=[r[4]];B.marks={};B.marks[r[3]]='ok';
@@ -3444,7 +3447,7 @@ function freeEnd(){dclkStop();
   if(up)st.lvl++;else if(down)st.lvl--;st.h=(st.h||[]).concat([[today(),F.ok,F.total,Math.round(avg*10)/10,F.lvl]]).slice(-60);save();
   anOff();B.locked=true;B.onMove=null;B.onTap=null;F.done=true;$('choices').hidden=true;
   $('fb').className='feedback '+(pct>=.8?'good':'bad');
-  $('fb').innerHTML=t('drillRes',F.ok,F.total,mmss(sec))+(F.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+'<br>'+(up?'⬆ '+t('sfUp',st.lvl,SAFE_SEC[st.lvl]):down?'⬇ '+t('sfDown',st.lvl,SAFE_SEC[st.lvl]):t('sfStay',st.lvl,SAFE_SEC[st.lvl],Math.round(SAFE_SEC[st.lvl]*.6)));
+  $('fb').innerHTML=resDots(F)+t('drillRes',F.ok,F.total,mmss(sec))+(F.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+'<br>'+(up?'⬆ '+t('sfUp',st.lvl,SAFE_SEC[st.lvl]):down?'⬇ '+t('sfDown',st.lvl,SAFE_SEC[st.lvl]):t('sfStay',st.lvl,SAFE_SEC[st.lvl],Math.round(SAFE_SEC[st.lvl]*.6)));
   itemDone(pct>=.8);setBtns({next:true});
 }
 function loadTrade(){
