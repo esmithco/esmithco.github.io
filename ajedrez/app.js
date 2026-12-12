@@ -176,7 +176,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=351;
+var APP_VER=352;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2929,10 +2929,9 @@ function slowWatch(A){if(A.sw)return;A.sw=setInterval(function(){if(cur.alarm!==
   var el=$('dclk');if(!el||B.locked||!A.tTurn)return;var e=(now()-A.tTurn)/1000,t1=A.win?10:30,t2=A.win?20:60;el.classList.toggle('slow',e>=t1&&e<t2);el.classList.toggle('vslow',e>=t2);
   if(e>=t1&&A.swN<1){A.swN=1;try{snd('check')}catch(_){}}if(e>=t2&&A.swN<2){A.swN=2;try{snd('check')}catch(_){}}},300)}   /* Dec 7: in Gana la partida 10 s / 20 s — in his winning endgames moves thought > 20 s slipped 33 % of the time, < 5 s 11 % */
 function onAlarmMove(mv){
-  var A=cur.alarm;if(!A||A.over)return;B.locked=true;dclkPause();A.swN=0;var dk=$('dclk');if(dk)dk.classList.remove('slow','vslow');var c=B.chess,san=mv.san,fenB=A.fenCur;$('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;
+  var A=cur.alarm;if(!A||A.over)return;B.locked=true;dclkPause();A.swN=0;A.noteHtml='';var dk=$('dclk');if(dk)dk.classList.remove('slow','vslow');var c=B.chess,san=mv.san,fenB=A.fenCur;$('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;
   if(c.in_checkmate()){A.n++;A.hist.push(san);alarmEnd('mate');return}
-  if(A.win&&c.in_stalemate()){c.undo();B.marks={};drawBoard();A.alarms++;A.list.push({san:san,rep:'',why:t('winStale')});A.badLine=null;
-    A.alarmHtml='🚨 <b>'+t('alAlarm')+'</b> '+t('winStale');$('prompt').innerHTML=alarmHead();$('fb').className='feedback bad';$('fb').innerHTML=A.alarmHtml;B.locked=false;dclkResume();return}   /* Dec 3: he stalemated a +18 game — here it rings and goes back */
+  if(A.win&&c.in_stalemate()){A.alarms++;A.list.push({fen:fenB,san:san,rep:'',why:t('winStale'),sb:A.s,sa:0,prev:A.prevB||A.prev||null,k:A.n+1,line:[san]});A.n++;A.hist.push(san);alarmEnd('draw');return}   /* Dec 3: he stalemated a +18 game. Dec 11: no take-back any more — the game ends drawn and the review shows the move */
   if(c.in_stalemate()||c.in_draw()){A.n++;A.hist.push(san);alarmEnd('draw');return}
   $('fb').className='feedback';$('fb').textContent=t('thinking');
   /* Nov 30 (his screenshot: "0 alarms, but I lost two pawns easily"): it only rang for a drop of 1.5 pawns AND 10 win-% points, so a pawn
@@ -2945,12 +2944,15 @@ function onAlarmMove(mv){
      bishop: -2 in pieces) even if pawns come back, as in cxb4 … Bb5+ Nxb5 Rxd1+. */
   var b0=bal(new Chess(fenB),A.me),p0=pcsBal(new Chess(fenB),A.me),afterFen=c.fen(),isBest=false;
   var lossOf=function(r){return settleBal(afterFen,r.pv,A.me)-b0},pcsLossOf=function(r){return settlePcs(afterFen,r.pv,A.me)-p0};
-  var isBad=function(r){if(isBest)return false;var sa=-r.s,sb=A.s;if(A.keep)return (sa<=-9000&&sb>-9000)||(sb>=200&&sa<200&&sb-sa>=100)||(sb<200&&sb-sa>=150&&wp(sb)-wp(sa)>=10)||(sb-sa>=100&&lossOf(r)<=-1)||(sb-sa>=70&&(lossOf(r)<=-2||pcsLossOf(r)<=-2));   /* Dec 2, his rule: a smaller edge (missed mate, they escaped an attack) is playable — no alarm while you stay above +2; giving material for nothing always rings, even when still winning; a loss the best line also has (forced) or a sound sacrifice costs little against the best move, so it does not ring */   /* Dec 2: a pawn given away for nothing rings too (it was where his advantage started to go) */return (sa<=-9000&&sb>-9000)||(sb-sa>=200&&wp(sb)-wp(sa)>=15)||(sb-sa>=100&&lossOf(r)<=-1)||(sb-sa>=70&&(lossOf(r)<=-2||pcsLossOf(r)<=-2))};   /* Dec 1 ("I don't play like the machine"): rings for human blunders — mate allowed, a piece, a pawn given for nothing (1+ worse), or 2+ pawns of evaluation — not for small inaccuracies */
+  /* Dec 11 ("I'm in a fork, wherever the king goes they take a piece, and it marks me as wrong"): material the best line ALSO loses is
+     forced — only the loss beyond it counts (bestL / bestP, from the look at the position before his move) */
+  var bestL=0,bestP=0,mL=function(r){return Math.min(0,lossOf(r)-Math.min(0,bestL))},pL=function(r){return Math.min(0,pcsLossOf(r)-Math.min(0,bestP))};
+  var isBad=function(r){if(isBest)return false;var sa=-r.s,sb=A.s;if(A.keep)return (sa<=-9000&&sb>-9000)||(sb>=200&&sa<200&&sb-sa>=100)||(sb<200&&sb-sa>=150&&wp(sb)-wp(sa)>=10)||(sb-sa>=100&&mL(r)<=-1)||(sb-sa>=70&&(mL(r)<=-2||pL(r)<=-2));   /* Dec 2, his rule: a smaller edge (missed mate, they escaped an attack) is playable — no alarm while you stay above +2; giving material for nothing always rings, even when still winning; a loss the best line also has (forced) or a sound sacrifice costs little against the best move, so it does not ring */   /* Dec 2: a pawn given away for nothing rings too (it was where his advantage started to go) */return (sa<=-9000&&sb>-9000)||(sb-sa>=200&&wp(sb)-wp(sa)>=15)||(sb-sa>=100&&mL(r)<=-1)||(sb-sa>=70&&(mL(r)<=-2||pL(r)<=-2))};   /* Dec 1 ("I don't play like the machine"): rings for human blunders — mate allowed, a piece, a pawn given for nothing (1+ worse), or 2+ pawns of evaluation — not for small inaccuracies */
   var preP=(A.pre&&A.pre.fen===fenB)?A.pre.p:analyse(fenB,ALPRE);
   /* a good sacrifice must not ring: a bad verdict is confirmed with a 2.5 s look first */
   var padR=function(r){return r&&r.pv?Object.assign({},r,{pv:padPv(afterFen,r.pv)}):r};
   Promise.all([preP,analyse(afterFen,ALMS)]).then(function(v){var rb=v[0],r=padR(v[1]);
-    if(rb){A.s=rb.s;A.bestPre=rb.pv&&rb.pv[0]||'';isBest=!!(rb.pv&&rb.pv[0]&&sameMove(fenB,rb.pv[0],san))}else if(A.s==null)A.s=0;
+    if(rb){A.s=rb.s;A.bestPre=rb.pv&&rb.pv[0]||'';isBest=!!(rb.pv&&rb.pv[0]&&sameMove(fenB,rb.pv[0],san));try{var bpv=padPv(fenB,rb.pv||[]);bestL=settleBal(fenB,bpv,A.me)-b0;bestP=settlePcs(fenB,bpv,A.me)-p0}catch(e){}}else if(A.s==null)A.s=0;
     if(!r||!isBad(r)||cur.alarm!==A||A.over)return r;return analyse(afterFen,ALPRE).then(function(r2){return padR(r2)||r})}).then(function(r){
     if(cur.alarm!==A||A.over)return;if(!r){alarmEnd('noeng');return}
     var sa=-r.s,bad=isBad(r);
@@ -2965,14 +2967,15 @@ function onAlarmMove(mv){
       if(!why&&pcsLossOf(r)<=-2)why=t('alLoseQ',sanH(san));
       if(!why){var cm=new Chess(fenB);cm.move(san,{sloppy:true});if(rep)cm.move(rep,{sloppy:true});var mt0=rep?mateIn1For(cm.fen(),A.me==='w'?'b':'w'):null;
         why=mt0?t('alMateThr',sanH(san),sanH(rep),sanH(mt0)):t('alEval',sanH(san),rep?sanH(rep):'',evalTxt(A.s),evalTxt(sa))}
-      var kItem={fen:fenB,san:san,rep:rep||'',why:why,sb:A.s,sa:sa,prev:A.prevB||null,k:A.n+1,line:[san].concat((r.pv||[]).slice(0,5))};
-      if(A.keep===2){A.alarms++;A.list.push(kItem);keepLate(A,kItem,c,rep);return}
-      if(A.keep===3)A.list.push(kItem);else{A.alarms++;A.list.push(kItem);if(A.keep)why='<b>'+t('kpAlarm')+'</b> '+why;
-      c.undo();B.marks={};B.arrows=[ma,ra].filter(Boolean);drawBoard();A.here=(A.here||0)+1;
-      A.badLine={fen:fenB,moves:[san].concat((r.pv||[]).slice(0,5)),arrows:B.arrows.slice(),s:sa};
-      A.alarmHtml=A.keep?'🚨 '+why:'🚨 <b>'+t('alAlarm')+'</b> '+why+' '+t('alAgain');
-      $('prompt').innerHTML=alarmHead();alarmFb();
-      B.locked=false;dclkResume();return}}
+      var kItem={fen:fenB,san:san,rep:rep||'',why:why,sb:A.s,sa:sa,prev:A.prevB||A.prev||null,k:A.n+1,line:[san].concat((r.pv||[]).slice(0,5))};
+      /* Dec 11 ("I'd rather it doesn't make me repeat moves: just keep playing, an alert, and at the end — obviously I'd lose, but it is the
+         move I think"): the alarm no longer takes the move back. It rings (sound + the reason above the board), the move stands, the
+         opponent answers, the game goes on; every alarm is reviewed at the end (alarmReview). Level 2 of Mantén la ventaja shows it only
+         after their answer; level 3 stays silent. */
+      A.list.push(kItem);if(A.keep!==3){A.alarms++;A.noteHtml='🚨 <b>'+t('alAlarm')+'</b> '+why+' <span class="small">'+t('alGoOn')+'</span>';
+        if(A.keep!==2){$('prompt').innerHTML=alarmHead();$('fb').className='feedback bad';$('fb').innerHTML=A.noteHtml;try{snd('check')}catch(e){}}}
+      else{$('fb').className='feedback';$('fb').textContent=''}}
+    else{$('fb').className='feedback';$('fb').textContent=''}
     /* Dec 3 ("in a level position I end up 2 points worse, but with no alarm the app calls it fine"): every accepted move's loss is kept;
        the game is clean only if, besides no alarm, the whole game did not slip by a pawn or more */
     if(!A.keep){var cap=function(x){return Math.max(-1000,Math.min(1000,x))};if(A.s0a==null)A.s0a=cap(A.s);A.slips=A.slips||[];if(cap(A.s)-cap(sa)>=40)A.slips.push({k:A.n+1,san:san,d:cap(A.s)-cap(sa),best:isBest?'':(A.bestPre||'')})}
@@ -2983,7 +2986,7 @@ function onAlarmMove(mv){
       B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';drawBoard();snd(sndFor(m));
       if(c.in_checkmate()){alarmEnd('lost');return}if(c.in_stalemate()||c.in_draw()){alarmEnd('draw');return}
       A.s=sa;A.fenCur=c.fen();A.pre={fen:A.fenCur,p:analyse(A.fenCur,ALPRE)};if(A.s<=-900){alarmEnd('lostpos');return}
-      $('prompt').innerHTML=alarmHead();$('fb').textContent='';B.locked=false;A.tTurn=now();dclkResume()})},250);
+      $('prompt').innerHTML=alarmHead();if(A.noteHtml){$('fb').className='feedback bad';$('fb').innerHTML=A.noteHtml}else{$('fb').className='feedback';$('fb').textContent=''}B.locked=false;A.tTurn=now();dclkResume()})},250);
   });
 }
 /* Nov 29 (his screenshot, 4 alarms: "moves where I don't see that I'm losing, maybe in 2-3 moves — show me how I end up losing"; and "the
@@ -3015,6 +3018,16 @@ function gameAgain(item){var ch=$('choices');ch.hidden=false;ch.className='choic
   ch.innerHTML='<button class="btn" id="bGmAgain" type="button">↺ '+t('gmAgain')+'</button><button class="btn primary" id="bGmNext" type="button">'+t('flashNextR')+'</button>';
   $('bNext').hidden=true;tapLock($('bGmNext'));tapLock($('bGmAgain'));
   $('bGmAgain').onclick=function(){keepRevs();X.items.splice(X.i+1,0,item);X.i++;renderItem()};$('bGmNext').onclick=function(){$('bNext').onclick()}}
+/* Dec 11: the alarms are reviewed at the end of the game — one at a time in the bubble under the board (the position before the move,
+   his move grey, their answer red, the reason), "Ver qué pasaba" plays the line, "Repetir desde ahí" replays the game from that move */
+function alarmReview(A,mk){var L=(A.list||[]).filter(function(x){return x&&x.fen});var g=$('guide');if(!L.length){g.hidden=true;return}var i=0,flip=A.me==='b';
+  var draw=function(){B.animTok=(B.animTok||0)+1;var w=L[i];setBoard(w.fen,flip);B.locked=true;B.onMove=null;
+    var c2=new Chess(w.fen),m=c2.move(w.san,{sloppy:true});B.arrows=[arrowFor(w.fen,w.san,'#64748B'),m&&w.rep?arrowFor(c2.fen(),w.rep,'#C0392B'):null].filter(Boolean);drawBoard();
+    g.innerHTML='<div class="arrow">'+(w.line&&w.line.length>1?'<button class="btn" id="bArWatch" type="button">▶ '+t('alRevWatch')+'</button>':'')+'<button class="btn" id="bArRetry" type="button">↩ '+t('alRevRetry')+'</button>'+(L.length>1?'<button class="btn" id="bArNext" type="button">'+t('alRevNext',(i+1)%L.length+1)+' ›</button>':'')+'</div><div id="lsTxt"><b>'+t('alRevN',i+1,L.length,w.k)+'</b> '+w.why+'</div>';g.hidden=false;try{fitGuide()}catch(e){}
+    var retry=function(){keepRevs();X.items.splice(X.i+1,0,mk(w));X.i++;renderItem()};
+    $('bArRetry').onclick=retry;if($('bArNext'))$('bArNext').onclick=function(){i=(i+1)%L.length;draw()};
+    if($('bArWatch'))$('bArWatch').onclick=function(){B.arrows=[];lineShow(w.fen,w.line,A.me,flip,function(){lsAdd('<button class="btn" id="bArBack" type="button">↩ '+t('alRevBack')+'</button>');var b=$('bArBack');if(b)b.onclick=draw},false,{before:w.sb,after:w.sa})}};
+  draw()}
 function alarmEnd(why){
   var A=cur.alarm;if(!A||A.over)return;if(A.win){winEnd(why);return}if(A.keep){keepEnd(why);return}A.over=true;if(A.n>=3&&why!=='stop'){markW(A.bl?'blg':'alarm');markW('play')}dclkStop();B.locked=true;B.onMove=null;$('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;
   var st=alSt(),avg=A.tm.length?A.tm.reduce(function(a,b){return a+b},0)/A.tm.length:0,capE=function(x){return Math.max(-1000,Math.min(1000,x||0))},drift=A.s0a!=null&&A.s!=null?A.s0a-capE(A.s):0,clean=A.alarms===0&&A.n>=Math.min(5,A.N)&&why!=='time'&&drift<100;
@@ -3033,7 +3046,8 @@ function alarmEnd(why){
   msg+='<br><span class="almatend">'+(md===0?t('alMatEq'):t(md<0?'alMatLost':'alMatWon',(md>0?'+':'−')+Math.abs(md),Math.abs(md)===1?t('alMat1'):t('alMatN',Math.abs(md))))+'</span>';
   $('prompt').innerHTML=alarmHead();$('fb').className='feedback '+(clean?'good':'bad');$('fb').innerHTML=msg;
   if(A.list.length)showWhy(['<p><b>'+t('alList')+'</b></p><ul class="ideaB">'+A.list.map(function(x){return '<li><b class="mono">'+esc(x.san)+'</b>'+(x.rep?' → <b class="mono">'+esc(x.rep)+'</b>':'')+'</li>'}).join('')+'</ul><p class="small">'+t('sfRule')+'</p>']);
-  itemDone(clean);anOff();$('guide').hidden=true;setBtns({next:true});   /* no analysis bar here: summary + the list + Next */
+  itemDone(clean);anOff();setBtns({next:true});   /* no analysis bar here: summary + the review of the alarms + Next */
+  alarmReview(A,function(w){return {t:'alarm',n:Math.max(6,A.N-w.k+1),fen:w.fen,prev:w.prev,again:1}});
   if(!clean&&why!=='stop')gameAgain({t:'alarm',n:A.N,fen:A.fen0,prev:A.prev,src:A.bl?'bl':undefined,bl:A.bl||undefined,again:1});
 }
 /* "Mantén la ventaja" (Nov 30; replaces the one-position Remata drill). His words: "Remata is weird — I was looking for a winning blow, but
@@ -3127,6 +3141,7 @@ function winEnd(why){
   $('prompt').innerHTML=alarmHead();$('fb').className='feedback '+(won?'good':'bad');$('fb').innerHTML=msg;
   showWhy(['<p><b>'+t('winRulesT')+'</b></p><ul class="ideaB"><li>'+t('winR1')+'</li><li>'+t('winR2')+'</li><li>'+t('winR3')+'</li></ul>'+(A.list.length?'<p><b>'+t('alList')+'</b></p><ul class="ideaB">'+A.list.map(function(x){return '<li><b class="mono">'+esc(x.san)+'</b>'+(x.rep?' → <b class="mono">'+esc(x.rep)+'</b>':'')+'</li>'}).join('')+'</ul>':'')]);
   itemDone(won);anOff();setBtns({next:true});
+  alarmReview(A,function(w){return {t:'win',fen:w.fen,prev:w.prev,again:1}});
   if(!won&&why!=='stop')gameAgain({t:'win',fen:A.fen0,prev:A.prev,again:1});
 }
 function keepEnd(why){
@@ -3147,13 +3162,8 @@ function keepEnd(why){
     if(!rep)msg+='<br><span class="small">'+(up?t('kpUp',st.lvl,t('kpLv'+st.lvl)):down?t('kpDown',st.lvl,t('kpLv'+st.lvl)):kept&&st.lvl<3?t('kpStreak',st.streak):'')+'</span>';
     $('prompt').innerHTML=alarmHead();$('fb').className='feedback '+(kept?'good':'bad');$('fb').innerHTML=msg;
     /* where it went (level 3 only: nothing rang during the game) */
-    var w=lvl===3&&(A.list.filter(function(x){return x.sb>=200&&x.sa<200})[0]||A.list.slice().sort(function(a,b){return (wp(b.sb)-wp(b.sa))-(wp(a.sb)-wp(a.sa))})[0]);   /* the move that threw it (first one below +2), else the biggest win-% drop */
     itemDone(kept);anOff();
-    if(w){var g=$('guide');g.innerHTML='<div id="lsTxt">'+t('kpWorst',w.k,sanH(w.san),evalTxt(w.sb),evalTxt(w.sa))+'<div class="lsadd"><button class="btn" id="bKpWatch" type="button">▶ '+t('kpWatch')+'</button> <button class="btn" id="bKpRetry" type="button">↩ '+t('kpRetry')+'</button></div></div>';g.hidden=false;try{fitGuide()}catch(e){}
-      var retry=function(){X.items.splice(X.i+1,0,{t:'keep',fen:w.fen,prev:w.prev,lvl:lvl,n:Math.max(6,A.N-w.k+1)});X.i++;renderItem()};
-      $('bKpRetry').onclick=retry;
-      $('bKpWatch').onclick=function(){B.arrows=[];lineShow(w.fen,w.line,A.me,A.me==='b',function(){lsAdd('<button class="btn" id="bKpRetry2" type="button">↩ '+t('kpRetry')+'</button>');var b=$('bKpRetry2');if(b)b.onclick=retry},false,{before:w.sb,after:w.sa})}}
-    else $('guide').hidden=true;
+    alarmReview(A,function(w){return {t:'keep',fen:w.fen,prev:w.prev,lvl:lvl,n:Math.max(6,A.N-w.k+1)}});
     setBtns({next:true});
     if(!kept&&why!=='stop')gameAgain({t:'keep',fen:A.fen0,prev:A.prev,lvl:lvl,n:A.N});
   };
