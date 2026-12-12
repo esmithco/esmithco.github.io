@@ -126,7 +126,7 @@ function outcome(fen,pv,col,n){var c=new Chess(fen),b0=bal(c,col);for(var i=0;i<
 
 /* ---------- engine ---------- */
 var Engine=(function(){
-  var w=null,ready=null,listeners=[],busy=Promise.resolve();
+  var w=null,ready=null,listeners=[],busy=Promise.resolve(),curStale=null;
   function attach(worker){return new Promise(function(res,rej){var tm=setTimeout(function(){rej(new Error('timeout'))},20000);
     worker.onmessage=function(e){var l=String(e.data);if(l==='uciok'){clearTimeout(tm);res(worker)}listeners.slice().forEach(function(f){f(l)})};
     worker.onerror=function(){clearTimeout(tm);rej(new Error('worker'))};worker.postMessage('uci')})}
@@ -135,23 +135,28 @@ var Engine=(function(){
     var i=0;function next(){if(i>=tries.length)return Promise.reject(new Error('no engine'));var wk;try{wk=tries[i++]()}catch(e){return next()}
       return attach(wk).catch(function(){try{wk.terminate()}catch(e){}return next()})}return next()}
   function init(){if(!ready){ready=make().then(function(wk){w=wk;w.postMessage('setoption name Hash value 32');return true}).catch(function(){ready=null;return false})}return ready}
-  function go(fen,ms){
-    var job=busy.then(init).then(function(ok){if(!ok)return null;return new Promise(function(res){
+  /* Dec 11 (his screenshot: free analysis 94 moves back, the bar frozen on −58.7 — "the engine is very slow, it almost does not load"):
+     the engine is one queue, and every ◀ step queued two 1.5 s looks, so stepping back through a game built minutes of backlog for
+     positions he had already left. A job may carry stale(): if it is stale when its turn comes it is skipped, and kick() stops the
+     running one once it goes stale — only the position on the board gets analysed. */
+  function kick(){if(w&&curStale&&curStale())w.postMessage('stop')}
+  function go(fen,ms,stale){
+    var job=busy.then(init).then(function(ok){if(!ok)return null;if(stale&&stale())return null;curStale=stale||null;return new Promise(function(res){
       var last={score:0,pv:[]};
       function on(l){
         if(l.indexOf('info')===0&&l.indexOf(' pv ')>0){var m=l.match(/score (cp|mate) (-?\d+)/),p=l.match(/ pv (.+)$/);
           if(m){var v=parseInt(m[2],10);last.score=m[1]==='cp'?v:(v>0?10000-v:-10000-v)}if(p)last.pv=p[1].trim().split(/\s+/)}
-        else if(l.indexOf('bestmove')===0){listeners.splice(listeners.indexOf(on),1);var b=l.split(' ')[1];
+        else if(l.indexOf('bestmove')===0){listeners.splice(listeners.indexOf(on),1);curStale=null;if(stale&&stale()){res(null);return}var b=l.split(' ')[1];
           if(b&&b!=='(none)'&&last.pv[0]!==b)last.pv=[b];res({score:last.score,pv:last.pv})}}
       listeners.push(on);w.postMessage('position fen '+fen);w.postMessage('go movetime '+ms)})});
     busy=job.catch(function(){});return job}
-  return {init:init,go:go};
+  return {init:init,go:go,kick:kick};
 })();
 /* score from side to move + SAN pv */
-function analyse(fen,ms){var c=new Chess(fen);
+function analyse(fen,ms,stale){var c=new Chess(fen);
   if(c.in_checkmate())return Promise.resolve({s:-10000,pv:[]});
   if(c.in_draw()||c.in_stalemate())return Promise.resolve({s:0,pv:[]});
-  return Engine.go(fen,ms||800).then(function(r){return r?{s:r.score,pv:uciPv(fen,r.pv||[])}:null})}
+  return Engine.go(fen,ms||800,stale).then(function(r){return r?{s:r.score,pv:uciPv(fen,r.pv||[])}:null})}
 
 /* Nov 29 ("for this app I need everything to be the same: an easy way to see that a move is good or bad, and the bar needs to show it"):
    ONE source for every number he sees — the phone's engine, the same 1.5 s look for every position (LV cache) — used by the bar, the
@@ -159,7 +164,7 @@ function analyse(fen,ms){var c=new Chess(fen);
    quick look, so the bar dropped even after good moves). One label scale on the moved piece's square and next to the bar number:
    ✓ Mejor / ✓ Buena (< 5 win-% points lost) · ?! Imprecisión (5-10) · ? Error (10-20) · ?? Error grave (>= 20). */
 var LIVEMS=1500,LV={},LVN=[];
-function lv(fen){if(LV[fen])return Promise.resolve(LV[fen]);return analyse(fen,LIVEMS).then(function(r){if(r){LV[fen]=r;LVN.push(fen);if(LVN.length>400)delete LV[LVN.shift()]}return r})}
+function lv(fen,stale){if(LV[fen])return Promise.resolve(LV[fen]);return analyse(fen,LIVEMS,stale).then(function(r){if(r){LV[fen]=r;LVN.push(fen);if(LVN.length>400)delete LV[LVN.shift()]}return r})}
 /* before and after a move, same look: {b: before (mover's view), a: after (mover's view), pv: their best line after} */
 function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then(function(a){return {b:b?b.s:null,a:a?-a.s:null,pv:a&&a.pv?a.pv:[]}})})}
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
@@ -171,7 +176,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=350;
+var APP_VER=351;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3847,7 +3852,7 @@ function expOpen(){
   if(innerWidth<=979){var d=y0-$('boardwrap').getBoundingClientRect().top;if(d>-12&&Math.abs(d)>0.5)$('expBar').style.marginBottom=(parseFloat(getComputedStyle($('expBar')).marginBottom)||0)+d+'px'}
 }
 function expShow(){
-  var E=EXP;if(!E)return;var c=B.chess,tok=++E.tok,fen=c.fen();E.best=null;B.arrows=[];B.q=null;drawBoard();
+  var E=EXP;if(!E)return;var c=B.chess,tok=++E.tok,fen=c.fen(),gone=function(){return EXP!==E||E.tok!==tok};E.best=null;B.arrows=[];B.q=null;drawBoard();Engine.kick();if(!LV[fen]&&!$('evalbar').hidden)$('evtxt').textContent='…';
   /* Nov 30 (his screenshot: the fixed ◀ ▶ bar covered "Volver al ejercicio", and the green "▶ Siguiente (la mejor)" looked like the exercise's
      green Siguiente in the same spot): Volver sits at the top of the panel; ◀ ▶ ⟲ at the bottom are plain (not green) and ▶ says "La mejor" */
   $('expBar').innerHTML='<div class="exhead"><span>'+t('exTitle')+'</span><button class="btn exclose" id="expClose" type="button">✕ '+t('exCloseS')+'</button></div><div class="exrow"><span id="expEval" class="exeval">…</span><span id="expBest"></span></div>'+
@@ -3859,12 +3864,12 @@ function expShow(){
   $('expPlay').onclick=function(){var b=E.best;if(!b)return;var mv=new Chess(fen).move(b,{sloppy:true});if(!mv)return;$('expPlay').disabled=true;
     animSq(mv.from,mv.to,260,function(){if(EXP!==E)return;var m=c.move(b,{sloppy:true});if(!m)return;B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';snd(sndFor(m));expShow()})};
   if(c.game_over()){$('expEval').textContent=c.in_checkmate()?(c.turn()===E.me?t('stMated'):t('stMate')):'=';setBar(null,false);return}
-  lv(fen).then(function(r){if(EXP!==E||E.tok!==tok||!r)return;var side=c.turn();setBar(toW(r.s,side));
+  lv(fen,gone).then(function(r){if(EXP!==E||E.tok!==tok||!r)return;var side=c.turn();setBar(toW(r.s,side));
     var mine=side===E.me?r.s:-r.s,wv=E.me==='w'?mine:-mine;$('expEval').textContent=evalTxt(wv);
     /* the same label as everywhere for the move that led here (same quick look before and after) */
     var h=c.history({verbose:true}),lm=h[h.length-1];
     if(lm){var pf=(function(){var x=new Chess();if(!x.load_pgn(c.pgn()))return null;x.undo();return x.fen()})();if(!pf)return;
-      lv(pf).then(function(p){if(EXP!==E||E.tok!==tok||!p)return;var d=Math.max(0,wp(p.s)-wp(-r.s)),isB=p.pv&&p.pv[0]&&sameMove(pf,p.pv[0],lm.san),q=repBook(pf,lm.san)?'book':qOf(isB||sdGood(pf,lm.san)?0:d,isB||sdGood(pf,lm.san));
+      lv(pf,gone).then(function(p){if(EXP!==E||E.tok!==tok||!p)return;var d=Math.max(0,wp(p.s)-wp(-r.s)),isB=p.pv&&p.pv[0]&&sameMove(pf,p.pv[0],lm.san),q=repBook(pf,lm.san)?'book':qOf(isB||sdGood(pf,lm.san)?0:d,isB||sdGood(pf,lm.san));
         B.q={sq:lm.to,c:q};drawBoard();$('expEval').textContent=evalTxt(E.me==='w'?mine:-mine)+' · '+t('q_'+q);$('evtxt').textContent+=' · '+t('q_'+q)})}
     if(E.line&&fen===E.fen){$('expBest').innerHTML='<span class="small">'+t('exLineHere')+'</span>';return}
     var best=r.pv&&r.pv[0];if(!best)return;E.best=best;var a=arrowFor(fen,best,'#0E9488');B.arrows=a?[a]:[];drawBoard();
@@ -3875,7 +3880,7 @@ function expPos(c,E){var h=c.history(),k=h.length-E.base,on=h.length<=E.hist0.le
   if(on)return k===0?'📍 '+t('exHere'):'⏪ '+(k===-1?t('exBefore1'):t('exBefore',-k));   /* still on the real game path */
   return '🔀 '+t(E.line?'exNewL':'exNew')+(k>0?' · '+(k===1?t('exAfter1'):t('exAfter',k)):'')}
 function expClose(){
-  var E=EXP;if(!E)return;EXP=null;
+  var E=EXP;if(!E)return;EXP=null;Engine.kick();
   B.chess=E.chess;B.flip=E.flip;B.marks=E.marks;B.arrows=E.arrows;B.locked=E.locked;B.onMove=E.onMove;B.onTap=E.onTap;B.badges=E.badges;B.rings=E.rings;B.q=E.q;B.sel=null;B.targets=[];
   $('s-train').classList.remove('exploring');$('expBar').hidden=true;$('expBar').innerHTML='';$('expBar').style.marginBottom='';if(!E.bar)setBar(null,false);drawBoard();if(E.clock)dclkResume();
   /* Dec 1: no tap-lock on Siguiente after closing (Cerrar is at the top now): the lock ate his tap and the next one hit the next exercise */
