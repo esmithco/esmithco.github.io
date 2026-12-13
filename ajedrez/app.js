@@ -176,7 +176,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=352;
+var APP_VER=353;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1803,7 +1803,7 @@ function ideaResult(ok,san){
    steps (one sentence each, arrows/rings) and exercises taken from HIS games where the plan move was (one of) the engine's best. */
 function sLesson(id){return (window.SPLAN||[]).filter(function(l){return l.id===id})[0]||null}
 function sKey(id,k){return 's6:'+id+':'+k}   /* s6 (Dec 7, later): only CLEAR positions — waiting / breaking early costs >= 1.5 pawns or material */   /* Dec 7: s5 = the yes/not-yet positions incl. Lichess Elite games (s3, s4 lived a few hours); every lesson starts over (he asked) */
-function sSeen(id){return 'p5_'+id}
+function sSeen(id){return (id==='tn'?'p6_':'p5_')+id}   /* Dec 12: 'Alfil o caballo' rebuilt — its new theory shows again */
 /* Dec 10 (his screenshot of the pyramid lesson: "e4 was right because they lose castling and my knight gets good squares — but I found
    that out after moving; I could also take back with the queen and nothing happens; I could also want to castle first. That subtlety is
    what the explanations need. Everything must be well calculated, well explained, or well chosen"): every 'now' position was re-checked
@@ -1958,9 +1958,11 @@ function sdLines(k){var D=cur.sd;if(!D)return;var r=D.r,g=$('guide'),w=r[13]||{}
    difference is clear (≥ 7 win-% points), neither line loses material in the next moves (a plan, not a tactic), and the lesson's rule
    agrees with the engine (tools/fund_build.py). Row: [fen, prevFen, 'now'|'not', trade SAN, best other SAN, trade line[], other line[],
    eval trade, eval other (cp, his side), {es,en} reason, rings 'sq g|r,…', src, date, his game move]. */
+/* Dec 12: say WHO gives WHAT ('¿Das tu alfil por su caballo?') — with a bare '¿Cambias?' he read some reasons as the opponent trading */
+function tdQ(fen,r,tm){try{var m=new Chess(fen).move(r[3],{sloppy:true});if(m&&m.captured&&m.captured!==m.piece)return t('tdAsk2',pcName(m.piece),pcName(m.captured),tm)}catch(e){}return t('tdAsk',tm)}
 function loadTDec(id,k,L,r){var key=sKey(id,k),fen=r[0],me=new Chess(fen).turn(),flip=me==='b';cur.td={L:L,r:r,key:key,me:me,flip:flip};cur.fen=fen;
   setBar(null,false);setBtns({});var ch=$('choices');ch.hidden=true;ch.innerHTML='';var tm='<span class="mono">'+esc(r[3])+'</span>';
-  $('prompt').innerHTML='<div class="bigq">'+t('tdAsk',tm)+'</div>';
+  $('prompt').innerHTML='<div class="bigq">'+tdQ(fen,r,tm)+'</div>';
   var san=r[1]?lastSanTo(r[1],fen):null;
   oppMoveIn(r[1]&&san?r[1]:null,san,fen,flip,function(){if(!cur.td||cur.td.key!==key||cur.answered)return;B.locked=true;
     var pa=arrowFor(fen,r[3],'#2563EB');if(pa)hintFlash([pa.from,pa.to],1100);
@@ -1972,8 +1974,8 @@ function tdPick(c){var D=cur.td;if(!D||cur.answered||D.picked)return;D.picked=c;
   var tm='<span class="mono">'+esc(r[3])+'</span>',am='<span class="mono">'+esc(r[4])+'</span>';
   var head=r[2]==='now'?(ok?t('tdOkNow',tm):t('tdBadNow',tm)):(ok?t('tdOkNot',am):t('tdBadNot',am));
   var gRight=r[13]&&(r[2]==='now'?sdSan(r[13])===sdSan(r[3]):sdSan(r[13])!==sdSan(r[3])),
-      gm=r[13]?(gRight&&ok?t('sGameSame'):t('sGamePlayed','<span class="mono">'+esc(r[13])+'</span>')):(r[11]==='lichess'?t('sdLich'):'');
-  $('prompt').innerHTML='<div class="bigq">'+t('tdAsk',tm)+'</div>';
+      gm=r[11]==='lichess'?t('sdLich'):r[13]?(gRight&&ok?t('sGameSame'):t('sGamePlayed','<span class="mono">'+esc(r[13])+'</span>')):'';   /* Dec 12: a Lichess row's move is not 'your game' */
+  $('prompt').innerHTML='<div class="bigq">'+tdQ(r[0],r,tm)+'</div>';
   $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML='<b>'+head+'</b>'+(gm?' <span class="small">'+gm+'</span>':'');
   cur.anPath=null;itemDone(ok);later(function(){if(cur.td===D)tdWhy()},ok?250:600)}
 /* the why ON the board: rings on what decides (the pawns that make a bishop bad, the locked center, the pieces compared), green = the right
