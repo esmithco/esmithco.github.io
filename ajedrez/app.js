@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=370;
+var APP_VER=371;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2011,7 +2011,7 @@ function tdWhy(k){var D=cur.td;if(!D)return;var r=D.r,g=$('guide');B.animTok=(B.
   var P=tdPages(tt(r[9])),i=Math.max(0,Math.min(P.length-1,k||0)),last=i===P.length-1;
   var bt='<button class="btn" id="tdT" type="button">▶ '+t('tdSeeT',esc(r[3]))+'</button><button class="btn" id="tdA" type="button">▶ '+t('tdSeeA',esc(r[4]))+'</button>';   /* free analysis = the magnifier in the bottom bar */
   g.innerHTML=(P.length>1?'<div class="gnav"><button class="btn" id="lsPrev" type="button"'+(i?'':' disabled')+'>◀</button><button class="btn primary" id="lsNext" type="button"'+(last?' disabled':'')+'>▶</button></div>':'')+
-    '<div class="gtxt"><div class="lsbody tdtx">'+chessLinks(esc(P[i]))+'</div></div>'+(last?'<div class="gtxt sdbtns">'+bt+'</div>':'');g.hidden=false;
+    '<div class="gtxt"><div class="lsbody tdtx">'+(P.length>1?'<span class="muted">'+(i+1)+'/'+P.length+' · </span>':'')+chessLinks(esc(P[i]))+'</div></div>'+(last?'<div class="gtxt sdbtns">'+bt+'</div>':'');g.hidden=false;
   if(P.length>1){$('lsPrev').onclick=function(){tdWhy(i-1)};$('lsNext').onclick=function(){tdWhy(i+1)}}
   var run=function(mv){B.rings={};lineShow(r[0],mv,D.me,D.flip,function(){lsAdd('<button class="btn" id="tdW" type="button">↩ '+t('sdWhyB')+'</button>');var w=$('tdW');if(w)w.onclick=function(){tdWhy(0)}},true)};
   if(last){$('tdT').onclick=function(){run(r[5])};$('tdA').onclick=function(){run(r[6])}}
