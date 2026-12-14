@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=360;
+var APP_VER=361;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2514,7 +2514,20 @@ function defMake(it){
   var ms=d.moves({verbose:true}),good=[];if(d.in_check()||ms.length<3)return null;
   ms.forEach(function(m){d.move(m.san);var ok=d.in_checkmate();if(!ok&&!d.game_over()){var t2=oppThreats(d);ok=!t2.mates.length&&t2.max-(m.captured?VAL[m.captured]:0)<2}d.undo();if(ok)good.push(m.san)});
   if(!good.length||good.length>ms.length*.6)return null;
-  return {d:d,kind:kind,th:kind==='mate'?th.mates:th.free,good:good,pid:it.p.id};
+  /* Dec 14 (his screenshot: Rh1+ was marked "✓ Lo viste" — "I hadn't seen the mate; taking the pawn was better"): a check that only
+     postpones the threat (after their reply the same threat is back) does NOT count: the verdict says it only delays it and names the
+     moves that really remove it (fix) — some delaying checks even give a piece away (…Qb1+ Qxb1). Stockfish d24 on his position: Rxh4 +4.1 (takes the pawn that guards g5), Rh1+ +2.7. */
+  var fix=[],delay={};good.forEach(function(s){d.move(s);if(!d.in_check()){d.undo();fix.push(s);return}var back=null;
+    d.moves().some(function(r){d.move(r);if(!d.in_check()){var f2=d.fen().split(' ');f2[1]=f2[1]==='w'?'b':'w';f2[3]='-';var e=new Chess();
+      if(e.load(f2.join(' '))&&!e.in_check()){var t3=oppThreats(e);if(kind==='mate'?t3.mates.length:t3.max>=2)back=r}}d.undo();return !!back});
+    d.undo();if(back)delay[s]=back;else fix.push(s)});
+  if(!fix.length){fix=good.slice();delay={}}
+  var capV=function(z){var m=z.match(/x([a-h][1-8])/);if(!m)return 0;var pc=d.get(m[1]);return pc?VAL[pc.type]:0};fix.sort(function(a,b){return capV(b)-capV(a)});   /* a capture that removes it first (his Rxh4) */
+  return {d:d,kind:kind,th:kind==='mate'?th.mates:th.free,good:good,fix:fix,delay:delay,pid:it.p.id};
+}
+/* the ✓ line of a defence answer: honest when the move is only a check that postpones the threat */
+function defOkTxt(x,san,base){var r=x.delay&&x.delay[san];return r?t('defDelay','<b class="mono">'+esc(san)+'</b>','<b class="mono">'+esc(r)+'</b>')+' '+t('defFix',sanList(x.fix)):base}
+function defFixArrow(x,fen,san){return x.delay&&x.delay[san]?arrowFor(fen,x.fix[0],'#0E9488'):null
 }
 function loadDefend(){
   var pool=puzPool(['mate1','hanging','backrank','fork'],1500),list=[],cnt={mate:0,hang:0};
@@ -2530,15 +2543,15 @@ function defNext(){
   setBoard(x.d.fen(),me==='b');$('fb').innerHTML='';$('fb').className='feedback';
   $('prompt').innerHTML=defHead()+'<div class="bigq">'+t('defQ')+'</div><p class="small">'+sideTxt(me)+'</p>';
   B.locked=false;B.onMove=function(mv){
-    var ok=x.good.indexOf(mv.san)>=0;B.locked=true;B.onMove=null;D.n++;if(ok)D.ok++;
+    var dl=!!(x.delay&&x.delay[mv.san]),ok=!dl&&x.good.indexOf(mv.san)>=0;B.locked=true;B.onMove=null;D.n++;if(ok)D.ok++;
     var th=t(x.kind==='mate'?'defIsMate':'defIsHang',sanList(x.th)),h;
-    if(ok)h='✓ '+t('defGood')+' '+th;
-    else{var t2=oppThreats(B.chess),bad=t2.mates[0]||t2.free[0];h='✗ '+th+' '+(bad?t(t2.mates.length?'defStillMate':'defStillHang','<b class="mono">'+esc(bad.san)+'</b>')+' ':'')+t('defGoodWere',sanList(x.good))}
-    var opp=me==='w'?'b':'w';pauseReview(x.d.fen(),[mv.san],ok,h,x.th.slice(0,2).map(function(m){return {from:m.from,to:m.to,c:'#C0392B'}}),defNext,fold(t('stThreat'),story(flipTurn(x.d.fen(),opp),[x.th[0].san],me,1)));
+    if(dl)h='✗ '+th+' '+defOkTxt(x,mv.san,'');else if(ok)h='✓ '+t('defGood')+' '+th;
+    else{var t2=oppThreats(B.chess),bad=t2.mates[0]||t2.free[0];h='✗ '+th+' '+(bad?t(t2.mates.length?'defStillMate':'defStillHang','<b class="mono">'+esc(bad.san)+'</b>')+' ':'')+t('defGoodWere',sanList(x.fix||x.good))}
+    var opp=me==='w'?'b':'w',fa=dl?defFixArrow(x,x.d.fen(),mv.san):null;pauseReview(x.d.fen(),[mv.san],ok,h,x.th.slice(0,2).map(function(m){return {from:m.from,to:m.to,c:'#C0392B'}}).concat(fa?[fa]:[]),defNext,fold(t('stThreat'),story(flipTurn(x.d.fen(),opp),[x.th[0].san],me,1)));
   };
   var myPos=D.n;dclkStart(35,function(){if(!cur||cur.def!==D||D.n!==myPos||cur.answered)return;B.locked=true;B.onMove=null;D.n++;
     var opp=me==='w'?'b':'w',th=t(x.kind==='mate'?'defIsMate':'defIsHang',sanList(x.th)),ga=arrowFor(x.d.fen(),x.good[0],'#0E9488');
-    pauseReview(x.d.fen(),[],false,'⏱ '+t('timeOut')+' '+th+' '+t('defGoodWere',sanList(x.good)),x.th.slice(0,2).map(function(m){return {from:m.from,to:m.to,c:'#C0392B'}}).concat(ga?[ga]:[]),defNext,fold(t('stThreat'),story(flipTurn(x.d.fen(),opp),[x.th[0].san],me,1)))});
+    pauseReview(x.d.fen(),[],false,'⏱ '+t('timeOut')+' '+th+' '+t('defGoodWere',sanList(x.fix||x.good)),x.th.slice(0,2).map(function(m){return {from:m.from,to:m.to,c:'#C0392B'}}).concat(ga?[ga]:[]),defNext,fold(t('stThreat'),story(flipTurn(x.d.fen(),opp),[x.th[0].san],me,1)))});
 }
 /* shared pause after an answer: pieces stay, analysis bar on, threat/answer arrows, "Next ▶" */
 function pauseReview(fen,moves,ok,html,arrows,next,why){
@@ -2623,8 +2636,8 @@ function gameNext(){
     var done=function(ok,h,arr,moves,why){if(ok)G.ok++;(G.res=G.res||[]).push(ok);if(G.best){var sec0=(now()-G.tq)/1000;if(ok)G.times.push(sec0);try{dlog('best:'+x.type,fen,ok,Math.round(sec0),0,mv.san)}catch(e){}}pauseReview(fen,moves||[mv.san],ok,h,arr,gameNext,why)};
     if(x.type==='how'||x.type==='free'||x.type==='pun'){var bx=bestOf(x,fen),okb=bestOk(x,fen,mv),ba=arrowFor(fen,okb?mv.san:bx.san,'#0E9488');
       done(okb,(okb?'✓ '+t('bestOk','<b class="mono">'+esc(mv.san)+'</b>'):'✗ '+t('bestWas','<b class="mono">'+esc(bx.san)+'</b>'))+' <span class="sfwhy">'+t('bestKind',t(bx.k))+'</span>',ba?[ba]:[],okb&&cl0(mv.san)!==cl0(bx.san)?[mv.san]:bx.line,'');return}
-    if(x.type==='def'){var ok=x.good.indexOf(mv.san)>=0,th=t(x.kind==='mate'?'defIsMate':'defIsHang',sanList(x.th));
-      done(ok,(ok?'✓ '+t('gameDefOk')+' ':'✗ '+t('gameWasDef')+' ')+th+(ok?'':' '+t('defGoodWere',sanList(x.good))),x.th.slice(0,2).map(function(m){return {from:m.from,to:m.to,c:'#C0392B'}}),null,fold(t('stThreat'),story(flipTurn(fen,me==='w'?'b':'w'),[x.th[0].san],me,1)));return}
+    if(x.type==='def'){var dl=!!(x.delay&&x.delay[mv.san]),ok=!dl&&x.good.indexOf(mv.san)>=0,th=t(x.kind==='mate'?'defIsMate':'defIsHang',sanList(x.th));
+      var fa=dl?defFixArrow(x,fen,mv.san):null;done(ok,(dl?'✗ '+th+' '+defOkTxt(x,mv.san,''):ok?'✓ '+t('gameDefOk')+' '+th:'✗ '+t('gameWasDef')+' '+th+' '+t('defGoodWere',sanList(x.fix||x.good))),x.th.slice(0,2).map(function(m){return {from:m.from,to:m.to,c:'#C0392B'}}).concat(fa?[fa]:[]),null,fold(t('stThreat'),story(flipTurn(fen,me==='w'?'b':'w'),[x.th[0].san],me,1)));return}
     if(x.type==='tac'){var p=x.it.p,want=p.m[1],ok2=mv.san===want||(p.m.length===2&&B.chess.in_checkmate()),nm=esc(tt(x.it.l.t));
       var ar=arrowFor(fen,want,'#0E9488');
       markPuz(p,ok2);done(ok2,ok2?'✓ '+t('gameTacOk',nm):'✗ '+t('gameWasTac',nm,'<b class="mono">'+esc(want)+'</b>'),ok2?[]:(ar?[ar]:[]),ok2?p.m.slice(1):[mv.san],fold(t('stStep'),story(fen,p.m.slice(1),me,8)));return}
@@ -2656,7 +2669,7 @@ function gameNext(){
     if(x.type==='good'){var g0=x.r,gm0='<b class="mono">'+esc(g0[2])+'</b>',ga0=arrowFor(fen,g0[2],'#0E9488');
       pauseReview(fen,g0[3].split(' '),false,T+(g0[7]?t('gameSacBad',gm0,'<b class="mono">'+esc(g0[8])+'</b>'):t('gameGoodBad',gm0)),ga0?[ga0]:[],gameNext,fold(t('stBest',esc(g0[2])),story(fen,g0[3].split(' '),me,5)));return}
     if(x.type==='def'){var th=t(x.kind==='mate'?'defIsMate':'defIsHang',sanList(x.th)),ga=arrowFor(fen,x.good[0],'#0E9488');
-      pauseReview(fen,[],false,T+t('gameWasDef')+' '+th+' '+t('defGoodWere',sanList(x.good)),x.th.slice(0,2).map(function(m){return {from:m.from,to:m.to,c:'#C0392B'}}).concat(ga?[ga]:[]),gameNext,fold(t('stThreat'),story(flipTurn(fen,me==='w'?'b':'w'),[x.th[0].san],me,1)));return}
+      pauseReview(fen,[],false,T+t('gameWasDef')+' '+th+' '+t('defGoodWere',sanList(x.fix||x.good)),x.th.slice(0,2).map(function(m){return {from:m.from,to:m.to,c:'#C0392B'}}).concat(ga?[ga]:[]),gameNext,fold(t('stThreat'),story(flipTurn(fen,me==='w'?'b':'w'),[x.th[0].san],me,1)));return}
     if(x.type==='tac'){var p=x.it.p,want=p.m[1],ar=arrowFor(fen,want,'#0E9488');
       pauseReview(fen,p.m.slice(1),false,T+t('gameWasTac',esc(tt(x.it.l.t)),'<b class="mono">'+esc(want)+'</b>'),ar?[ar]:[],gameNext,fold(t('stStep'),story(fen,p.m.slice(1),me,8)));return}
     if(x.type==='mine'){var c=x.c,ba2=arrowFor(fen,c.best,'#0E9488'),bd2=arrowFor(fen,c.played,'#C0392B');c.last=0;save();
