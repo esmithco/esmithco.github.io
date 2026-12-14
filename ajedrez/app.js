@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=362;
+var APP_VER=364;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2581,30 +2581,38 @@ var BEST_SEC=[0,30,25,20,16,13,10];
 function allSeen(tk){$('boardwrap').hidden=true;$('fb').innerHTML='';$('prompt').innerHTML='<div class="bigq">'+t('allSeenT')+'</div><p class="lend">'+t('allSeenD',esc(t(tk)))+'</p>';cur.answered=true;setBtns({next:true})}
 function bestSt(){var s=S.drill.best||(S.drill.best={best:0,bestT:0,runs:0,h:[]});if(!s.lvl)s.lvl=1;return s}
 function cl0(x){return String(x||'').replace(/[+#]/g,'')}
+/* Dec 14 ("positions where I must find a precise move to keep the advantage, avoid a mate or avoid losing a piece — there I spend a lot of
+   time and don't know what to do"): Solo una jugada. The why = what the other moves cost (kind) + what he did in his game and how long he thought */
+function onlyWhy(x,san){var r=x.r,k=r[5],o=cl0(san||'')===cl0(r[6])||!san?r[6]:null;
+  return (o?t('onlyOnly')+' '+t('onlyOther','<b class="mono">'+esc(r[6])+'</b>',t('onlyCost_'+k)):t('bk_only_'+k))+' '+(r[14]?t('onlyGameMiss',r[10],'<b class="mono">'+esc(r[11])+'</b>'):t('onlyGameOk',r[10]))}
 function bestOf(x,fen){
   if(x.type==='how')return {san:x.r[4][0],line:x.r[4],k:'bk_how'};
+  if(x.type==='only')return {san:x.r[3][0],line:x.r[4].slice(0,6),k:'bk_only_'+x.r[5]};
   if(x.type==='free')return {san:x.r[4],line:[x.r[4]],k:'bk_free'};
   var c=x.c;return {san:c.best,line:c.pvBest&&c.pvBest.length?c.pvBest.slice(0,4):[c.best],k:'bk_pun'}}
 function bestOk(x,fen,mv){var s=cl0(mv.san);
   if(x.type==='how')return x.r[3].map(cl0).indexOf(s)>=0;
+  if(x.type==='only')return x.r[3].map(cl0).indexOf(s)>=0;
   if(x.type==='free')return s===cl0(x.r[4])||(!!mv.captured&&freeGain(fen,mv.to)>=2);
   return s===cl0(x.c.best)||(x.c.alts||[]).map(cl0).indexOf(s)>=0}
 function loadBest(){var N=(cur.it&&cur.it.n)||10,st=bestSt(),L=[],shuf=function(a){return a.sort(function(){return Math.random()-.5})};
-  var nHow=window.HOWWIN?2:0,nFree=window.FREE?2:0,nDef=2,nPun=1;
+  var onlyM=!!(cur.it&&cur.it.only),nOnly=window.ONLY?(onlyM?N:3):0,nHow=onlyM?0:window.HOWWIN?2:0,nFree=onlyM?0:window.FREE?2:0,nDef=onlyM?0:1,nPun=onlyM?0:1;
   /* Dec 14 ("if I already did the exercise, don't put it here; if I do it here, don't use it in another section; one day tell me you finished
      everything"): only positions never shown in ANY section (seenPuz stamps the id and the board, shared by every drill and synced) */
   var sn=seenView(),fresh=function(a,k){return shuf(a.filter(function(r){return !seenAny(k+r[0])}))};
+  /* Solo una jugada: his misses first (the file is ordered that way), then the rest; never a position seen anywhere */
+  (window.ONLY||[]).filter(function(r){return !seenAny('on:'+r[0])}).slice(0,Math.max(nOnly*4,12)).sort(function(a,b){return (b[14]-a[14])||Math.random()-.5}).slice(0,nOnly).forEach(function(r){L.push({type:'only',r:r})});
   fresh(window.HOWWIN||[],'hw:').slice(0,nHow).forEach(function(r){L.push({type:'how',r:r})});
   fresh((window.FREE||[]).filter(function(r){return r[2]==='g'}),'fr:').slice(0,nFree).forEach(function(r){L.push({type:'free',r:r})});
   cardsOf('punish').filter(function(c){return !isDone(c)&&c.best}).sort(function(){return Math.random()-.5}).slice(0,nPun).forEach(function(c){L.push({type:'pun',c:c})});
   var dp=puzPool(['mate1','hanging','backrank','fork'],1500).filter(function(it){return !sn[it.p.id]}),nd=0,used={};for(var i=0;i<dp.length&&nd<nDef;i++){var d=defMake(dp[i]);if(d){d.type='def';L.push(d);nd++;used[dp[i].p.id]=1}}
   /* the rest: short puzzles (first move judged), never seen first */
-  puzPool(['mate1','hanging','fork','backrank','pin','skewer','discovered','mate2','trapped','defender'],1500).filter(function(it){return it.p.m.length<=4&&!sn[it.p.id]&&!used[it.p.id]}).slice(0,Math.max(0,N-L.length)).forEach(function(it){L.push({type:'tac',it:it})});
-  L=shuf(L).slice(0,N);if(!L.length){allSeen('bestT');return}
+  if(!onlyM)puzPool(['mate1','hanging','fork','backrank','pin','skewer','discovered','mate2','trapped','defender'],1500).filter(function(it){return it.p.m.length<=4&&!sn[it.p.id]&&!used[it.p.id]}).slice(0,Math.max(0,N-L.length)).forEach(function(it){L.push({type:'tac',it:it})});
+  L=shuf(L).slice(0,N);if(!L.length){allSeen(onlyM?'onlyT':'bestT');return}
   cur.game={list:L,n:0,ok:0,total:L.length,t0:now(),best:1,sec:BEST_SEC[st.lvl],lvl:st.lvl,times:[]};setBar(null,false);setBtns({});
-  readyGate(t('bestT')+' · '+t('sfLvl',st.lvl),t('bestGate'),String(cur.game.sec),gameNext)}
+  readyGate((onlyM?t('onlyT'):t('bestT'))+' · '+t('sfLvl',st.lvl),onlyM?t('onlyGate'):t('bestGate'),String(cur.game.sec),gameNext)}
 function bestEnd(){var G=cur.game,st=bestSt(),sec=Math.round((now()-G.t0)/1000),pct=G.total?G.ok/G.total:0,avg=G.times.length?G.times.reduce(function(a,b){return a+b},0)/G.times.length:99;
-  st.runs++;addTot('best',G.ok);if(G.ok>st.best){st.best=G.ok;st.bestT=sec}
+  st.runs++;addTot('best',G.ok);if(cur.it&&cur.it.only&&!cur.stopped&&G.total>=3)markW('only');if(G.ok>st.best){st.best=G.ok;st.bestT=sec}
   var up=!cur.stopped&&G.total>=5&&pct>=.9&&avg<=G.sec*.6&&st.lvl<BEST_SEC.length-1,down=!cur.stopped&&G.total>=5&&pct<=.6&&st.lvl>1;
   if(up)st.lvl++;else if(down)st.lvl--;st.h=(st.h||[]).concat([[today(),G.ok,G.total,Math.round(avg*10)/10,G.lvl]]).slice(-60);save();
   anOff();B.locked=true;B.onMove=null;$('choices').hidden=true;G.done=true;
@@ -2636,13 +2644,13 @@ function gameHead(){var G=cur.game;return '<div class="op">'+(G.best?'':kindPill
 function gameNext(){
   var G=cur.game;if(G.n>=G.total){gameEnd();return}
   var x=G.list[G.n],fen,me,last=null,prev=null;anOff();cur.answered=false;$('choices').hidden=true;$('fb').innerHTML='';$('fb').className='feedback';
-  seenPuz(x.type==='def'?x.pid:x.type==='tac'?x.it.p.id:x.type==='how'?'hw:'+x.r[0]:x.type==='free'?'fr:'+x.r[0]:x.type==='pun'?x.c.id:x.type==='quiet'?'pl:'+x.p.fen:x.type==='mine'?x.c.id:x.type==='good'?'gd:'+x.r[0]:null);if(x.type==='mine')cardShown(x.c);  if(x.type==='def')fen=x.d.fen();else if(x.type==='how'||x.type==='free'){fen=x.r[0];prev=x.r[1];last=x.type==='how'&&x.r[2]?x.r[2]:lastSanTo(prev,fen)}else if(x.type==='pun'){fen=x.c.id.slice(2)+' 0 1';last=x.c.oppMove||null;cardShown(x.c)}else if(x.type==='quiet')fen=x.p.fen;else if(x.type==='good'){fen=x.r[0];prev=x.r[4]||null;last=prev?lastSanTo(prev,fen):null}else if(x.type==='mine'){fen=fenOf(x.c.line);last=x.c.line[x.c.line.length-1];prev=fenOf(x.c.line.slice(0,-1))}else{var a=afterFirst(x.it.p);fen=a.c.fen();last=a.m.san;prev=x.it.p.fen}
+  seenPuz(x.type==='def'?x.pid:x.type==='tac'?x.it.p.id:x.type==='how'?'hw:'+x.r[0]:x.type==='only'?'on:'+x.r[0]:x.type==='free'?'fr:'+x.r[0]:x.type==='pun'?x.c.id:x.type==='quiet'?'pl:'+x.p.fen:x.type==='mine'?x.c.id:x.type==='good'?'gd:'+x.r[0]:null);if(x.type==='mine')cardShown(x.c);  if(x.type==='def')fen=x.d.fen();else if(x.type==='how'||x.type==='free'||x.type==='only'){fen=x.r[0];prev=x.r[1];last=(x.type==='how'||x.type==='only')&&x.r[2]?x.r[2]:lastSanTo(prev,fen)}else if(x.type==='pun'){fen=x.c.id.slice(2)+' 0 1';last=x.c.oppMove||null;cardShown(x.c)}else if(x.type==='quiet')fen=x.p.fen;else if(x.type==='good'){fen=x.r[0];prev=x.r[4]||null;last=prev?lastSanTo(prev,fen):null}else if(x.type==='mine'){fen=fenOf(x.c.line);last=x.c.line[x.c.line.length-1];prev=fenOf(x.c.line.slice(0,-1))}else{var a=afterFirst(x.it.p);fen=a.c.fen();last=a.m.san;prev=x.it.p.fen}
   me=new Chess(fen).turn();setBoard(fen,me==='b',last,prev);
   $('prompt').innerHTML=gameHead()+'<div class="bigq">'+t('gameQ')+'</div><p class="small">'+sideTxt(me)+'</p>';
   B.locked=false;B.onMove=function(mv){B.locked=true;B.onMove=null;G.n++;
     var done=function(ok,h,arr,moves,why){if(ok)G.ok++;(G.res=G.res||[]).push(ok);if(G.best){var sec0=(now()-G.tq)/1000;if(ok)G.times.push(sec0);try{dlog('best:'+x.type,fen,ok,Math.round(sec0),0,mv.san)}catch(e){}}pauseReview(fen,moves||[mv.san],ok,h,arr,gameNext,why)};
-    if(x.type==='how'||x.type==='free'||x.type==='pun'){var bx=bestOf(x,fen),okb=bestOk(x,fen,mv),ba=arrowFor(fen,okb?mv.san:bx.san,'#0E9488');
-      done(okb,(okb?'✓ '+t('bestOk','<b class="mono">'+esc(mv.san)+'</b>'):'✗ '+t('bestWas','<b class="mono">'+esc(bx.san)+'</b>'))+' <span class="sfwhy">'+t('bestKind',t(bx.k))+'</span>',ba?[ba]:[],okb&&cl0(mv.san)!==cl0(bx.san)?[mv.san]:bx.line,'');return}
+    if(x.type==='how'||x.type==='free'||x.type==='pun'||x.type==='only'){var bx=bestOf(x,fen),okb=bestOk(x,fen,mv),ba=arrowFor(fen,okb?mv.san:bx.san,'#0E9488');
+      done(okb,(okb?'✓ '+t('bestOk','<b class="mono">'+esc(mv.san)+'</b>'):'✗ '+t('bestWas','<b class="mono">'+esc(bx.san)+'</b>'))+' <span class="sfwhy">'+(x.type==='only'?onlyWhy(x,mv.san):t('bestKind',t(bx.k)))+'</span>',ba?[ba]:[],okb&&cl0(mv.san)!==cl0(bx.san)?[mv.san]:bx.line,'');return}
     if(x.type==='def'){var dl=!!(x.delay&&x.delay[mv.san]),ok=!dl&&x.good.indexOf(mv.san)>=0,th=t(x.kind==='mate'?'defIsMate':'defIsHang',sanList(x.th));
       var fa=(dl||ok)?defFixArrow(x,fen,mv.san):null;done(ok,(dl?'✗ '+th+' '+defOkTxt(x,mv.san,''):ok?'✓ '+t('gameDefOk')+' '+th+defBetterTxt(x,mv.san):'✗ '+t('gameWasDef')+' '+th+' '+t('defGoodWere',sanList(x.fix||x.good))),x.th.slice(0,2).map(function(m){return {from:m.from,to:m.to,c:'#C0392B'}}).concat(fa?[fa]:[]),null,fold(t('stThreat'),story(flipTurn(fen,me==='w'?'b':'w'),[x.th[0].san],me,1)));return}
     if(x.type==='tac'){var p=x.it.p,want=p.m[1],ok2=mv.san===want||(p.m.length===2&&B.chess.in_checkmate()),nm=esc(tt(x.it.l.t));
@@ -2668,8 +2676,8 @@ function gameNext(){
       done(ok3,ok3?'✓ '+t('gameQuietOk2',ev,'<b class="mono">'+esc(q.best)+'</b>',esc(tt(st.t))):'✗ '+t('gameQuietBad',ev,evalTxt(bef),'<b class="mono">'+esc(q.best)+'</b>',esc(tt(st.t))),bestA?[bestA]:[],null,fold(t('stPlan',esc(q.best)),story(fen,q.pv,me,4)))});
   };
   var myPos=G.n;G.tq=now();dclkStart(G.sec||45,function(){if(!cur||cur.game!==G||G.n!==myPos||cur.answered)return;B.locked=true;B.onMove=null;G.n++;var T='⏱ '+t('timeOut')+' ';(G.res=G.res||[]).push(false);
-    if(x.type==='how'||x.type==='free'||x.type==='pun'){var bt=bestOf(x,fen),bta=arrowFor(fen,bt.san,'#0E9488');try{dlog('best:'+x.type,fen,false,G.sec,1,'')}catch(e){}
-      pauseReview(fen,bt.line,false,T+t('bestWas','<b class="mono">'+esc(bt.san)+'</b>')+' <span class="sfwhy">'+t('bestKind',t(bt.k))+'</span>',bta?[bta]:[],gameNext,'');return}
+    if(x.type==='how'||x.type==='free'||x.type==='pun'||x.type==='only'){var bt=bestOf(x,fen),bta=arrowFor(fen,bt.san,'#0E9488');try{dlog('best:'+x.type,fen,false,G.sec,1,'')}catch(e){}
+      pauseReview(fen,bt.line,false,T+t('bestWas','<b class="mono">'+esc(bt.san)+'</b>')+' <span class="sfwhy">'+(x.type==='only'?onlyWhy(x,''):t('bestKind',t(bt.k)))+'</span>',bta?[bta]:[],gameNext,'');return}
     /* Nov 27 (his screenshot: the clock hit 0:00.0 on a 'Tus partidas' position and the screen stayed empty — no solution, no Next):
        'good' positions (moves he found in his own games) had no timeout branch and fell into the quiet one, which crashed */
     try{
@@ -3445,6 +3453,8 @@ function safeEnd(){dclkStop();
    in), he answers ✗ Nada gratis or ✓ Gano una pieza → taps the piece he wins (any piece with SEE >= 2 counts). Same two steps, fixed
    review and speed ladder (S.drill.free) as the safety drill. */
 function freeSt(){var s=S.drill.free||(S.drill.free={best:0,bestT:0,runs:0});if(!s.lvl)s.lvl=1;return s}
+/* the capture onto sq that wins the most once the recaptures are done (his chosen free piece) */
+function freeCap(fen,sq){try{var c=new Chess(fen),best=null,bg=-99;c.moves({verbose:true}).forEach(function(m){if(m.to!==sq||!m.captured)return;c.move(m);var g=(VAL[m.captured]||0)-seeJ(c,sq);c.undo();if(g>bg){bg=g;best=m.san}});return best}catch(e){return null}}
 function freeGain(fen,sq){try{var c=new Chess(fen),best=0;c.moves({verbose:true}).forEach(function(m){if(m.to!==sq||!m.captured)return;c.move(m);var g=(VAL[m.captured]||0)-seeJ(c,sq);c.undo();if(g>best)best=g});return best}catch(e){return 0}}
 function freeDefs(fen,sq){try{var c=new Chess(fen),me=c.turn(),opp=me==='w'?'b':'w';
   var att=c.moves({verbose:true}).filter(function(x){return x.to===sq&&x.captured});
@@ -3530,14 +3540,19 @@ function freeNext(){
       var dt=(now()-t1)/1000,ok=r[2]==='n'?sq==='none':(sq!=='none'&&sq!=='—'&&freeGain(fen,sq)>=2);if(ok){F.ok++;F.times.push(dt)}(F.res=F.res||[]).push(ok);
       dlog('free:'+r[2],fen,ok,Math.round(dt),sq==='—',sq);
       var arr=[],h,moves=[];
-      if(r[2]==='g'){var a=arrowFor(fen,r[4],'#0E9488');if(a)arr.push(a);moves=[r[4]];B.marks={};B.marks[r[3]]='ok';
+      /* Dec 14 (his screenshot: he tapped the rook his knight could take — also free — and the verdict praised Rxh1+, a move he did not
+         choose): another free piece counts, and the verdict now names HIS capture, then the stored one as "también" */
+      var mine=r[2]==='g'&&ok&&sq!==r[3]?freeCap(fen,sq):null;
+      if(mine){var a2=arrowFor(fen,mine,'#0E9488');if(a2)arr.push(a2);moves=[mine];
+        h='✓ '+t('frYes','<b class="mono">'+esc(mine)+'</b>')+'<span class="sfwhy">'+freeWhy(fen,sq)+' '+t('frAlso','<b class="mono">'+esc(r[4])+'</b>')+'</span>'}
+      else if(r[2]==='g'){var a=arrowFor(fen,r[4],'#0E9488');if(a)arr.push(a);moves=[r[4]];B.marks={};B.marks[r[3]]='ok';
         h=(ok?'✓ ':'✗ ')+t(ok?'frYes':'frWas','<b class="mono">'+esc(r[4])+'</b>')+'<span class="sfwhy">'+freeWhy(fen,r[3])+(r[6]?' '+t('frReal'):'')+'</span>'}
       else if(r[8]==='was'){var tp0=new Chess(fen).get(r[3]),df=freeDefs(fen,r[3]);h=ok?'✓ '+t('frNoneOk'):'✗ '+t('frNoneWas');B.marks={};B.marks[r[3]]='bad';
         h+='<span class="sfwhy">'+t(tp0&&(tp0.type==='q'||tp0.type==='r')?'frWasDefF':'frWasDef','<b class="mono">'+esc(ls||'')+'</b>',tp0?pcName(tp0.type):'',r[3],df.length?df.join(', '):t('sfNone'))+(r[6]?' '+t('frWasReal'):'')+'</span>'}
       else{h=ok?'✓ '+t('frNoneOk'):'✗ '+t('frNoneWas');if(sq&&sq!=='none'&&sq!=='—'){B.marks={};B.marks[sq]='bad';h+='<span class="sfwhy">'+freeWhy(fen,sq)+'</span>'}}
       if(sq==='—')h='⏱ '+h;
       /* Nov 30: right answers stay too, until he taps Siguiente (same fixed review as a miss, in green) */
-      $('trBody').classList.add('answered');setBoard(fen,me==='b');B.locked=true;B.arrows=arr;if(r[2]==='g'){B.marks={};B.marks[r[3]]='ok'}drawBoard();
+      $('trBody').classList.add('answered');setBoard(fen,me==='b');B.locked=true;B.arrows=arr;if(r[2]==='g'){B.marks={};B.marks[mine?sq:r[3]]='ok'}drawBoard();
       $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML=h;   /* Dec 1 ("everything is moving"): the rule is on the ready screen and the question; repeating it here pushed the board down */
       ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn primary" id="frNext" type="button">'+t('flashNextR')+'</button>';tapLock($('frNext'));$('frNext').onclick=function(){B.marks={};B.arrows=[];freeNext()};
     };
@@ -3603,35 +3618,66 @@ function howEnd(){dclkStop();var H=cur.how;H.done=true;if(H.n>=3&&!cur.stopped)m
   anOff();B.locked=true;B.onMove=null;$('choices').hidden=true;
   $('fb').className='feedback '+(pct>=.7?'good':'bad');$('fb').innerHTML=resDots(H)+t('drillRes',H.ok,H.total,mmss(sec))+(H.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+'<br>'+t(pct>=.7?'hwGood':'hwHard');
   itemDone(pct>=.7);setBtns({next:true})}
+/* Dec 14 ("in a trade you usually have to make several moves for everything to work — let me play them all, the engine answers, maybe
+   I confuse the next move; sometimes they don't take back and I freeze; some trades end in mate; and in-between moves — a check first,
+   then you save or trade the piece — I don't see them"): Cuenta el cambio is now PLAYED OUT. He moves on the board (any move, not only
+   captures), the phone engine answers (it may recapture, or decline and go elsewhere), and it goes on until the trade is over (no capture
+   or check from either side), a mate, or 4 of his moves. Each move is judged like the rest of the app (same 1.5 s look before and after:
+   the engine's move, or < 70 cp / 6 win-% lost); while he follows the stored line no engine is needed. Positions: TRADES (Lichess, "which
+   capture") + in-between-move puzzles found in debiles.js (the opponent captures, the solution checks or captures elsewhere first and
+   takes back on that square later — 292 of them, CC0). */
+var IZP=null;
+function izPool(){if(IZP)return IZP;IZP=[];var seen={};Object.keys(window.WEAKDB||{}).forEach(function(k){(WEAKDB[k]||[]).forEach(function(r){var id=r[0];if(seen[id])return;seen[id]=1;
+    var ms=String(r[2]).split(' ');if(ms.length<4||r[3]>1700)return;try{var c=new Chess(r[1]),m0=c.move(ms[0],{sloppy:true});if(!m0||!m0.captured)return;var X=m0.to,f1=c.fen(),m1=c.move(ms[1],{sloppy:true});
+      if(!m1||m1.to===X||!(m1.san.indexOf('+')>=0||m1.captured))return;var later=false;for(var i=2;i<ms.length;i++){var m=c.move(ms[i],{sloppy:true});if(!m)break;if(i%2===1&&m.to===X&&m.captured)later=true}
+      if(later)IZP.push({id:'iz:'+id,fen:f1,prev:r[1],last:m0.san,line:ms.slice(1),iz:1})}catch(e){}})});return IZP}
 function loadTrade(){
-  var N=(cur.it&&cur.it.n)||6,sn=seenView(),wk=now()-7*864e5;
-  var rows=(window.TRADES||[]).map(function(r){return {r:r,k:((sn['tr:'+r[0]]||0)?10+((sn['tr:'+r[0]]||0)/1e13):0)+(r[2]>1500?3:0)+Math.random()*3}}).sort(function(a,b){return a.k-b.k}).slice(0,N).map(function(x){return x.r});
+  var N=(cur.it&&cur.it.n)||6,nIz=Math.round(N*.4);
+  var tr=freshFirst((window.TRADES||[]).filter(function(r){return r[2]<=1600}).map(function(r){return {id:'tr:'+r[0],fen:r[0],prev:null,last:null,line:String(r[1][0][2]).split(' ')}}).sort(function(){return Math.random()-.5}),function(x){return x.id});
+  var iz=freshFirst(izPool().slice().sort(function(){return Math.random()-.5}),function(x){return x.id});
+  var rows=iz.slice(0,nIz).concat(tr.slice(0,N-Math.min(nIz,iz.length))).sort(function(){return Math.random()-.5});
   cur.trade={list:rows,n:0,ok:0,total:rows.length,t0:now()};setBar(null,false);setBtns({});readyGate(t('trT'),t('trQ'),'45',tradeNext);
 }
 function tradeNext(){
   var T=cur.trade;if(T.n>=T.total){tradeEnd();return}
-  var r=T.list[T.n],fen=r[0],me=new Chess(fen).turn(),opts=r[1].slice().sort(function(){return Math.random()-.5});seenPuz('tr:'+fen);
+  var x=T.list[T.n],fen0=x.fen,me=new Chess(fen0).turn(),flip=me==='b',P={k:0,on:true,mine:0,hist:[],fen:fen0,done:false},bal0=bal(new Chess(fen0),me);seenPuz(x.id);
   anOff();cur.answered=false;$('trBody').classList.remove('answered');$('fb').innerHTML='';$('fb').className='feedback';
-  setBoard(fen,me==='b');B.locked=true;B.onMove=null;   /* Nov 20: no arrows on the captures — he finds them on the board from the notation, like in a game */
-  $('prompt').innerHTML='<div class="op">'+kindPill('idea',t('trT'))+' <span class="counter">'+(T.n+1)+'/'+T.total+' · ✓ '+T.ok+'</span></div><div class="bigq">'+t('trQ')+'</div>';
-  /* Dec 2 ("reading each option's notation, working out what moves, calculating, then the next option — it's very slow"): no option
-     buttons — he plays the capture on the board, like in a game, and the counting step is gone (choosing the capture IS the count) */
-  var ch=$('choices');ch.hidden=true;ch.innerHTML='';ch.classList.remove('grid','four');B.locked=false;
-  var cl=function(x){return String(x).replace(/[+#]/g,'')};
-  B.onMove=function(mv){if(cur.answered||cur.trade!==T)return;var o=r[1].filter(function(q){return cl(q[0])===cl(mv.san)})[0];
-    if(!o){B.chess.undo();drawBoard();$('fb').className='feedback bad';$('fb').textContent=t(mv.captured?'trOther':'trNoCap');return}
-    B.locked=true;B.onMove=null;pick(o[0])};
-  var pick=function(san){if(cur.answered)return;dclkPause();T.n++;var best=r[1][0],mine=r[1].filter(function(o){return o[0]===san})[0],ok=san===best[0];if(ok)T.ok++;
-    var sg=function(v){return v>=99?t('trMate'):v<=-99?t('trMated'):v>0?'+'+v:v<0?String(v).replace('-','−'):'='};
-    /* Nov 20 fix: step 1 must NOT give the count away (he was told "+6" and then asked to count it) — numbers only after step 2 */
-    var h=ok?'✓ '+t('trOk1','<b class="mono">'+esc(noMate(san))+'</b>'):'✗ '+t('trBad1','<b class="mono">'+esc(noMate(san))+'</b>','<b class="mono">'+esc(noMate(best[0]))+'</b>');
-    var hFull=ok?'✓ '+t('trOk','<b class="mono">'+esc(san)+'</b>',sg(best[1])):'✗ '+t('trBad','<b class="mono">'+esc(san)+'</b>',sg(mine?mine[1]:0),'<b class="mono">'+esc(best[0])+'</b>',sg(best[1]));
-    var tbl='<div class="trtbl">'+r[1].map(function(o){return '<span class="'+(o===best?'best':'')+'"><b class="mono">'+esc(o[0])+'</b> → '+sg(o[1])+'</span>'}).join('')+'</div>';
-    var line=best[2].split(' '),ba=arrowFor(fen,best[0],'#0E9488');
-    $('fb').className='feedback';$('fb').innerHTML='';
-    pauseReview(fen,line,ok,hFull+tbl,ba?[ba]:[],tradeNext,'');
+  var ch=$('choices');ch.hidden=true;ch.innerHTML='';ch.classList.remove('grid','four');
+  $('prompt').innerHTML='<div class="op">'+kindPill('idea',t('trT'))+' <span class="counter">'+(T.n+1)+'/'+T.total+' · ✓ '+T.ok+'</span></div><div class="bigq">'+t('trPlay')+'</div>';
+  var sg=function(v){return v>=50?t('trMate'):v<=-50?t('trMated'):v>0?'+'+v:v<0?String(v).replace('-','−'):'='};
+  var finish=function(ok,h,arr,line,from){if(P.done)return;P.done=true;dclkPause();B.locked=true;B.onMove=null;T.n++;if(ok)T.ok++;(T.res=T.res||[]).push(ok);
+    try{dlog('trade'+(x.iz?':iz':''),fen0,ok,Math.round((now()-P.t0)/1000),0,P.hist.join(' '))}catch(e){}
+    $('fb').className='feedback';$('fb').innerHTML='';pauseReview(from||fen0,line||P.hist,ok,h,arr||[],tradeNext,'')};
+  var miss=function(fb4,san,pre){var bs=pre&&pre.pv&&pre.pv[0],ba=bs?arrowFor(fb4,bs,'#0E9488'):null,bad=san?arrowFor(fb4,san,'#C0392B'):null;
+    finish(false,'✗ '+(san?t('trMiss','<b class="mono">'+esc(san)+'</b>','<b class="mono">'+esc(bs||'?')+'</b>'):t('timeOut')+' '+t('trBest','<b class="mono">'+esc(bs||'?')+'</b>')),[bad,ba].filter(Boolean),pre&&pre.pv?pre.pv.slice(0,6):[],fb4)};
+  var turn=function(){if(P.done||cur.trade!==T)return;var f=P.fen;lv(f);B.locked=false;
+    var myPos=T.n,myK=P.mine;dclkStart(45,function(){if(P.done||cur.trade!==T||T.n!==myPos||P.mine!==myK)return;B.locked=true;B.onMove=null;lv(f).then(function(pre){miss(f,null,pre)})});
+    B.onMove=function(mv){if(P.done||cur.trade!==T)return;B.locked=true;B.onMove=null;dclkPause();var fb4=f,after=B.chess.fen(),san=mv.san,tact=!!(mv.captured||/[+#]/.test(san));
+      P.hist.push(san);var follow=P.on&&x.line[P.k]&&sameMove(fb4,san,x.line[P.k]);if(!follow)P.on=false;
+      var go=function(pre,post){if(P.done)return;
+        if(B.chess.in_checkmate()){finish(true,'✓ '+t('trDoneMate','<b class="mono">'+esc(san)+'</b>'));return}
+        P.mine++;var rep=follow&&x.line[P.k+1]?x.line[P.k+1]:(post&&post.pv&&post.pv[0]);P.k+=2;
+        if(!rep||B.chess.game_over()){var d0=bal(new Chess(after),me)-bal0;finish(true,'✓ '+t('trDone',sg(d0)));return}
+        var c2=new Chess(after),rm=c2.move(rep,{sloppy:true});if(!rm){finish(true,'✓ '+t('trDone',sg(bal(new Chess(after),me)-bal0)));return}
+        var fen2=c2.fen();P.hist.push(rm.san);
+        oppMoveIn(after,rm.san,fen2,flip,function(){if(P.done||cur.trade!==T)return;P.fen=fen2;
+          if(c2.in_checkmate()){finish(false,'✗ '+t('trGotMated','<b class="mono">'+esc(rm.san)+'</b>'));return}
+          var rtact=!!(rm.captured||/[+#]/.test(rm.san)),d=bal(c2,me)-bal0;
+          /* over when nothing is left hanging: no capture/check in their reply, nothing for him to take (SEE >= 1) and none of his
+             pieces left to be taken (SEE >= 2) — else he plays on; a quiet reply after his capture = they declined the trade */
+          var pend=false;if(!rtact){try{var fl=new Chess(flipTurn(fen2,me==='w'?'b':'w'));pend=oppThreats(c2).max>=1||(!fl.in_check()&&oppThreats(fl).max>=2)}catch(e){}}
+          if(P.mine>=4||(!rtact&&!pend)){finish(true,'✓ '+t('trDone',sg(d)));return}
+          if(!rtact&&mv.captured){$('fb').className='feedback';$('fb').textContent=t('trDeclined')}else $('fb').innerHTML='';
+          turn()})};
+      if(follow&&x.line[P.k+1]){go(null,null);return}
+      $('fb').className='feedback';$('fb').textContent='…';
+      Promise.all([lv(fb4),lv(after)]).then(function(R){if(P.done||cur.trade!==T)return;$('fb').textContent='';var pre=R[0],post=R[1];
+        if(!pre||!post){go(pre,post);return}
+        var sb=pre.s,sa=-post.s,ok=follow||(pre.pv&&pre.pv[0]&&sameMove(fb4,san,pre.pv[0]))||sb-sa<=70||wp(sb)-wp(sa)<6||(sb>=800&&sa>=600);
+        if(!ok){miss(fb4,san,pre);return}go(pre,post)})};
   };
-  var myPos=T.n;dclkStart(45,function(){if(!cur||cur.trade!==T||T.n!==myPos||cur.answered)return;pick('—')});
+  setBoard(x.prev||fen0,flip);B.locked=true;P.t0=now();
+  if(x.prev&&x.last)oppMoveIn(x.prev,x.last,fen0,flip,turn);else{setBoard(fen0,flip);turn()}
 }
 function tradeEnd(){dclkStop();
   if(cur.trade&&cur.trade.n>=3&&!cur.stopped)markW('trd');
@@ -3661,7 +3707,7 @@ function endRunningDrill(){if(cur)cur.stopped=true;if(cur&&cur.thr&&!cur.thr.don
 function itemName(it){if(!it)return '';try{
   if(it.t==='review')return t('rvT');
   if(it.t==='drill'&&it.f==='threat')return t('thT');
-  if(it.t==='drill'){if(it.f==='safe')return it.k&&it.k!=='f'?t('mk_'+it.k):t('sfT');if(it.f==='free')return t('frT');if(it.f==='how')return t('hwT');if(it.f==='best')return t('bestT');if(it.f==='conv'||it.f==='keep')return t('kpT');var fd=fundById(it.f);return fd?tt(fd.t):t('finThis')}
+  if(it.t==='drill'){if(it.f==='safe')return it.k&&it.k!=='f'?t('mk_'+it.k):t('sfT');if(it.f==='free')return t('frT');if(it.f==='how')return t('hwT');if(it.f==='best')return it.only?t('onlyT'):t('bestT');if(it.f==='conv'||it.f==='keep')return t('kpT');var fd=fundById(it.f);return fd?tt(fd.t):t('finThis')}
   if(it.t==='mid')return it.g==='rk'?t('midRk'):t('finMid');
   if(it.t==='ptheory'||it.t==='sex'||it.t==='sq'){var sl=sLesson(it.id);return sl?tt(sl.t):t('sBtn')}
   if(it.t==='win')return t('winT');if(it.t==='keep')return t('kpT');if(it.t==='alarm')return t(it.src==='bl'?'blT':'alT');
@@ -3697,8 +3743,8 @@ function wStamp(){S.wdays=S.wdays||{};S.wdays[today()]=1;save()}
    and when all are done, 'one more'"): S.wdone = {date, k:{kind:1}} (synced); a kind is ticked when 3+ of its positions (or 3+ moves of
    a game) were played, wherever it was started */
 function wDone(){var w=S.wdone,k=w&&w.date===today()?Object.assign({},w.k||{}):{};   /* Dec 3: the row ticks are recomputed from their parts (a tick stored before ¿Qué responde él? existed said the row was done) */
-  k.look=!!(k.safe&&(k.threat||!window.THREATS));k.calc=!!((k.g||!window.FREE)&&(k.hw||!window.HOWWIN)&&(k.mnet||!WEAKL.mnet)&&(k.trd||!window.TRADES));return k}
-function markW(k){if(!k)return;if(!S.wdone||S.wdone.date!==today())S.wdone={date:today(),k:{}};S.wdone.k[k]=1;var K=S.wdone.k;if(K.safe&&(K.threat||!window.THREATS))K.look=1;if((K.g||!window.FREE)&&(K.hw||!window.HOWWIN)&&(K.mnet||!WEAKL.mnet)&&(K.trd||!window.TRADES))K.calc=1;wStamp()}   /* Dec 2: 'look' = safe + free, 'calc' = mates + trades */
+  k.look=!!(k.safe&&(k.threat||!window.THREATS)&&(k.only||!window.ONLY));k.calc=!!((k.g||!window.FREE)&&(k.hw||!window.HOWWIN)&&(k.mnet||!WEAKL.mnet)&&(k.trd||!window.TRADES));return k}
+function markW(k){if(!k)return;if(!S.wdone||S.wdone.date!==today())S.wdone={date:today(),k:{}};S.wdone.k[k]=1;var K=S.wdone.k;if(K.safe&&(K.threat||!window.THREATS)&&(K.only||!window.ONLY))K.look=1;if((K.g||!window.FREE)&&(K.hw||!window.HOWWIN)&&(K.mnet||!WEAKL.mnet)&&(K.trd||!window.TRADES))K.calc=1;wStamp()}   /* Dec 2: 'look' = safe + free, 'calc' = mates + trades */
 /* Dec 2 ("I don't want more and more exercises — it takes longer and I get tired; maybe 2 or 3 can be condensed into one"): five exercises.
    ¿Está segura? mixes all the safety kinds (moved piece, unguarded piece, what their move attacked); Juega con alarma rotates its start:
    a winning position (keep the advantage), a level moment right before one of your blunders, a calm position. The old per-kind rows sit
@@ -3709,7 +3755,7 @@ function wKinds(){return (window.SAFE?['look']:[]).concat(WEAKL.mnet||window.TRA
    free + long trades. PLAY = the alarm game. skip = leave out the half already ticked today. */
 /* later the same day ("¿Algo gratis? and Cuenta el cambio are the same question — sometimes the trade is short, sometimes long"): LOOK = only
    your own move (is it safe?); CALC = what YOU can win: something free (short), a long trade, or a mate — free ×3, trade ×3, mate ×3. */
-function lookItems(skip){var dn=skip?wDone():{},o=[];if(!dn.safe){if(!S.seenLesson.f_safe)o.push({t:'ftheory',f:'safe'});o.push({t:'drill',f:'safe',n:10})}if(window.THREATS&&!dn.threat)o.push({t:'drill',f:'threat',n:10});return o}
+function lookItems(skip){var dn=skip?wDone():{},o=[];if(!dn.safe){if(!S.seenLesson.f_safe)o.push({t:'ftheory',f:'safe'});o.push({t:'drill',f:'safe',n:8})}if(window.THREATS&&!dn.threat)o.push({t:'drill',f:'threat',n:8});if(window.ONLY&&!dn.only)o.push({t:'drill',f:'best',n:3,only:1});return o}   /* Dec 14: + Solo una jugada ×3 (8 + 8 + 3 instead of 10 + 10) */
 function calcItems(skip){var dn=skip?wDone():{},o=[];if(window.FREE&&!dn.g){if(!S.seenLesson.f_free)o.push({t:'ftheory',f:'free'});o.push({t:'drill',f:'free',n:10})}if(window.HOWWIN&&!dn.hw){if(!S.seenLesson.f_how)o.push({t:'ftheory',f:'how'});o.push({t:'drill',f:'how',n:8})}if(window.TRADES&&!dn.trd){if(!S.seenLesson.f_trade)o.push({t:'ftheory',f:'trade'});o.push({t:'drill',f:'trade',n:10})}if(WEAKL.mnet&&!dn.mnet)o=o.concat(bankItems('mnet',10));return o}   /* Dec 3: "six is very little, let's make it 10" */
 function playItem(){var r=(S.playRot||0)%6;S.playRot=r+1;save();return r!==2&&r!==5?{t:'win'}:r===2&&window.BLPOOL&&BLPOOL.length?{t:'alarm',n:10,src:'bl'}:{t:'alarm',n:10}}   /* Dec 7: the win ladder 2 of every 3 (converting is his leak); the alarm game the third */   /* Dec 3: Gana la partida twice in every 4 (it replaces Mantén la ventaja) */
 /* days he trained his repeated mistakes before the streak existed: 8+ positions of ¿Está segura? / ¿Algo gratis? / alarm / keep in the per-position log */
@@ -4170,7 +4216,7 @@ function renderProgress(){
   var ik=IDEAS.filter(function(x){return S.ideas[x.id]&&S.ideas[x.id].box>=2}).length;rows.push([t('unitIdeas'),ik,IDEAS.length]);
   var sp=0,sn=0;STRAT.forEach(function(x){var p=planProg(x.id);sp+=p.ok;sn+=p.n});rows.push([t('unitStrat'),sp,sn]);
   /* Nov 25 (screenshot: the tile said 'nothing to solve' while this bar said x/101): same cards and same rule as the home tiles — his usable cards, solved = last answer right */
-  var cm=cardsOf('mine'),cp=cardsOf('punish'),solved=function(L){return L.filter(function(c){return c.last===1}).length};rows.unshift([t('tPun'),solved(cp),cp.length]);rows.unshift([t('tMine'),solved(cm),cm.length]);
+  var cm=cardsOf('mine'),cp=cardsOf('punish'),solved=function(L){return L.filter(isDone).length};   /* Dec 14 ("I don't see them on home, but here they are not finished — done anywhere must count"): done = shown and answered anywhere (isDone), the same rule that empties the home rows */rows.unshift([t('tPun'),solved(cp),cp.length]);rows.unshift([t('tMine'),solved(cm),cm.length]);
   rows.unshift([t('unitFund'),QUIZ.filter(function(q){return S.quiz[q.id]&&S.quiz[q.id].box>=2}).length,QUIZ.length]);
   rows.splice(2,0,rows.shift());   /* your mistakes and punish first */
   $('chCourse').innerHTML=rows.map(function(r){return '<div><div class="small" style="display:flex;justify-content:space-between"><span>'+esc(r[0])+'</span><span>'+r[1]+'/'+r[2]+'</span></div><div class="bar2"><span style="width:'+(r[2]?Math.round(r[1]/r[2]*100):0)+'%"></span></div></div>'}).join('');
@@ -4394,5 +4440,5 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
     if(location.hash==='#train'){$('syncStatus').textContent=t('newVer');window.addEventListener('hashchange',function h(){if(location.hash!=='#train'){window.removeEventListener('hashchange',h);location.reload()}})}else location.reload()});
 }
 /* local testing only: start any session from the console (never on the real site) */
-if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={go:function(items,src){startSession(items,src||'weak')},sdh:function(r){return sdHand(r)},sl:function(L){return sLive(L)},rv:function(){return rvItems()},wk:function(){return weakItems().items},S:function(){return S},today:function(n){return buildToday(n)},mid:function(g,n){return midItems(g,n)},wl:function(op){return weakLine(op)},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},scn:function(){var o={};SPLAN.forEach(function(L){var c={};(L.ex||[]).forEach(function(r){var n=sdScenes({r:r}).length;c[r[2]+':'+n]=(c[r[2]+':'+n]||0)+1});o[L.id]=c});return o},sd:function(id,k){var L=window.SPLAN.filter(function(x){return x.id===id})[0];startSession([{t:'sex',id:id,k:k}],'plans')},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
+if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={merge:function(R){mergeProgress(R);save()},prog:function(k){var cs=cardsOf(k);return {total:cs.length,solved:cs.filter(function(c){return c.last===1}).length,done:cs.filter(isDone).length,queue:cardQueue(k).length,missed:cs.filter(function(c){return c.last===0}).length,notDone:cs.filter(function(c){return !isDone(c)}).map(function(c){return c.id.slice(-30)+'|'+(c.last)+'|'+(c.reps||0)})}},go:function(items,src){startSession(items,src||'weak')},sdh:function(r){return sdHand(r)},sl:function(L){return sLive(L)},rv:function(){return rvItems()},wk:function(){return weakItems().items},S:function(){return S},today:function(n){return buildToday(n)},mid:function(g,n){return midItems(g,n)},wl:function(op){return weakLine(op)},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},scn:function(){var o={};SPLAN.forEach(function(L){var c={};(L.ex||[]).forEach(function(r){var n=sdScenes({r:r}).length;c[r[2]+':'+n]=(c[r[2]+':'+n]||0)+1});o[L.id]=c});return o},sd:function(id,k){var L=window.SPLAN.filter(function(x){return x.id===id})[0];startSession([{t:'sex',id:id,k:k}],'plans')},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
 })();
