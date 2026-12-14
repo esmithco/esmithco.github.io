@@ -176,7 +176,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=353;
+var APP_VER=354;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -982,7 +982,7 @@ function renderItem(){try{$('guide').classList.remove('dvs')}catch(e){}expDrop()
   else if(it.t==='win'){loadWin()}
   else if(it.t==='keep'||(it.t==='drill'&&it.f==='conv')){loadKeep()}
   else if(it.t==='drill'&&it.f==='threat'){loadThreat()}
-  else if(it.t==='drill'){if(it.f==='flash')loadFlash();else if(it.f==='rush')loadRush();else if(it.f==='defend')loadDefend();else if(it.f==='game'||it.f==='mygames')loadGame();else if(it.f==='calc')loadCalc();else if(it.f==='judge')loadJudge();else if(it.f==='conv'||it.f==='convfast')loadConv();else if(it.f==='trade')loadTrade();else if(it.f==='safe')loadSafe();else if(it.f==='free')loadFree();else loadDrill(it.f)}
+  else if(it.t==='drill'){if(it.f==='flash')loadFlash();else if(it.f==='rush')loadRush();else if(it.f==='defend')loadDefend();else if(it.f==='game'||it.f==='mygames')loadGame();else if(it.f==='calc')loadCalc();else if(it.f==='judge')loadJudge();else if(it.f==='conv'||it.f==='convfast')loadConv();else if(it.f==='trade')loadTrade();else if(it.f==='safe')loadSafe();else if(it.f==='free')loadFree();else if(it.f==='how')loadHow();else loadDrill(it.f)}
   else if(it.t==='stheory'){var sx=stratById(it.s);if(!sx){skip();return}loadSTheory(sx)}
   else if(it.t==='plan'){loadPlan(it.s,it.k)}
   else if(it.t==='play'){var tx=techById(it.id);if(!tx){skip();return}loadPlay(tx)}
@@ -2187,7 +2187,7 @@ function fundItems(id){
   if(id==='quiz'){var qs=QUIZ.filter(function(q){var s=S.quiz[q.id];return !s||(s.due||0)<=now()});if(qs.length<3)qs=QUIZ.slice();
     return o.concat(qs.slice(0,8).map(function(q){return {t:'quiz',id:q.id}}))}
   if(id==='keep')return o.concat([{t:'keep'}]);
-  if(id==='flash'||id==='rush'||id==='defend'||id==='game'||id==='calc'||id==='judge'||id==='convfast'||id==='trade'||id==='safe'||id==='free')return o.concat([{t:'drill',f:id,n:id==='safe'||id==='free'?12:undefined}]);
+  if(id==='flash'||id==='rush'||id==='defend'||id==='game'||id==='calc'||id==='judge'||id==='convfast'||id==='trade'||id==='safe'||id==='free'||id==='how')return o.concat([{t:'drill',f:id,n:id==='safe'||id==='free'?12:id==='how'?8:undefined}]);
   return o.concat([{t:'drill',f:id},{t:'drill',f:id},{t:'drill',f:id}]);
 }
 function loadFTheory(f){
@@ -2280,7 +2280,7 @@ function drillEnd(){dclkStop();
 VOCAB.forEach(function(q){if(q.id.indexOf('v_')!==0)q.id='v_'+q.id});
 var OPTC=['#2563EB','#E8730C','#2F5D46'];
 /* progress that the daily also feeds: every solved position counts toward its drill / lesson in Aprender */
-var GOAL={free:200,alarm:200,safe:300,coord:100,sqname:100,nota:40,flash:40,rush:60,defend:40,game:50,calc:100,judge:80,conv:60,convfast:60,keep:20,trade:60};
+var GOAL={free:200,alarm:200,safe:300,coord:100,sqname:100,nota:40,flash:40,rush:60,defend:40,game:50,calc:100,judge:80,conv:60,convfast:60,keep:20,trade:60,how:80};
 function addTot(id,n){var s=S.drill[id]||(S.drill[id]={best:0,bestT:0,runs:0});s.tot=(s.tot||0)+(n||0)}
 function markPuz(p,ok){if(!ok||!p)return;var s=S.puz[p.id]||(S.puz[p.id]={box:0,due:0});if(!s.box||(s.due||0)<=now())gradeObj(s,true)}
 function progSnap(){var o={};
@@ -3472,6 +3472,48 @@ function freeEnd(){dclkStop();
   $('fb').innerHTML=resDots(F)+t('drillRes',F.ok,F.total,mmss(sec))+(F.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+'<br>'+(up?'⬆ '+t('sfUp',st.lvl,SAFE_SEC[st.lvl]):down?'⬇ '+t('sfDown',st.lvl,SAFE_SEC[st.lvl]):lvlStay(st,pct,avg));
   itemDone(pct>=.8);setBtns({next:true});
 }
+/* Dec 14 — ¿CÓMO LO GANAS? ("not only hanging pieces: a knight move that forks, two pieces on a pawn, the queen to a square with check
+   that hits a rook — that can win a game too"). HOWWIN (comoganas.js, tools/howwin.py) = moments of HIS games where nothing was free
+   (no capture wins even a pawn) yet a NON-capture move wins material for good against the best defence, clearly better than any other
+   move (depth 16). He plays the move on the board (45 s, one try); any move within 0.4 of the best counts. The review walks the line in
+   the bubble: his move → their best defence → what falls. Rows: [fen, prevFen, lastSan, answers, pv, gain, tag, missed, date, eval, hisSan] */
+var HOW_SEC=45;
+function howSt(){return S.drill.how||(S.drill.how={best:0,bestT:0,runs:0,h:[]})}
+function loadHow(){var N=(cur.it&&cur.it.n)||8,key=function(r){return 'hw:'+r[0]};
+  var all=freshFirst(window.HOWWIN||[],key),fresh=all.filter(function(r){return !seenAny(key(r))}),old=all.filter(function(r){return seenAny(key(r))});
+  fresh.sort(function(a,b){return (b[7]-a[7])||(Math.random()-.5)});   /* his real misses first */
+  var list=fresh.concat(old).slice(0,N).sort(function(){return Math.random()-.5});if(!list.length){skip();return}
+  cur.how={list:list,n:0,ok:0,total:list.length,t0:now(),times:[]};setBar(null,false);setBtns({});
+  readyGate(t('hwT'),t('hwGate'),String(HOW_SEC),howNext)}
+function howGain(g){return t(g>=5?'hwG5':g>=3?'hwG3':g>=2?'hwG2':'hwG1')}
+function howTag(r){try{var m=new Chess(r[0]).move(r[3][0]||r[4][0],{sloppy:true}),pc=m?pcName(m.piece):'';
+  /* concrete first: what falls, and — when it is already attacked more than defended right after the move — the count */
+  if(r[11]&&r[12]){var tg=pcName(r[12]);if(r[6]!=='pile'&&r[6]!=='other')return t('hwTag_'+r[6],pc)+' '+t('hwFalls',tg,r[11]);if(r[13]>=1&&r[14]===0)return t('hwPile0',tg,r[11]);if(r[13]>r[14]&&r[13]>=2)return t('hwPile',tg,r[11],r[13],r[14]);return t('hwTag_'+(r[6]==='pile'?'other':r[6]),pc)+' '+t('hwFalls',tg,r[11])}
+  return t('hwTag_'+r[6],pc)}catch(e){return ''}}
+function howHead(){var H=cur.how;return '<div class="op"><span class="counter">'+Math.min(H.n+1,H.total)+'/'+H.total+' · ✓ '+H.ok+'</span></div>'}
+function howNext(){var H=cur.how;$('prompt').style.minHeight='';if(H.n>=H.total){howEnd();return}
+  var r=H.list[H.n],fen=r[0],me=new Chess(fen).turn(),myPos=H.n;seenPuz('hw:'+fen);
+  anOff();cur.answered=false;$('trBody').classList.remove('answered');$('fb').innerHTML='';$('fb').className='feedback';$('why').hidden=true;$('choices').hidden=true;
+  $('prompt').innerHTML=howHead()+'<div class="bigq">&nbsp;</div>';
+  var ls=r[2]||lastSanTo(r[1],fen),cl=function(x){return String(x).replace(/[+#]/g,'')},acc=r[3].map(cl);
+  oppMoveIn(r[1],ls,fen,me==='b',function(){if(!cur||cur.how!==H||H.n!==myPos)return;B.arrows=[];
+    $('prompt').innerHTML=howHead()+'<div class="bigq">'+(ls?'<span class="sfopp">'+t('sfOpp','<b class="mono">'+esc(noMate(ls))+'</b>')+'</span> ':'')+t('hwQ')+'</div>';slotMin();
+    B.locked=false;var t1=now();
+    var pick=function(san){if(cur.answered||cur.how!==H||H.n!==myPos)return;dclkPause();B.locked=true;B.onMove=null;var sec=(now()-t1)/1000;H.n++;
+      var ok=!!san&&acc.indexOf(cl(san))>=0;if(ok){H.ok++;H.times.push(sec)}(H.res=H.res||[]).push(ok);
+      try{dlog('how',fen,ok,Math.round(sec),!san,san||'')}catch(e){}
+      var best=r[4][0],ar=arrowFor(fen,ok?san:best,'#0E9488'),line=ok&&cl(san)!==cl(best)?[san]:r[4];
+      var h=(ok?'✓ '+t('hwOk','<b class="mono">'+esc(san)+'</b>'):'✗ '+(san?t('hwBad','<b class="mono">'+esc(san)+'</b>','<b class="mono">'+esc(best)+'</b>'):t('hwTime','<b class="mono">'+esc(best)+'</b>')))
+        +' <span class="sfwhy">'+howTag(r)+' '+t('hwWin',howGain(r[5]))+(r[10]?' '+t(r[7]?'hwMissed':'hwFound','<b class="mono">'+esc(r[10])+'</b>'):'')+'</span>';
+      pauseReview(fen,line,ok,h,ar?[ar]:[],howNext,'')};
+    B.onMove=function(mv){pick(mv.san)};
+    dclkStart(HOW_SEC,function(){if(!cur||cur.how!==H||H.n!==myPos||cur.answered)return;pick(null)})})}
+function howEnd(){dclkStop();var H=cur.how;H.done=true;if(H.n>=3&&!cur.stopped)markW('hw');
+  var sec=Math.round((now()-H.t0)/1000),st=howSt(),pct=H.total?H.ok/H.total:0,avg=H.times.length?H.times.reduce(function(a,b){return a+b},0)/H.times.length:0;
+  st.runs++;addTot('how',H.ok);if(H.ok>st.best){st.best=H.ok;st.bestT=sec}st.h=(st.h||[]).concat([[today(),H.ok,H.total,Math.round(avg*10)/10]]).slice(-60);save();
+  anOff();B.locked=true;B.onMove=null;$('choices').hidden=true;
+  $('fb').className='feedback '+(pct>=.7?'good':'bad');$('fb').innerHTML=resDots(H)+t('drillRes',H.ok,H.total,mmss(sec))+(H.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+'<br>'+t(pct>=.7?'hwGood':'hwHard');
+  itemDone(pct>=.7);setBtns({next:true})}
 function loadTrade(){
   var N=(cur.it&&cur.it.n)||6,sn=seenView(),wk=now()-7*864e5;
   var rows=(window.TRADES||[]).map(function(r){return {r:r,k:((sn['tr:'+r[0]]||0)?10+((sn['tr:'+r[0]]||0)/1e13):0)+(r[2]>1500?3:0)+Math.random()*3}}).sort(function(a,b){return a.k-b.k}).slice(0,N).map(function(x){return x.r});
@@ -3529,7 +3571,7 @@ function endRunningDrill(){if(cur)cur.stopped=true;if(cur&&cur.thr&&!cur.thr.don
    'end the session' goes */
 function itemName(it){if(!it)return '';try{
   if(it.t==='drill'&&it.f==='threat')return t('thT');
-  if(it.t==='drill'){if(it.f==='safe')return it.k&&it.k!=='f'?t('mk_'+it.k):t('sfT');if(it.f==='free')return t('frT');if(it.f==='conv'||it.f==='keep')return t('kpT');var fd=fundById(it.f);return fd?tt(fd.t):t('finThis')}
+  if(it.t==='drill'){if(it.f==='safe')return it.k&&it.k!=='f'?t('mk_'+it.k):t('sfT');if(it.f==='free')return t('frT');if(it.f==='how')return t('hwT');if(it.f==='conv'||it.f==='keep')return t('kpT');var fd=fundById(it.f);return fd?tt(fd.t):t('finThis')}
   if(it.t==='mid')return it.g==='rk'?t('midRk'):t('finMid');
   if(it.t==='ptheory'||it.t==='sex'||it.t==='sq'){var sl=sLesson(it.id);return sl?tt(sl.t):t('sBtn')}
   if(it.t==='win')return t('winT');if(it.t==='keep')return t('kpT');if(it.t==='alarm')return t(it.src==='bl'?'blT':'alT');
@@ -3565,8 +3607,8 @@ function wStamp(){S.wdays=S.wdays||{};S.wdays[today()]=1;save()}
    and when all are done, 'one more'"): S.wdone = {date, k:{kind:1}} (synced); a kind is ticked when 3+ of its positions (or 3+ moves of
    a game) were played, wherever it was started */
 function wDone(){var w=S.wdone,k=w&&w.date===today()?Object.assign({},w.k||{}):{};   /* Dec 3: the row ticks are recomputed from their parts (a tick stored before ¿Qué responde él? existed said the row was done) */
-  k.look=!!(k.safe&&(k.threat||!window.THREATS));k.calc=!!((k.g||!window.FREE)&&(k.mnet||!WEAKL.mnet)&&(k.trd||!window.TRADES));return k}
-function markW(k){if(!k)return;if(!S.wdone||S.wdone.date!==today())S.wdone={date:today(),k:{}};S.wdone.k[k]=1;var K=S.wdone.k;if(K.safe&&(K.threat||!window.THREATS))K.look=1;if((K.g||!window.FREE)&&(K.mnet||!WEAKL.mnet)&&(K.trd||!window.TRADES))K.calc=1;wStamp()}   /* Dec 2: 'look' = safe + free, 'calc' = mates + trades */
+  k.look=!!(k.safe&&(k.threat||!window.THREATS));k.calc=!!((k.g||!window.FREE)&&(k.hw||!window.HOWWIN)&&(k.mnet||!WEAKL.mnet)&&(k.trd||!window.TRADES));return k}
+function markW(k){if(!k)return;if(!S.wdone||S.wdone.date!==today())S.wdone={date:today(),k:{}};S.wdone.k[k]=1;var K=S.wdone.k;if(K.safe&&(K.threat||!window.THREATS))K.look=1;if((K.g||!window.FREE)&&(K.hw||!window.HOWWIN)&&(K.mnet||!WEAKL.mnet)&&(K.trd||!window.TRADES))K.calc=1;wStamp()}   /* Dec 2: 'look' = safe + free, 'calc' = mates + trades */
 /* Dec 2 ("I don't want more and more exercises — it takes longer and I get tired; maybe 2 or 3 can be condensed into one"): five exercises.
    ¿Está segura? mixes all the safety kinds (moved piece, unguarded piece, what their move attacked); Juega con alarma rotates its start:
    a winning position (keep the advantage), a level moment right before one of your blunders, a calm position. The old per-kind rows sit
@@ -3578,7 +3620,7 @@ function wKinds(){return (window.SAFE?['look']:[]).concat(WEAKL.mnet||window.TRA
 /* later the same day ("¿Algo gratis? and Cuenta el cambio are the same question — sometimes the trade is short, sometimes long"): LOOK = only
    your own move (is it safe?); CALC = what YOU can win: something free (short), a long trade, or a mate — free ×3, trade ×3, mate ×3. */
 function lookItems(skip){var dn=skip?wDone():{},o=[];if(!dn.safe){if(!S.seenLesson.f_safe)o.push({t:'ftheory',f:'safe'});o.push({t:'drill',f:'safe',n:10})}if(window.THREATS&&!dn.threat)o.push({t:'drill',f:'threat',n:10});return o}
-function calcItems(skip){var dn=skip?wDone():{},o=[];if(window.FREE&&!dn.g){if(!S.seenLesson.f_free)o.push({t:'ftheory',f:'free'});o.push({t:'drill',f:'free',n:10})}if(window.TRADES&&!dn.trd){if(!S.seenLesson.f_trade)o.push({t:'ftheory',f:'trade'});o.push({t:'drill',f:'trade',n:10})}if(WEAKL.mnet&&!dn.mnet)o=o.concat(bankItems('mnet',10));return o}   /* Dec 3: "six is very little, let's make it 10" */
+function calcItems(skip){var dn=skip?wDone():{},o=[];if(window.FREE&&!dn.g){if(!S.seenLesson.f_free)o.push({t:'ftheory',f:'free'});o.push({t:'drill',f:'free',n:10})}if(window.HOWWIN&&!dn.hw){if(!S.seenLesson.f_how)o.push({t:'ftheory',f:'how'});o.push({t:'drill',f:'how',n:8})}if(window.TRADES&&!dn.trd){if(!S.seenLesson.f_trade)o.push({t:'ftheory',f:'trade'});o.push({t:'drill',f:'trade',n:10})}if(WEAKL.mnet&&!dn.mnet)o=o.concat(bankItems('mnet',10));return o}   /* Dec 3: "six is very little, let's make it 10" */
 function playItem(){var r=(S.playRot||0)%6;S.playRot=r+1;save();return r!==2&&r!==5?{t:'win'}:r===2&&window.BLPOOL&&BLPOOL.length?{t:'alarm',n:10,src:'bl'}:{t:'alarm',n:10}}   /* Dec 7: the win ladder 2 of every 3 (converting is his leak); the alarm game the third */   /* Dec 3: Gana la partida twice in every 4 (it replaces Mantén la ventaja) */
 /* days he trained his repeated mistakes before the streak existed: 8+ positions of ¿Está segura? / ¿Algo gratis? / alarm / keep in the per-position log */
 function seedWdays(){S.wdays=S.wdays||{};var per={};(S.dlog||[]).forEach(function(e){var k=String(e[1]||'');if(/^(safe|free|alarm|keep)/.test(k)){var d=dkey(new Date(e[0]));per[d]=(per[d]||0)+1}});
