@@ -1008,6 +1008,12 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 .sdcard .btn{width:100%;margin-top:12px;min-height:48px}
 .sfdots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:0 0 4px}.sfdots span{font:600 .72rem/1 var(--f-body,system-ui);padding:3px 4px;border-radius:5px}.sfdots .ok{background:#DDEBDD;color:#2F5D46}.sfdots .no{background:#F6DCD8;color:#A33A2C}
 #guide .arrow{display:flex;gap:6px;justify-content:center;margin:0 0 4px}#guide .arrow .btn{flex:1 1 0;width:auto;min-height:30px;padding:3px 6px;font-size:.8rem;white-space:nowrap}
+  /* Dec 14: a 4th home button (Mejor jugada) — on phones the home cards become compact rows (icon left) so the home still fits 390×667 */
+  @media (max-width:979px){
+    #s-home .weakbtn{flex-direction:row!important;align-items:center!important;text-align:left!important;gap:14px!important;padding:12px 16px!important}
+    #s-home .weakbtn .wt{align-items:flex-start!important}
+    #s-home .weakbtn .bar2{margin:6px 0 0!important}
+  }
 </style>
 </head>
 <body>
@@ -1031,6 +1037,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     </div>
     <button class="weakbtn big1" id="bPlans" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/><path d="M9 8h7M9 12h5"/></svg></span><span class="wt"><b data-t="sBtn"></b><small id="plansSub"></small></span></button><button id="bWarm" type="button" hidden></button>
     <button class="weakbtn" id="bWeak" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span><span class="wt"><b data-t="weakBtn"></b><small id="weakSub"></small><span class="bar2"><span id="weakBar"></span></span></span><span class="go">›</span></button>
+    <button class="weakbtn" id="bBest" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M9.5 2.5h5M12 2.5V5"/></svg></span><span class="wt"><b data-t="bestT"></b><small id="bestSub"></small></span><span class="go">›</span></button>
     <div class="hchips"><button class="hchip" id="bAlarm" type="button"><span data-t="alShort"></span></button><button class="hchip" data-go="mine" type="button"><span data-t="chMine"></span> <em id="tMineN"></em></button><button class="hchip" data-go="punish" type="button"><span data-t="chPun"></span> <em id="tPunN"></em></button></div>
   </section>
 
@@ -1167,7 +1174,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=195"></script>
+<script src="textos.js?v=196"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=45"></script>
 <script src="planes_aperturas.js?v=32"></script>
@@ -1195,6 +1202,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="trades.js?v=4"></script>
 <script src="medio.js?v=4"></script>
 <script src="ganar.js?v=1"></script>
-<script src="app.js?v=354"></script>
+<script src="app.js?v=355"></script>
 </body>
 </html>
