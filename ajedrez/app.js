@@ -176,7 +176,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=355;
+var APP_VER=356;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2536,6 +2536,7 @@ function pauseReview(fen,moves,ok,html,arrows,next,why){
    ¿Cómo lo ganas? (HOWWIN), a free piece (FREE 'g'), a threat against him (defMake) and an unseen punish card. Runs on Game mode's
    gameNext; only the first move is judged; after it, the verdict names what it was. Speed ladder BEST_SEC; S.drill.best={lvl,runs,h}. */
 var BEST_SEC=[0,30,25,20,16,13,10];
+function allSeen(tk){$('boardwrap').hidden=true;$('fb').innerHTML='';$('prompt').innerHTML='<div class="bigq">'+t('allSeenT')+'</div><p class="lend">'+t('allSeenD',esc(t(tk)))+'</p>';cur.answered=true;setBtns({next:true})}
 function bestSt(){var s=S.drill.best||(S.drill.best={best:0,bestT:0,runs:0,h:[]});if(!s.lvl)s.lvl=1;return s}
 function cl0(x){return String(x||'').replace(/[+#]/g,'')}
 function bestOf(x,fen){
@@ -2548,13 +2549,16 @@ function bestOk(x,fen,mv){var s=cl0(mv.san);
   return s===cl0(x.c.best)||(x.c.alts||[]).map(cl0).indexOf(s)>=0}
 function loadBest(){var N=(cur.it&&cur.it.n)||10,st=bestSt(),L=[],shuf=function(a){return a.sort(function(){return Math.random()-.5})};
   var nHow=window.HOWWIN?2:0,nFree=window.FREE?2:0,nDef=2,nPun=1;
-  freshFirst(window.HOWWIN||[],function(r){return 'hw:'+r[0]}).slice(0,nHow).forEach(function(r){L.push({type:'how',r:r})});
-  freshFirst((window.FREE||[]).filter(function(r){return r[2]==='g'}),function(r){return 'fr:'+r[0]}).slice(0,nFree).forEach(function(r){L.push({type:'free',r:r})});
+  /* Dec 14 ("if I already did the exercise, don't put it here; if I do it here, don't use it in another section; one day tell me you finished
+     everything"): only positions never shown in ANY section (seenPuz stamps the id and the board, shared by every drill and synced) */
+  var sn=seenView(),fresh=function(a,k){return shuf(a.filter(function(r){return !seenAny(k+r[0])}))};
+  fresh(window.HOWWIN||[],'hw:').slice(0,nHow).forEach(function(r){L.push({type:'how',r:r})});
+  fresh((window.FREE||[]).filter(function(r){return r[2]==='g'}),'fr:').slice(0,nFree).forEach(function(r){L.push({type:'free',r:r})});
   cardsOf('punish').filter(function(c){return !isDone(c)&&c.best}).sort(function(){return Math.random()-.5}).slice(0,nPun).forEach(function(c){L.push({type:'pun',c:c})});
-  var dp=puzPool(['mate1','hanging','backrank','fork'],1500),nd=0;for(var i=0;i<dp.length&&nd<nDef;i++){var d=defMake(dp[i]);if(d){d.type='def';L.push(d);nd++}}
+  var dp=puzPool(['mate1','hanging','backrank','fork'],1500).filter(function(it){return !sn[it.p.id]}),nd=0,used={};for(var i=0;i<dp.length&&nd<nDef;i++){var d=defMake(dp[i]);if(d){d.type='def';L.push(d);nd++;used[dp[i].p.id]=1}}
   /* the rest: short puzzles (first move judged), never seen first */
-  puzPool(['mate1','hanging','fork','backrank','pin','skewer','discovered','mate2','trapped','defender'],1500).filter(function(it){return it.p.m.length<=4}).slice(0,Math.max(0,N-L.length)).forEach(function(it){L.push({type:'tac',it:it})});
-  L=shuf(L).slice(0,N);
+  puzPool(['mate1','hanging','fork','backrank','pin','skewer','discovered','mate2','trapped','defender'],1500).filter(function(it){return it.p.m.length<=4&&!sn[it.p.id]&&!used[it.p.id]}).slice(0,Math.max(0,N-L.length)).forEach(function(it){L.push({type:'tac',it:it})});
+  L=shuf(L).slice(0,N);if(!L.length){allSeen('bestT');return}
   cur.game={list:L,n:0,ok:0,total:L.length,t0:now(),best:1,sec:BEST_SEC[st.lvl],lvl:st.lvl,times:[]};setBar(null,false);setBtns({});
   readyGate(t('bestT')+' · '+t('sfLvl',st.lvl),t('bestGate'),String(cur.game.sec),gameNext)}
 function bestEnd(){var G=cur.game,st=bestSt(),sec=Math.round((now()-G.t0)/1000),pct=G.total?G.ok/G.total:0,avg=G.times.length?G.times.reduce(function(a,b){return a+b},0)/G.times.length:99;
@@ -3459,7 +3463,8 @@ function loadFree(){
      games where the piece WAS free before their move and their move defended it — the plan looks still on, the board says no */
   w.sort(function(a,b){var sa=seenAny(key(a))?1:0,sb=seenAny(key(b))?1:0;return (sa-sb)||(b[6]-a[6])});
   var nn=N-Math.round(N*.6),nw=Math.min(w.length,Math.ceil(nn/2));n=w.slice(0,nw).concat(n);
-  g.sort(function(a,b){var sa=seenAny(key(a))?1:0,sb=seenAny(key(b))?1:0;return (sa-sb)||(b[6]-a[6])});   /* his real misses first */
+  g=g.filter(function(r){return !seenAny(key(r))});if(!g.length){allSeen('frT');return}   /* Dec 14: a free piece already shown anywhere (also in Mejor jugada) never comes back */
+  g.sort(function(a,b){return (b[6]-a[6])||(Math.random()-.5)});   /* his real misses first */
   var list=g.slice(0,Math.round(N*.6));list=list.concat(n.slice(0,N-list.length)).sort(function(){return Math.random()-.5});
   cur.free={list:list,n:0,ok:0,total:list.length,t0:now(),sec:SAFE_SEC[st.lvl],lvl:st.lvl,times:[]};setBar(null,false);setBtns({});
   readyGate(t('frT')+' · '+t('sfLvl',st.lvl),'<span class="mkrule">'+MKI.g+' '+t('mr_g')+'</span><br>'+t('frGate'),String(cur.free.sec),freeNext);
@@ -3522,9 +3527,9 @@ function freeEnd(){dclkStop();
 var HOW_SEC=45;
 function howSt(){return S.drill.how||(S.drill.how={best:0,bestT:0,runs:0,h:[]})}
 function loadHow(){var N=(cur.it&&cur.it.n)||8,key=function(r){return 'hw:'+r[0]};
-  var all=freshFirst(window.HOWWIN||[],key),fresh=all.filter(function(r){return !seenAny(key(r))}),old=all.filter(function(r){return seenAny(key(r))});
+  var fresh=(window.HOWWIN||[]).filter(function(r){return !seenAny(key(r))});   /* Dec 14: never a position already shown in any section */
   fresh.sort(function(a,b){return (b[7]-a[7])||(Math.random()-.5)});   /* his real misses first */
-  var list=fresh.concat(old).slice(0,N).sort(function(){return Math.random()-.5});if(!list.length){skip();return}
+  var list=fresh.slice(0,N).sort(function(){return Math.random()-.5});if(!list.length){allSeen('hwT');return}
   cur.how={list:list,n:0,ok:0,total:list.length,t0:now(),times:[]};setBar(null,false);setBtns({});
   readyGate(t('hwT'),t('hwGate'),String(HOW_SEC),howNext)}
 function howGain(g){return t(g>=5?'hwG5':g>=3?'hwG3':g>=2?'hwG2':'hwG1')}
