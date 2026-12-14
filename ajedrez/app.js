@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=367;
+var APP_VER=368;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2583,8 +2583,28 @@ function bestSt(){var s=S.drill.best||(S.drill.best={best:0,bestT:0,runs:0,h:[]}
 function cl0(x){return String(x||'').replace(/[+#]/g,'')}
 /* Dec 14 ("positions where I must find a precise move to keep the advantage, avoid a mate or avoid losing a piece — there I spend a lot of
    time and don't know what to do"): Solo una jugada. The why = what the other moves cost (kind) + what he did in his game and how long he thought */
+/* Dec 14 (his screenshot: Qh4 vs axb6 — "I don't see why it was wrong, how do you lose? something is missing"): the verdict compares both
+   moves with their numbers ("Con axb6 quedas en =; con Qh4, en +2,8") and ¿Por qué? walks both lines on the board, move by move, with
+   the reason for the good one (teachWin) and the result of his (lineShow's ev: "tu ventaja se va: de +2.8 a 0.0"). Stockfish d22 on that
+   one: Qh4 hits the h5 bishop twice and it cannot leave the h-file (Qxh2# would follow), so it falls. */
+function onlyEv(cp){return Math.abs(cp)>=9000?(cp>0?'+M':'−M'):Math.abs(cp)<20?'=':(cp>0?'+':'−')+(Math.abs(cp)/100).toFixed(1).replace('.',',')}
 function onlyWhy(x,san){var r=x.r,k=r[5],o=cl0(san||'')===cl0(r[6])||!san?r[6]:null;
-  return (o?t('onlyOnly')+' '+t('onlyOther','<b class="mono">'+esc(r[6])+'</b>',t('onlyCost_'+k)):t('bk_only_'+k))+' '+(r[14]?t('onlyGameMiss',r[10],'<b class="mono">'+esc(r[11])+'</b>'):t('onlyGameOk',r[10]))}
+  return t('onlyHold_'+k)+' '+(o?t('onlyCmp','<b class="mono">'+esc(o)+'</b>',onlyEv(r[9]),'<b class="mono">'+esc(r[3][0])+'</b>',onlyEv(r[8])):'')+' '+(r[14]?t('onlyGameMiss',r[10],'<b class="mono">'+esc(r[11])+'</b>'):t('onlyGameOk',r[10]))}
+function onlyWhyBtn(x,fen,his,me){var r=x.r,ch=$('choices'),flip=me==='b',best=r[3][0],btn,isO=cl0(his)===cl0(r[6]),mine=isO&&r[7]?r[7].slice(0,8):null,ev=isO?r[9]:null;
+  if(cl0(his)===cl0(best))return;
+  var alive=function(){return btn&&document.body.contains(btn)};
+  var bubble=function(html){var g=$('guide');g.innerHTML='<div class="gtxt"><div class="lsbody" id="lsTxt">'+html+'</div></div>';g.hidden=false;try{fitGuide()}catch(e){}};
+  var tw=null;try{tw=teachWin(fen,r[4],me)}catch(e){}
+  var both=function(){return '<div class="lsadd"><button class="btn" id="onB" type="button">▶ '+t('onlyWith','<span class="mono">'+esc(best)+'</span>')+'</button><button class="btn" id="onM" type="button">▶ '+t('onlyWith','<span class="mono">'+esc(his)+'</span>')+'</button></div>'};
+  var wire=function(){var a=$('onB'),b=$('onM');
+    if(a)a.onclick=function(){B.arrows=[];lineShow(fen,r[4].slice(0,8),me,flip,function(){if(alive())lsAdd(both().replace('lsadd','lsadd onagain'));wire()},true,{before:r[8],after:r[8]})};
+    if(b)b.onclick=function(){B.arrows=[];lineShow(fen,mine,me,flip,function(){if(alive())lsAdd(both());wire()},true,{before:r[8],after:ev})}};
+  var show=function(){anOff();bubble((tw?tw.txt:(!isO&&ev!=null?t('onlyCmp','<b class="mono">'+esc(his)+'</b>',onlyEv(ev),'<b class="mono">'+esc(best)+'</b>',onlyEv(r[8])):t('onlySee')))+both());wire()};
+  var go=function(){if(!alive())return;btn.disabled=true;
+    if(mine){btn.disabled=false;show();return}
+    var c=new Chess(fen);if(!c.move(his,{sloppy:true})){btn.disabled=false;return}
+    bubble(t('cvWhySearch'));lv(c.fen()).then(function(post){if(!alive())return;btn.disabled=false;mine=[his].concat(post&&post.pv?post.pv.slice(0,7):[]);ev=post?-post.s:null;show()})};
+  ch.insertAdjacentHTML('afterbegin','<button class="btn" id="bCvWhy" type="button">'+t('cvWhyBtnS')+'</button>');btn=$('bCvWhy');btn.onclick=go}
 function bestOf(x,fen){
   if(x.type==='how')return {san:x.r[4][0],line:x.r[4],k:'bk_how'};
   if(x.type==='only')return {san:x.r[3][0],line:x.r[4].slice(0,6),k:'bk_only_'+x.r[5]};
@@ -2650,7 +2670,7 @@ function gameNext(){
   B.locked=false;B.onMove=function(mv){B.locked=true;B.onMove=null;G.n++;
     var done=function(ok,h,arr,moves,why){if(ok)G.ok++;(G.res=G.res||[]).push(ok);if(G.best){var sec0=(now()-G.tq)/1000;if(ok)G.times.push(sec0);try{dlog('best:'+x.type,fen,ok,Math.round(sec0),0,mv.san)}catch(e){}}pauseReview(fen,moves||[mv.san],ok,h,arr,gameNext,why)};
     if(x.type==='how'||x.type==='free'||x.type==='pun'||x.type==='only'){var bx=bestOf(x,fen),okb=bestOk(x,fen,mv),ba=arrowFor(fen,okb?mv.san:bx.san,'#0E9488');
-      done(okb,(okb?'✓ '+t('bestOk','<b class="mono">'+esc(mv.san)+'</b>'):'✗ '+t('bestWas','<b class="mono">'+esc(bx.san)+'</b>'))+' <span class="sfwhy">'+(x.type==='only'?onlyWhy(x,mv.san):t('bestKind',t(bx.k)))+'</span>',ba?[ba]:[],okb&&cl0(mv.san)!==cl0(bx.san)?[mv.san]:bx.line,'');return}
+      done(okb,(okb?'✓ '+t('bestOk','<b class="mono">'+esc(mv.san)+'</b>'):'✗ '+t('bestWas','<b class="mono">'+esc(bx.san)+'</b>'))+' <span class="sfwhy">'+(x.type==='only'?onlyWhy(x,mv.san):t('bestKind',t(bx.k)))+'</span>',ba?[ba]:[],okb&&cl0(mv.san)!==cl0(bx.san)?[mv.san]:bx.line,'');if(x.type==='only'&&!okb)onlyWhyBtn(x,fen,mv.san,me);return}
     if(x.type==='def'){var dl=!!(x.delay&&x.delay[mv.san]),ok=!dl&&x.good.indexOf(mv.san)>=0,th=t(x.kind==='mate'?'defIsMate':'defIsHang',sanList(x.th));
       var fa=(dl||ok)?defFixArrow(x,fen,mv.san):null;done(ok,(dl?'✗ '+th+' '+defOkTxt(x,mv.san,''):ok?'✓ '+t('gameDefOk')+' '+th+defBetterTxt(x,mv.san):'✗ '+t('gameWasDef')+' '+th+' '+t('defGoodWere',sanList(x.fix||x.good))),x.th.slice(0,2).map(function(m){return {from:m.from,to:m.to,c:'#C0392B'}}).concat(fa?[fa]:[]),null,fold(t('stThreat'),story(flipTurn(fen,me==='w'?'b':'w'),[x.th[0].san],me,1)));return}
     if(x.type==='tac'){var p=x.it.p,want=p.m[1],ok2=mv.san===want||(p.m.length===2&&B.chess.in_checkmate()),nm=esc(tt(x.it.l.t));
