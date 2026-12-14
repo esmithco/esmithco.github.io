@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=368;
+var APP_VER=369;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2588,8 +2588,14 @@ function cl0(x){return String(x||'').replace(/[+#]/g,'')}
    the reason for the good one (teachWin) and the result of his (lineShow's ev: "tu ventaja se va: de +2.8 a 0.0"). Stockfish d22 on that
    one: Qh4 hits the h5 bishop twice and it cannot leave the h-file (Qxh2# would follow), so it falls. */
 function onlyEv(cp){return Math.abs(cp)>=9000?(cp>0?'+M':'−M'):Math.abs(cp)<20?'=':(cp>0?'+':'−')+(Math.abs(cp)/100).toFixed(1).replace('.',',')}
+/* Dec 14 (his screenshot: Bf8 vs Bxd4 — "I don't see how it is lost, the bar doesn't show a loss either"): it is not lost — with
+   Bxd4 he stays at +1.5, with Bf8 he wins material (+4.2). 'piece' rows only say the other move ends with less material than the best
+   one, so the head now follows the real numbers: material lost / material won / still better but much less / advantage gone. */
+function onlyMat(fen,line,me){try{var c=new Chess(fen),b0=bal(c,me);(line||[]).forEach(function(m){c.move(m,{sloppy:true})});return bal(c,me)-b0}catch(e){return 0}}
+function onlyHead(r){var me=new Chess(r[0]).turn(),mo=onlyMat(r[0],r[7],me),mb=onlyMat(r[0],r[4],me);
+  if(r[5]==='mate')return t('onlyHold_mate');if(mo<=-1&&mb>mo)return t('onlyHold_piece');if(mb>=mo+1)return t('onlyWins');if(r[9]>=100)return t('onlyMuch');return t('onlyHold_adv')}
 function onlyWhy(x,san){var r=x.r,k=r[5],o=cl0(san||'')===cl0(r[6])||!san?r[6]:null;
-  return t('onlyHold_'+k)+' '+(o?t('onlyCmp','<b class="mono">'+esc(o)+'</b>',onlyEv(r[9]),'<b class="mono">'+esc(r[3][0])+'</b>',onlyEv(r[8])):'')+' '+(r[14]?t('onlyGameMiss',r[10],'<b class="mono">'+esc(r[11])+'</b>'):t('onlyGameOk',r[10]))}
+  return onlyHead(r)+' '+(o?t('onlyCmp','<b class="mono">'+esc(o)+'</b>',onlyEv(r[9]),'<b class="mono">'+esc(r[3][0])+'</b>',onlyEv(r[8])):'')+' '+(r[14]?t('onlyGameMiss',r[10],'<b class="mono">'+esc(r[11])+'</b>'):t('onlyGameOk',r[10]))}
 function onlyWhyBtn(x,fen,his,me){var r=x.r,ch=$('choices'),flip=me==='b',best=r[3][0],btn,isO=cl0(his)===cl0(r[6]),mine=isO&&r[7]?r[7].slice(0,8):null,ev=isO?r[9]:null;
   if(cl0(his)===cl0(best))return;
   var alive=function(){return btn&&document.body.contains(btn)};
