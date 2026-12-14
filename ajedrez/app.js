@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=359;
+var APP_VER=360;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -845,7 +845,15 @@ function anyStreakN(){var D={};[S.days,S.wdays,S.pdays].forEach(function(x){for(
 function renderHStats(){var el=$('hStats');if(!el)return;var gs=Object.values(S.games||{}).filter(function(g){return g.rt&&(!g.tc||/^600/.test(g.tc))}).sort(function(a,b){return a.date-b.date});
   var elo=S.rating&&S.rating.rapid?S.rating.rapid:gs.length?gs[gs.length-1].rt:0,n=anyStreakN();
   el.innerHTML='<div class="hst"><b>'+(elo||'—')+'</b><span>'+t('hsElo')+'</span></div><div class="hst"><b>'+n+'</b><span>'+t(n===1?'hsDay1':'hsDays')+'</span></div>'}
-function renderHome(){try{renderHStats()}catch(e){}try{renderPlans()}catch(e){}try{renderBest()}catch(e){}
+/* Dec 14 ("a way to know which ones I already did today, or if I have to continue one"): each home row gets a mark on the right —
+   a green ✓ when today's part is done, "Seguir" when it is half done, nothing when not started */
+function homeMarks(){var td=today(),mk=function(id,st){var b=$(id);if(!b)return;var m=b.querySelector('.hm');if(!m){m=document.createElement('span');m.className='hm';b.appendChild(m)}
+    b.classList.toggle('rdone',st==='done');m.className='hm'+(st?' '+st:'');m.innerHTML=st==='done'?'✓':st==='part'?t('hmCont'):''};
+  try{var d=dailyNow(),dd=d.done||!!((S.days||{})[td]&&!(d.idx>0));mk('bOpen',dd?'done':d.idx>0?'part':'')}catch(e){}
+  try{mk('bPlans',(S.pdays||{})[td]?'done':'')}catch(e){}
+  try{var wd=wDone(),wk=wKinds(),n=wk.filter(function(k){return wd[k]}).length;mk('bWeak',n&&n>=wk.length?'done':n?'part':'')}catch(e){}
+  try{var bh=((S.drill||{}).best||{}).h||[];mk('bBest',bh.some(function(r){return r[0]===td&&r[2]>=5})?'done':'')}catch(e){}}
+function renderHome(){try{renderHStats()}catch(e){}try{homeMarks()}catch(e){}try{renderPlans()}catch(e){}try{renderBest()}catch(e){}
   try{renderWeak()}catch(e){}
   try{$('bWarm').onclick=startWarm;$('bAlarm').onclick=function(){startSession([{t:'alarm',n:10}],'alarm');X.back='home'}}catch(e){}
   var d=dailyNow(),n=d.items.length;
@@ -1351,7 +1359,7 @@ function lineIntro(op,i,fn){
 }
 function loadLine(op,i,played,stopAt){
   var o=REP[op],l=o.lines[i];
-  if(!played&&!S.rep[lineId(op,i)]){loadDemo(op,i);return}   /* Nov 24: back to 'watch it once, then play it' — the learn-in-parts mode (learnChunk) tired him ('watching everything over and over') */
+  if(!played&&!pathDone(op,i)&&!demoDone(op,i)){loadDemo(op,i);return}   /* Nov 24: back to 'watch it once, then play it' — the learn-in-parts mode (learnChunk) tired him ('watching everything over and over') */
   if(!played){lineIntro(op,i,function(){loadLine(op,i,true)});return}
   $('demoBar').hidden=true;
   cur.rep={op:op,i:i,l:l,ply:0,err:0,side:o.side,book:true,hist:[],end:Math.max(l.moves.length,16),map:bookMap(op),reply:null,replyFen:null,stopAt:stopAt||0,lerr:(cur.learnErr||0)};
@@ -1385,7 +1393,7 @@ function loadDemo(op,i){
   $('demoBar').hidden=false;$('bDemoPlay').textContent=t('bDemoPlay');setBtns({});demoShow();
 }
 function demoShow(){
-  var D=cur.demo,l=D.l,mv=l.moves.slice(0,D.ply);$('demoBar').hidden=false;$('s-train').classList.remove('exploring','msgonly');   /* Nov 30 (his screenshot: a demo with no ◀ ▶ bar): never left hidden by a previous screen */
+  var D=cur.demo,l=D.l,mv=l.moves.slice(0,D.ply);if(D.op!=null&&D.ply>=l.moves.length){S.dseen=S.dseen||{};if(!S.dseen[lineId(D.op,D.i)]||demoDone(D.op,D.i)===false){S.dseen[lineId(D.op,D.i)]=now();save()}}$('demoBar').hidden=false;$('s-train').classList.remove('exploring','msgonly');   /* Nov 30 (his screenshot: a demo with no ◀ ▶ bar): never left hidden by a previous screen */
   setBoard(fenOf(mv),D.side==='b',mv[mv.length-1],mv.length?fenOf(mv.slice(0,-1)):null);B.locked=true;
   $('line').innerHTML=moveLine(mv);
   var n=D.ply>0?l.notes[String(D.ply-1)]:null,who=D.ply>0?(((D.ply-1)%2===0)===(D.side==='w')?'me':'opp'):'';
@@ -1639,6 +1647,10 @@ function wdlHtml(a,small){var x=wdl(a);if(!x.n)return '';var c=x.pct>=55?'good':
   return '<span class="wdl '+c+'">'+t(small?'stLine':'stSec',x.n,x.w,x.d,x.l,x.pct)+'</span>'}
 /* Nov 24 ("I don't remember practising all those lines; a start-over button"): a line counts as done in its section's path only if it
    was finished after that section's last restart (S.pathReset['op:k'], synced). The practice history (SR) is never deleted. */
+/* Dec 14 ("if I leave an opening line before seeing it move by move, it skips it as if I had seen it"): the first demo now counts as seen
+   only when he reached its LAST move (S.dseen, synced), and a line is new again until it is finished WITHOUT mistakes after the section's
+   last restart (pathDone) — a line he left half-way, or finished with mistakes, comes back with its demo */
+function demoDone(op,i){var g=planOf(op,i),r=(S.pathReset||{})[op+':'+(g?g.k:'other')]||0;return ((S.dseen||{})[lineId(op,i)]||0)>r}
 function pathDone(op,i){var st=S.rep[lineId(op,i)];if(!st)return false;var g=planOf(op,i),r=(S.pathReset||{})[op+':'+(g?g.k:'other')]||0;return r?(st.at||0)>r:true}
 function sectionItems(op,L){var it=[];L.forEach(function(i){it.push({t:'line',op:op,i:i});it=it.concat(lposItems(op,i,2))});
   var g=planOf(op,L[0]),all=g?g.g.filter(function(i){return REP[op].lines[i]&&!REP[op].lines[i].off}):L,rev=[];
@@ -1651,7 +1663,7 @@ function sectionItems(op,L){var it=[];L.forEach(function(i){it.push({t:'line',op
 function corePath(op){var o=window.OPLAN&&OPLAN[op],L=REP[op].lines;return o&&o.core?o.core.filter(function(i){return L[i]&&!L[i].off}):null}
 function linePath(op){var cp=corePath(op);if(cp)return cp.slice();var seq=[],L=REP[op].lines,o=window.OPLAN&&OPLAN[op];(o?o.groups:[]).forEach(function(g){g.g.forEach(function(i){if(L[i]&&!L[i].off&&seq.indexOf(i)<0)seq.push(i)})});
   L.forEach(function(l,i){if(!l.off&&seq.indexOf(i)<0)seq.push(i)});return seq}
-function pathNow(op,ex){var seq=linePath(op);if(ex&&ex.length){var s0=seq;seq=seq.filter(function(i){return ex.indexOf(i)<0});if(!seq.length)seq=s0}for(var k=0;k<seq.length;k++)if(!S.rep[lineId(op,seq[k])])return seq[k];
+function pathNow(op,ex){var seq=linePath(op);if(ex&&ex.length){var s0=seq;seq=seq.filter(function(i){return ex.indexOf(i)<0});if(!seq.length)seq=s0}for(var k=0;k<seq.length;k++)if(!pathDone(op,seq[k]))return seq[k];
   /* Dec 7 ("I still fail sometimes, I haven't memorized them all"): his synced data had 6-7 overdue lines per opening and one review a day,
      so the backlog only grew. Due lines now go weakest first: lowest box, then most misses, then the most overdue. */
   var due=seq.filter(function(i){return (S.rep[lineId(op,i)].due||0)<=now()}).sort(function(a,b){var x=S.rep[lineId(op,a)],y=S.rep[lineId(op,b)];return (x.box||0)-(y.box||0)||(y.lapses||0)-(x.lapses||0)||(x.due||0)-(y.due||0)});
@@ -4260,7 +4272,7 @@ function payload(){
   Object.keys(S.cards).forEach(function(k){var c=S.cards[k];if(c.src==='app')app[k]=c;else if(c.reps)cards[k]=prog(c)});
   Object.keys(S.games).forEach(function(k){if(S.games[k].src==='app')games[k]=S.games[k]});
   var m=function(o){var r={};Object.keys(o||{}).forEach(function(k){r[k]=prog(o[k])});return r};
-  return {v:1,at:now(),user:S.user,cards:cards,appCards:app,games:games,rep:m(S.rep),ideas:m(S.ideas),puz:m(S.puz),tech:m(S.tech),quiz:m(S.quiz),plan:m(S.plan),opun:m(S.opun),dlog:(S.dlog||[]).slice(-400),pathReset:S.pathReset||{},cdone:S.cdone||{},bseen:S.bseen||{},drill:S.drill,
+  return {v:1,at:now(),user:S.user,cards:cards,appCards:app,games:games,rep:m(S.rep),ideas:m(S.ideas),puz:m(S.puz),tech:m(S.tech),quiz:m(S.quiz),plan:m(S.plan),opun:m(S.opun),dlog:(S.dlog||[]).slice(-400),pathReset:S.pathReset||{},dseen:S.dseen||{},cdone:S.cdone||{},bseen:S.bseen||{},drill:S.drill,
     seenLesson:S.seenLesson,log:S.log,daily:S.daily,streak:S.streak,days:S.days,wdays:S.wdays||{},pdays:S.pdays||{},wdone:S.wdone||null,lastSync:S.lastSync};
 }
 function newer(a,b){return (a.reps||0)>(b.reps||0)||((a.reps||0)===(b.reps||0)&&(a.due||0)>(b.due||0))}
@@ -4280,6 +4292,7 @@ function mergeProgress(R){
     if(!a||r.best>a.best||(r.best===a.best&&r.bestT&&r.bestT<a.bestT))S.drill[k]=r});
   ['rep','ideas','puz','tech','quiz','plan','opun'].forEach(function(f){S[f]=S[f]||{};Object.keys(R[f]||{}).forEach(function(k){var a=S[f][k],r=R[f][k];if(!a||newer(r,a))S[f][k]=r})});
   S.pathReset=S.pathReset||{};Object.keys(R.pathReset||{}).forEach(function(k){if((R.pathReset[k]||0)>(S.pathReset[k]||0))S.pathReset[k]=R.pathReset[k]});
+  S.dseen=S.dseen||{};Object.keys(R.dseen||{}).forEach(function(k){if((R.dseen[k]||0)>(S.dseen[k]||0))S.dseen[k]=R.dseen[k]});
   Object.keys(R.seenLesson||{}).forEach(function(k){S.seenLesson[k]=1});
   var seen={};S.log=(S.log||[]).concat(R.log||[]).filter(function(e){var k=e[0]+e[1];if(seen[k])return false;seen[k]=1;return true}).sort(function(a,b){return a[0]-b[0]}).slice(-4000);
   if(R.dlog){var dk={};S.dlog=(S.dlog||[]).concat(R.dlog).filter(function(e){var k=e[0]+e[2];if(dk[k])return false;dk[k]=1;return true}).sort(function(a,b){return a[0]-b[0]}).slice(-600)}

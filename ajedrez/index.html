@@ -1031,6 +1031,12 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .hst{display:flex;flex-direction:column;align-items:center}
   .hst b{font-size:2rem;font-weight:800;line-height:1.1;color:var(--ink)}
   .hst span{font-size:.8rem;color:var(--muted)}
+  /* Dec 14: done / half-done marks on the home rows */
+  #s-home .weakbtn{position:relative}
+  #s-home .hm{position:absolute;right:14px;top:50%;transform:translateY(-50%)}
+  #s-home .hm.done{width:26px;height:26px;border-radius:50%;background:#3E9B6A;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem}
+  #s-home .hm.part{padding:3px 10px;border-radius:999px;background:#E0A21B;color:#fff;font-weight:700;font-size:.78rem}
+  #s-home .weakbtn.rdone{opacity:.72}
   /* Dec 14: game review (Progreso list + summary + stepping) */
   .rvlist{display:flex;flex-direction:column;gap:6px;margin-top:6px}
   .rvrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;border:1px solid rgba(0,0,0,.06);background:rgba(255,255,255,.55);font:inherit;color:var(--ink);text-align:left;cursor:pointer}
@@ -1212,7 +1218,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=199"></script>
+<script src="textos.js?v=200"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=45"></script>
 <script src="planes_aperturas.js?v=32"></script>
@@ -1240,6 +1246,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="trades.js?v=4"></script>
 <script src="medio.js?v=4"></script>
 <script src="ganar.js?v=1"></script>
-<script src="app.js?v=359"></script>
+<script src="app.js?v=360"></script>
 </body>
 </html>
