@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=369;
+var APP_VER=370;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2644,7 +2644,7 @@ function bestEnd(){var G=cur.game,st=bestSt(),sec=Math.round((now()-G.t0)/1000),
   anOff();B.locked=true;B.onMove=null;$('choices').hidden=true;G.done=true;
   var lim=Math.floor(BEST_SEC[st.lvl]*6)/10,stay=st.lvl>=BEST_SEC.length-1?t('bestTop',st.lvl,BEST_SEC[st.lvl]):t('bestStay',st.lvl,BEST_SEC[st.lvl],String(lim).replace('.',','));
   $('fb').className='feedback '+(pct>=.8?'good':'bad');
-  $('fb').innerHTML=resDots(G)+t('drillRes',G.ok,G.total,mmss(sec))+(G.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+'<br>'+(up?'⬆ '+t('bestUp',st.lvl,BEST_SEC[st.lvl]):down?'⬇ '+t('bestDown',st.lvl,BEST_SEC[st.lvl]):stay);
+  $('fb').innerHTML=resDots(G)+t('drillRes',G.ok,G.total,mmss(sec))+(G.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+(G.total<5?'':'<br>'+(up?'⬆ '+t('bestUp',st.lvl,BEST_SEC[st.lvl]):down?'⬇ '+t('bestDown',st.lvl,BEST_SEC[st.lvl]):stay));
   itemDone(pct>=.8);setBtns({next:true})}
 function loadGame(){
   if(cur.it&&cur.it.f==='mygames'){   /* Nov 23 (his idea): positions from HIS games, unlabeled — the moments he found the only good move
