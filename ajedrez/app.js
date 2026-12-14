@@ -168,7 +168,9 @@ function lv(fen,stale){if(LV[fen])return Promise.resolve(LV[fen]);return analyse
 /* before and after a move, same look: {b: before (mover's view), a: after (mover's view), pv: their best line after} */
 function liveBA(fenB,fenA){return lv(fenB).then(function(b){return lv(fenA).then(function(a){return {b:b?b.s:null,a:a?-a.s:null,pv:a&&a.pv?a.pv:[]}})})}
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
-var QSYM={best:'✓',good:'✓',inac:'?!',mist:'?',blun:'??',book:'✓'};
+/* Dec 14 ("I like Chess.com's icons more"): round coloured badges in the usual game-review style (generic annotation symbols, own drawing) */
+var QSV=function(p){return '<svg viewBox="0 0 24 24" width="12" height="12" fill="#fff" aria-hidden="true">'+p+'</svg>'};
+var QSYM={brill:'!!',best:'★',exc:QSV('<path d="M2 10h4v11H2zM8 21h9.2a2 2 0 0 0 2-1.6l1.6-7.4A2 2 0 0 0 18.8 9.6H14l.8-4.1A2 2 0 0 0 12.8 3L8 9.5z"/>'),good:'✓',inac:'?!',mist:'?',miss:'✕',blun:'??',book:QSV('<path d="M3 5.5C5.5 4 8.5 4 11 5.8V20c-2.5-1.6-5.5-1.6-8 0zM13 5.8C15.5 4 18.5 4 21 5.5V20c-2.5-1.6-5.5-1.6-8 0z"/>')};
 /* Dec 1 ("I'm doing the first London line and Stockfish says the castling is an inaccuracy — the lines must be approved by Stockfish"):
    every move of his repertoire was checked at depth 20; the phone's 1.5 s look is noisier, so a move that IS his repertoire move for that
    position is labelled "Libro" (book), never by the quick look */
@@ -176,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=358;
+var APP_VER=359;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -964,6 +966,7 @@ function renderItem(){try{$('guide').classList.remove('dvs')}catch(e){}expDrop()
     /* Nov 30: a daily built earlier may still hold a card he has seen since — skip it (only the review he asks for shows done cards) */
     if(X.src==='today'&&isDone(c)&&(S.cdone&&S.cdone[c.id]||0)<(X.started||0)&&!(c.reps>0&&(c.at||0)>=(X.started||0))){skip();return}
     cur.card=c;loadCard(c)}
+  else if(it.t==='review'){loadReview(it)}
   else if(it.t==='line'){if(!REP[it.op]||!REP[it.op].lines[it.i]||REP[it.op].lines[it.i].off){skip();return}if(it.watch)watchLine(it.op,it.i);else loadLine(it.op,it.i,!!it.again)}
   else if(it.t==='msg'&&(it.k==='noMine'||it.k==='noPun')){
     /* Nov 25 (his screenshot: a 'nothing left' notice dressed as a session, with an empty bar, 1/1, Anterior, Terminar and Siguiente):
@@ -3624,6 +3627,7 @@ function endRunningDrill(){if(cur)cur.stopped=true;if(cur&&cur.thr&&!cur.thr.don
 /* Dec 1, later ("Terminar is too general — it should be specific to each session"): the card names the exercise, the next one and where
    'end the session' goes */
 function itemName(it){if(!it)return '';try{
+  if(it.t==='review')return t('rvT');
   if(it.t==='drill'&&it.f==='threat')return t('thT');
   if(it.t==='drill'){if(it.f==='safe')return it.k&&it.k!=='f'?t('mk_'+it.k):t('sfT');if(it.f==='free')return t('frT');if(it.f==='how')return t('hwT');if(it.f==='best')return t('bestT');if(it.f==='conv'||it.f==='keep')return t('kpT');var fd=fundById(it.f);return fd?tt(fd.t):t('finThis')}
   if(it.t==='mid')return it.g==='rk'?t('midRk'):t('finMid');
@@ -3899,7 +3903,7 @@ function trackOne(url){
     analyse(fens[k],600).then(function(x){ev[k]=x||{s:0,pv:[]};k++;setTimeout(step,0)}).catch(function(){TRK.busy=false});
   })();
 }
-function trackTick(){if(TRK.busy||running||document.hidden||!S.tq||EXP)return;if(cur&&((cur.alarm&&!cur.alarm.over)||(cur.play&&!cur.play.over)))return;
+function trackTick(){if(TRK.busy||running||document.hidden||!S.tq||EXP||(cur&&cur.rv&&cur.rv.busy))return;if(cur&&((cur.alarm&&!cur.alarm.over)||(cur.play&&!cur.play.over)))return;
   var ks=Object.keys(S.tq);if(!ks.length)return;ks.sort(function(a,b){return ((S.games[b]||{}).date||0)-((S.games[a]||{}).date||0)});trackOne(ks[0])}
 setInterval(trackTick,15000);
 function monKey(ts){var d=new Date(ts*1000);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return dkey(d)}
@@ -4030,6 +4034,91 @@ function barChart(rows,fmtV,color){ /* rows: [[label,value,sub]] */
       '<text x="'+(x+bw/2)+'" y="'+(H-5)+'" font-size="8.5" text-anchor="middle" fill="#8A94A3">'+r[0]+'</text>'}).join('')+'</svg>';
 }
 var MON={es:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
+/* ---------- Revisa tus partidas (Dec 14: "review my games in my app with its Stockfish — on Chess.com I'd have to pay — and see which
+   moves are brilliant, good, bad, blunders"): Progreso lists his last rapid games; one opens a review item: the game's PGN from the
+   Chess.com archive (public API), every position looked at by the phone's engine (RVMS each, cached in localStorage, resumable), each
+   move labelled like a game review (win-% lost, wp): Brillante (a real sacrifice that is the best or nearly), Mejor (the engine's move),
+   Excelente < 2.5, Buena < 5, Libro (both positions in his repertoire), Imprecisión < 10, Error < 20, Fallo (after the opponent's
+   mistake you let it go), Error grave. Accuracy per side = mean of 103.17·e^(−0.0435·loss) − 3.17. The phone's look is short: treat
+   single labels with care, the pattern of a game is what counts. ---------- */
+var RVK='taller-aperturas.rv',RVMS=700,RVDEEP=1500,RVPOS=null;
+function rvStore(){try{return JSON.parse(localStorage.getItem(RVK)||'{}')}catch(e){return {}}}
+function rvPut(url,o){var a=rvStore();o.at=now();a[url]=o;Object.keys(a).sort(function(x,y){return (a[y].at||0)-(a[x].at||0)}).slice(20).forEach(function(k){delete a[k]});try{localStorage.setItem(RVK,JSON.stringify(a))}catch(e){}}
+function rvGames(n){return Object.keys(S.games||{}).map(function(k){return S.games[k]}).filter(function(g){return g.id&&/chess\.com/.test(g.id)&&(!g.tc||g.tc==='rapid')}).sort(function(a,b){return b.date-a.date}).slice(0,n||6)}
+function rvRepPos(){if(RVPOS)return RVPOS;RVPOS={};Object.keys(REP).forEach(function(op){(REP[op].lines||[]).forEach(function(l){if(l.off)return;var c=new Chess();RVPOS[posKey(c.fen())]=1;for(var p=0;p<l.moves.length;p++){if(!c.move(l.moves[p],{sloppy:true}))break;RVPOS[posKey(c.fen())]=1}})});return RVPOS}
+function rvFens(sans){var c=new Chess(),f=[c.fen()];for(var i=0;i<sans.length;i++){if(!c.move(sans[i],{sloppy:true}))break;f.push(c.fen())}return f}
+function rvSac(fen,san){try{var c=new Chess(fen),m=c.move(san,{sloppy:true});if(!m||m.piece==='p'||m.piece==='k'||c.in_checkmate())return false;return seeJ(c,m.to)-(VAL[m.captured]||0)>=2}catch(e){return false}}
+var RVCATS=['brill','best','exc','good','book','inac','mist','miss','blun'];
+function rvClass(o){var f=rvFens(o.sans),R=rvRepPos(),out=[];
+  for(var i=0;i<o.sans.length;i++){var a=o.ev[i],b=o.ev[i+1];if(!a||!b){out.push(null);continue}
+    var sb=a[0],sa=-b[0],drop=o.dd&&o.dd[i]!=null?o.dd[i]:Math.max(0,wp(sb)-wp(sa)),best=!!a[1]&&sameMove(f[i],o.sans[i],a[1]),cat;
+    if(i<24&&R[posKey(f[i])]&&R[posKey(f[i+1])])cat='book';
+    else if((best||drop<2)&&sa>-100&&sb<400&&rvSac(f[i],o.sans[i]))cat='brill';
+    /* thresholds for the PHONE engine (Dec 14, his game vs Alikhan, 22 moves checked at depth 18 on the Mac): the phone overstates small
+       losses by ~3-8 win-% (Bxd6 11.6 vs 2.8, Ne5 11.8 vs 3.7) but agrees on real blunders (Nxe5 35 vs 41) — so the bands are wider */
+    else cat=best||drop<2?'best':drop<4?'exc':drop<8?'good':drop<15?'inac':drop<25?'mist':'blun';
+    if((cat==='inac'||cat==='mist'||cat==='blun')&&out[i-1]&&(out[i-1].c==='mist'||out[i-1].c==='blun'))cat='miss';
+    out.push({c:cat,d:drop,acc:Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*drop)-3.1669)),bm:a[1]})}
+  return out}
+function rvSum(o,cl){var me=o.side==='w'?0:1,s={me:{},op:{},am:[],ao:[]};
+  cl.forEach(function(x,i){if(!x)return;var mine=i%2===me,k=mine?s.me:s.op;k[x.c]=(k[x.c]||0)+1;(mine?s.am:s.ao).push(x.acc)});
+  var avg=function(a){return a.length?Math.round(a.reduce(function(p,v){return p+v},0)/a.length):0};s.accMe=avg(s.am);s.accOp=avg(s.ao);return s}
+function rvIcon(c){return '<span class="qbadge rvi q-'+c+'">'+QSYM[c]+'</span>'}
+function loadReview(it){var g=S.games[it.url];if(!g){skip();return}
+  var R=cur.rv={url:it.url,g:g,i:0,busy:false},o=rvStore()[it.url];
+  if(o&&o.sans&&o.ev&&o.ev.length>o.sans.length&&o.deep){R.o=o;rvSummary();return}
+  setBtns({});anOff();$('boardwrap').hidden=true;$('fb').innerHTML='';$('trBody').classList.add('gating');$('choices').hidden=true;
+  var prog=function(k,n){if(cur!==R.cur)return;$('prompt').innerHTML='<div class="gtitle">'+esc(t('rvT'))+'</div><div class="bigq gline">'+esc(t('rvVs',g.side==='w'?g.black:g.white))+'</div><p class="gsecs">'+(n?t('rvAn',k,n):t('rvFetch'))+'</p><div class="rvbar"><span style="width:'+(n?Math.round(k/n*100):3)+'%"></span></div>'};
+  R.cur=cur;prog(0,0);
+  var got=o&&o.sans?Promise.resolve(o):rvFetch(g).then(function(sans){if(!sans)throw 0;var x={sans:sans,side:g.side,ev:[]};rvPut(it.url,x);return x});
+  got.then(function(x){if(cur!==R.cur)return;R.o=x;R.busy=true;TRK.stop=true;if(running)stopFlag=true;var f=rvFens(x.sans),n=f.length;
+    /* second pass: every move the quick look calls an inaccuracy or worse is looked at again, both positions, RVDEEP each — a short
+       look is noisy (4.Nd2 in his London came out '?!'), and a label he learns from must be right */
+    /* like with like (Dec 14: depth 20 said 4.Nd2 loses 0.9 win-%, the phone said '?!'): the position after HIS move and the position
+       after the engine's move, both looked at for RVDEEP from the same side — x.dd[i] = that drop overrides the quick one */
+    var deep=function(){var cl=rvClass(x),ks=[];x.dd=x.dd||{};cl.forEach(function(q,i){if(q&&(q.d>=6||/inac|mist|miss|blun/.test(q.c))&&x.dd[i]==null)ks.push(i)});var j=0;
+      (function d1(){if(cur!==R.cur){R.busy=false;rvPut(it.url,x);return}if(j>=ks.length){x.deep=1;R.busy=false;rvPut(it.url,x);rvSummary();return}
+        prog2(j,ks.length);var i=ks[j++],bm=x.ev[i][1],st=function(){return cur!==R.cur};
+        if(!bm||sameMove(f[i],x.sans[i],bm)){x.dd[i]=0;d1();return}
+        var fb=null;try{var cb=new Chess(f[i]);if(cb.move(bm,{sloppy:true}))fb=cb.fen()}catch(e){}if(!fb){d1();return}
+        analyse(f[i+1],RVDEEP,st).then(function(rp){return analyse(fb,RVDEEP,st).then(function(rb){if(rp&&rb){x.dd[i]=Math.max(0,wp(-rb.s)-wp(-rp.s));x.ev[i+1]=[rp.s,rp.pv&&rp.pv[0]?rp.pv[0]:x.ev[i+1][1]]}d1()})})})()};
+    var prog2=function(k,m){if(cur!==R.cur)return;$('prompt').querySelector('.gsecs').textContent=t('rvDeep',k,m);$('prompt').querySelector('.rvbar span').style.width=Math.round(k/Math.max(1,m)*100)+'%'};
+    if(x.ev.length>=n&&!x.deep){deep();return}
+    (function step(){if(cur!==R.cur){R.busy=false;return}var k=x.ev.length;prog(k,n);if(k>=n){rvPut(it.url,x);deep();return}
+      analyse(f[k],RVMS,function(){return cur!==R.cur}).then(function(r){if(cur!==R.cur){R.busy=false;rvPut(it.url,x);return}
+        x.ev.push([r?r.s:0,r&&r.pv&&r.pv[0]?r.pv[0]:'']);if(x.ev.length%8===0)rvPut(it.url,x);step()})})()
+  }).catch(function(){if(cur!==R.cur)return;$('prompt').innerHTML='<div class="gtitle">'+esc(t('rvT'))+'</div><div class="bigq gline">'+esc(t('rvFail'))+'</div>'})}
+function rvFetch(g){var user=(S.user||'Esmithco').toLowerCase(),d=new Date(g.date*1000),y=d.getUTCFullYear(),m=d.getUTCMonth()+1;
+  var url=function(y,m){return 'https://api.chess.com/pub/player/'+encodeURIComponent(user)+'/games/'+y+'/'+(m<10?'0':'')+m};
+  var find=function(u){return fetch(u).then(function(r){return r.json()}).then(function(j){var x=(j.games||[]).filter(function(q){return q.url===g.id})[0];return x&&x.pgn?movesOf(x.pgn):null})};
+  return find(url(y,m)).then(function(s){if(s)return s;var py=m===1?y-1:y,pm=m===1?12:m-1,ny=m===12?y+1:y,nm=m===12?1:m+1;return find(url(py,pm)).then(function(s2){return s2||find(url(ny,nm))})})}
+function rvSummary(){var R=cur.rv,o=R.o,g=R.g;R.cl=rvClass(o);var s=rvSum(o,R.cl);R.acc=s.accMe;
+  var a=rvStore();if(a[R.url]){a[R.url].acc=s.accMe;try{localStorage.setItem(RVK,JSON.stringify(a))}catch(e){}}
+  var opn=g.side==='w'?g.black:g.white,res=g.r==='W'?t('rvWon'):g.r==='L'?t('rvLost'):t('rvDraw');
+  var rows=RVCATS.filter(function(c){return s.me[c]||s.op[c]}).map(function(c){return '<tr><td>'+rvIcon(c)+'</td><td class="rl">'+t('q_'+c)+'</td><td>'+(s.me[c]||0)+'</td><td>'+(s.op[c]||0)+'</td></tr>'}).join('');
+  var html='<div class="rvsum"><div class="rvres">'+esc(t('rvVs',opn))+' · '+res+'</div><div class="rvacc"><div><b>'+s.accMe+'</b><span>'+t('rvYou')+'</span></div><div><b>'+s.accOp+'</b><span>'+esc(opn)+'</span></div></div><p class="rvcap">'+t('rvAccCap')+'</p>'+
+    '<table class="rvtab"><thead><tr><th></th><th></th><th>'+t('rvYou')+'</th><th>'+t('rvOpp')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  readyGate(t('rvT'),html,null,function(){rvShow(rvNextKey(0)||1)});$('bGo').textContent=t('rvGo')}
+function rvKey(R,i){var x=R.cl[i-1],me=R.o.side==='w'?1:0;return x&&i%2===me&&/inac|mist|miss|blun|brill/.test(x.c)}
+function rvNextKey(i){var R=cur.rv;for(var j=i+1;j<=R.o.sans.length;j++)if(rvKey(R,j))return j;return 0}
+function rvShow(i){var R=cur.rv,o=R.o,n=o.sans.length;i=Math.max(0,Math.min(n,i));R.i=i;
+  var f=rvFens(o.sans),c=new Chess();for(var j=0;j<i;j++)c.move(o.sans[j],{sloppy:true});
+  setBoard(f[i],o.side==='b',i?o.sans[i-1]:null,i?f[i-1]:null);B.chess=c;B.locked=true;cur.answered=true;$('trBody').classList.add('answered');
+  var x=i?R.cl[i-1]:null,ev=o.ev[i],cpW=ev?(i%2===0?ev[0]:-ev[0]):null;
+  if(x){var mv=new Chess(f[i-1]).move(o.sans[i-1],{sloppy:true});if(mv)B.q={sq:mv.to,c:x.c};
+    if(/inac|mist|miss|blun/.test(x.c)&&x.bm){var ar=arrowFor(f[i-1],x.bm,'#81B64C');if(ar)B.arrows=[ar]}}
+  drawBoard();if(cpW!=null)setBar(cpW,true);
+  var mine=i&&((i-1)%2===(o.side==='w'?0:1)),num=i?Math.ceil(i/2)+(i%2?'. ':'… ')+o.sans[i-1]:'';
+  $('fb').className='feedback '+(!x?'':/inac|mist|miss|blun/.test(x.c)?'bad':'ok');
+  $('fb').innerHTML=!x?t('rvStart'):'<div class="rvh">'+rvIcon(x.c)+' <span>'+(mine?'':t('rvOppP'))+'<b>'+esc(num)+'</b> · '+t('q_'+x.c)+'</span></div>'+(/inac|mist|miss|blun/.test(x.c)&&x.bm?'<div class="rvbest">'+t('rvBest',esc(x.bm))+'</div>':'');
+  var nk=rvNextKey(i),ch=$('choices');ch.className='choices fixbar';ch.hidden=false;
+  ch.innerHTML='<button class="btn rvnav" id="rvPrev" type="button"'+(i?'':' disabled')+'>◀</button><button class="btn rvnav" id="rvNx" type="button"'+(i<n?'':' disabled')+'>▶</button><button class="btn primary" id="rvNext" type="button">'+(nk?t('rvNextErr'):t('rvDone'))+'</button>';
+  $('rvPrev').onclick=function(){rvShow(R.i-1)};$('rvNx').onclick=function(){rvShow(R.i+1)};
+  $('rvNext').onclick=function(){var k=rvNextKey(R.i);if(k)rvShow(k);else go(X.back||'progress')}}
+function renderRvList(){var el=$('rvList');if(!el)return;var a=rvStore(),gs=rvGames(6);
+  el.innerHTML=gs.length?gs.map(function(g){var opn=g.side==='w'?g.black:g.white,d=new Date(g.date*1000),o=a[g.id],done=o&&o.deep;
+    return '<button class="rvrow" type="button" data-rv="'+esc(g.id)+'"><span class="rvr r'+(g.r||'D')+'">'+(g.r==='W'?'1':g.r==='L'?'0':'½')+'</span><span class="rvn">'+esc(opn)+'</span><span class="rvd">'+d.getDate()+' '+MON[LANG][d.getMonth()]+'</span><span class="rva">'+(done&&o.acc!=null?o.acc:'›')+'</span></button>'}).join(''):'<p class="small">'+t('noData')+'</p>';
+  el.querySelectorAll('[data-rv]').forEach(function(b){b.onclick=function(){startSession([{t:'review',url:b.getAttribute('data-rv')}],'progress')}})}
 function renderProgress(){
   var gs=Object.keys(S.games).map(function(k){return S.games[k]}).filter(function(g){return g.rt&&(!g.tc||g.tc==='rapid')}).sort(function(a,b){return a.date-b.date});
   /* rating: last game of each day, last 60 days (Nov 19: Progreso = rating, days trained, what is done; less is more) */
@@ -4041,7 +4130,8 @@ function renderProgress(){
   $('capRating').textContent=gs.length?t('ratingCap',cur_,ago?(cur_-ago.rt>=0?'+':'')+(cur_-ago.rt):'—',best):'';
   /* kpis */
   var L=S.log||[],days=Object.keys(S.days||{}).length;
-  $('kpis').innerHTML='<div class="kpi"><b>'+(cur_||'—')+'</b><span>'+t('kRating')+'</span></div><div class="kpi"><b>'+streakN()+'</b><span>'+t('kStreak')+'</span></div>';if($('progVer'))$('progVer').textContent=t('appVer',APP_VER);
+  try{renderRvList()}catch(e){}
+  $('kpis').innerHTML='<div class="kpi"><b>'+(cur_||'—')+'</b><span>'+t('kRating')+'</span></div><div class="kpi"><b>'+anyStreakN()+'</b><span>'+t('kStreak')+'</span></div>';if($('progVer'))$('progVer').textContent=t('appVer',APP_VER);
   /* course */
   var rows=CURSO.units.map(function(u){var ls=CURSO.lessons.filter(function(l){return l.unit===u.id}),ok=0,n=0;ls.forEach(function(l){var p=lessonProg(l);ok+=p.ok;n+=p.n});return [tt(u.t),ok,n]});
   var rl=allLines(),rok=rl.filter(function(x){return x.st&&x.st.box>=3}).length;rows.push([t('tRep'),rok,rl.length]);

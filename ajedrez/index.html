@@ -96,7 +96,9 @@
   .exclose{width:100%}
   /* move label on the moved piece (one scale everywhere): ✓ best/good, ?! inaccuracy, ? mistake, ?? blunder */
   .qbadge{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 3px;border-radius:9px;font:700 11px/18px system-ui,sans-serif;color:#fff;text-align:center;z-index:3;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-  .q-best,.q-good,.q-book{background:#16a34a}.q-inac{background:#ca8a04}.q-mist{background:#ea580c}.q-blun{background:#dc2626}
+  .q-best,.q-exc{background:#81B64C}.q-good{background:#7A9A61}.q-book{background:#A8835E}.q-brill{background:#1BA9A0}.q-inac{background:#E8B931}.q-mist{background:#F08A2E}.q-miss{background:#E5645A}.q-blun{background:#D93A2B}
+  .qbadge{display:inline-flex;align-items:center;justify-content:center;min-width:20px!important;height:20px!important;border-radius:50%!important;padding:0!important;font:800 11px/1 system-ui,sans-serif!important;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)!important;top:-4px!important;right:-4px!important}
+  .qbadge.rvi{position:static;vertical-align:middle;width:22px;height:22px!important;min-width:22px!important;border:none}
   .lsnav{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:8px}
   /* Nov 29 (his Chess.com video: "the arrows, the move, the sound, the space"): last move in a clear yellow-orange; on phones the
      trainer board goes edge to edge with the coordinates inside the squares (they used to sit outside and eat width), and in free
@@ -819,11 +821,11 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #s-train.exploring .exbtns{grid-template-columns:1fr 1fr}
     #s-train.exploring .exbtns .btn{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--card-bd)!important;box-shadow:none!important}
     #s-train.exploring .exbtns .btn:disabled{opacity:.4}
-    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bGo):not([hidden]){position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;margin:0}
-    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bGo) .btn{padding:14px 10px;font-size:1rem;margin:0;min-height:54px}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#rvNext,#bGo):not([hidden]){position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;margin:0}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#rvNext,#bGo) .btn{padding:14px 10px;font-size:1rem;margin:0;min-height:54px}
     #bNext:not([hidden]){min-height:54px}
-    #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bGo){left:78px}
-    #s-train:has(#choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bGo):not([hidden])) #trBody,
+    #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#rvNext,#bGo){left:78px}
+    #s-train:has(#choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#rvNext,#bGo):not([hidden])) #trBody,
     #s-train:has(#bNext:not([hidden])) #trBody,#s-train:has(#choices .pathnext) #trBody,#s-train:has(#demoBar:not([hidden])) #trBody{padding-bottom:calc(62px + env(safe-area-inset-bottom))!important}
   }
   .almatend{font-weight:500;font-size:.92em}
@@ -831,8 +833,8 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
      bar and covered the coach's text): the fixed bottom bar is always ONE row, short labels; the paused clock hides once he has answered
      (its space stays, so the board does not move) */
   @media (max-width:979px){
-    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bGo):not([hidden]){display:flex!important;flex-direction:row!important;gap:8px;align-items:stretch}
-    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bGo)>*{flex:1 1 0;min-width:0;width:auto!important;margin:0!important;white-space:nowrap}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#rvNext,#bGo):not([hidden]){display:flex!important;flex-direction:row!important;gap:8px;align-items:stretch}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#rvNext,#bGo)>*{flex:1 1 0;min-width:0;width:auto!important;margin:0!important;white-space:nowrap}
     #s-train:has(#trBody.answered) #dclk{visibility:hidden}
   }
   /* Nov 30: the alarm's buttons use the same fixed bottom bar; lines play in the bubble (lineShow) with any extra buttons inside it */
@@ -888,7 +890,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #guide .gnav:empty{display:none}
     /* Dec 1: once ◀ ▶ moved to the bottom bar, an empty bubble (no text yet) is not drawn */
     #guide:has(>.gnav:empty):not(:has(.gtxt)):not(:has(.lsbody:not([hidden]))){display:none!important}
-    #s-train#s-train#s-train:has(>#navfix:not([hidden])) .tright>.row.rowfix,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bGo),#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices.fixbar,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices .pathnext,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #bNext:not([hidden]){left:140px!important}
+    #s-train#s-train#s-train:has(>#navfix:not([hidden])) .tright>.row.rowfix,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#rvNext,#bGo),#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices.fixbar,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices .pathnext,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #bNext:not([hidden]){left:140px!important}
     /* Nov 30 (his screenshot: magnifier · ◀ · ▶ · Volver · Siguiente — "I don't like the distribution"): with ◀ ▶ at the bottom the magnifier
        steps aside (touching a piece opens the analysis), so the bar is ◀ · ▶ · Siguiente */
     #s-train#s-train#s-train:has(>#navfix:not([hidden]))>#bExplore{display:none!important}
@@ -1029,6 +1031,18 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .hst{display:flex;flex-direction:column;align-items:center}
   .hst b{font-size:2rem;font-weight:800;line-height:1.1;color:var(--ink)}
   .hst span{font-size:.8rem;color:var(--muted)}
+  /* Dec 14: game review (Progreso list + summary + stepping) */
+  .rvlist{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .rvrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;border:1px solid rgba(0,0,0,.06);background:rgba(255,255,255,.55);font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+  .rvr{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;color:#fff;background:#9AA0A6}.rvr.rW{background:#81B64C}.rvr.rL{background:#D93A2B}
+  .rvn{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rvd{font-size:.8rem;color:var(--muted)}.rva{min-width:26px;text-align:right;font-weight:800}
+  .rvsum{width:100%;max-width:340px;margin:0 auto;font-size:.95rem}.rvres{font-weight:700;margin-bottom:8px}
+  .rvacc{display:flex;justify-content:center;gap:40px}.rvacc div{display:flex;flex-direction:column;align-items:center}.rvacc b{font-size:2.4rem!important;line-height:1.1;font-weight:800}.rvacc span{font-size:.8rem;opacity:.7;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rvcap{font-size:.75rem;opacity:.6;margin:2px 0 8px}
+  .rvtab{width:100%;border-collapse:collapse;font-size:.92rem}.rvtab th{font-size:.75rem;font-weight:600;opacity:.6;padding:2px 4px}.rvtab td{padding:3px 4px;text-align:center}.rvtab td.rl{text-align:left;font-weight:600}
+  .rvbar{width:70%;height:6px;border-radius:3px;background:rgba(0,0,0,.1);overflow:hidden;margin-top:10px}.rvbar span{display:block;height:100%;background:var(--accent)}
+  .rvh{display:flex;align-items:center;justify-content:center;gap:8px;font-size:1.05rem}.rvbest{font-size:.9rem;margin-top:4px;opacity:.85}
+  #s-train #choices .rvnav{flex:0 0 54px!important}
   #s-home #bOpen{background:#EAF1EA!important}#s-home #bOpen .wi{color:#3F7A52!important}
   #s-home #bPlans{background:#EAEEF6!important}#s-home #bPlans .wi{color:#3F5F94!important}
   #s-home #bWeak{background:#F5EEE4!important}#s-home #bWeak .wi{color:#9A6A2C!important}
@@ -1141,6 +1155,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <section class="screen" id="s-progress" hidden>
     <div class="kpis" id="kpis"></div>
     <div class="chart"><h3 data-t="prRating"></h3><p class="cap" id="capRating"></p><div id="chRating"></div></div>
+    <div class="chart rvcard"><h3 data-t="rvList"></h3><div id="rvList" class="rvlist"></div></div>
     <div class="chart"><h3 data-t="prCourse"></h3><div id="chCourse" class="list"></div></div>
     <div class="sync"><button class="btn" id="bSync" data-t="bSync"></button><span class="small" id="syncStatus"></span><button class="cloudline" id="clHome" type="button"></button></div>
     <button class="link" data-go="data" data-t="tData"></button>
@@ -1197,7 +1212,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=198"></script>
+<script src="textos.js?v=199"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=45"></script>
 <script src="planes_aperturas.js?v=32"></script>
@@ -1225,6 +1240,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="trades.js?v=4"></script>
 <script src="medio.js?v=4"></script>
 <script src="ganar.js?v=1"></script>
-<script src="app.js?v=358"></script>
+<script src="app.js?v=359"></script>
 </body>
 </html>
