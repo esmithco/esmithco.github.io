@@ -176,7 +176,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=356;
+var APP_VER=357;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -854,7 +854,7 @@ function renderHome(){try{renderPlans()}catch(e){}try{renderBest()}catch(e){}
   var chipN=function(k){var st=tileState(k);return st.now.length?'<strong>'+st.now.length+'</strong>':'<strong>✓</strong>'};
   $('tMineN').innerHTML=chipN('mine');$('tPunN').innerHTML=chipN('punish');
   /* Dec 2 ("the alarm chip is in the exercises already; the Errores/Castiga cards are empty"): no alarm chip; the two chips only when new cards exist */
-  try{var hm=tileState('mine').now.length,hp=tileState('punish').now.length;$('bAlarm').hidden=true;$('tMineN').parentNode.hidden=!hm;$('tPunN').parentNode.hidden=!hp;$('tMineN').parentNode.parentNode.hidden=!hm&&!hp}catch(e){}
+  try{var hm=tileState('mine').now.length,hp=tileState('punish').now.length;$('bAlarm').hidden=true;$('tMineN').parentNode.hidden=!hm;$('tPunN').parentNode.hidden=!hp}catch(e){}
   if(!running&&!$('syncStatus').textContent)$('syncStatus').textContent=S.lastSync?t('lastSync',new Date(S.lastSync).toLocaleDateString(LANG)):t('syncHint');
 }
 function soundUI(){var c=$('optSound');if(!c)return;c.checked=SOUND;c.onchange=function(){SOUND=c.checked;try{localStorage.setItem('taller-aperturas.sound',SOUND?'1':'0')}catch(e){}if(SOUND)snd('move')}}
@@ -916,6 +916,7 @@ function tileState(kind){var cs=cardsOf(kind),nowL=spreadCards(cardQueue(kind)),
 function fmtCount(kind){var es=LANG==='es',st=tileState(kind);
   if(st.nw)return '<strong>'+st.nw+'</strong>'+(es?'nuevos':'new');
   return '<strong>✓</strong>'+(es?'al día':'all done')}
+if($('bOpen'))$('bOpen').onclick=function(){$('bToday').click()};
 $('bToday').onclick=function(){
   var d=dailyNow();if(d.done){buildToday((d.n||1)+1);d=S.daily}
   startSession(d.items,'today',d.idx);
