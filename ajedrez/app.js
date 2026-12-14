@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=366;
+var APP_VER=367;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3726,7 +3726,11 @@ function finClose(){var f=$('finSheet');if(f)f.remove()}
 function finNextItem(){finClose();if(EXP)expClose();closeItemTime();stopTimers();try{dclkStop()}catch(e){}try{if(cur)endRunningDrill()}catch(e){}
   /* Dec 2 ("if I press Terminar on an exercise it can't count"): an exercise left unfinished goes to the end of the session instead of
      being passed, so the session (and today's practice) is only complete when every exercise was really done */
-  var it=X.items[X.i];if(it&&(!cur||!cur.answered||cur.stopped)){X.items.splice(X.i,1);X.items.push(it);if(X.src==='today'&&S.daily){S.daily.items=X.items.slice();save()}}else X.i++;
+  var it=X.items[X.i];
+  /* Dec 14 ("if I reached 'Otra vez' I already did the exercise — I tried again, got tired and pressed Terminar"): a repeat he asked for
+     (↺ Otra vez) is optional — Terminar just drops it, it never comes back at the end of the session */
+  if(it&&it.again&&(!cur||!cur.answered||cur.stopped)){X.items.splice(X.i,1);if(X.src==='today'&&S.daily){S.daily.items=X.items.slice();save()}}
+  else if(it&&(!cur||!cur.answered||cur.stopped)){X.items.splice(X.i,1);X.items.push(it);if(X.src==='today'&&S.daily){S.daily.items=X.items.slice();save()}}else X.i++;
   saveDaily();renderItem()}
 function finSession(){finClose();if(EXP)expClose();closeItemTime();stopTimers();try{dclkStop()}catch(e){}var ended=false;try{if(cur)ended=endRunningDrill()}catch(e){}
   var done=X.i+(cur&&cur.answered&&!cur.stopped?1:0);   /* Dec 2: an exercise stopped with Terminar does not count */
