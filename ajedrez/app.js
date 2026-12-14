@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=364;
+var APP_VER=366;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3211,11 +3211,17 @@ function longThinks(A){var L=(A.tm||[]).filter(function(x){return x>30});if(!(A.
    and in his games only 6 of 79 lost +3 positions had a mate: the advantage leaks through give-aways and the clock. So Gana la partida is a
    LADDER that starts where he wins: level 1 = +7 or more with 5:00, then smaller advantages and less clock. 2 wins in a row = up, 2 losses
    in a row = down. Positions: his own (WINPOOL, CONV) + new ones from 2400 games (ganar.js, WINLAD by band). */
-var WLV=[null,{b:1,lo:700,hi:2500,sec:300},{b:2,lo:450,hi:700,sec:240},{b:3,lo:300,hi:450,sec:210},{b:3,lo:300,hi:450,sec:170},{b:5,lo:200,hi:300,sec:170}];
-function winSt(){var st=S.drill.win||(S.drill.win={runs:0,wins:0,h:[]});if(!st.lvl)st.lvl=1;return st}
-function winLvl(){return Math.min(5,Math.max(1,winSt().lvl||1))}
+/* Dec 14 ("start simpler: a mate close by, or a much bigger advantage, so I win much faster; then by levels the advantage gets smaller or
+   the clock shorter — I still take too long and I don't want to spend so much time"): two easier levels in front and shorter clocks.
+   1 = a mate in 2-3 is there (Lichess mate puzzles, the position after their move), 1:30 · 2 = +10 or more, 2:00 · 3 = +7 to +10, 2:30 ·
+   4 = +4.5 to +7, 3:00 · 5 = +3 to +4.5, 3:00 · 6 = the same, 2:30 · 7 = +2 to +3, 2:30. Old levels moved up by 2 (his was 1 → stays 1). */
+var WLV=[null,{mate:1,sec:90},{b:1,lo:1000,hi:99999,sec:120},{b:1,lo:700,hi:1000,sec:150},{b:2,lo:450,hi:700,sec:180},{b:3,lo:300,hi:450,sec:180},{b:3,lo:300,hi:450,sec:150},{b:5,lo:200,hi:300,sec:150}];
+function winSt(){var st=S.drill.win||(S.drill.win={runs:0,wins:0,h:[]});if(!st.lvl)st.lvl=1;if(!st.v2){st.v2=1;st.lvl=st.lvl<=1?1:Math.min(7,st.lvl+2);st.wr=0;st.fr=0}return st}
+function winLvl(){return Math.min(7,Math.max(1,winSt().lvl||1))}
+function winMates(){var o=[];['d_mate2','matek'].forEach(function(k){((window.WEAKDB||{})[k]||[]).forEach(function(r){if(r[3]>1500)return;try{var c=new Chess(r[1]),m=c.move(String(r[2]).split(' ')[0],{sloppy:true});if(m)o.push([c.fen(),10000,null,null,1,'lichess',null,null,r[1],0])}catch(e){}})});return o}
 function winSec(){return WLV[winLvl()].sec}
 function winPool(){var L=WLV[winLvl()],sn=seenView(),seen={},o=[];
+  if(L.mate)return winMates().filter(function(r){return realChoice(r[0])}).map(function(r){var v=sn['wn:'+r[0]];return {r:r,k:(v?10+v/1e13:0)+Math.random()*3}}).sort(function(a,b){return a.k-b.k}).map(function(x){return x.r});
   var neu=((window.WINLAD||{})[L.b]||[]).map(function(w){return [w[0],w[1],null,null,1,'lichess',null,null,w[2],0]});
   (window.WINPOOL||[]).map(function(w){return [w[0],w[1],null,null,1,w[3],null,null,w[2],w[4]||0]}).concat(window.CONV||[],neu).forEach(function(r){if(seen[r[0]])return;seen[r[0]]=1;if(r[1]>=L.lo&&r[1]<L.hi&&realChoice(r[0]))o.push(r)});
   return o.map(function(r){var v=sn['wn:'+r[0]];return {r:r,k:(v?10+v/1e13:0)+(r[4]?0:1)+(r[2]===null&&r[3]===null?-1:0)-(r[9]?2:0)+Math.random()*3}}   /* Dec 7: his own endgames entered winning and not won come first */).sort(function(a,b){return a.k-b.k}).map(function(x){return x.r})}
@@ -3231,7 +3237,7 @@ function winEnd(why){
   var st=winSt(),won=why==='mate',used=Math.round((now()-A.t0)/1000);
   var lv0=winLvl(),mv='';
   var again=!!(cur.it&&cur.it.again);
-  if(why!=='stop'&&!again){st.runs++;if(won){st.wins++;st.wr=(st.wr||0)+1;st.fr=0;if(st.wr>=2&&lv0<5){st.lvl=lv0+1;st.wr=0;mv='up'}}else{st.fr=(st.fr||0)+1;st.wr=0;if(st.fr>=2&&lv0>1){st.lvl=lv0-1;st.fr=0;mv='down'}}
+  if(why!=='stop'&&!again){st.runs++;if(won){st.wins++;st.wr=(st.wr||0)+1;st.fr=0;if((st.wr>=2||used<=winSec()*.5)&&lv0<7){st.lvl=lv0+1;st.wr=0;mv='up'}}else{st.fr=(st.fr||0)+1;st.wr=0;if(st.fr>=2&&lv0>1){st.lvl=lv0-1;st.fr=0;mv='down'}}
     st.h=(st.h||[]).concat([[today(),won?1:0,A.n,A.alarms,why,lv0]]).slice(-60);if(A.n>=3){markW('w');markW('play')}}
   addTot('win',won?1:0);save();
   var msg=won?'✅ '+t('winWon',A.n,A.alarms):why==='time'?'⏱ '+t('winTime'):why==='draw'?'½ '+t('winDraw'):why==='done'?t('winCap'):why==='stop'?'':'✗ '+t('winLost');
@@ -3757,7 +3763,8 @@ function wKinds(){return (window.SAFE?['look']:[]).concat(WEAKL.mnet||window.TRA
    your own move (is it safe?); CALC = what YOU can win: something free (short), a long trade, or a mate — free ×3, trade ×3, mate ×3. */
 function lookItems(skip){var dn=skip?wDone():{},o=[];if(!dn.safe){if(!S.seenLesson.f_safe)o.push({t:'ftheory',f:'safe'});o.push({t:'drill',f:'safe',n:8})}if(window.THREATS&&!dn.threat)o.push({t:'drill',f:'threat',n:8});if(window.ONLY&&!dn.only)o.push({t:'drill',f:'best',n:3,only:1});return o}   /* Dec 14: + Solo una jugada ×3 (8 + 8 + 3 instead of 10 + 10) */
 function calcItems(skip){var dn=skip?wDone():{},o=[];if(window.FREE&&!dn.g){if(!S.seenLesson.f_free)o.push({t:'ftheory',f:'free'});o.push({t:'drill',f:'free',n:10})}if(window.HOWWIN&&!dn.hw){if(!S.seenLesson.f_how)o.push({t:'ftheory',f:'how'});o.push({t:'drill',f:'how',n:8})}if(window.TRADES&&!dn.trd){if(!S.seenLesson.f_trade)o.push({t:'ftheory',f:'trade'});o.push({t:'drill',f:'trade',n:10})}if(WEAKL.mnet&&!dn.mnet)o=o.concat(bankItems('mnet',10));return o}   /* Dec 3: "six is very little, let's make it 10" */
-function playItem(){var r=(S.playRot||0)%6;S.playRot=r+1;save();return r!==2&&r!==5?{t:'win'}:r===2&&window.BLPOOL&&BLPOOL.length?{t:'alarm',n:10,src:'bl'}:{t:'alarm',n:10}}   /* Dec 7: the win ladder 2 of every 3 (converting is his leak); the alarm game the third */   /* Dec 3: Gana la partida twice in every 4 (it replaces Mantén la ventaja) */
+function playItem(){if(winLvl()<=3)return {t:'win'};   /* Dec 14: while he climbs the easy levels, only Gana la partida (short games) */
+  var r=(S.playRot||0)%6;S.playRot=r+1;save();return r!==2&&r!==5?{t:'win'}:r===2&&window.BLPOOL&&BLPOOL.length?{t:'alarm',n:10,src:'bl'}:{t:'alarm',n:10}}   /* Dec 7: the win ladder 2 of every 3 (converting is his leak); the alarm game the third */   /* Dec 3: Gana la partida twice in every 4 (it replaces Mantén la ventaja) */
 /* days he trained his repeated mistakes before the streak existed: 8+ positions of ¿Está segura? / ¿Algo gratis? / alarm / keep in the per-position log */
 function seedWdays(){S.wdays=S.wdays||{};var per={};(S.dlog||[]).forEach(function(e){var k=String(e[1]||'');if(/^(safe|free|alarm|keep)/.test(k)){var d=dkey(new Date(e[0]));per[d]=(per[d]||0)+1}});
   Object.keys(per).forEach(function(d){if(per[d]>=8)S.wdays[d]=1})}
