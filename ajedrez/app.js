@@ -176,7 +176,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=357;
+var APP_VER=358;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -837,7 +837,13 @@ function renderCrit(){
     return '<button class="crow critrow" data-ci="'+i+'" type="button"><span class="ci">'+['1','2','3'][i]+'</span><span class="ct"><b>'+esc(t('th_'+o.id))+'</b><small>'+t('critStat',o.recent,f,n)+'</small><span class="bar2"><span style="width:'+pct+'%"></span></span></span><span class="go">›</span></button>'}).join('');
   el.querySelectorAll('[data-ci]').forEach(function(b){b.onclick=function(){critSession(L[+b.getAttribute('data-ci')])}});
 }
-function renderHome(){try{renderPlans()}catch(e){}try{renderBest()}catch(e){}
+/* Dec 14 ("centre it; maybe my Elo or the streak"): two numbers on top of the home — his Chess.com rapid rating and the days in a row
+   he trained anything in the app (openings, plans, habits or any logged exercise) */
+function anyStreakN(){var D={};[S.days,S.wdays,S.pdays].forEach(function(x){for(var k in (x||{}))D[k]=1});(S.log||[]).forEach(function(r){if(r&&r[0])D[dkey(new Date(r[0]))]=1});(S.dlog||[]).forEach(function(r){if(r&&r[0])D[dkey(new Date(r[0]))]=1});return runN(D)}
+function renderHStats(){var el=$('hStats');if(!el)return;var gs=Object.values(S.games||{}).filter(function(g){return g.rt&&(!g.tc||/^600/.test(g.tc))}).sort(function(a,b){return a.date-b.date});
+  var elo=S.rating&&S.rating.rapid?S.rating.rapid:gs.length?gs[gs.length-1].rt:0,n=anyStreakN();
+  el.innerHTML='<div class="hst"><b>'+(elo||'—')+'</b><span>'+t('hsElo')+'</span></div><div class="hst"><b>'+n+'</b><span>'+t(n===1?'hsDay1':'hsDays')+'</span></div>'}
+function renderHome(){try{renderHStats()}catch(e){}try{renderPlans()}catch(e){}try{renderBest()}catch(e){}
   try{renderWeak()}catch(e){}
   try{$('bWarm').onclick=startWarm;$('bAlarm').onclick=function(){startSession([{t:'alarm',n:10}],'alarm');X.back='home'}}catch(e){}
   var d=dailyNow(),n=d.items.length;
