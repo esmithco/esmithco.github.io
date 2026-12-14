@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=361;
+var APP_VER=362;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2522,12 +2522,19 @@ function defMake(it){
       if(e.load(f2.join(' '))&&!e.in_check()){var t3=oppThreats(e);if(kind==='mate'?t3.mates.length:t3.max>=2)back=r}}d.undo();return !!back});
     d.undo();if(back)delay[s]=back;else fix.push(s)});
   if(!fix.length){fix=good.slice();delay={}}
-  var capV=function(z){var m=z.match(/x([a-h][1-8])/);if(!m)return 0;var pc=d.get(m[1]);return pc?VAL[pc.type]:0};fix.sort(function(a,b){return capV(b)-capV(a)});   /* a capture that removes it first (his Rxh4) */
-  return {d:d,kind:kind,th:kind==='mate'?th.mates:th.free,good:good,fix:fix,delay:delay,pid:it.p.id};
+  /* Dec 14 (his 2nd screenshot: …f6 stopped Qxg7# and was "✓ Lo viste", yet the badge said ??; Stockfish d24: …Qxc5! +8.5 — takes the
+     rook AND pins their queen to the king, f6 only +1.1): each defending capture gets its net gain after the recaptures (SEE), fix is
+     ordered by it, and a right answer that wins less than the best defence is told "there was something better" */
+  var gain={};good.forEach(function(z){var m=d.move(z);if(m&&m.captured)gain[z]=(VAL[m.captured]||0)-seeJ(d,m.to);d.undo()});
+  fix.sort(function(a,b){return (gain[b]||0)-(gain[a]||0)});
+  return {d:d,kind:kind,th:kind==='mate'?th.mates:th.free,good:good,fix:fix,delay:delay,gain:gain,pid:it.p.id};
 }
 /* the ✓ line of a defence answer: honest when the move is only a check that postpones the threat */
 function defOkTxt(x,san,base){var r=x.delay&&x.delay[san];return r?t('defDelay','<b class="mono">'+esc(san)+'</b>','<b class="mono">'+esc(r)+'</b>')+' '+t('defFix',sanList(x.fix)):base}
-function defFixArrow(x,fen,san){return x.delay&&x.delay[san]?arrowFor(fen,x.fix[0],'#0E9488'):null
+/* the best defence wins material his did not: name it (green arrow via defBetterArrow) */
+function defBetterSan(x,san){var b=x.fix&&x.fix[0],g=x.gain||{};return b&&b!==san&&(g[b]||0)>=2&&(g[b]||0)-(g[san]||0)>=2?b:null}
+function defBetterTxt(x,san){var b=defBetterSan(x,san);return b?' '+t('defBetter','<b class="mono">'+esc(b)+'</b>',x.gain[b]):''}
+function defFixArrow(x,fen,san){if(defBetterSan(x,san))return arrowFor(fen,defBetterSan(x,san),'#0E9488');return x.delay&&x.delay[san]?arrowFor(fen,x.fix[0],'#0E9488'):null
 }
 function loadDefend(){
   var pool=puzPool(['mate1','hanging','backrank','fork'],1500),list=[],cnt={mate:0,hang:0};
@@ -2545,9 +2552,9 @@ function defNext(){
   B.locked=false;B.onMove=function(mv){
     var dl=!!(x.delay&&x.delay[mv.san]),ok=!dl&&x.good.indexOf(mv.san)>=0;B.locked=true;B.onMove=null;D.n++;if(ok)D.ok++;
     var th=t(x.kind==='mate'?'defIsMate':'defIsHang',sanList(x.th)),h;
-    if(dl)h='✗ '+th+' '+defOkTxt(x,mv.san,'');else if(ok)h='✓ '+t('defGood')+' '+th;
+    if(dl)h='✗ '+th+' '+defOkTxt(x,mv.san,'');else if(ok)h='✓ '+t('defGood')+' '+th+defBetterTxt(x,mv.san);
     else{var t2=oppThreats(B.chess),bad=t2.mates[0]||t2.free[0];h='✗ '+th+' '+(bad?t(t2.mates.length?'defStillMate':'defStillHang','<b class="mono">'+esc(bad.san)+'</b>')+' ':'')+t('defGoodWere',sanList(x.fix||x.good))}
-    var opp=me==='w'?'b':'w',fa=dl?defFixArrow(x,x.d.fen(),mv.san):null;pauseReview(x.d.fen(),[mv.san],ok,h,x.th.slice(0,2).map(function(m){return {from:m.from,to:m.to,c:'#C0392B'}}).concat(fa?[fa]:[]),defNext,fold(t('stThreat'),story(flipTurn(x.d.fen(),opp),[x.th[0].san],me,1)));
+    var opp=me==='w'?'b':'w',fa=(dl||ok)?defFixArrow(x,x.d.fen(),mv.san):null;pauseReview(x.d.fen(),[mv.san],ok,h,x.th.slice(0,2).map(function(m){return {from:m.from,to:m.to,c:'#C0392B'}}).concat(fa?[fa]:[]),defNext,fold(t('stThreat'),story(flipTurn(x.d.fen(),opp),[x.th[0].san],me,1)));
   };
   var myPos=D.n;dclkStart(35,function(){if(!cur||cur.def!==D||D.n!==myPos||cur.answered)return;B.locked=true;B.onMove=null;D.n++;
     var opp=me==='w'?'b':'w',th=t(x.kind==='mate'?'defIsMate':'defIsHang',sanList(x.th)),ga=arrowFor(x.d.fen(),x.good[0],'#0E9488');
@@ -2637,7 +2644,7 @@ function gameNext(){
     if(x.type==='how'||x.type==='free'||x.type==='pun'){var bx=bestOf(x,fen),okb=bestOk(x,fen,mv),ba=arrowFor(fen,okb?mv.san:bx.san,'#0E9488');
       done(okb,(okb?'✓ '+t('bestOk','<b class="mono">'+esc(mv.san)+'</b>'):'✗ '+t('bestWas','<b class="mono">'+esc(bx.san)+'</b>'))+' <span class="sfwhy">'+t('bestKind',t(bx.k))+'</span>',ba?[ba]:[],okb&&cl0(mv.san)!==cl0(bx.san)?[mv.san]:bx.line,'');return}
     if(x.type==='def'){var dl=!!(x.delay&&x.delay[mv.san]),ok=!dl&&x.good.indexOf(mv.san)>=0,th=t(x.kind==='mate'?'defIsMate':'defIsHang',sanList(x.th));
-      var fa=dl?defFixArrow(x,fen,mv.san):null;done(ok,(dl?'✗ '+th+' '+defOkTxt(x,mv.san,''):ok?'✓ '+t('gameDefOk')+' '+th:'✗ '+t('gameWasDef')+' '+th+' '+t('defGoodWere',sanList(x.fix||x.good))),x.th.slice(0,2).map(function(m){return {from:m.from,to:m.to,c:'#C0392B'}}).concat(fa?[fa]:[]),null,fold(t('stThreat'),story(flipTurn(fen,me==='w'?'b':'w'),[x.th[0].san],me,1)));return}
+      var fa=(dl||ok)?defFixArrow(x,fen,mv.san):null;done(ok,(dl?'✗ '+th+' '+defOkTxt(x,mv.san,''):ok?'✓ '+t('gameDefOk')+' '+th+defBetterTxt(x,mv.san):'✗ '+t('gameWasDef')+' '+th+' '+t('defGoodWere',sanList(x.fix||x.good))),x.th.slice(0,2).map(function(m){return {from:m.from,to:m.to,c:'#C0392B'}}).concat(fa?[fa]:[]),null,fold(t('stThreat'),story(flipTurn(fen,me==='w'?'b':'w'),[x.th[0].san],me,1)));return}
     if(x.type==='tac'){var p=x.it.p,want=p.m[1],ok2=mv.san===want||(p.m.length===2&&B.chess.in_checkmate()),nm=esc(tt(x.it.l.t));
       var ar=arrowFor(fen,want,'#0E9488');
       markPuz(p,ok2);done(ok2,ok2?'✓ '+t('gameTacOk',nm):'✗ '+t('gameWasTac',nm,'<b class="mono">'+esc(want)+'</b>'),ok2?[]:(ar?[ar]:[]),ok2?p.m.slice(1):[mv.san],fold(t('stStep'),story(fen,p.m.slice(1),me,8)));return}
