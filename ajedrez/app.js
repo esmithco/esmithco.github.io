@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=376;
+var APP_VER=377;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1873,7 +1873,8 @@ function sPath(){var o=(window.SPLAN||[]).map(function(L){return {k:'s',L:L,t:L.
   (CURSO.tech||[]).forEach(function(x){var st=S.tech[x.id];o.push({k:'tech',x:x,t:x.t,done:!!(st&&st.box>=2)})});return o}
 function sStep(){var P=sPath();return P.filter(function(p){return !p.done})[0]||P[0]||null}
 /* review questions of lessons already seen: never-asked first, then the ones due (spaced like the key ideas) */
-function sQuestion(){var o=[];(window.SPLAN||[]).forEach(function(L){if(!S.seenLesson[sSeen(L.id)])return;(L.qz||[]).forEach(function(_,k){var st=S.quiz['sq:'+L.id+':'+k];if(!st||(st.due||0)<=now())o.push({t:'sq',id:L.id,k:k,n:st?1:0})})});
+function sQuestion(not){var o=[];(window.SPLAN||[]).forEach(function(L){if(!S.seenLesson[sSeen(L.id)])return;(L.qz||[]).forEach(function(_,k){var st=S.quiz['sq:'+L.id+':'+k];if(!st||(st.due||0)<=now())o.push({t:'sq',id:L.id,k:k,n:st?1:0})})});
+  if(not){o=o.filter(function(x){return !(x.id===not.id&&x.k===not.k)});var o2=o.filter(function(x){return x.id!==not.id});if(o2.length)o=o2}   /* the 2nd question from another lesson when there is one */
   o.sort(function(a,b){return a.n-b.n||Math.random()-.5});return o[0]||null}
 function sPick(L,n){var sn=seenView(),done=function(k){var s=S.ideas[sKey(L.id,k)];return s&&s.box>=2};
   var ks=sLive(L),fresh=ks.filter(function(k){return !done(k)}).sort(function(a,b){return (sn[sKey(L.id,a)]||0)-(sn[sKey(L.id,b)]||0)}),
@@ -1892,19 +1893,24 @@ function sItems(L,theory){if(!L)return [];var it=(theory||!S.seenLesson[sSeen(L.
    positions; then 2 positions from 2 OTHER lessons already seen (review due first, else the one practised longest ago), and the review
    question. Interleaving: in a game nobody says which plan it is, so mixing teaches him to tell them apart; spacing keeps the first
    lessons alive. A lesson still counts as learned at 4 different positions right. */
+/* Dec 15 (later, "only one position from another plan and one question — too little; at least 2 or 3, and more as I learn more plans"):
+   focus = theory the first time + 3 positions; review = 2 + lessons finished positions from OTHER seen lessons (min 3, max 6; at most 2
+   from one lesson, due reviews first, then the lessons practised longest ago); 2 review questions. With 2 lessons done: 3 + 4 + 2. */
 function sMixed(){var Ls=window.SPLAN||[],seen=function(L){return !!S.seenLesson[sSeen(L.id)]},done=function(L){var p=sProg(L);return p.ok>=p.goal};
   var open=Ls.filter(function(L){return seen(L)&&!done(L)}),nx=Ls.filter(function(L){return !seen(L)})[0],cand=open.slice();
   if(nx&&open.length<3)cand.push(nx);if(!cand.length)return null;
   var day=Math.floor((now()-new Date().getTimezoneOffset()*6e4)/864e5),F=cand[day%cand.length];
-  var it=(seen(F)?[]:[{t:'ptheory',id:F.id}]).concat(sPick(F,2));
+  var it=(seen(F)?[]:[{t:'ptheory',id:F.id}]).concat(sPick(F,3));
   var lastT=function(L){var m=0;sLive(L).forEach(function(k){var st=S.ideas[sKey(L.id,k)];if(st)m=Math.max(m,(st.due||0))});return m},
       dueN=function(L){return sLive(L).filter(function(k){var st=S.ideas[sKey(L.id,k)];return st&&st.last!=null&&(st.due||0)<=now()}).length};
   var oth=Ls.filter(function(L){return L!==F&&seen(L)&&sLive(L).length}).sort(function(a,b){return (dueN(b)>0)-(dueN(a)>0)||lastT(a)-lastT(b)});
-  if(!oth.length&&cand.length>1)oth=cand.filter(function(L){return L!==F&&seen(L)});
-  oth.slice(0,2).forEach(function(L){it=it.concat(sPick(L,1))});
-  if(it.filter(function(x){return x.t==='sex'}).length<4)it=it.concat(sPick(F,4).filter(function(x){return !it.some(function(y){return y.t==='sex'&&y.id===x.id&&y.k===x.k})}).slice(0,4-it.filter(function(x){return x.t==='sex'}).length));
-  return it}
-function startPlans(){var p=sStep();if(!p)return;var mx=p.k==='s'?sMixed():null;var it=mx||(p.k==='s'?sItems(p.L):p.k==='strat'?stratItems(p.x.id,5):[{t:'play',id:p.x.id}]);
+  var R=Math.max(3,Math.min(6,2+Ls.filter(done).length)),rv=[];
+  for(var round=0;round<2&&rv.length<R;round++)oth.forEach(function(L){if(rv.length>=R)return;var got=sPick(L,round+1).filter(function(x){return !rv.some(function(y){return y.id===x.id&&y.k===x.k})});if(got.length)rv.push(got[0])});
+  if(rv.length<R)rv=rv.concat(sPick(F,3+R-rv.length).slice(3));   /* few other lessons yet: more of the focus */
+  it=it.concat(rv.sort(function(){return Math.random()-.5}));
+  var q1=sQuestion();if(q1){it.push(q1);var q2=sQuestion(q1);if(q2)it.push(q2)}
+  return {items:it}}
+function startPlans(){var p=sStep();if(!p)return;var mx=p.k==='s'?sMixed():null;if(mx){startSession(mx.items,'plans');X.back='home';return}var it=p.k==='s'?sItems(p.L):p.k==='strat'?stratItems(p.x.id,5):[{t:'play',id:p.x.id}];
   var q=sQuestion();if(q&&p.k!=='s')it=it.concat(sPick((window.SPLAN||[]).filter(function(L){return S.seenLesson[sSeen(L.id)]})[0]||SPLAN[0],1));if(q)it.push(q);
   startSession(it,'plans');X.back='home'}
 function renderBest(){var b=$('bBest');if(!b)return;var st=bestSt();$('bestSub').textContent=t('bestSub',st.lvl,BEST_SEC[st.lvl]);b.onclick=function(){startSession([{t:'drill',f:'best',n:10}],'home')}}
@@ -4577,5 +4583,5 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
     if(location.hash==='#train'){$('syncStatus').textContent=t('newVer');window.addEventListener('hashchange',function h(){if(location.hash!=='#train'){window.removeEventListener('hashchange',h);location.reload()}})}else location.reload()});
 }
 /* local testing only: start any session from the console (never on the real site) */
-if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={why:function(f,m){return whyTxt(f,m)},mixed:function(){return sMixed()},expOpen:function(){expOpen()},merge:function(R){mergeProgress(R);save()},prog:function(k){var cs=cardsOf(k);return {total:cs.length,solved:cs.filter(function(c){return c.last===1}).length,done:cs.filter(isDone).length,queue:cardQueue(k).length,missed:cs.filter(function(c){return c.last===0}).length,notDone:cs.filter(function(c){return !isDone(c)}).map(function(c){return c.id.slice(-30)+'|'+(c.last)+'|'+(c.reps||0)})}},go:function(items,src){startSession(items,src||'weak')},sdh:function(r){return sdHand(r)},sl:function(L){return sLive(L)},rv:function(){return rvItems()},wk:function(){return weakItems().items},S:function(){return S},today:function(n){return buildToday(n)},mid:function(g,n){return midItems(g,n)},wl:function(op){return weakLine(op)},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},scn:function(){var o={};SPLAN.forEach(function(L){var c={};(L.ex||[]).forEach(function(r){var n=sdScenes({r:r}).length;c[r[2]+':'+n]=(c[r[2]+':'+n]||0)+1});o[L.id]=c});return o},sd:function(id,k){var L=window.SPLAN.filter(function(x){return x.id===id})[0];startSession([{t:'sex',id:id,k:k}],'plans')},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
+if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={why:function(f,m){return whyTxt(f,m)},mixed:function(){var m=sMixed();return m&&m.items},expOpen:function(){expOpen()},merge:function(R){mergeProgress(R);save()},prog:function(k){var cs=cardsOf(k);return {total:cs.length,solved:cs.filter(function(c){return c.last===1}).length,done:cs.filter(isDone).length,queue:cardQueue(k).length,missed:cs.filter(function(c){return c.last===0}).length,notDone:cs.filter(function(c){return !isDone(c)}).map(function(c){return c.id.slice(-30)+'|'+(c.last)+'|'+(c.reps||0)})}},go:function(items,src){startSession(items,src||'weak')},sdh:function(r){return sdHand(r)},sl:function(L){return sLive(L)},rv:function(){return rvItems()},wk:function(){return weakItems().items},S:function(){return S},today:function(n){return buildToday(n)},mid:function(g,n){return midItems(g,n)},wl:function(op){return weakLine(op)},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},scn:function(){var o={};SPLAN.forEach(function(L){var c={};(L.ex||[]).forEach(function(r){var n=sdScenes({r:r}).length;c[r[2]+':'+n]=(c[r[2]+':'+n]||0)+1});o[L.id]=c});return o},sd:function(id,k){var L=window.SPLAN.filter(function(x){return x.id===id})[0];startSession([{t:'sex',id:id,k:k}],'plans')},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
 })();
