@@ -197,4 +197,9 @@ O.slav.groups.push({k:'gam',g:[34,35,36,37],t:{es:'Contra gambitos con e4',en:'A
  watch:{es:['Su f3 abriendo la columna f contra tu rey.'],en:['Their f3 opening the f-file against your king.']},
  avoid:{es:'No dejes tu rey en el centro con damas en el tablero: cambia damas o enroca rápido.',en:'Do not leave your king in the center with queens on: trade queens or castle quickly.'},
  gist:{es:'Te ofrecen un peón para atacar: lo tomas y cambias damas o enrocas rápido.',en:'They offer a pawn to attack: take it and trade queens or castle quickly.'}});
+/* Dec 15: 5.Ng5 (the Martian/Alien family) answered with …e6, never …h6 (after …h6 the Nxf7 sacrifice is playable; after …e6 Kxf7 is just a piece up) */
+(function(){var G=O.caro.groups.filter(function(g){return g.k==='classical'})[0];if(G){G.g=[6,45,46,47,48,49,50,25];
+ G.watch={es:['Su Ng5 contra f7: responde …e6 (no …h6). Si sacrifican en f7, Kxf7 y tienes una pieza de más.','Después de …e6, no …Nf6? si su caballo puede ir a e5: primero …Be7.','Su peón h si avanza mucho (h4–h5) puede quedar débil.'],en:['Their Ng5 against f7: answer …e6 (not …h6). If they sacrifice on f7, Kxf7 and you are a piece up.','After …e6, not …Nf6? if their knight can reach e5: …Be7 first.','Their h-pawn, if it goes too far (h4–h5), can become weak.']};
+ G.avoid={es:'Contra Ng5, no juegues …h6: es lo que permite el sacrificio en f7.',en:'Against Ng5, do not play …h6: that is what allows the f7 sacrifice.'}}
+ var c=O.caro.core;if(c&&c.indexOf(45)<0){var i=c.indexOf(6);c.splice(i<0?c.length:i+1,0,45)}})();
 })();
