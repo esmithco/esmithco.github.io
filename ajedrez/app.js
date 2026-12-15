@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=382;
+var APP_VER=384;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1211,7 +1211,8 @@ function guideRender(){
     if(AN.i-2>=0){var hp=anChess(AN.i-1).history({verbose:true}),pm=hp[hp.length-1];if(pm&&pm.captured)prevTo=pm.to}
     if(m)st=guideStep(c0,m,anChess(AN.i),col,prevTo)}
   var n=AN.moves.length-AN.base,k=AN.i-AN.base;
-  if(st){B.badges=st.badges;B.rings=st.rings;var res=AN.i>=AN.moves.length?guideResult(col):'';
+  if(cur.g0&&AN.i<=AN.base+1){h='<div class="gtxt me"><span class="gic">💡</span><span>'+chessLinks(esc(cur.g0))+'</span></div>'}
+  else if(st){B.badges=st.badges;B.rings=st.rings;var res=AN.i>=AN.moves.length?guideResult(col):'';
     /* Nov 20: running material count from the exercise position ("I don't hold the pieces I'm taking") */
     var md=bal(anChess(AN.i),col)-bal(anChess(AN.base),col),mtag='<span class="gmat '+(md>0?'up':md<0?'down':'')+'">⚖ '+(md>0?'+'+md:md<0?String(md).replace('-','−'):'=')+'</span>';
     var pf=anChess(AN.i-1).fen().split(' '),mvTag=pf[5]+(pf[1]==='w'?'. ':'… ')+(m?m.san:'');
@@ -1842,7 +1843,8 @@ function ideaResult(ok,san){
   if(idea.type==='move'&&!ok){later(function(){B.chess=new Chess(cur.fen);B.marks={};var a=arrowFor(cur.fen,idea.answer[0],'#0E9488');B.arrows=a?[a]:[];drawBoard()},900)}
   if(idea.type==='square'&&!ok){idea.answer.forEach(function(q){B.marks[q]='ok'});drawBoard()}
   showWhy([esc(tt(idea.why))]);
-  if(idea.type==='move'){cur.goodLine=[idea.answer[0]]}
+  if(idea.type==='move'){cur.goodLine=idea.line&&idea.line.length?idea.line.slice(0,6):[idea.answer[0]]}
+  if(idea.line){cur.g0=tt(idea.why);var c0=cur;if(!ok)later(function(){if(cur!==c0)return;var gd=$('guide');gd.innerHTML='<div class="gtxt me"><span class="gic">💡</span><span>'+chessLinks(esc(c0.g0))+'</span></div>';gd.hidden=false;try{fitGuide()}catch(e){}},950)}   /* Dec 15: the reason goes in the coach bubble on the first step (the written block is folded on phones) */
   if(idea.type!=='choice'){var im=idea.moves?idea.moves.split(' '):[];cur.anPath=function(){return {start:idea.fen||INIT,moves:im.concat(ok&&idea.type==='move'?[idea.answer[0]]:[]),base:im.length,i:im.length+(ok&&idea.type==='move'?1:0)}}}
   itemDone(ok);setBtns({next:true});
 }
@@ -1935,7 +1937,9 @@ function loadSEx(id,k){var L=sLesson(id),r=L&&L.ex[k];if(!r||r.off){skip();retur
   if(L.trade){loadTDec(id,k,L,r);return}
   if(typeof r[2]==='string'&&/^(now|not)$/.test(r[2])){loadSDec(id,k,L,r);return}
   var pl=r[2],inAns=pl&&r[1].indexOf(pl)>=0,gn=pl?(inAns?t('sGameSame'):t('sGamePlayed',pl)):'',w=tt(L.rule);
-  loadIdea({id:sKey(id,k),type:'move',fen:r[0],answer:r[1],tol:6,splan:1,gnote:gn,t:L.t,body:{es:[],en:[]},q:L.q||{es:t('sQ'),en:t('sQ')},why:{es:w,en:w}})}
+  /* Dec 15 (Frena su peón pasado): lessons with exact:1 have one good move per position, a hand reason (r[3]) and the engine line (r[4]) */
+  var ex=!!L.exact,rw=ex&&r[3]&&r[3].es?r[3]:{es:w,en:w};
+  loadIdea({id:sKey(id,k),type:'move',fen:r[0],answer:r[1],tol:ex?0:6,splan:1,gnote:gn,t:L.t,body:{es:[],en:[]},q:L.q||{es:t('sQ'),en:t('sQ')},why:rw,line:ex&&r[4]?r[4]:null})}
 /* Dec 7 ("the first lesson just asks for e4 in different positions… what's the point? I don't see the plan, I don't see what I can learn"):
    every lesson position is now a DECISION from his games (tools/struct_deep.py, depth 18): r = [fen, prevFen, kind, answers[], his move,
    plan move, best line, plan line, eval best, eval plan, material after the plan line, date]. kind 'now' = the plan move is right and
