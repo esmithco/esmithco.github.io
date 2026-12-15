@@ -1058,6 +1058,8 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 /* Dec 14: the reason of the last move in free analysis (porque.js) */
 #expBar .exwhy{margin-top:2px;line-height:1.22;font-size:.8rem;color:var(--ink,#1E201D)}#expBar.haswhy #expBest{display:none}#expBar.haswhy .exrow{min-height:0}
 .pmap .pmg{margin:8px 2px 0;font:700 .72rem var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.pmap .pmg:first-of-type{margin-top:2px}.dotst.soon{background:none;border:1.5px dashed var(--muted)}.lrow.pmsoon{opacity:.6;cursor:default}.pmap .lrow{padding:7px 12px;gap:10px;min-height:0}.pmap .lname{font-size:.93rem;line-height:1.2}.pmap .lname .small{font-size:.8rem;margin-top:1px}.lrow:has(.dotst.soon){border-left-color:var(--line)}
+.rvt{font-size:.82em;color:var(--muted);margin-left:4px;white-space:nowrap}.rvt.long{color:#B7791F}.rvt.vlong{color:#C62828;font-weight:700}.rvclk{font-size:.84rem;margin:0 0 6px;color:var(--muted);line-height:1.3}
+@media (max-width:979px){.rvsum:has(.rvclk) .rvcap{display:none}.rvsum:has(.rvclk) .rvtab td{padding:1px 4px}.rvsum:has(.rvclk) .rvtab .rvi,.rvsum:has(.rvclk) .rvtab td:first-child>*{transform:scale(.85)}.rvsum:has(.rvclk) .rvacc b{font-size:2rem!important}}
 </style>
 </head>
 <body>
@@ -1221,7 +1223,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=212"></script>
+<script src="textos.js?v=214"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=46"></script>
 <script src="planes_aperturas.js?v=33"></script>
@@ -1253,6 +1255,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="ganar.js?v=1"></script>
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
-<script src="app.js?v=384"></script>
+<script src="app.js?v=386"></script>
 </body>
 </html>
