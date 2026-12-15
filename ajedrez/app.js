@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=380;
+var APP_VER=381;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3366,7 +3366,7 @@ function winEnd(why){
   var lv0=winLvl(),mv='';
   var again=!!(cur.it&&cur.it.again);
   if(why!=='stop'&&!again){st.runs++;if(won){st.wins++;st.wr=(st.wr||0)+1;st.fr=0;if((st.wr>=2||used<=winSec()*.5)&&lv0<7){st.lvl=lv0+1;st.wr=0;mv='up'}}else{st.fr=(st.fr||0)+1;st.wr=0;if(st.fr>=2&&lv0>1){st.lvl=lv0-1;st.fr=0;mv='down'}}
-    st.h=(st.h||[]).concat([[today(),won?1:0,A.n,A.alarms,why,lv0]]).slice(-60);if(A.n>=3){markW('w');markW('play')}}
+    st.h=(st.h||[]).concat([[today(),won?1:0,A.n,A.alarms,why,lv0]]).slice(-60);if(won||A.n>=3){markW('w');markW('play')}}   /* Dec 15: a quick mate (level 1, mate in 2) counts too — it used to need 3 moves */
   addTot('win',won?1:0);save();
   var msg=won?'✅ '+t('winWon',A.n,A.alarms):why==='time'?'⏱ '+t('winTime'):why==='draw'?'½ '+t('winDraw'):why==='done'?t('winCap'):why==='stop'?'':'✗ '+t('winLost');
   msg+=longThinks(A)+'<br><span class="small">'+(again?'':mv==='up'?'⬆ '+t('winUp',winLvl(),t('winB'+winLvl())):mv==='down'?'⬇ '+t('winDown',winLvl(),t('winB'+winLvl())):t('winStay',winLvl(),(winSt().wr||0)))+'<br>'+t('winNext',mmss(winSec()))+'</span>';
@@ -3883,7 +3883,8 @@ function wStamp(){S.wdays=S.wdays||{};S.wdays[today()]=1;save()}
    and when all are done, 'one more'"): S.wdone = {date, k:{kind:1}} (synced); a kind is ticked when 3+ of its positions (or 3+ moves of
    a game) were played, wherever it was started */
 function wDone(){var w=S.wdone,k=w&&w.date===today()?Object.assign({},w.k||{}):{};   /* Dec 3: the row ticks are recomputed from their parts (a tick stored before ¿Qué responde él? existed said the row was done) */
-  k.look=!!(k.safe&&(k.threat||!window.THREATS)&&(k.only||!window.ONLY));k.calc=!!((k.g||!window.FREE)&&(k.hw||!window.HOWWIN)&&(k.mnet||!WEAKL.mnet)&&(k.trd||!window.TRADES));return k}
+  k.look=!!(k.safe&&(k.threat||!window.THREATS)&&(k.only||!window.ONLY));if(!k.play){var wh=(S.drill.win&&S.drill.win.h)||[];if(wh.some(function(r){return r[0]===today()&&r[1]===1}))k.play=1}   /* a game won today counts, even one finished before this fix */
+  k.calc=!!((k.g||!window.FREE)&&(k.hw||!window.HOWWIN)&&(k.mnet||!WEAKL.mnet)&&(k.trd||!window.TRADES));return k}
 function markW(k){if(!k)return;if(!S.wdone||S.wdone.date!==today())S.wdone={date:today(),k:{}};S.wdone.k[k]=1;var K=S.wdone.k;if(K.safe&&(K.threat||!window.THREATS)&&(K.only||!window.ONLY))K.look=1;if((K.g||!window.FREE)&&(K.hw||!window.HOWWIN)&&(K.mnet||!WEAKL.mnet)&&(K.trd||!window.TRADES))K.calc=1;wStamp()}   /* Dec 2: 'look' = safe + free, 'calc' = mates + trades */
 /* Dec 2 ("I don't want more and more exercises — it takes longer and I get tired; maybe 2 or 3 can be condensed into one"): five exercises.
    ¿Está segura? mixes all the safety kinds (moved piece, unguarded piece, what their move attacked); Juega con alarma rotates its start:
