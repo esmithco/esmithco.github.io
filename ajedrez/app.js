@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=373;
+var APP_VER=374;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1663,14 +1663,30 @@ function sectionItems(op,L){var it=[];L.forEach(function(i){it.push({t:'line',op
 function corePath(op){var o=window.OPLAN&&OPLAN[op],L=REP[op].lines;return o&&o.core?o.core.filter(function(i){return L[i]&&!L[i].off}):null}
 function linePath(op){var cp=corePath(op);if(cp)return cp.slice();var seq=[],L=REP[op].lines,o=window.OPLAN&&OPLAN[op];(o?o.groups:[]).forEach(function(g){g.g.forEach(function(i){if(L[i]&&!L[i].off&&seq.indexOf(i)<0)seq.push(i)})});
   L.forEach(function(l,i){if(!l.off&&seq.indexOf(i)<0)seq.push(i)});return seq}
+/* Dec 15 ("am I repeating the same openings again and again instead of going on to another?"): his London core was all learned, so the
+   daily only reviewed, weakest first — the Moderna (27) had been played 11 times, lines 70 and 14 ten and nine, and it was due again
+   that day. Now, once the core is learned: (1) reviews rotate — the due line practised longest ago, never one played in the last
+   2 days while another is due; (2) the opening goes on: every other day (and whenever nothing is due) a NEW line beyond the core,
+   the ones his games reach most first (OSTATS), then plan order. A line with mistakes is still replayed in the session (Otra vez). */
+function lineLast(op,i){var st=S.rep[lineId(op,i)];if(!st)return 0;return st.t||((st.due||0)-(DAYS[st.box||0]||0)*864e5)}
+function extraPath(op){var L=REP[op].lines,core=linePath(op),seq=[],o=window.OPLAN&&OPLAN[op],os=window.OSTATS&&OSTATS[op]&&OSTATS[op].lines,
+    gm=function(i){var x=os&&os[i];return x&&x.all?x.all[0]+x.all[1]+x.all[2]:0};
+  (o?o.groups:[]).forEach(function(g){g.g.forEach(function(i){if(L[i]&&!L[i].off&&seq.indexOf(i)<0&&core.indexOf(i)<0)seq.push(i)})});
+  L.forEach(function(l,i){if(!l.off&&seq.indexOf(i)<0&&core.indexOf(i)<0)seq.push(i)});
+  return seq.map(function(i,k){return [i,gm(i),k]}).sort(function(a,b){return b[1]-a[1]||a[2]-b[2]}).map(function(x){return x[0]})}
 function pathNow(op,ex){var seq=linePath(op);if(ex&&ex.length){var s0=seq;seq=seq.filter(function(i){return ex.indexOf(i)<0});if(!seq.length)seq=s0}for(var k=0;k<seq.length;k++)if(!pathDone(op,seq[k]))return seq[k];
-  /* Dec 7 ("I still fail sometimes, I haven't memorized them all"): his synced data had 6-7 overdue lines per opening and one review a day,
-     so the backlog only grew. Due lines now go weakest first: lowest box, then most misses, then the most overdue. */
-  var due=seq.filter(function(i){return (S.rep[lineId(op,i)].due||0)<=now()}).sort(function(a,b){var x=S.rep[lineId(op,a)],y=S.rep[lineId(op,b)];return (x.box||0)-(y.box||0)||(y.lapses||0)-(x.lapses||0)||(x.due||0)-(y.due||0)});
-  return due.length?due[0]:seq[0]}
-/* the learned line he knows least (misses, low box, overdue) — its position exercise in the daily, so the line comes back from memory */
-function weakLine(op,skip){var best=null,bs=-1;linePath(op).forEach(function(i){if(i===skip||(skip&&skip.indexOf&&skip.indexOf(i)>=0))return;var st=S.rep[lineId(op,i)];if(!st||!st.reps||!pathDone(op,i))return;   /* Dec 10: only lines learned since the last start-over */
-  var sc=(st.lapses||0)*2+Math.max(0,4-(st.box||0))+Math.max(0,(now()-(st.due||now()))/864e5);if(sc>bs){bs=sc;best=i}});return best}
+  var day=Math.floor((now()-new Date().getTimezoneOffset()*6e4)/864e5),old=function(a,b){return lineLast(op,a)-lineLast(op,b)},
+      due=seq.filter(function(i){return (S.rep[lineId(op,i)].due||0)<=now()}).sort(old),
+      fresh=due.filter(function(i){return now()-lineLast(op,i)>=2*864e5}),
+      extra=extraPath(op).filter(function(i){return !pathDone(op,i)&&!(ex&&ex.indexOf(i)>=0)});
+  if(extra.length&&(!fresh.length||day%2===0))return extra[0];
+  if(fresh.length)return fresh[0];if(due.length)return due[0];
+  return extra.length?extra[0]:seq.slice().sort(old)[0]}
+/* the learned lines he knows least (misses capped at 3, low box, days since last played) — the daily's position exercise comes from one of
+   the top 3, rotating by day (Dec 15: the same weak line used to give the position exercise several days in a row) */
+function weakLine(op,skip){var C=[];linePath(op).forEach(function(i){if(i===skip||(skip&&skip.indexOf&&skip.indexOf(i)>=0))return;var st=S.rep[lineId(op,i)];if(!st||!st.reps||!pathDone(op,i))return;   /* Dec 10: only lines learned since the last start-over */
+  C.push([i,Math.min(3,st.lapses||0)*2+Math.max(0,4-(st.box||0))+(now()-lineLast(op,i))/864e5])});if(!C.length)return null;
+  C.sort(function(a,b){return b[1]-a[1]});var day=Math.floor((now()-new Date().getTimezoneOffset()*6e4)/864e5);return C[day%Math.min(3,C.length)][0]}   /* Dec 15: misses capped at 3 + days since it was last played, so one weak line can't win every day */
 function pathNext(op,i){var seq=linePath(op),k=seq.indexOf(i);return k>=0&&k<seq.length-1?seq[k+1]:null}
 /* Nov 24 (his idea, like Lotus Chess): POSITION EXERCISES — a position from the middle of one of his lines, right after the
    opponent's move: "what do you play here?". No need to replay from move 1. */
@@ -1764,7 +1780,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.targ
 function repFinish(){
   /* Nov 30 ("lines where I made mistakes let me go on to the next one — that's wrong"): a line counts as done only when played without
      mistakes; with mistakes the only button is "Otra vez", which replays it right away (no intro) */
-  var R=cur.rep,st=repState(lineId(R.op,R.i));gradeObj(st,R.err===0);if(R.err===0)st.at=now();
+  var R=cur.rep,st=repState(lineId(R.op,R.i));gradeObj(st,R.err===0);st.t=now();if(R.err===0)st.at=now();
   var pin0=$('bPlanIn');if(pin0)pin0.remove();try{rowFix()}catch(e){}   /* the plan is in the bubble now; its button sat on top of Otra vez / Siguiente línea */
   $('line').innerHTML=moveLine(R.hist);
   $('fb').className='feedback '+(R.err?'bad':'good');$('fb').innerHTML=R.err?t('repAgain',R.err):t('repDoneClean')+' '+t('repErrs',R.err);
@@ -4423,7 +4439,7 @@ function openPush(keep){clearTimeout(clTimer);clBusy=true;clStatus();
 function openPull(){clBusy=true;clStatus();
   return fbGet().then(function(R){if(R)mergeProgress(R);clPulled=now();clErr=''}).catch(function(e){clErr=String(e)})
     .then(function(){clBusy=false;return openPush()}).then(function(){if(!$('s-home').hidden)renderHome()})}
-function prog(o){var r={box:o.box||0,due:o.due||0,reps:o.reps||0,lapses:o.lapses||0,last:o.last||0};if(o.at)r.at=o.at;return r}
+function prog(o){var r={box:o.box||0,due:o.due||0,reps:o.reps||0,lapses:o.lapses||0,last:o.last||0};if(o.at)r.at=o.at;if(o.t)r.t=o.t;return r}
 function payload(){
   var cards={},app={},games={};
   Object.keys(S.cards).forEach(function(k){var c=S.cards[k];if(c.src==='app')app[k]=c;else if(c.reps)cards[k]=prog(c)});
