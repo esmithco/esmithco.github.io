@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=374;
+var APP_VER=375;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -622,16 +622,16 @@ function buildToday(n){
   var D0=S.daily&&S.daily.date===today()?S.daily:null,used=(D0&&D0.used||[]).slice();
   if(D0)(D0.items||[]).forEach(function(x){if(x&&(x.t==='line'||x.t==='lpos')&&x.op!=null&&x.i!=null){var k=x.op+':'+x.i;if(used.indexOf(k)<0)used.push(k)}});
   var ux=function(op){return used.filter(function(k){return k.indexOf(op+':')===0}).map(function(k){return +k.split(':')[1]})};
-  var ln=function(op){var i=pathNow(op,ux(op));return i==null?null:{t:'line',op:op,i:i}};
+  var ln=function(op){var i=pathNow(op,ux(op),n);return i==null?null:{t:'line',op:op,i:i}};
   /* Dec 7: one of the two position exercises per opening is now 'after the book' (a 2400 game that followed his line: what to do next) */
   /* Dec 7 (later): the win ladder lives in Arregla tus errores only — he wants the daily for openings ("I still fail sometimes, I haven't memorized them"); a game here pushed opening exercises out of the time budget */
   /* Dec 7 (later): the position exercise of each opening comes from the line he knows least (weakLine), not a random learned one */
   var wk=function(op,l){var w=weakLine(op,ux(op).concat(l?[l.i]:[])),r=w!=null?lposItems(op,w,1):l?lposItems(op,l.i,1):[];return r.length?r:lposItems(op,null,1)};   /* Dec 10: nothing learned yet → a position from the line just played */
   var lL=ln('london'),lC=ln('caro'),lS=ln('slav');
-  var it=[lL].concat(wk('london',lL),midItems('london',1),[lC],wk('caro',lC),midItems('caro',1),[lS],wk('slav',lS),midItems('slav',1),opunPick(1)).filter(Boolean);
+  var it=[lL].concat(wk('london',lL),opunPick(1),midItems('london',1),[lC],wk('caro',lC),midItems('caro',1),[lS],wk('slav',lS),midItems('slav',1)).filter(Boolean);   /* Dec 15: the trap moment before the 'after the book' items, so the trim never drops it */
   while(it.length>5&&estSec(it)>720)it.splice(it.length-1,1);
   while(it.length&&it[it.length-1].t==='theory')it.pop();
-  S.daily={v:34,date:today(),items:it,idx:0,ok:0,done:false,n:n,used:used};save();
+  S.daily={v:35,date:today(),items:it,idx:0,ok:0,done:false,n:n,used:used};save();
 }
 /* how long things take him: median of his last logged times per type, defaults otherwise */
 var EST={mid:50,keep:240,alarm:200,lpos:20,opun:30,drill:75,line:80,puz:60,card:90,plan:60,quiz:25,idea:60,name:25,theory:40,ftheory:40,stheory:40,play:150};
@@ -644,7 +644,7 @@ function estOne(it){
   return a.length>=4?med(a):(EST[it.t]||60);
 }
 function estSec(items){return items.reduce(function(a,x){return a+estOne(x)},0)}
-function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<34&&!S.daily.idx&&!S.daily.done))buildToday();return S.daily}
+function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<35&&!S.daily.idx&&!S.daily.done))buildToday();   /* Dec 15: an untouched session from before is rebuilt (his had the Moderna again) */return S.daily}
 
 /* ---------- routing / screens ---------- */
 var SCREENS=['home','train','rep','learn','progress','data','weak'],LISTS={mine:1,punish:1},TABS={weak:'weakScrT',home:'navToday',rep:'navRep',learn:'navLearn',progress:'navProg',data:'tData'};
@@ -1669,17 +1669,29 @@ function linePath(op){var cp=corePath(op);if(cp)return cp.slice();var seq=[],L=R
    2 days while another is due; (2) the opening goes on: every other day (and whenever nothing is due) a NEW line beyond the core,
    the ones his games reach most first (OSTATS), then plan order. A line with mistakes is still replayed in the session (Otra vez). */
 function lineLast(op,i){var st=S.rep[lineId(op,i)];if(!st)return 0;return st.t||((st.due||0)-(DAYS[st.box||0]||0)*864e5)}
+/* Dec 15 (later, "they can still surprise me by taking me out of the London — those are the hardest — or with a gambit like the Budapest;
+   and lines with a trap I can play: take the queen, or sacrifice a bishop and come in with the knight with check"): the new lines after
+   the core come as SURPRISES (the sections where they leave your setup early or gambit: XSURP) alternating with TRAPS (kind trap/punish:
+   Trampa de la dama a b6, Sacrificio griego, Castiga si come en b2, Englund …Qb4+…), then the rest by how often his games reach them.
+   A trap line is learned whole from move 1 (in a game you reach it move by move); once learned, its moment comes back as 'Castiga en la
+   apertura' (opunPick), which starts right at the trap. */
+var XSURP={london:['rare','englund','c5'],caro:['gam','panov','other'],slav:['gam','other','exch']};
 function extraPath(op){var L=REP[op].lines,core=linePath(op),seq=[],o=window.OPLAN&&OPLAN[op],os=window.OSTATS&&OSTATS[op]&&OSTATS[op].lines,
-    gm=function(i){var x=os&&os[i];return x&&x.all?x.all[0]+x.all[1]+x.all[2]:0};
-  (o?o.groups:[]).forEach(function(g){g.g.forEach(function(i){if(L[i]&&!L[i].off&&seq.indexOf(i)<0&&core.indexOf(i)<0)seq.push(i)})});
-  L.forEach(function(l,i){if(!l.off&&seq.indexOf(i)<0&&core.indexOf(i)<0)seq.push(i)});
-  return seq.map(function(i,k){return [i,gm(i),k]}).sort(function(a,b){return b[1]-a[1]||a[2]-b[2]}).map(function(x){return x[0]})}
-function pathNow(op,ex){var seq=linePath(op);if(ex&&ex.length){var s0=seq;seq=seq.filter(function(i){return ex.indexOf(i)<0});if(!seq.length)seq=s0}for(var k=0;k<seq.length;k++)if(!pathDone(op,seq[k]))return seq[k];
+    gm=function(i){var x=os&&os[i];return x&&x.all?x.all[0]+x.all[1]+x.all[2]:0},sg=XSURP[op]||[],gs={},ok=function(i){return L[i]&&!L[i].off&&core.indexOf(i)<0};
+  (o?o.groups:[]).forEach(function(g){g.g.forEach(function(i){if(ok(i)&&seq.indexOf(i)<0){seq.push(i);gs[i]=g.k}})});
+  L.forEach(function(l,i){if(ok(i)&&seq.indexOf(i)<0)seq.push(i)});
+  var trap=function(i){return L[i].kind==='trap'||L[i].kind==='punish'},
+      T=seq.filter(trap),
+      Sp=[];sg.forEach(function(k){seq.forEach(function(i){if(gs[i]===k&&!trap(i))Sp.push(i)})});
+  var rest=seq.filter(function(i){return T.indexOf(i)<0&&Sp.indexOf(i)<0}).map(function(i,k){return [i,gm(i),k]}).sort(function(a,b){return b[1]-a[1]||a[2]-b[2]}).map(function(x){return x[0]});
+  var out=[];for(var k=0;k<Math.max(T.length,Sp.length);k++){if(Sp[k]!=null)out.push(Sp[k]);if(T[k]!=null)out.push(T[k])}
+  return out.concat(rest)}
+function pathNow(op,ex,n){var seq=linePath(op);if(ex&&ex.length){var s0=seq;seq=seq.filter(function(i){return ex.indexOf(i)<0});if(!seq.length)seq=s0}for(var k=0;k<seq.length;k++)if(!pathDone(op,seq[k]))return seq[k];
   var day=Math.floor((now()-new Date().getTimezoneOffset()*6e4)/864e5),old=function(a,b){return lineLast(op,a)-lineLast(op,b)},
       due=seq.filter(function(i){return (S.rep[lineId(op,i)].due||0)<=now()}).sort(old),
       fresh=due.filter(function(i){return now()-lineLast(op,i)>=2*864e5}),
       extra=extraPath(op).filter(function(i){return !pathDone(op,i)&&!(ex&&ex.indexOf(i)>=0)});
-  if(extra.length&&(!fresh.length||day%2===0))return extra[0];
+  if(extra.length&&(!fresh.length||(day+(n||1)-1)%2===0))return extra[0];   /* a 2nd session the same day gets the other kind */
   if(fresh.length)return fresh[0];if(due.length)return due[0];
   return extra.length?extra[0]:seq.slice().sort(old)[0]}
 /* the learned lines he knows least (misses capped at 3, low box, days since last played) — the daily's position exercise comes from one of
