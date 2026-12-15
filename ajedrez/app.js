@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=377;
+var APP_VER=378;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3934,6 +3934,27 @@ function lessonItems(l,max){
   return o.concat(ps.map(function(p){return {t:'puz',l:l.id,id:p.id}}));
 }
 function reviewPuz(n){var o=[],sn=seenView(),old=now()-3*864e5;CURSO.lessons.forEach(function(l){l.p.forEach(function(p){var s=S.puz[p.id];if(s&&s.lapses&&(s.due||0)<=now()&&(sn[p.id]||0)<old)o.push({t:'puz',l:l.id,id:p.id})})});return o.slice(0,n)}
+/* Dec 15: his map of plans (mapa.js) — status of each concept from the lessons that teach it; concepts with no lesson yet show their build order */
+function pmRef(r){var k=r.split(':')[0],id=r.slice(k.length+1),o={ok:false,on:false,ex:true};try{
+  if(k==='sp'){var L=sLesson(id);if(!L)o.ex=false;else{var p=sProg(L);o.ok=p.ok>=p.goal;o.on=p.ok>0||!!S.seenLesson[sSeen(id)]}}
+  else if(k==='st'){if(!plansOf(id).length)o.ex=false;else{var q=planProg(id);o.ok=q.pct>=.6;o.on=q.ok>0}}
+  else if(k==='tech'){var st=S.tech[id];o.ok=!!(st&&st.box>=2);o.on=!!st}
+  else if(k==='l'){var l=lessonById(id);if(!l)o.ex=false;else{var lp=lessonProg(l);o.ok=lp.pct>=.6;o.on=lp.ok>0}}
+  else if(k==='f'){var d=S.drill[id],tot=(d&&d.tot)||0;o.ok=tot>=(GOAL[id]||50);o.on=tot>0}}catch(e){o.ex=false}return o}
+function pmItem(x){var rs=(x.r||[]).filter(function(r){return pmRef(r).ex});if(!rs.length)return {st:'soon',rs:rs};
+  var ss=rs.map(pmRef);return {st:ss.every(function(o){return o.ok})?'ok':ss.some(function(o){return o.on||o.ok})?'due':'new',rs:rs,
+    nx:rs.filter(function(r){return !pmRef(r).ok})[0]||rs[0]}}
+function pmGo(r){var k=r.split(':')[0],id=r.slice(k.length+1);
+  if(k==='sp')startSession(sItems(sLesson(id),true),'learn');
+  else if(k==='st'){var it=stratItems(id,6);if(it.length<2)it=plansOf(id).slice(0,6).map(function(_,j){return {t:'plan',s:id,k:j}});startSession(it,'learn')}
+  else if(k==='tech')startSession([{t:'play',id:id}],'learn');
+  else if(k==='l'){var l=lessonById(id),it2=lessonItems(l,8);if(it2.length<2)it2=[{t:'theory',l:l.id}].concat(l.p.slice(0,8).map(function(p){return {t:'puz',l:l.id,id:p.id}}));startSession(it2,'learn')}
+  else if(k==='f')startSession(fundItems(id),'learn')}
+function pmHtml(){if(!window.PMAP)return '';var h='<div class="unit pmap"><h3>'+t('pmT')+'</h3>';
+  PMAP.forEach(function(G){h+='<h4 class="pmg">'+esc(tt(G.g))+'</h4>';G.it.forEach(function(x){var s=pmItem(x),sub=esc(tt(x.q));
+    if(s.st==='soon')sub=(x.b?t('pmBuild'):t('pmSoon',x.n))+' · '+sub;
+    h+='<button class="lrow'+(s.st==='soon'?' pmsoon':'')+'"'+(s.nx?' data-pm="'+s.nx+'"':' disabled')+'><span class="dotst '+s.st+'"></span><span class="lname">'+esc(tt(x))+'<span class="small">'+sub+'</span></span></button>'})});
+  return h+'</div>'}
 function renderLearn(){
   try{renderCourse()}catch(e){}
   var hs=(window.SPLAN||[]).length?'<div class="unit"><h3>'+t('sUnit')+'</h3>'+SPLAN.map(function(L){var p=sProg(L);
@@ -3958,6 +3979,7 @@ function renderLearn(){
   var vk=VOCAB.filter(function(q){return S.quiz[q.id]&&S.quiz[q.id].box>=2}).length;
   h+='<button class="lrow" data-vocab="1"><span class="dotst '+(vk>=VOCAB.length*.7?'ok':vk?'due':'new')+'"></span><span class="lname">'+t('vocabT')+'<span class="small">'+t('learned',vk,VOCAB.length)+'</span></span></button></div>';
   h+='<div class="unit"><h3>'+t('unitIdeas')+'</h3>'+IDEAS.map(function(x,i){var s=S.ideas[x.id];return '<button class="lrow" data-i="'+i+'"><span class="dotst '+(!s?'new':s.box>=2?'ok':'due')+'"></span><span class="lname">'+esc(tt(x.t))+'<span class="small">'+esc(tt(x.body)[0])+'</span></span></button>'}).join('')+'</div>';
+  h=pmHtml()+h;if(FOLD['L:0']===undefined)FOLD['L:0']=true;   /* the map opens by default */
   $('learnList').innerHTML=h;
   /* Nov 25 ("I have to go down a lot; not everything has to be shown at first"): every unit shows only its title + how many are done; tap to open */
   $('learnList').querySelectorAll('.unit').forEach(function(u,k){var h3=u.querySelector('h3');if(!h3)return;var rows=[].slice.call(u.children).filter(function(x){return x!==h3}),
@@ -3966,6 +3988,7 @@ function renderLearn(){
     var b=document.createElement('button');b.type='button';b.className='uhead';b.setAttribute('data-tg',key);b.innerHTML='<span>'+h3.innerHTML+'</span><span class="small">'+ok+'/'+n+' <span class="chev">'+(FOLD[key]?'▴':'▾')+'</span></span>';h3.replaceWith(b)});
   foldWire($('learnList'));
   $('learnList').querySelectorAll('[data-l]').forEach(function(b){b.onclick=function(){var l=lessonById(b.getAttribute('data-l'));var it=lessonItems(l,8);if(it.length<2)it=[{t:'theory',l:l.id}].concat(l.p.slice(0,8).map(function(p){return {t:'puz',l:l.id,id:p.id}}));startSession(it,'learn')}});
+  $('learnList').querySelectorAll('[data-pm]').forEach(function(b){b.onclick=function(){pmGo(b.getAttribute('data-pm'))}});
   $('learnList').querySelectorAll('[data-sp]').forEach(function(b){b.onclick=function(){startSession(sItems(sLesson(b.getAttribute('data-sp')),true),'learn')}});
   $('learnList').querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){startSession(fundItems(b.getAttribute('data-f')),'learn')}});
   $('learnList').querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-s'),it=stratItems(id,6);if(it.length<2)it=plansOf(id).slice(0,6).map(function(_,k){return {t:'plan',s:id,k:k}});startSession(it,'learn')}});
