@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=390;
+var APP_VER=391;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1008,7 +1008,7 @@ function renderItem(){try{$('guide').classList.remove('dvs')}catch(e){}expDrop()
   else if(it.t==='play'){var tx=techById(it.id);if(!tx){skip();return}loadPlay(tx)}
   else if(it.t==='oplan'){if(!REP[it.op]||!window.OPLAN||!OPLAN[it.op]){skip();return}loadOPlan(it.op,it.k)}
   else if(it.t==='ptheory'){loadPTheory(it.id)}
-  else if(it.t==='sex'){loadSEx(it.id,it.k)}
+  else if(it.t==='sex'){loadSEx(it.id,it.k);thinkStart('plan')}
   else if(it.t==='sq'){loadSQ(it.id,it.k)}
   else if(it.t==='mid'){loadMid(it.g,it.k);thinkStart('mid')}
   else if(it.t==='idea'){var idea=IDEAS.filter(function(x){return x.id===it.id})[0];if(!idea){skip();return}loadIdea(idea)}
@@ -1972,7 +1972,7 @@ function loadSDec(id,k,L,r){var key=sKey(id,k),fen=r[0],me=new Chess(fen).turn()
     ch.hidden=false;ch.classList.add('grid');
     ch.innerHTML='<button class="btn" id="sdY" type="button">'+t('sdYes',esc(pm))+'</button><button class="btn" id="sdN" type="button">'+t('sdNo')+'</button>';
     $('sdY').onclick=function(){sdPick('now')};$('sdN').onclick=function(){sdPick('not')}})}
-function sdPick(c){var D=cur.sd;if(!D||cur.answered||D.picked)return;D.picked=c;var r=D.r,ok=c===r[2],ch=$('choices');ch.hidden=true;ch.innerHTML='';
+function sdPick(c){var D=cur.sd;if(!D||cur.answered||D.picked)return;D.picked=c;var r=D.r,ok=c===r[2],ch=$('choices');thinkDone(ok);ch.hidden=true;ch.innerHTML='';
   if(c==='not'&&ok){   /* right: now show what to prepare with, on the board */
     $('fb').className='feedback good';$('fb').innerHTML='<b>'+t('sdOkNot2','<span class="mono">'+esc(r[5])+'</span>')+'</b><br>'+t('sdPrep');
     B.locked=false;B.onMove=function(mv){B.locked=true;B.onMove=null;var good=r[3].map(sdSan).indexOf(sdSan(mv.san))>=0||sdSan(mv.san)===sdSan(r[3][0]);
@@ -2057,7 +2057,7 @@ function loadTDec(id,k,L,r){var key=sKey(id,k),fen=r[0],me=new Chess(fen).turn()
     ch.hidden=false;ch.classList.add('grid');
     ch.innerHTML='<button class="btn" id="tdY" type="button">'+t('tdYes')+'</button><button class="btn" id="tdN" type="button">'+t('tdNo')+'</button>';
     $('tdY').onclick=function(){tdPick('now')};$('tdN').onclick=function(){tdPick('not')}})}
-function tdPick(c){var D=cur.td;if(!D||cur.answered||D.picked)return;D.picked=c;var r=D.r,ok=c===r[2],ch=$('choices');ch.hidden=true;ch.innerHTML='';
+function tdPick(c){var D=cur.td;if(!D||cur.answered||D.picked)return;D.picked=c;var r=D.r,ok=c===r[2],ch=$('choices');thinkDone(ok);ch.hidden=true;ch.innerHTML='';
   var s=S.ideas[D.key]||(S.ideas[D.key]={box:0,due:0});gradeObj(s,ok&&cur.first);
   var tm='<span class="mono">'+esc(r[3])+'</span>',am='<span class="mono">'+esc(r[4])+'</span>';
   var head=r[2]==='now'?(ok?t('tdOkNow',tm):t('tdBadNow',tm)):(ok?t('tdOkNot',am):t('tdBadNot',am));
@@ -2304,11 +2304,13 @@ var DCLK={tok:0,left:0,onOut:null,run:false};
    his mistake / punish cards, opening positions, opening punish and after-the-book positions now run the drill clock. Per kind a ladder
    S.tclk[k].sec: right on the first try using ≤ half the clock → −2 s (floor), time out → +3 s (cap); puzzles get +50 % per extra move of his.
    At 0:00 it counts as a miss (like a flag): the answer is shown (the Respuesta button's path) with "⏱ Tiempo". Plans stay untimed. */
-var TCLK={puz:[40,12,60],card:[45,15,60],open:[15,5,25],mid:[45,15,60]};
+/* Dec 16 ("when it's an exercise in the plans section, maybe I should have time too, I should think faster"): Aprende planes positions
+   (now / not yet, trade yes / no, find the plan move) run the clock too; theory and the review questions stay untimed. */
+var TCLK={puz:[40,12,60],card:[45,15,60],open:[15,5,25],mid:[45,15,60],plan:[40,15,60]};
 function tclkSt(k){S.tclk=S.tclk||{};var d=TCLK[k];if(!S.tclk[k]||!S.tclk[k].sec)S.tclk[k]={sec:d[0],n:0};return S.tclk[k]}
 function thinkStart(k,moves){if(!TCLK[k]||!cur||cur.answered)return;var st=tclkSt(k),sec=Math.round(st.sec*(1+.5*((moves||1)-1)));
   cur.tk={k:k,sec:sec,c0:cur};dclkStart(sec,function(){var T=cur&&cur.tk;if(!T||T.c0!==cur||cur.answered)return;T.out=true;cur.first=false;
-    try{$('bShow').onclick()}catch(e){}later(function(){if(cur&&cur.tk===T){var fb=$('fb');if(fb&&fb.innerHTML.indexOf('⏱')<0)fb.innerHTML='<b class="tout">⏱ '+t('tclkOut')+'</b> '+fb.innerHTML}},60)})}
+    try{if(cur.sd&&!cur.sd.picked)sdPick(cur.sd.r[2]==='now'?'not':'now');else if(cur.td&&!cur.td.picked)tdPick(cur.td.r[2]==='now'?'not':'now');else $('bShow').onclick()}catch(e){}later(function(){if(cur&&cur.tk===T){var fb=$('fb');if(fb&&fb.innerHTML.indexOf('⏱')<0)fb.innerHTML='<b class="tout">⏱ '+t('tclkOut')+'</b> '+fb.innerHTML}},60)})}
 function thinkDone(ok){var T=cur&&cur.tk;if(!T||T.done)return;T.done=true;var st=tclkSt(T.k),d=TCLK[T.k],used=T.sec-DCLK.left/1000;
   if(T.out)st.sec=Math.min(d[2],st.sec+3);else if(ok&&cur.first&&used<=T.sec/2)st.sec=Math.max(d[1],st.sec-2);st.n=(st.n||0)+1;dclkStop();
   if(T.out)later(function(){var fb=$('fb');if(fb&&cur&&cur.tk===T&&fb.innerHTML.indexOf('⏱')<0)fb.innerHTML='<b class="tout">⏱ '+t('tclkOut')+'</b> '+fb.innerHTML},80)}
@@ -3527,11 +3529,11 @@ function safeNext(){
       $('sfWatch').onclick=function(){$('sfWatch').hidden=true;$('trBody').classList.add('sfwatch');lineShow(fen,moves,me,me==='b',function(){})}};   /* Nov 30: no 'Volver' (◀ goes back), the rule text steps aside */
     $('trBody').classList.add('answered');show();   /* the habit question in the verdict itself (the folded text is not read on phones) */
   };
-  var ask=function(){if(cur.answered)return;B.onTap=null;B.locked=true;ch.classList.add('grid');
-      ch.innerHTML='<button class="btn primary" id="sfSafe" type="button">✓ '+t('sfSafe')+'</button><button class="btn" id="sfLose" type="button">✗ '+t('sfLose')+'</button>';
-      $('sfSafe').onclick=function(){answer('safe')};$('sfLose').onclick=pickPiece},
-    pickPiece=function(){if(cur.answered)return;ch.classList.remove('grid');
-      ch.innerHTML='<p class="sfwhich">👆 '+t('sfWhich')+'</p><button class="btn small-btn" id="sfBack" type="button">↩ '+t('sfBackQ')+'</button>';$('sfBack').onclick=ask;
+  /* Dec 16 ("that's a double click; I have less time"): ONE tap answers — ✓ Segura, or tap the piece you lose right away (no
+     'Pierdo una pieza' step first). The board still never moves pieces, so a tap can only mean "this one falls". */
+  var ask=function(){if(cur.answered)return;ch.classList.remove('grid');
+      ch.innerHTML='<p class="sfwhich">👆 '+t('sfTap1')+'</p><button class="btn primary sf1" id="sfSafe" type="button">✓ '+t('sfSafe')+'</button>';
+      $('sfSafe').onclick=function(){answer('safe')};
       /* Dec 1 ("I don't know if I have to touch the piece on the board now or the square where it ends"): the board does not move, so you
          tap the piece WHERE IT IS NOW; for the piece you are moving, its destination square counts too (it used to ignore that empty square) */
       B.locked=false;B.onTap=function(sq){var p=B.chess.get(sq);if(p&&p.color===me)answer(sq);else if(ar&&sq===ar.to)answer(ar.from)}};
@@ -3715,11 +3717,10 @@ function freeNext(){
       $('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML=h;   /* Dec 1 ("everything is moving"): the rule is on the ready screen and the question; repeating it here pushed the board down */
       ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn primary" id="frNext" type="button">'+t('flashNextR')+'</button>';tapLock($('frNext'));$('frNext').onclick=function(){B.marks={};B.arrows=[];freeNext()};
     };
-    var ask=function(){if(cur.answered)return;B.onTap=null;B.locked=true;ch.classList.add('grid');
-        ch.innerHTML='<button class="btn" id="frNone" type="button">✗ '+t('frNone')+'</button><button class="btn primary" id="frWin" type="button">✓ '+t('frWin')+'</button>';
-        $('frNone').onclick=function(){answer('none')};$('frWin').onclick=pick},
-      pick=function(){if(cur.answered)return;ch.classList.remove('grid');
-        ch.innerHTML='<p class="sfwhich">👆 '+t('frWhich')+'</p><button class="btn small-btn" id="frBack" type="button">↩ '+t('sfBackQ')+'</button>';$('frBack').onclick=ask;
+    /* Dec 16: one tap — the free piece itself, or ✗ Nada gratis */
+    var ask=function(){if(cur.answered)return;ch.classList.remove('grid');
+        ch.innerHTML='<p class="sfwhich">👆 '+t('frTap')+'</p><button class="btn sf1" id="frNone" type="button">✗ '+t('frNone')+'</button>';
+        $('frNone').onclick=function(){answer('none')};
         B.locked=false;B.onTap=function(sq){var p=B.chess.get(sq);if(p&&p.color!==me)answer(sq)}};
     ask();
     dclkStart(F.sec,function(){if(!cur||cur.free!==F||F.n!==myPos0||cur.answered)return;answer('—')});
