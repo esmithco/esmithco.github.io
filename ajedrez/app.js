@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=394;
+var APP_VER=395;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2297,6 +2297,7 @@ function loadQuiz(q){
   ch.innerHTML=order.map(function(i){return '<button class="btn opt" data-i="'+i+'">'+esc(tt(q.o)[i])+'</button>'}).join('');
   ch.querySelectorAll('button').forEach(function(b){b.onclick=function(){if(cur.answered)return;var i=+b.getAttribute('data-i'),ok=i===q.a;
     b.classList.add(ok?'okb':'badb');if(!ok)ch.querySelector('[data-i="'+q.a+'"]').classList.add('okb');
+    if($('boardwrap').hidden&&!ch.querySelector('.qagain')){var qa=document.createElement('p');qa.className='qagain';qa.textContent=tt(q.q);ch.insertBefore(qa,ch.firstChild)}   /* Dec 16: the question stays in view (the phone slot shows only the verdict) */
     var s=S.quiz[q.id]||(S.quiz[q.id]={box:0,due:0});gradeObj(s,ok);
     $('fb').className='feedback '+(ok?'good':'bad');if(q.op||q.sp){$('fb').innerHTML=(ok?'✓ ':'✗ ')+chessLinks(esc(tt(q.w)))}else{$('fb').textContent=ok?'✓':'✗';showWhy([esc(tt(q.w))])}itemDone(ok);setBtns({next:true});
     if(!$('boardwrap').hidden)ch.querySelectorAll('.opt').forEach(function(x){if(!x.classList.contains('okb')&&!x.classList.contains('badb'))x.hidden=true})}});   /* with a board: only the right (and his) answer stay, so nothing slides under the Siguiente bar */

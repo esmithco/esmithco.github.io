@@ -1061,6 +1061,10 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 .rvt{font-size:.82em;color:var(--muted);margin-left:4px;white-space:nowrap}.rvt.long{color:#B7791F}.rvt.vlong{color:#C62828;font-weight:700}.rvclk{font-size:.84rem;margin:0 0 6px;color:var(--muted);line-height:1.3}
 @media (max-width:979px){.rvsum:has(.rvclk) .rvcap{display:none}.rvsum:has(.rvclk) .rvtab td{padding:1px 4px}.rvsum:has(.rvclk) .rvtab .rvi,.rvsum:has(.rvclk) .rvtab td:first-child>*{transform:scale(.85)}.rvsum:has(.rvclk) .rvacc b{font-size:2rem!important}}
 .tout{color:#C62828}
+  /* Dec 16 (his screenshot of a review question: "two were good" — the right/wrong colours never showed in this theme) */
+  #choices .btn.okb,#choices .btn.opt.okb{background:var(--good)!important;border-color:var(--good)!important;color:#fff!important}
+  #choices .btn.badb,#choices .btn.opt.badb{background:var(--bad)!important;border-color:var(--bad)!important;color:#fff!important}
+  #choices .qagain{margin:2px 0 6px;font-weight:600;text-align:center;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1259,6 +1263,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="ganar.js?v=1"></script>
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
-<script src="app.js?v=394"></script>
+<script src="app.js?v=395"></script>
 </body>
 </html>
