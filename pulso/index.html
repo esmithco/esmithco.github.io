@@ -120,7 +120,7 @@ h2{font-size:20px;text-align:center;margin:0 0 4px}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const ZN={v:'Verde',a:'Amarilla',r:'Roja'},ZC={v:'var(--v)',a:'var(--a)',r:'var(--r)'};
-const BODY=['Mandíbula','Pecho','Estómago','Piernas'];
+const BODY=['Mandíbula','Pecho','Estómago','Piernas','En ningún lado'];
 const lvColor=n=>n>=7?'var(--r)':n>=4?'var(--a)':'var(--v)';
 const fmtD=t=>{const d=new Date(t);return d.getDate()+'/'+(d.getMonth()+1)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const ICON={
@@ -279,21 +279,23 @@ function vEdit(){const s=edit;return `<h2>${s.id?'Editar':'Nueva'} situación</h
 
 
 const FEARS=['Va a subir y no va a bajar','No lo voy a aguantar: voy a parar','Voy a tener que revisar o preguntar','Me va a dejar mal todo el día','Creo que lo aguanto'];
-const SHIELDS=['Ninguno','Me distraje','Me dije que todo está bien','Revisé el celular o pregunté','Paré antes'];
+const SHIELDS=['Nada: solo lo noté','Me distraje','Me dije que todo está bien','Miré el celular','Paré antes'];
+const FEEL=['Subió y luego bajó solo','Bajó un poco','Se quedó igual','Siguió subiendo'];
+function tomorrow(){const n=nextSit();return n?`Mañana te toca: <b>${esc(n.t)}</b>.`:'Hiciste toda la escalera: mañana elige la que quieras repetir.'}
 const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function weekDays(){const now=Date.now(),set=new Set(SESS.concat(EPIS).filter(x=>now-x.d<7*864e5).map(x=>dk(x.d)));return [...Array(7).keys()].reverse().map(i=>set.has(dk(now-i*864e5)))}
 function vHoy(){const today=dk(Date.now()),done=SESS.some(x=>dk(x.d)===today),pend=EXPS.filter(e=>e.st!=='done'),ok=SITS.filter(s=>s.z!=='r'),wk=weekDays(),lastCal=CALS.length?Math.max(...CALS.map(c=>c.d)):0,cal=Date.now()-lastCal>6*864e5;
   const extra=(pend.length?`<div class="card" style="text-align:center"><b>${pend.length} prueba${pend.length>1?'s':''} por cerrar</b><p class="muted" style="margin:2px 0 10px">Anota qué pasó de verdad.</p><button class="btn w" data-act="toexp">Ir a Pruebas</button></div>`:'')+(cal?calCard():'');
   return `<h2>Práctica</h2><p class="lead">Una historia al día, unos 10 minutos.</p>
-  ${done?`<div class="card" style="text-align:center"><b>✓ Hoy ya practicaste</b><p class="muted" style="margin:4px 0 0">Mañana, otra vez. La alarma aprende con días seguidos, no con sesiones largas.</p></div>${extra?'<div class="grp" style="text-align:center;margin:14px 0 6px">Si quieres más</div>'+extra:''}`:nextCard()}
+  ${done?`<div class="card" style="text-align:center"><b>✓ Hoy ya practicaste</b><p style="margin:6px 0 0">${tomorrow()}</p><p class="muted" style="margin:4px 0 0">Una al día es suficiente: lo que ayuda son los días seguidos.</p></div>${extra?'<div class="grp" style="text-align:center;margin:14px 0 6px">Si quieres más</div>'+extra:''}`:nextCard()}
   <div class="card" style="text-align:center"><div class="grp">Esta semana</div><div class="wk">${wk.map(x=>`<span class="${x?'on':''}"></span>`).join('')}</div><p class="muted" style="margin:6px 0 0">${wk.filter(x=>x).length} de 7 días</p></div>
-  ${ok.length?`<details class="why card"><summary>Elegir otra historia</summary><div class="menu">${ok.map(s=>`<button data-act="practice" data-id="${esc(s.id)}"><span><span class="chip" style="background:${ZC[s.z]};margin-right:10px">${ZN[s.z]}</span>${esc(s.t)}</span></button>`).join('')}</div></details>`:''}`}
+  ${ok.length&&!done?`<details class="why card"><summary>Elegir otra historia</summary><div class="menu">${ok.map(s=>`<button data-act="practice" data-id="${esc(s.id)}"><span><span class="chip" style="background:${ZC[s.z]};margin-right:10px">${ZN[s.z]}</span>${esc(s.t)}</span></button>`).join('')}</div></details>`:''}`}
 function vMas(){return `<h2>Más</h2><div class="card"><div class="menu">${['esc','exp','resp','reg','how'].map(k=>`<button data-tab="${k}"><span>${SUB[k]}</span></button>`).join('')}</div></div>
   <button class="btn ghost w" data-act="logout">Cerrar sesión</button>`}
 function vHow(){return `<h2>Cómo funciona</h2><div class="card">
   <p style="margin-top:0">Tu alarma se dispara con una idea o una escena. Para calmarla haces algo: revisas, preguntas, buscas que te tranquilicen, te distraes. Eso alivia un rato, pero le enseña a la alarma que de verdad había peligro, y vuelve más fuerte.</p>
   <p>En la práctica haces lo contrario, poco a poco: lees una historia y te quedas con ella sin hacer nada para calmarte. La alarma sube, llega a un pico y baja sola.</p>
-  <p>Después de leerla una vez anotas qué temes que pase; al final, si pasó. Esa diferencia es lo que más cambia la alarma.</p>
+  <p>No hace falta que no sientas nada: la práctica es sentirlo, notarlo y no hacer nada para calmarlo. Eso es lo que le enseña a la alarma que no hay peligro.</p>
   <p style="margin-bottom:0">Empieza por lo verde. Mejor un poco cada día que mucho un día.</p></div>`}
 function vSes(){
   if(M)return vSos();
@@ -302,30 +304,29 @@ function vSes(){
   const s=SITS.find(x=>x.id===S.s)||{t:S.t,x:''};
   if(S.step==='before'){S.step='read';S.t0=Date.now();runClk()}
   if(S.step==='read'){const el=S.t0?Math.floor((Date.now()-S.t0)/1000):0,rd=readyTxt();
-    return `<h2>${esc(s.t)}</h2><div class="card">${s.x?`<p class="muted" style="margin-top:0">${S.r1?'Vuelve a leerla, despacio, en voz alta. 2 o 3 veces.':'Léela en voz alta, despacio, como si pasara ahora.'}</p><div class="read">${esc(s.x)}</div>`:'<p class="muted">Esta situación no tiene texto. Escríbelo en Escalera; mientras, imagina la escena.</p>'}
-    <p class="muted">No revises, no preguntes, no te digas que todo está bien: quédate con la sensación y deja que suba y baje sola. Suelta la mandíbula.</p>
+    return `<h2>${esc(s.t)}</h2><div class="card">${s.x?`<p class="muted" style="margin-top:0">${S.r1?'Sigue leyéndola, despacio. Nota lo que sientes, sin hacer nada con eso.':'Léela una vez, despacio, como si pasara ahora.'}</p><div class="read">${esc(s.x)}</div>`:'<p class="muted">Esta situación no tiene texto. Escríbelo en Escalera; mientras, imagina la escena.</p>'}
+    <p class="muted">Si sube, déjalo subir: no te distraigas, no te digas que todo está bien. Solo nótalo, y suelta la mandíbula.</p>
     ${S.r1?'':'<button class="btn p w" data-act="sread1" style="margin-bottom:10px">Ya la leí una vez</button>'}
     <div class="row" style="justify-content:space-between;align-items:baseline"><span class="big" id="clk">${mmss(el)}</span><span class="muted">de 10:00</span></div>
     ${S.b!=null?`<p class="muted" style="margin:4px 0 10px">Tu nivel: ${[S.b].concat(S.lv.map(x=>x.v)).join(' → ')}</p>`:''}
     ${S.hi>=7?warn('Llegaste a '+S.hi+'. Si se siente demasiado, para y respira. Si puedes, quédate un poco más: también baja desde ahí.'):''}
     ${rd?`<p style="margin:0 0 8px;color:var(--v);font-weight:700">✓ ${rd}</p><button class="btn p w" data-act="send">Terminar y anotar</button>`:S.r1?`<p class="muted" style="margin:0 0 8px">Sigue con la historia. Cada 2 minutos te pregunto tu nivel y te aviso cuando puedas terminar.</p>`:''}
     <div class="row" style="margin-top:8px;justify-content:space-between">${S.r1?'<button class="btn ghost" data-act="sask">Marcar mi nivel ahora</button>':'<span></span>'}${rd?'':'<button class="btn ghost" data-act="send">Parar antes</button>'}</div></div>`}
-  if(S.step==='after'){const fe=S.fe!=null&&S.fe<4;return `<h2>${esc(s.t)}</h2><div class="card">
-    <b>Pico</b><p class="muted" style="margin:0">El nivel más alto que sentiste. Lo llené con tus marcas; cámbialo si fue otro.</p>${lvl('p',S.p)}
-    <b>Ahora</b><p class="muted" style="margin:0">Cómo estás ahora.</p>${lvl('a',S.a)}
-    ${fe?`<b style="display:block;margin-top:8px">Temías: «${esc(FEARS[S.fe].toLowerCase())}». ¿Pasó?</b><div class="zones" style="margin:8px 0">${['Sí','En parte','No'].map((x,i)=>`<button data-act="sfp" data-j="${i}" class="${S.fp===i?'on':''}">${x}</button>`).join('')}</div>`:''}
-    <b style="display:block;margin-top:8px">¿Usaste algún escudo?</b><p class="muted" style="margin:0">Sé honesto: solo sirve para ver qué ajustar.</p><div class="ideas">${SHIELDS.map((x,i)=>`<button data-act="ssh" data-j="${i}" class="${(S.sh||[]).includes(i)?'on':''}">${x}</button>`).join('')}</div>
-    <b style="display:block;margin-top:8px">¿Dónde lo sentiste?</b><div class="zones" style="margin:8px 0">${BODY.map(z=>`<button data-act="bz" data-z="${z}" class="${S.cz.includes(z)?'on':''}">${z}</button>`).join('')}</div>
-    <label for="sn">Qué aprendí</label><input id="sn" value="${esc(S.n||'')}" maxlength="140" placeholder="Una frase: qué notaste, qué cambió">
-    <button class="btn p w" style="margin-top:12px" data-act="ssave" ${S.p==null||S.a==null||(fe&&S.fp==null)?'disabled':''}>Guardar y cerrar</button></div>`}
+  if(S.step==='after')return `<h2>${esc(s.t)}</h2><div class="card">
+    <b>Lo más alto que sentiste</b><p class="muted" style="margin:0">Lo llené con tus marcas; cámbialo si fue otro.</p>${lvl('p',S.p)}
+    <b>Cómo estás ahora</b>${lvl('a',S.a)}
+    <b style="display:block;margin-top:8px">¿Qué hizo lo que sentías mientras leías?</b><div class="ideas">${FEEL.map((x,i)=>`<button data-act="sfl" data-j="${i}" class="${S.fl===i?'on':''}">${x}</button>`).join('')}</div>
+    <b style="display:block;margin-top:10px">¿Hiciste algo para calmarte?</b><div class="ideas">${SHIELDS.map((x,i)=>`<button data-act="ssh" data-j="${i}" class="${(S.sh||[]).includes(i)?'on':''}">${x}</button>`).join('')}</div>
+    <details class="why"${S.cz.length||S.n?' open':''}><summary>Más (opcional)</summary><b style="display:block;margin-top:6px">¿Dónde lo sentiste?</b><div class="zones" style="margin:8px 0">${BODY.map(z=>`<button data-act="bz" data-z="${z}" class="${S.cz.includes(z)?'on':''}">${z}</button>`).join('')}</div>
+    <label for="sn">Qué notaste</label><input id="sn" value="${esc(S.n||'')}" maxlength="140" placeholder="Una frase, si quieres"></details>
+    <button class="btn p w" style="margin-top:12px" data-act="ssave" ${S.p==null||S.a==null||S.fl==null?'disabled':''}>Guardar</button></div>`;
   return ''}
-function vDone(){const o=DONE,prev=SESS.filter(x=>x.s===o.s&&x.d<o.d),pv=prev.length?prev[0].p:null,sit=SITS.find(x=>x.id===o.s),ms=sit&&mastered(sit),nx=nextSit(),sh=(o.sh||[]).filter(i=>i>0);
-  const exp=o.fe!=null&&o.fe<4?(o.fp===2?`Temías que «${esc(FEARS[o.fe].toLowerCase())}». <b>No pasó.</b> Eso es lo que tu cerebro aprende hoy.`:o.fp===1?`Lo que temías pasó solo en parte, y aun así lo atravesaste.`:`Pasó lo que temías, y aun así terminaste la sesión. Eso también cuenta: lo aguantaste.`):'';
-  return `<h2>Sesión hecha</h2><div class="card" style="text-align:center"><div class="big" style="color:${lvColor(o.p)}">${o.p}</div><p class="muted" style="margin:4px 0 0">Pico de hoy${pv!=null?' · la vez anterior '+pv:' · primera vez con esta historia'} · terminaste en ${o.a}</p></div>
-  <div class="card">${exp?`<p style="margin:0 0 10px">${exp}</p>`:''}
-  <p style="margin:0 0 10px">${sh.length?`Usaste: ${esc(sh.map(i=>SHIELDS[i].toLowerCase()).join(', '))}. La próxima vez intenta sin eso, aunque suba un poco más: así lo que aprendes es tuyo, no del escudo.`:'Sin escudos. Así es como funciona.'}</p>
-  <p style="margin:0">${ms?(nx?`Esta historia ya bajó. La próxima vez: <b>${esc(nx.t)}</b>.`:'Esta historia ya bajó. Hiciste toda la escalera.'):'Mañana, la misma historia. Repetirla días seguidos es lo que la hace bajar.'}</p></div>
-  <div class="card"><b>Ahora</b><p class="muted" style="margin:4px 0 0">Sigue con tu día. Si vuelve el pensamiento, nómbralo («tengo el pensamiento de que…») y déjalo estar. Durante la próxima hora, no revises ni preguntes.</p></div>
+function vDone(){const o=DONE,prev=SESS.filter(x=>x.s===o.s&&x.d<o.d),pv=prev.length?prev[0].p:null,sh=(o.sh||[]).filter(i=>i>0),fl=o.fl;
+  const ft=fl===0?'Lo que sentías subió y luego bajó solo, sin que hicieras nada. Eso es justo lo que se aprende aquí.':fl===1?'Bajó un poco. Con los días baja más rápido.':fl===2?'Se quedó igual, y aun así te quedaste con ello. Eso también cuenta.':fl===3?(o.p>=7?'Siguió subiendo y llegó alto. Mañana repite esta misma; si vuelve a pasar de 7, vuelve a una más verde.':'Siguió subiendo. Pasa: mañana repite esta misma, con calma.'):'';
+  return `<h2>Listo por hoy</h2><div class="card" style="text-align:center"><div class="big" style="color:${lvColor(o.p)}">${o.p}</div><p class="muted" style="margin:4px 0 0">Lo más alto de hoy${pv!=null?' · la vez anterior '+pv:' · primera vez con esta historia'} · terminaste en ${o.a}</p></div>
+  <div class="card">${ft?`<p style="margin:0 0 10px">${ft}</p>`:''}
+  <p style="margin:0 0 10px">${sh.length?`Para calmarte: ${esc(sh.map(i=>SHIELDS[i].toLowerCase()).join(', '))}. La próxima vez intenta solo notarlo, aunque suba un poco más.`:'No hiciste nada para calmarte: solo lo notaste. Así es como funciona.'}</p>
+  <p style="margin:0">${tomorrow()} Una al día es suficiente.</p></div>
   <button class="btn p w" data-act="dok">Listo</button>`}
 const SOSR=['Nómbralo: «tengo el pensamiento de que…».','No revises, no vuelvas a preguntar, no pidas que te tranquilicen.','Déjalo estar: sube y baja solo en unos minutos.','Sigue con lo que estabas haciendo. No para escapar: tu día sigue.','Si algo te importa de verdad, dilo una vez, con calma, otro día.'];
 function vSos(){const m=M,hd='<h2>Me está pasando ahora</h2>',back='<button class="btn ghost w" style="margin-top:8px" data-act="mquit">Salir</button>';
@@ -350,11 +351,11 @@ function runClk(){clearInterval(CLK);
     const due=S.t1?Math.floor((Date.now()-S.t1)/120000):0;if(S.r1&&due>S.lv.length&&due<=5&&!$('.modal'))ask(Math.round((Date.now()-S.t0)/60000));
     const r=!!readyTxt();if(r!==S.rd){S.rd=r;if(!$('.modal'))render();if(r)toast('Ya puedes terminar.')}},1000)}
 function guideStep(i){S.g=S.g||{};
-  if(i===1&&!S.g.th&&TH.length)return `<b>¿Qué te dice la alarma?</b><p class="muted" style="margin:2px 0 6px">Elige lo más parecido.</p><div class="ideas">${TH.map(x=>`<button data-act="gth">${esc(x)}</button>`).join('')}</div>`;
-  if(i===2&&!S.g.ur&&UR.length)return `<b>¿Qué ganas tienes de hacer ahora?</b><div class="ideas">${UR.map((x,j)=>`<button data-act="gur" data-j="${j}">${esc(x[0])}</button>`).join('')}</div>`;
+  if(i===1&&!S.g.th&&TH.length)return `<b>¿Qué te dice la alarma?</b><p class="muted" style="margin:2px 0 6px">Elige lo más parecido.</p><div class="ideas">${TH.map(x=>`<button data-act="gth">${esc(x)}</button>`).join('')}</div><button class="btn ghost w" style="margin-top:8px" data-act="mclose">Nada en especial</button>`;
+  if(i===2&&!S.g.ur&&UR.length)return `<b>¿Qué ganas tienes de hacer ahora?</b><div class="ideas">${UR.map((x,j)=>`<button data-act="gur" data-j="${j}">${esc(x[0])}</button>`).join('')}</div><button class="btn ghost w" style="margin-top:8px" data-act="mclose">Ninguna</button>`;
   return null}
-function firstAsk(){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><b>Ya la leíste una vez. ¿Qué nivel sientes ahora?</b><p class="muted" style="margin:2px 0 0">0 = tranquilo, 10 = lo más alto.</p>${lvl('f',null)}</div>`;document.body.appendChild(m)}
-function ask(min){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><b>${min?'Minuto '+min+'. ':''}¿Qué nivel sientes ahora?</b><p class="muted" style="margin:2px 0 0">0 = tranquilo, 10 = lo más alto. Luego sigue con la historia.</p>${lvl('c',null)}<button class="btn ghost w" data-act="mclose">Cerrar</button></div>`;m.dataset.min=min||'';document.body.appendChild(m)}
+function firstAsk(){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><b>¿Cuánto sientes ahora?</b><p class="muted" style="margin:2px 0 0">0 = tranquilo, 10 = lo más alto.</p>${lvl('f',null)}</div>`;document.body.appendChild(m)}
+function ask(min){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><b>${min?'Minuto '+min+'. ':''}¿Cuánto sientes ahora?</b><p class="muted" style="margin:2px 0 0">0 = tranquilo, 10 = lo más alto. Luego sigue leyendo.</p>${lvl('c',null)}<button class="btn ghost w" data-act="mclose">Cerrar</button></div>`;m.dataset.min=min||'';document.body.appendChild(m)}
 
 
 
@@ -424,7 +425,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(a==='toses')go('ses');
   else if(a==='sfe'){S.fe=+b.dataset.j;saveCur();const c=b.closest('.card');c.innerHTML=`<p class="picked">${S.fe<4?'Temes: «'+esc(FEARS[S.fe].toLowerCase())+'».':'Crees que lo aguantas.'}</p><p class="gresp">Anotado. Al final vemos qué pasó de verdad. Ahora vuelve a leerla, despacio. Cada 2 minutos te pregunto tu nivel.</p><button class="btn p w" data-act="mclose">Seguir leyendo</button>`}
   else if(a==='sread1')firstAsk();
-  else if(a==='sfp'){S.n=$('#sn')?$('#sn').value:S.n;S.fp=+b.dataset.j;render()}
+  else if(a==='sfl'){S.n=$('#sn')?$('#sn').value:S.n;S.fl=+b.dataset.j;render()}
   else if(a==='ssh'){S.n=$('#sn')?$('#sn').value:S.n;const j=+b.dataset.j;S.sh=S.sh||[];if(j===0)S.sh=S.sh.includes(0)?[]:[0];else{S.sh=S.sh.filter(x=>x!==0);const i=S.sh.indexOf(j);i>=0?S.sh.splice(i,1):S.sh.push(j)}render()}
   else if(a==='xnew'){EX={step:'new'};render()}
   else if(a==='xidea'){EX={step:'form',s:b.textContent};render();window.scrollTo(0,0)}
@@ -442,10 +443,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(a==='ecancel'){edit=null;render()}
   else if(a==='esave'){const t=$('#et').value.trim();if(!t){toast('Ponle un nombre.');return}const id=edit.id||nid('s');const o={k:'sit',t,z:edit.z,x:$('#ex').value,o:edit.o!=null?edit.o:SITS.length,at:Date.now()};if(edit.lp)o.lp=edit.lp;edit=null;put(id,o);render()}
   else if(a==='edel'){if(b.dataset.sure){const id=edit.id;edit=null;if(LIBID[id])put(id,{k:'sit',hid:1});else del(id,'sit');render()}else{b.dataset.sure='1';b.textContent='¿Seguro? Toca otra vez'}}
-  else if(a==='practice'){const s=SITS.find(x=>x.id===b.dataset.id);if(!s||s.z==='r')return;DONE=null;M=null;S={s:s.id,t:s.t,step:'read',t0:Date.now(),r1:0,b:null,p:null,a:null,cz:[],n:'',lv:[],tm:false,g:{},p0:null,p1:null,fe:null,fp:null,sh:[]};tab='ses';history.replaceState(null,'','#ses');runClk();render();window.scrollTo(0,0)}
+  else if(a==='practice'){const s=SITS.find(x=>x.id===b.dataset.id);if(!s||s.z==='r')return;DONE=null;M=null;S={s:s.id,t:s.t,step:'read',t0:Date.now(),r1:0,b:null,p:null,a:null,cz:[],n:'',lv:[],tm:false,g:{},p0:null,p1:null,fe:null,fl:null,sh:[]};tab='ses';history.replaceState(null,'','#ses');runClk();render();window.scrollTo(0,0)}
   else if(a==='lv'){const k=b.dataset.k,n=+b.dataset.n;
     if(k==='mb'||k==='ma'){M[k==='mb'?'b':'a']=n;render();return}
-    if(k==='f'){const c=b.closest('.card');S.b=n;S.hi=n;S.r1=1;S.t1=Date.now();saveCur();render();c.innerHTML=`<b>Si te quedas unos minutos más con ella, sin hacer nada para calmarte, ¿qué temes que pase?</b><div class="ideas">${FEARS.map((f,i)=>`<button data-act="sfe" data-j="${i}">${esc(f)}</button>`).join('')}</div>`;return}
+    if(k==='f'){const c=b.closest('.card');S.b=n;S.hi=n;S.r1=1;S.t1=Date.now();saveCur();render();c.innerHTML=`<p class="picked">${n}.</p><p class="gresp">Ahora vuelve a leerla, despacio. Nota lo que sientes en el cuerpo, sin hacer nada con eso: ni distraerte, ni calmarte. Cada 2 minutos te pregunto cómo va.</p><button class="btn p w" data-act="mclose">Seguir leyendo</button>`;return}
     if(k==='c'){const m=b.closest('.modal'),min=m.dataset.min;S.lv.push({m:min?+min:Math.floor((Date.now()-S.t0)/60000),v:n});S.hi=Math.max(S.hi||0,n);render();const gs=guideStep(S.lv.length);if(gs){m.querySelector('.card').innerHTML=gs;return}m.remove();return}
     if(true){if(S.step==='after')S.n=$('#sn')?$('#sn').value:S.n;}
     S[k]=n;render()}
@@ -466,8 +467,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(a==='logout'){if(b.dataset.sure){localStorage.removeItem('pulso.auth');AUTH=null;S=null;render()}else{b.dataset.sure='1';b.textContent='¿Seguro? Toca otra vez'}}
   else if(a==='import')doImport();
   else if(a==='send'){clearInterval(CLK);S.step='after';S.p=S.b!=null?Math.max(S.hi||0,S.b):null;if(S.b==null)S.b=0;if(S.lv.length&&S.a==null)S.a=S.lv[S.lv.length-1].v;S.min=Math.round((Date.now()-S.t0)/60000);render()}
-  else if(a==='bz'){S.n=$('#sn')?$('#sn').value:S.n;const z=b.dataset.z,i=S.cz.indexOf(z);i>=0?S.cz.splice(i,1):S.cz.push(z);render()}
-  else if(a==='ssave'){const o={k:'ses',s:S.s,t:S.t,b:S.b,p:S.p,a:S.a,cz:S.cz,n:$('#sn').value.trim(),lv:S.lv,m:S.min||0,d:Date.now(),g:S.g||{},p0:S.p0==null?null:S.p0,p1:S.p1==null?null:S.p1,fe:S.fe,fp:S.fp==null?null:S.fp,sh:S.sh||[]};S=null;DONE=Object.assign({},o);put(nid('h'),o);go('ses');window.scrollTo(0,0)}
+  else if(a==='bz'){S.n=$('#sn')?$('#sn').value:S.n;const z=b.dataset.z,i=S.cz.indexOf(z);if(i>=0)S.cz.splice(i,1);else{S.cz=z==='En ningún lado'?[z]:S.cz.filter(x=>x!=='En ningún lado').concat(z)}render()}
+  else if(a==='ssave'){const o={k:'ses',s:S.s,t:S.t,b:S.b,p:S.p,a:S.a,cz:S.cz,n:$('#sn').value.trim(),lv:S.lv,m:S.min||0,d:Date.now(),g:S.g||{},p0:S.p0==null?null:S.p0,p1:S.p1==null?null:S.p1,fe:S.fe,fl:S.fl==null?null:S.fl,sh:S.sh||[]};S=null;DONE=Object.assign({},o);put(nid('h'),o);go('ses');window.scrollTo(0,0)}
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.type==='range'){const v=$('#'+t.id+'v');if(v)v.textContent=t.value+' %'}});
 window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(PAGES.includes(k)&&k!==tab){tab=k;render()}});
