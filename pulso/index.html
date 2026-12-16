@@ -133,12 +133,12 @@ const ICON={
  mas:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
  reg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>'};
 const TABS=[['ses','Práctica'],['sos','Me está pasando'],['mas','Más']];
-const PAGES=['ses','sos','mas','esc','exp','resp','reg','how','val'];
-const SUB={val:'Tu para qué',esc:'Tus historias',exp:'Pruebas',resp:'Respirar',reg:'Registro',how:'Cómo funciona'};
+const PAGES=['ses','sos','mas','esc','exp','resp','reg','how','val','out'];
+const SUB={out:'Cuando ella sale',val:'Tu para qué',esc:'Tus historias',exp:'Pruebas',resp:'Respirar',reg:'Registro',how:'Cómo funciona'};
 
 
 let loaded=false;
-let SITS=[],DBS=[],SESS=[],EXPS=[],CALS=[],EPIS=[],VALS=[];
+let SITS=[],DBS=[],SESS=[],EXPS=[],CALS=[],EPIS=[],VALS=[],PLANS=[],PO=null;
 
 
 let LIB=[],LIBID={},CALD=[],CREF={},TH=[],UR=[],IDEAS=[];
@@ -167,14 +167,14 @@ function calReg(){if(!CALS.length)return '';const runs=CALS.slice().sort((a,b)=>
   return `<div class="card"><b>Calibrar</b><p class="muted" style="margin:0 0 4px">Cuánto te mueven por encima de la referencia, por ronda. La meta es que baje.</p>${runs.map(r=>{const g=calGap(r.r);return `<div class="hist"><span class="muted">${fmtD(r.d)}</span><span class="pk">${g>0?'+':''}${fmt(g)}</span></div>`}).join('')}</div>`}
 
 const LK='pulso.v1';
-function lget(){try{const o=JSON.parse(localStorage.getItem(LK)||'{"s":[],"h":[]}');o.e=o.e||[];o.c=o.c||[];o.m=o.m||[];o.v=o.v||[];return o}catch(e){return {s:[],h:[],e:[],c:[],m:[],v:[]}}}
-function lput(){try{localStorage.setItem(LK,JSON.stringify({s:DBS,h:SESS,e:EXPS,c:CALS,m:EPIS,v:VALS}))}catch(e){}}
+function lget(){try{const o=JSON.parse(localStorage.getItem(LK)||'{"s":[],"h":[]}');o.e=o.e||[];o.c=o.c||[];o.m=o.m||[];o.v=o.v||[];o.p=o.p||[];return o}catch(e){return {s:[],h:[],e:[],c:[],m:[],v:[],p:[]}}}
+function lput(){try{localStorage.setItem(LK,JSON.stringify({s:DBS,h:SESS,e:EXPS,c:CALS,m:EPIS,v:VALS,p:PLANS}))}catch(e){}}
 function mergeSits(){const ov={};DBS.forEach(d=>{ov[d.id]=d});
   
   const old=d=>OLDST[d.t]&&!(d.x||'').trim()&&!SESS.some(x=>x.s===d.id);
   SITS=LIB.map(l=>ov[l.id]?Object.assign({},l,ov[l.id]):l).concat(DBS.filter(d=>!LIBID[d.id]&&!old(d))).filter(x=>!x.hid)}
-function sortAll(){mergeSits();SITS.sort((a,b)=>('var'.indexOf(a.z)-'var'.indexOf(b.z))||((a.o||0)-(b.o||0)));SESS.sort((a,b)=>b.d-a.d);EPIS.sort((a,b)=>b.d-a.d);EXPS.sort((a,b)=>((a.st==='done')-(b.st==='done'))||((b.dd||b.d)-(a.dd||a.d)))}
-function listOf(k){return k==='sit'?DBS:k==='exp'?EXPS:k==='cal'?CALS:k==='epi'?EPIS:k==='val'?VALS:SESS}
+function sortAll(){mergeSits();SITS.sort((a,b)=>('var'.indexOf(a.z)-'var'.indexOf(b.z))||((a.o||0)-(b.o||0)));SESS.sort((a,b)=>b.d-a.d);EPIS.sort((a,b)=>b.d-a.d);PLANS.sort((a,b)=>b.d-a.d);EXPS.sort((a,b)=>((a.st==='done')-(b.st==='done'))||((b.dd||b.d)-(a.dd||a.d)))}
+function listOf(k){return k==='sit'?DBS:k==='exp'?EXPS:k==='cal'?CALS:k==='epi'?EPIS:k==='val'?VALS:k==='plan'?PLANS:SESS}
 async function put(id,obj){const L=listOf(obj.k),i=L.findIndex(x=>x.id===id);const o=Object.assign({},obj,{id});if(i>=0)L[i]=o;else L.push(o);sortAll();lput();render();qAdd('items/'+id,'PUT',obj)}
 async function del(id,kind){const L=listOf(kind),i=L.findIndex(x=>x.id===id);if(i>=0)L.splice(i,1);sortAll();lput();render();qAdd('items/'+id,'DELETE',null)}
 const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -205,9 +205,9 @@ const syncTxt=()=>SYNC==='off'?'Sin conexión: se guarda en el teléfono y se su
 async function pull(){if(!AUTH)return;try{await flush();const [C,I,cu]=await Promise.all([fb('content'),fb('items'),fb('cur')]);
     if(qGet().length)return;   
     localStorage.setItem('pulso.content',JSON.stringify(C||{}));applyContent(C);
-    DBS=[];SESS=[];EXPS=[];CALS=[];EPIS=[];VALS=[];Object.keys(I||{}).forEach(id=>{const v=Object.assign({},I[id],{id});listOf(v.k).push(v)});
+    DBS=[];SESS=[];EXPS=[];CALS=[];EPIS=[];VALS=[];PLANS=[];Object.keys(I||{}).forEach(id=>{const v=Object.assign({},I[id],{id});listOf(v.k).push(v)});
     sortAll();lput();SYNC='ok';const rs=!S&&cu&&cu.v;if(rs)restoreCur(cu.v);
-    if(rs||(!(S&&S.step==='read')&&!document.querySelector('.modal')&&!edit&&!EX&&!CAL&&!M&&!DONE))render()}catch(e){SYNC='off';const el=$('#sync');if(el)el.textContent=syncTxt()}}
+    if(rs||(!(S&&S.step==='read')&&!document.querySelector('.modal')&&!edit&&!EX&&!CAL&&!M&&!DONE&&!PO))render()}catch(e){SYNC='off';const el=$('#sync');if(el)el.textContent=syncTxt()}}
 function vLogin(err){return `<div class="card login"><h2>Entrar</h2><p class="lead">Tus datos son privados: solo tú los ves.</p>
   <label for="le">Correo</label><input id="le" type="email" autocomplete="username" value="${esc(localStorage.getItem('pulso.mail')||'')}">
   <label for="lp">Contraseña</label><input id="lp" type="password" autocomplete="current-password">
@@ -236,7 +236,7 @@ function render(){saveCur();const a=$('#app');const head='<header><h1>Puls<span>
   if(!loaded){$('#nav').innerHTML='';a.innerHTML=head+'<p class="muted" style="text-align:center">Cargando…</p>';return}
   if(!LIB.length&&!DBS.length&&!SESS.length){$('#nav').innerHTML='';a.innerHTML=head+vImport();return}
   if(tab==='sos'&&!M)M={step:'lvl',b:null,a:null,th:null,ur:null,em:null};
-  nav();a.innerHTML=head+(SUB[tab]?'<button class="back" data-tab="mas">‹ Más</button>':'')+(tab==='resp'?vResp():tab==='esc'?vEsc():tab==='ses'?vSes():tab==='sos'?vSos():tab==='mas'?vMas():tab==='how'?vHow():tab==='val'?vVal():tab==='exp'?vExp():vReg())+`<p class="sync" id="sync">${syncTxt()}</p>`;
+  nav();a.innerHTML=head+(SUB[tab]?'<button class="back" data-tab="mas">‹ Más</button>':'')+(tab==='resp'?vResp():tab==='esc'?vEsc():tab==='ses'?vSes():tab==='sos'?vSos():tab==='mas'?vMas():tab==='how'?vHow():tab==='val'?vVal():tab==='out'?vOut():tab==='exp'?vExp():vReg())+`<p class="sync" id="sync">${syncTxt()}</p>`;
   if(tab==='reg')drawCharts();
 }
 
@@ -291,6 +291,7 @@ function vHoy(){const today=dk(Date.now()),done=SESS.some(x=>dk(x.d)===today),pe
   ${valTx()?'':`<div class="card" style="text-align:center"><b>Escribe tu para qué</b><p class="muted" style="margin:2px 0 10px">El hombre que quieres ser, con tus palabras. Lo verás en cada práctica.</p><button class="btn w" data-tab="val">Escribirlo</button></div>`}
   ${done?`<div class="card" style="text-align:center"><b>✓ Hoy ya practicaste</b><p style="margin:6px 0 0">${tomorrow()}</p><p class="muted" style="margin:4px 0 0">Una al día es suficiente: lo que ayuda son los días seguidos.</p></div>${extra?'<div class="grp" style="text-align:center;margin:14px 0 6px">Si quieres más</div>'+extra:''}`:nextCard()}
   <div class="card" style="text-align:center"><div class="grp">Esta semana</div><div class="wk">${wk.map(x=>`<span class="${x?'on':''}"></span>`).join('')}</div><p class="muted" style="margin:6px 0 0">${wk.filter(x=>x).length} de 7 días</p></div>
+  <div class="card" style="text-align:center">${openPlan()?'<b>Tienes un plan para cuando ella sale</b>':'<b>¿Ella sale hoy?</b>'}<p class="muted" style="margin:2px 0 10px">${openPlan()?'Ábrelo para verlo o contar cómo te fue.':'Haz tu plan antes, en frío.'}</p><button class="btn w" data-tab="out">${openPlan()?'Ver mi plan':'Hacer mi plan'}</button></div>
   ${ok.length&&!done?`<details class="why card"><summary>Elegir otra historia</summary><div class="menu">${ok.map(s=>`<button data-act="practice" data-id="${esc(s.id)}"><span><span class="chip" style="background:${ZC[s.z]};margin-right:10px">${ZN[s.z]}</span>${esc(s.t)}</span></button>`).join('')}</div></details>`:''}`}
 const EMO=['Celos','Miedo','Inseguridad','Tristeza','Rabia','Vergüenza','Soledad','Ansiedad'];
 const valTx=()=>(VALS.find(v=>v.id==='val')||{}).x||'';
@@ -299,7 +300,32 @@ function vVal(){return `<h2>Tu para qué</h2><p class="lead">El hombre que quier
   <textarea id="vx" maxlength="400" placeholder="Con tus palabras: cómo quieres sentirte, qué quieres hacer cuando suene la alarma">${esc(valTx())}</textarea>
   <button class="btn p w" style="margin-top:10px" data-act="vsave">Guardar</button></div>
   <details class="why card"><summary>Por qué sirve</summary><p>En la terapia de aceptación y compromiso (ACT), tener claro lo que te importa ayuda a aguantar lo incómodo: no lo haces para dejar de sentir, lo haces para acercarte a quien quieres ser.</p></details>`}
-function vMas(){return `<h2>Más</h2><div class="card"><div class="menu">${['val','esc','exp','resp','reg','how'].map(k=>`<button data-tab="${k}"><span>${SUB[k]}</span></button>`).join('')}</div></div>
+const OACT=['Entrenar o caminar','Ver una película o serie','Leer','Jugar ajedrez','Cocinar algo rico','Ver a un amigo o a mi familia','Avanzar un proyecto mío','Descansar sin pantalla'];
+const ONO=['No reviso sus redes ni su última conexión','No pregunto dónde está ni con quién','No pido fotos ni que me escriba','No le escribo varias veces'];
+const openPlan=()=>PLANS.find(x=>x.st!=='done'&&Date.now()-x.d<36*3600e3);
+function vOut(){const op=openPlan(),done=PLANS.filter(x=>x.st==='done'),kept=done.filter(x=>x.ok===0).length;
+  const why=`<details class="why card"><summary>Por qué sirve</summary><p>Llenar ese tiempo con algo tuyo que disfrutes (activación conductual) le da peso a tu propio día: tu calma no depende de lo que ella haga.</p><p>Decidir antes qué escudos no vas a usar es prevención de respuesta, la parte central de la terapia cognitivo-conductual para la ansiedad: es más fácil cumplirlo si lo decides en frío.</p><p>Un solo mensaje cálido ("disfruta, luego me cuentas") es comunicación segura; varios mensajes o preguntas son escudos.</p></details>`;
+  if(PO&&PO.step==='close'){const x=PLANS.find(p=>p.id===PO.id)||{};return `<h2>¿Cómo te fue?</h2><div class="card">
+    <b>Lo más alto que sentiste</b>${lvl('oh',PO.h)}
+    <b style="display:block;margin-top:8px">¿Cumpliste lo que no ibas a hacer?</b><div class="zones" style="margin:8px 0">${['Sí','En parte','No'].map((t,i)=>`<button data-act="ook" data-j="${i}" class="${PO.ok===i?'on':''}">${t}</button>`).join('')}</div>
+    <label for="on">Qué notaste (opcional)</label><input id="on" maxlength="140" value="${esc(PO.n||'')}" placeholder="Una frase, si quieres">
+    <button class="btn p w" style="margin-top:12px" data-act="oclose" ${PO.h==null||PO.ok==null?'disabled':''}>Guardar</button></div><button class="btn ghost w" data-act="ocancel">Cancelar</button>`}
+  if(PO&&PO.step==='done'){const ok=PO.ok;return `<h2>${ok===0?'Lo lograste':'Bien por intentarlo'}</h2><div class="card"><p style="margin:0">${ok===0?'Ella tuvo su momento y tú el tuyo. Eso es justo lo que entrena la seguridad.':ok===1?'Lo hiciste en parte. Mira qué escudo se coló y la próxima vez intenta dejar solo ese.':'No pasa nada: notarlo ya es un paso. La próxima vez, empieza dejando un solo escudo.'}</p></div>${valCard()}<button class="btn p w" data-act="ocancel">Listo</button>`}
+  if(op)return `<h2>Tu plan</h2><p class="lead">Para ${fmtD(op.d).split(' ')[0]}</p><div class="card">
+    <div class="grp">Lo que voy a hacer yo</div><p style="margin:4px 0 10px">${esc((op.a||[]).concat(op.own?[op.own]:[]).join(' · ')||'—')}</p>
+    <div class="grp">Lo que no voy a hacer</div><ul class="rules" style="margin:4px 0 10px">${(op.no||[]).map(i=>`<li>${esc(ONO[i])}</li>`).join('')||'<li>—</li>'}</ul>
+    ${op.m?`<div class="grp">Si le escribo, una vez</div><p style="margin:4px 0 0">«${esc(op.m)}»</p>`:''}</div>
+    <p class="muted" style="text-align:center">Si la alarma suena mientras tanto, usa «Me está pasando».</p>
+    <button class="btn p w" data-act="ofin" data-id="${esc(op.id)}">Ya pasó: ¿cómo te fue?</button>`+why;
+  const P=PO||{a:[],no:[0,1,2,3],own:'',m:'Disfruta mucho, luego me cuentas.'};if(!PO)PO=Object.assign({step:'new'},P);
+  return `<h2>Cuando ella sale</h2><p class="lead">Hazlo antes, en frío: tu plan para ese rato.</p><div class="card">
+    <b>1. ¿Qué vas a hacer tú?</b><p class="muted" style="margin:0">Algo que disfrutes, no para distraerte de ella: para tu propio día.</p><div class="ideas">${OACT.map((t,i)=>`<button data-act="oact" data-j="${i}" class="${P.a.includes(t)?'on':''}">${t}</button>`).join('')}</div>
+    <input id="oown" maxlength="80" value="${esc(P.own)}" placeholder="Otra cosa (opcional)" style="margin-top:6px">
+    <b style="display:block;margin-top:12px">2. ¿Qué no vas a hacer?</b><div class="ideas">${ONO.map((t,i)=>`<button data-act="ono" data-j="${i}" class="${P.no.includes(i)?'on':''}">${t}</button>`).join('')}</div>
+    <b style="display:block;margin-top:12px">3. Si quieres escribirle, una sola vez</b><input id="omsg" maxlength="120" value="${esc(P.m)}">
+    <button class="btn p w" style="margin-top:12px" data-act="osave" ${P.a.length||P.own?'':'disabled'}>Guardar mi plan</button></div>
+    ${done.length?`<p class="muted" style="text-align:center">${done.length} plan${done.length>1?'es':''} · cumpliste ${kept}</p>`:''}`+why}
+function vMas(){return `<h2>Más</h2><div class="card"><div class="menu">${['out','val','esc','exp','resp','reg','how'].map(k=>`<button data-tab="${k}"><span>${SUB[k]}</span></button>`).join('')}</div></div>
   <button class="btn ghost w" data-act="logout">Cerrar sesión</button>`}
 function vHow(){const sec=(t,a,b)=>`<div class="card"><b>${t}</b><p style="margin:6px 0 0">${a}</p><p class="muted" style="margin:6px 0 0">${b}</p></div>`;
   return `<h2>Cómo funciona</h2><p class="lead">Qué hace cada parte y en qué se basa.</p>
@@ -429,7 +455,7 @@ new ResizeObserver(()=>{if(tab==='reg')drawCharts()}).observe(document.body);
 
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.tab){if(b.dataset.tab==='sos'&&tab!=='sos')M=null;go(b.dataset.tab);window.scrollTo(0,0);return}
+  if(b.dataset.tab){if(b.dataset.tab==='sos'&&tab!=='sos')M=null;if(b.dataset.tab!=='out'&&PO&&PO.step!=='close')PO=null;go(b.dataset.tab);window.scrollTo(0,0);return}
   const a=b.dataset.act;if(!a)return;
   if(a==='breath'){B.run?(stopBreath(),render()):startBreath()}
   else if(a==='sos'){M=null;go('sos');window.scrollTo(0,0)}
@@ -448,6 +474,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(a==='sread1')firstAsk();
   else if(a==='sfl'){S.n=$('#sn')?$('#sn').value:S.n;S.fl=+b.dataset.j;render()}
   else if(a==='ssh'){S.n=$('#sn')?$('#sn').value:S.n;const j=+b.dataset.j;S.sh=S.sh||[];if(j===0)S.sh=S.sh.includes(0)?[]:[0];else{S.sh=S.sh.filter(x=>x!==0);const i=S.sh.indexOf(j);i>=0?S.sh.splice(i,1):S.sh.push(j)}render()}
+  else if(a==='oact'||a==='ono'){PO.own=$('#oown').value;PO.m=$('#omsg').value;const j=+b.dataset.j;if(a==='oact'){const t=OACT[j],i=PO.a.indexOf(t);i>=0?PO.a.splice(i,1):PO.a.push(t)}else{const i=PO.no.indexOf(j);i>=0?PO.no.splice(i,1):PO.no.push(j)}render()}
+  else if(a==='osave'){PO.own=$('#oown').value.trim();PO.m=$('#omsg').value.trim();put(nid('p'),{k:'plan',d:Date.now(),a:PO.a,own:PO.own,no:PO.no,m:PO.m,st:'open'});PO=null;toast('Plan guardado.');render();window.scrollTo(0,0)}
+  else if(a==='ofin'){PO={step:'close',id:b.dataset.id,h:null,ok:null,n:''};render();window.scrollTo(0,0)}
+  else if(a==='ook'){PO.n=$('#on').value;PO.ok=+b.dataset.j;render()}
+  else if(a==='oclose'){const x=PLANS.find(p=>p.id===PO.id);if(x){const o=Object.assign({},x,{st:'done',h:PO.h,ok:PO.ok,n:$('#on').value.trim(),dd:Date.now()});delete o.id;put(x.id,o)}PO={step:'done',ok:PO.ok};render();window.scrollTo(0,0)}
+  else if(a==='ocancel'){const d=PO&&PO.step==='done';PO=null;d?go('ses'):render();window.scrollTo(0,0)}
   else if(a==='xnew'){EX={step:'new'};render()}
   else if(a==='xidea'){EX={step:'form',s:b.textContent};render();window.scrollTo(0,0)}
   else if(a==='xown'){EX={step:'form',own:1,s:''};render();window.scrollTo(0,0)}
@@ -467,6 +499,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(a==='practice'){const s=SITS.find(x=>x.id===b.dataset.id);if(!s||s.z==='r')return;DONE=null;M=null;S={s:s.id,t:s.t,step:'read',t0:Date.now(),r1:0,b:null,p:null,a:null,cz:[],n:'',lv:[],tm:false,g:{},p0:null,p1:null,fe:null,fl:null,sh:[]};tab='ses';history.replaceState(null,'','#ses');runClk();render();window.scrollTo(0,0)}
   else if(a==='lv'){const k=b.dataset.k,n=+b.dataset.n;
     if(k==='mb'||k==='ma'){M[k==='mb'?'b':'a']=n;render();return}
+    if(k==='oh'){PO.n=$('#on')?$('#on').value:PO.n;PO.h=n;render();return}
     if(k==='f'){const c=b.closest('.card');S.b=n;S.hi=n;S.r1=1;S.t1=Date.now();saveCur();render();c.innerHTML=`<p class="picked">${n}.</p><p class="gresp">Ahora vuelve a leerla, despacio. Nota lo que sientes en el cuerpo, sin hacer nada con eso: ni distraerte, ni calmarte. Cada 5 minutos te pregunto cómo va.</p><button class="btn p w" data-act="mclose">Seguir leyendo</button>`;return}
     if(k==='c'){const m=b.closest('.modal'),min=m.dataset.min;S.lv.push({m:min?+min:Math.floor((Date.now()-S.t0)/60000),v:n});S.hi=Math.max(S.hi||0,n);render();const gs=guideStep(S.lv.length);if(gs){m.querySelector('.card').innerHTML=gs;return}m.remove();return}
     if(true){if(S.step==='after')S.n=$('#sn')?$('#sn').value:S.n;}
@@ -498,7 +531,7 @@ window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(PAGE
 let LERR='';
 function boot(){if(!AUTH){render();return}
   try{applyContent(JSON.parse(localStorage.getItem('pulso.content')||'{}'))}catch(e){}
-  const L=lget();DBS=L.s||[];SESS=L.h||[];EXPS=L.e||[];CALS=L.c||[];EPIS=L.m||[];VALS=L.v||[];sortAll();
+  const L=lget();DBS=L.s||[];SESS=L.h||[];EXPS=L.e||[];CALS=L.c||[];EPIS=L.m||[];VALS=L.v||[];PLANS=L.p||[];sortAll();
   try{restoreCur(localStorage.getItem('pulso.cur'))}catch(e){}
   loaded=!!(LIB.length||DBS.length||SESS.length);render();
   pull().then(()=>{if(!loaded){loaded=true;render()}})}
