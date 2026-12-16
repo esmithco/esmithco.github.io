@@ -180,7 +180,7 @@ let CAL=null;
 
 
 const FBDB='https://chess-3ce3f-default-rtdb.firebaseio.com/pulso/';
-const FB_KEY='';   
+const FB_KEY='AIzaSyAIIRh9Yu6IqC-Mx0apTIGr6ZLZtWfWudY';   
 const fbKey=()=>FB_KEY||localStorage.getItem('pulso.key')||'';
 let AUTH=null,SYNC='';try{AUTH=JSON.parse(localStorage.getItem('pulso.auth')||'null')}catch(e){}
 async function signIn(email,pw){const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+encodeURIComponent(fbKey()),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pw,returnSecureToken:true})});
