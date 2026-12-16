@@ -125,7 +125,7 @@ const ICON={
  ses:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M9.5 2.5h5"/></svg>',
  exp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2l-5-10V3"/><path d="M7.5 15h9"/></svg>',
  reg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>'};
-const TABS=[['esc','Escalera'],['ses','Sesión'],['exp','Pruebas'],['reg','Registro'],['resp','Respirar']];
+const TABS=[['esc','Escalera'],['ses','Sesión'],['exp','Pruebas'],['resp','Respirar'],['reg','Registro']];
 
 
 let loaded=false;
@@ -273,7 +273,7 @@ function vSes(){
   if(!S){const ok=SITS.filter(s=>s.z!=='r');
     return `<h2>Sesión</h2><p class="lead">Unos 10 minutos. Lee, siente y deja que baje sola.</p>${nextCard()}${ok.length?`<div class="card"><div class="grp">O elige otra</div><div class="menu">${ok.map(s=>`<button data-act="practice" data-id="${esc(s.id)}"><span><span class="chip" style="background:${ZC[s.z]};margin-right:10px">${ZN[s.z]}</span>${esc(s.t)}</span></button>`).join('')}</div></div>`:`<div class="card"><p style="margin:0">Primero crea una situación verde o amarilla en Escalera.</p></div>`}`}
   const s=SITS.find(x=>x.id===S.s)||{t:S.t,x:''};
-  if(S.step==='before')return `<h2>${esc(s.t)}</h2><div class="card"><b>¿Cómo estás ahora, antes de leer?</b><p class="muted">0 = tranquilo, 10 = lo más alto.</p>${lvl('b',S.b)}<b style="display:block;margin-top:12px">Lo que temes en esta historia, ¿qué tan probable lo ves?</b>${pctIn('p0',S.p0!=null?S.p0:50)}
+  if(S.step==='before')return `<h2>${esc(s.t)}</h2><div class="card"><b>¿Cómo estás ahora, antes de leer?</b><p class="muted">0 = tranquilo, 10 = lo más alto.</p>${lvl('b',S.b)}
     ${S.b>=7?warn('Con solo anticiparla ya estás en '+S.b+'. Hoy solo respira.'):''}
     <ol class="rules" style="margin:12px 0 0"><li>Lee la historia en voz alta, despacio, 2 o 3 veces.</li><li>Cada 2 minutos te pregunto tu nivel y algo corto: qué piensas, qué ganas tienes, qué tan probable lo ves. No pasa nada si sube: es normal.</li><li>Sigue leyendo o imaginándola hasta que pasen 10 minutos o el nivel baje a la mitad. No termines en lo más alto.</li></ol>
     <div class="row" style="margin-top:12px"><button class="btn p" data-act="sgo" ${S.b==null?'disabled':''}>Empezar a leer</button><button class="btn ghost" data-act="scancel">Cancelar</button></div></div>`;
@@ -307,9 +307,10 @@ function runClk(){clearInterval(CLK);
     const due=Math.floor(el/120);if(due>S.lv.length&&due<=5&&!$('.modal'))ask(due*2);
     const r=!!readyTxt();if(r!==S.rd){S.rd=r;if(!$('.modal'))render();if(r)toast('Ya puedes terminar.')}},1000)}
 function guideStep(i){S.g=S.g||{};
-  if(i===1&&!S.g.th&&TH.length)return `<b>¿Qué te dice la alarma?</b><p class="muted" style="margin:2px 0 6px">Elige lo más parecido.</p><div class="ideas">${TH.map(x=>`<button data-act="gth">${esc(x)}</button>`).join('')}</div>`;
-  if(i===2&&!S.g.ur&&UR.length)return `<b>¿Qué ganas tienes de hacer ahora?</b><div class="ideas">${UR.map((x,j)=>`<button data-act="gur" data-j="${j}">${esc(x[0])}</button>`).join('')}</div>`;
-  if(i===3&&S.p1==null)return `<b>Lo que temes, ¿qué tan probable lo ves ahora?</b>${pctIn('p1',S.p0!=null?S.p0:50)}<button class="btn p w" style="margin-top:10px" data-act="gprs">Listo</button>`;
+  if(i===1&&S.p0==null)return `<b>Lo que temes en esta historia, ¿qué tan probable lo ves de verdad?</b><p class="muted" style="margin:2px 0 6px">0 % = imposible, 100 % = seguro que pasa.</p>${pctIn('p1',50)}<button class="btn p w" style="margin-top:10px" data-act="gp0">Listo</button>`;
+  if(i===2&&!S.g.th&&TH.length)return `<b>¿Qué te dice la alarma?</b><p class="muted" style="margin:2px 0 6px">Elige lo más parecido.</p><div class="ideas">${TH.map(x=>`<button data-act="gth">${esc(x)}</button>`).join('')}</div>`;
+  if(i===3&&!S.g.ur&&UR.length)return `<b>¿Qué ganas tienes de hacer ahora?</b><div class="ideas">${UR.map((x,j)=>`<button data-act="gur" data-j="${j}">${esc(x[0])}</button>`).join('')}</div>`;
+  if(i===4&&S.p1==null)return `<b>Lo que temes, ¿qué tan probable lo ves ahora?</b>${pctIn('p1',S.p0!=null?S.p0:50)}<button class="btn p w" style="margin-top:10px" data-act="gprs">Listo</button>`;
   return null}
 function ask(min){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><b>${min?'Minuto '+min+'. ':''}¿Qué nivel sientes ahora?</b><p class="muted" style="margin:2px 0 0">0 = tranquilo, 10 = lo más alto. Luego sigue con la historia.</p>${lvl('c',null)}<button class="btn ghost w" data-act="mclose">Cerrar</button></div>`;m.dataset.min=min||'';document.body.appendChild(m)}
 
@@ -388,15 +389,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(a==='practice'){const s=SITS.find(x=>x.id===b.dataset.id);if(!s||s.z==='r')return;S={s:s.id,t:s.t,step:'before',b:null,p:null,a:null,cz:[],n:'',lv:[],tm:false,g:{},p0:null,p1:null};tab='ses';history.replaceState(null,'','#ses');render()}
   else if(a==='lv'){const k=b.dataset.k,n=+b.dataset.n;
     if(k==='c'){const m=b.closest('.modal'),min=m.dataset.min;S.lv.push({m:min?+min:Math.floor((Date.now()-S.t0)/60000),v:n});S.hi=Math.max(S.hi||0,n);render();const gs=guideStep(S.lv.length);if(gs){m.querySelector('.card').innerHTML=gs;return}m.remove();return}
-    if(true){if(S.step==='after')S.n=$('#sn')?$('#sn').value:S.n;if(S.step==='before'&&$('#p0'))S.p0=+$('#p0').value}
+    if(true){if(S.step==='after')S.n=$('#sn')?$('#sn').value:S.n;}
     S[k]=n;render()}
-  else if(a==='sgo'){if($('#p0'))S.p0=+$('#p0').value;startRead();window.scrollTo(0,0)}
+  else if(a==='sgo'){startRead();window.scrollTo(0,0)}
   else if(a==='scancel'){S=null;clearInterval(CLK);render()}
   else if(a==='sask')ask(0);
   else if(a==='mclose')b.closest('.modal').remove();
   else if(a==='gth'){const tx=b.textContent,c=b.closest('.card');S.g=S.g||{};S.g.th=tx;saveCur();c.innerHTML=`<p class="picked">«Estoy teniendo el pensamiento de que ${esc(tx.toLowerCase())}».</p><p class="gresp">Dilo así, en voz baja. Es un pensamiento, no un hecho: no hace falta discutirlo ni resolverlo. Déjalo ahí y sigue con la historia.</p><button class="btn p w" data-act="mclose">Seguir con la historia</button>`}
   else if(a==='gur'){const j=+b.dataset.j,c=b.closest('.card');S.g=S.g||{};S.g.ur=UR[j][0];saveCur();c.innerHTML=`<p class="picked">${esc(UR[j][0])}</p><p class="gresp">${URT[UR[j][1]]}</p><button class="btn p w" data-act="mclose">Seguir con la historia</button>`}
-  else if(a==='gprs'){const v=+$('#p1').value,c=b.closest('.card');S.p1=v;saveCur();c.innerHTML=`<p class="picked">${S.p0!=null?'Antes de leer: '+S.p0+' %. Ahora: '+v+' %.':'Ahora: '+v+' %.'}</p><p class="gresp">No hace falta que llegue a 0. La idea es que puedas estar con la duda sin hacer nada con ella.</p><button class="btn p w" data-act="mclose">Seguir con la historia</button>`}
+  else if(a==='gp0'){const v=+$('#p1').value,c=b.closest('.card');S.p0=v;saveCur();c.innerHTML=`<p class="picked">${v} %.</p><p class="gresp">Anotado. Más adelante te lo pregunto otra vez, para ver si cambia mientras sigues leyendo.</p><button class="btn p w" data-act="mclose">Seguir con la historia</button>`}
+  else if(a==='gprs'){const v=+$('#p1').value,c=b.closest('.card');S.p1=v;saveCur();c.innerHTML=`<p class="picked">${S.p0!=null?'Al principio: '+S.p0+' %. Ahora: '+v+' %.':'Ahora: '+v+' %.'}</p><p class="gresp">No hace falta que llegue a 0. La idea es que puedas estar con la duda sin hacer nada con ella.</p><button class="btn p w" data-act="mclose">Seguir con la historia</button>`}
   else if(a==='cal'){CAL={q:calPick(8).map(c=>c[0]),i:0,r:[],v:null};go('esc');window.scrollTo(0,0)}
   else if(a==='clv'){if(!CAL||CAL.v!=null)return;CAL.v=+b.dataset.n;CAL.r.push([CAL.q[CAL.i],CAL.v]);render()}
   else if(a==='cnext'){CAL.i++;CAL.v=null;if(CAL.i>=CAL.q.length){CAL.done=true;put(nid('c'),{k:'cal',d:Date.now(),r:CAL.r})}render();window.scrollTo(0,0)}
