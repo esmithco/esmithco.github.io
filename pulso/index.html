@@ -104,6 +104,7 @@ h2{font-size:20px;text-align:center;margin:0 0 4px}
 .gresp{font-size:15px;line-height:1.5;margin:6px 0 12px}
 .login{max-width:380px;margin:40px auto 0}.login .err{color:var(--r);font-size:14px;margin:8px 0 0}
 .sync{font-size:12px;color:var(--mut);text-align:center;margin-top:8px}
+.ckq{padding:10px 0;border-top:1px solid var(--line)}.ckq:first-of-type{border-top:0}.ckq p{margin:0 0 6px;font-weight:600;font-size:15px}.cko{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px}.cko button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;font-size:12px;font-weight:700;padding:2px}.cko button.on{background:var(--sea);color:#fff;border-color:var(--sea)}.ckr{display:flex;justify-content:space-between;gap:8px;margin-top:10px}.ckr span{color:var(--mut);font-size:14px;text-align:right}
 .kind{margin:0 0 8px;padding-left:20px;font-weight:700;line-height:1.7}.valc{border-color:var(--sea);text-align:center}
 .back{border:0;background:none;color:var(--sea);font-weight:800;padding:6px 0;margin:-6px 0 4px;min-height:40px}
 .sos{border-color:var(--cor);text-align:center}.sosb{background:var(--cor);color:#fff}
@@ -133,12 +134,12 @@ const ICON={
  mas:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
  reg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>'};
 const TABS=[['ses','Práctica'],['sos','Me está pasando'],['mas','Más']];
-const PAGES=['ses','sos','mas','esc','exp','resp','reg','how','val','out'];
-const SUB={out:'Cuando ella sale',val:'Tu para qué',esc:'Tus historias',exp:'Pruebas',resp:'Respirar',reg:'Registro',how:'Cómo funciona'};
+const PAGES=['ses','sos','mas','esc','exp','resp','reg','how','val','out','chk'];
+const SUB={chk:'Chequeo mensual',out:'Cuando ella sale',val:'Tu para qué',esc:'Tus historias',exp:'Pruebas',resp:'Respirar',reg:'Registro',how:'Cómo funciona'};
 
 
 let loaded=false;
-let SITS=[],DBS=[],SESS=[],EXPS=[],CALS=[],EPIS=[],VALS=[],PLANS=[],PO=null;
+let SITS=[],DBS=[],SESS=[],EXPS=[],CALS=[],EPIS=[],VALS=[],PLANS=[],PO=null,CHKS=[],CK=null;
 
 
 let LIB=[],LIBID={},CALD=[],CREF={},TH=[],UR=[],IDEAS=[];
@@ -167,14 +168,14 @@ function calReg(){if(!CALS.length)return '';const runs=CALS.slice().sort((a,b)=>
   return `<div class="card"><b>Calibrar</b><p class="muted" style="margin:0 0 4px">Cuánto te mueven por encima de la referencia, por ronda. La meta es que baje.</p>${runs.map(r=>{const g=calGap(r.r);return `<div class="hist"><span class="muted">${fmtD(r.d)}</span><span class="pk">${g>0?'+':''}${fmt(g)}</span></div>`}).join('')}</div>`}
 
 const LK='pulso.v1';
-function lget(){try{const o=JSON.parse(localStorage.getItem(LK)||'{"s":[],"h":[]}');o.e=o.e||[];o.c=o.c||[];o.m=o.m||[];o.v=o.v||[];o.p=o.p||[];return o}catch(e){return {s:[],h:[],e:[],c:[],m:[],v:[],p:[]}}}
-function lput(){try{localStorage.setItem(LK,JSON.stringify({s:DBS,h:SESS,e:EXPS,c:CALS,m:EPIS,v:VALS,p:PLANS}))}catch(e){}}
+function lget(){try{const o=JSON.parse(localStorage.getItem(LK)||'{"s":[],"h":[]}');o.e=o.e||[];o.c=o.c||[];o.m=o.m||[];o.v=o.v||[];o.p=o.p||[];o.k=o.k||[];return o}catch(e){return {s:[],h:[],e:[],c:[],m:[],v:[],p:[],k:[]}}}
+function lput(){try{localStorage.setItem(LK,JSON.stringify({s:DBS,h:SESS,e:EXPS,c:CALS,m:EPIS,v:VALS,p:PLANS,k:CHKS}))}catch(e){}}
 function mergeSits(){const ov={};DBS.forEach(d=>{ov[d.id]=d});
   
   const old=d=>OLDST[d.t]&&!(d.x||'').trim()&&!SESS.some(x=>x.s===d.id);
   SITS=LIB.map(l=>ov[l.id]?Object.assign({},l,ov[l.id]):l).concat(DBS.filter(d=>!LIBID[d.id]&&!old(d))).filter(x=>!x.hid)}
-function sortAll(){mergeSits();SITS.sort((a,b)=>('var'.indexOf(a.z)-'var'.indexOf(b.z))||((a.o||0)-(b.o||0)));SESS.sort((a,b)=>b.d-a.d);EPIS.sort((a,b)=>b.d-a.d);PLANS.sort((a,b)=>b.d-a.d);EXPS.sort((a,b)=>((a.st==='done')-(b.st==='done'))||((b.dd||b.d)-(a.dd||a.d)))}
-function listOf(k){return k==='sit'?DBS:k==='exp'?EXPS:k==='cal'?CALS:k==='epi'?EPIS:k==='val'?VALS:k==='plan'?PLANS:SESS}
+function sortAll(){mergeSits();SITS.sort((a,b)=>('var'.indexOf(a.z)-'var'.indexOf(b.z))||((a.o||0)-(b.o||0)));SESS.sort((a,b)=>b.d-a.d);EPIS.sort((a,b)=>b.d-a.d);PLANS.sort((a,b)=>b.d-a.d);CHKS.sort((a,b)=>b.d-a.d);EXPS.sort((a,b)=>((a.st==='done')-(b.st==='done'))||((b.dd||b.d)-(a.dd||a.d)))}
+function listOf(k){return k==='sit'?DBS:k==='exp'?EXPS:k==='cal'?CALS:k==='epi'?EPIS:k==='val'?VALS:k==='plan'?PLANS:k==='chk'?CHKS:SESS}
 async function put(id,obj){const L=listOf(obj.k),i=L.findIndex(x=>x.id===id);const o=Object.assign({},obj,{id});if(i>=0)L[i]=o;else L.push(o);sortAll();lput();render();qAdd('items/'+id,'PUT',obj)}
 async function del(id,kind){const L=listOf(kind),i=L.findIndex(x=>x.id===id);if(i>=0)L.splice(i,1);sortAll();lput();render();qAdd('items/'+id,'DELETE',null)}
 const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -205,9 +206,9 @@ const syncTxt=()=>SYNC==='off'?'Sin conexión: se guarda en el teléfono y se su
 async function pull(){if(!AUTH)return;try{await flush();const [C,I,cu]=await Promise.all([fb('content'),fb('items'),fb('cur')]);
     if(qGet().length)return;   
     localStorage.setItem('pulso.content',JSON.stringify(C||{}));applyContent(C);
-    DBS=[];SESS=[];EXPS=[];CALS=[];EPIS=[];VALS=[];PLANS=[];Object.keys(I||{}).forEach(id=>{const v=Object.assign({},I[id],{id});listOf(v.k).push(v)});
+    DBS=[];SESS=[];EXPS=[];CALS=[];EPIS=[];VALS=[];PLANS=[];CHKS=[];Object.keys(I||{}).forEach(id=>{const v=Object.assign({},I[id],{id});listOf(v.k).push(v)});
     sortAll();lput();SYNC='ok';const rs=!S&&cu&&cu.v;if(rs)restoreCur(cu.v);
-    if(rs||(!(S&&S.step==='read')&&!document.querySelector('.modal')&&!edit&&!EX&&!CAL&&!M&&!DONE&&!PO))render()}catch(e){SYNC='off';const el=$('#sync');if(el)el.textContent=syncTxt()}}
+    if(rs||(!(S&&S.step==='read')&&!document.querySelector('.modal')&&!edit&&!EX&&!CAL&&!M&&!DONE&&!PO&&!CK))render()}catch(e){SYNC='off';const el=$('#sync');if(el)el.textContent=syncTxt()}}
 function vLogin(err){return `<div class="card login"><h2>Entrar</h2><p class="lead">Tus datos son privados: solo tú los ves.</p>
   <label for="le">Correo</label><input id="le" type="email" autocomplete="username" value="${esc(localStorage.getItem('pulso.mail')||'')}">
   <label for="lp">Contraseña</label><input id="lp" type="password" autocomplete="current-password">
@@ -236,7 +237,7 @@ function render(){saveCur();const a=$('#app');const head='<header><h1>Puls<span>
   if(!loaded){$('#nav').innerHTML='';a.innerHTML=head+'<p class="muted" style="text-align:center">Cargando…</p>';return}
   if(!LIB.length&&!DBS.length&&!SESS.length){$('#nav').innerHTML='';a.innerHTML=head+vImport();return}
   if(tab==='sos'&&!M)M={step:'lvl',b:null,a:null,th:null,ur:null,em:null};
-  nav();a.innerHTML=head+(SUB[tab]?'<button class="back" data-tab="mas">‹ Más</button>':'')+(tab==='resp'?vResp():tab==='esc'?vEsc():tab==='ses'?vSes():tab==='sos'?vSos():tab==='mas'?vMas():tab==='how'?vHow():tab==='val'?vVal():tab==='out'?vOut():tab==='exp'?vExp():vReg())+`<p class="sync" id="sync">${syncTxt()}</p>`;
+  nav();a.innerHTML=head+(SUB[tab]?'<button class="back" data-tab="mas">‹ Más</button>':'')+(tab==='resp'?vResp():tab==='esc'?vEsc():tab==='ses'?vSes():tab==='sos'?vSos():tab==='mas'?vMas():tab==='how'?vHow():tab==='val'?vVal():tab==='out'?vOut():tab==='chk'?vChk():tab==='exp'?vExp():vReg())+`<p class="sync" id="sync">${syncTxt()}</p>`;
   if(tab==='reg')drawCharts();
 }
 
@@ -280,7 +281,7 @@ function vEdit(){const s=edit;return `<h2>${s.id?'Editar':'Nueva'} situación</h
 
 
 const FEARS=['Va a subir y no va a bajar','No lo voy a aguantar: voy a parar','Voy a tener que revisar o preguntar','Me va a dejar mal todo el día','Creo que lo aguanto'];
-const SHIELDS=['Nada: solo lo noté','Me distraje','Me dije que todo está bien','Miré el celular','Paré antes'];
+const SHIELDS=['Nada: solo lo noté','Intenté quitar la imagen o la idea','Me distraje','Me dije que todo está bien','Paré antes'];
 const FEEL=['Subió y luego bajó solo','Bajó un poco','Se quedó igual','Siguió subiendo'];
 function tomorrow(){const n=nextSit();return n?`Mañana te toca: <b>${esc(n.t)}</b>.`:'Hiciste toda la escalera: mañana elige la que quieras repetir.'}
 const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -291,7 +292,8 @@ function vHoy(){const today=dk(Date.now()),done=SESS.some(x=>dk(x.d)===today),pe
   ${valTx()?'':`<div class="card" style="text-align:center"><b>Escribe tu para qué</b><p class="muted" style="margin:2px 0 10px">El hombre que quieres ser, con tus palabras. Lo verás en cada práctica.</p><button class="btn w" data-tab="val">Escribirlo</button></div>`}
   ${done?`<div class="card" style="text-align:center"><b>✓ Hoy ya practicaste</b><p style="margin:6px 0 0">${tomorrow()}</p><p class="muted" style="margin:4px 0 0">Una al día es suficiente: lo que ayuda son los días seguidos.</p></div>${extra?'<div class="grp" style="text-align:center;margin:14px 0 6px">Si quieres más</div>'+extra:''}`:nextCard()}
   <div class="card" style="text-align:center"><div class="grp">Esta semana</div><div class="wk">${wk.map(x=>`<span class="${x?'on':''}"></span>`).join('')}</div><p class="muted" style="margin:6px 0 0">${wk.filter(x=>x).length} de 7 días</p></div>
-  <div class="card" style="text-align:center">${openPlan()?'<b>Tienes un plan para cuando ella sale</b>':'<b>¿Ella sale hoy?</b>'}<p class="muted" style="margin:2px 0 10px">${openPlan()?'Ábrelo para verlo o contar cómo te fue.':'Haz tu plan antes, en frío.'}</p><button class="btn w" data-tab="out">${openPlan()?'Ver mi plan':'Hacer mi plan'}</button></div>
+  ${ckDue()?`<div class="card" style="text-align:center"><b>${CHKS.length?'Toca tu chequeo del mes':'Haz tu primer chequeo'}</b><p class="muted" style="margin:2px 0 10px">3 minutos para medir cómo vas.</p><button class="btn w" data-tab="chk">Empezar el chequeo</button></div>`:''}
+  ${openPlan()?'<div class="card" style="text-align:center"><b>Tienes un plan para cuando ella sale</b><p class="muted" style="margin:2px 0 10px">Ábrelo para verlo o contar cómo te fue.</p><button class="btn w" data-tab="out">Ver mi plan</button></div>':''}
   ${ok.length&&!done?`<details class="why card"><summary>Elegir otra historia</summary><div class="menu">${ok.map(s=>`<button data-act="practice" data-id="${esc(s.id)}"><span><span class="chip" style="background:${ZC[s.z]};margin-right:10px">${ZN[s.z]}</span>${esc(s.t)}</span></button>`).join('')}</div></details>`:''}`}
 const EMO=['Celos','Miedo','Inseguridad','Tristeza','Rabia','Vergüenza','Soledad','Ansiedad'];
 const valTx=()=>(VALS.find(v=>v.id==='val')||{}).x||'';
@@ -325,7 +327,35 @@ function vOut(){const op=openPlan(),done=PLANS.filter(x=>x.st==='done'),kept=don
     <b style="display:block;margin-top:12px">3. Si quieres escribirle, una sola vez</b><input id="omsg" maxlength="120" value="${esc(P.m)}">
     <button class="btn p w" style="margin-top:12px" data-act="osave" ${P.a.length||P.own?'':'disabled'}>Guardar mi plan</button></div>
     ${done.length?`<p class="muted" style="text-align:center">${done.length} plan${done.length>1?'es':''} · cumpliste ${kept}</p>`:''}`+why}
-function vMas(){return `<h2>Más</h2><div class="card"><div class="menu">${['out','val','esc','exp','resp','reg','how'].map(k=>`<button data-tab="${k}"><span>${SUB[k]}</span></button>`).join('')}</div></div>
+const GAD=['Sentirte nervioso, ansioso o con los nervios de punta','No poder dejar de preocuparte o no poder controlar la preocupación','Preocuparte demasiado por diferentes cosas','Dificultad para relajarte','Estar tan inquieto que te cuesta quedarte quieto','Molestarte o irritarte fácilmente','Sentir miedo, como si algo terrible fuera a pasar'];
+const GADO=['Nunca','Varios días','Más de la mitad','Casi todos'];
+const CKG=[['cel','Celos',[['Me vienen imágenes o ideas de mi pareja (o ex) con otra persona',0],['Me incomoda mucho que esté cerca de otros hombres',0],['Cuando algo me da celos, me alejo o dejo de hablar',0],['Me cuesta escuchar cuando me cuenta su día',0]]],
+ ['seg','Seguridad en ti',[['Me siento suficiente tal como soy',1],['Me comparo con otros hombres',0],['Necesito que alguien me encuentre atractivo para sentirme bien',0],['Estoy a gusto con mi cuerpo',1]]],
+ ['cer','Cercanía',[['Me preocupa que me dejen o que prefieran a otro',0],['Cuando estoy mal, me incomoda el cariño y la cercanía',0]]]];
+const CKO=['Nada','Poco','Algo','Bastante','Mucho'];
+const gadBand=n=>n<5?'mínima':n<10?'leve':n<15?'moderada':'alta';
+function ckScore(a){const o={gad:a.g.reduce((x,y)=>x+y,0)};CKG.forEach(([k,,L])=>{const v=L.map(([_,r],i)=>r?4-a[k][i]:a[k][i]);o[k]=Math.round(v.reduce((x,y)=>x+y,0)/L.length/4*100)});o.seg=100-o.seg;return o}
+const ckDue=()=>!CHKS.length||Date.now()-CHKS[0].d>27*864e5;
+function vChk(){const last=CHKS[0],prev=CHKS[1];
+  if(CK&&CK.done){const sc=CK.sc,pv=CK.pv,arr=(k,good)=>{if(!pv)return '';const d=sc[k]-pv[k];return d===0?' · igual':(d<0)===good?` · <span style="color:var(--v)">${d>0?'+':''}${d} mejor</span>`:` · <span style="color:var(--r)">${d>0?'+':''}${d}</span>`};
+    return `<h2>Tu chequeo</h2><div class="card"><div class="ckr"><b>Ansiedad (GAD-7)</b><span>${sc.gad} / 21 · ${gadBand(sc.gad)}${arr('gad',true)}</span></div>
+    <div class="ckr"><b>Celos</b><span>${sc.cel} %${arr('cel',true)}</span></div><div class="bar2"><i style="width:${sc.cel}%"></i></div>
+    <div class="ckr"><b>Seguridad en ti</b><span>${sc.seg} %${arr('seg',false)}</span></div><div class="bar2"><i class="b" style="width:${sc.seg}%"></i></div>
+    <div class="ckr"><b>Cercanía difícil</b><span>${sc.cer} %${arr('cer',true)}</span></div><div class="bar2"><i style="width:${sc.cer}%"></i></div></div>
+    <p class="muted" style="text-align:center">${pv?'Comparado con tu chequeo anterior.':'Es tu punto de partida. Repítelo en un mes para ver el cambio.'} La meta: celos y cercanía difícil bajan, seguridad sube.</p>
+    ${sc.gad>=10?'<div class="warn"><b>Tu ansiedad salió moderada o alta. Vale la pena hablarlo con un profesional; en Colombia, los consultorios psicológicos de las universidades y la EPS son opciones de bajo costo.</b></div>':''}
+    <button class="btn p w" data-act="ckok">Listo</button>`}
+  if(CK){const a=CK.a,q=(k,i,opts)=>`<div class="ckq"><p>${k==='g'?GAD[i]:CKG.find(g=>g[0]===k)[2][i][0]}</p><div class="cko">${opts.map((o,j)=>`<button data-act="ckv" data-k="${k}" data-i="${i}" data-n="${j}" class="${a[k][i]===j?'on':''}">${o}</button>`).join('')}</div></div>`;
+    const all=a.g.every(v=>v!=null)&&CKG.every(([k])=>a[k].every(v=>v!=null));
+    return `<h2>Chequeo mensual</h2><p class="lead">Piensa en las últimas 2 semanas. Unos 3 minutos.</p>
+    <div class="card"><div class="grp">Ansiedad · ¿con qué frecuencia?</div>${GAD.map((_,i)=>q('g',i,GADO)).join('')}</div>
+    ${CKG.map(([k,t,L])=>`<div class="card"><div class="grp">${t} · ¿cuánto?</div>${L.map((_,i)=>q(k,i,CKO)).join('')}</div>`).join('')}
+    <button class="btn p w" data-act="cksave" ${all?'':'disabled'}>Ver resultado</button><button class="btn ghost w" style="margin-top:8px" data-act="ckcancel">Cancelar</button>
+    <p class="note">La ansiedad usa el GAD-7, un cuestionario validado. Celos, seguridad y cercanía son preguntas orientativas (no validadas) para ver tu cambio en el tiempo.</p>`}
+  return `<h2>Chequeo mensual</h2><p class="lead">Unos 3 minutos para ver, con números, si esto te está sirviendo.</p>
+  ${last?`<div class="card"><div class="grp">Último · ${fmtD(last.d).split(' ')[0]}</div>${(()=>{const sc=last.sc;return `<div class="ckr"><b>Ansiedad</b><span>${sc.gad} / 21</span></div><div class="ckr"><b>Celos</b><span>${sc.cel} %</span></div><div class="ckr"><b>Seguridad en ti</b><span>${sc.seg} %</span></div><div class="ckr"><b>Cercanía difícil</b><span>${sc.cer} %</span></div>`})()}</div>`:''}
+  <button class="btn p w" data-act="ckstart">${ckDue()?'Hacer el chequeo':'Hacerlo otra vez'}</button>${!ckDue()?'<p class="muted" style="text-align:center">El próximo te toca en unas semanas.</p>':''}`}
+function vMas(){return `<h2>Más</h2><div class="card"><div class="menu">${['chk','val','out','esc','exp','resp','reg','how'].map(k=>`<button data-tab="${k}"><span>${SUB[k]}</span></button>`).join('')}</div></div>
   <button class="btn ghost w" data-act="logout">Cerrar sesión</button>`}
 function vHow(){const sec=(t,a,b)=>`<div class="card"><b>${t}</b><p style="margin:6px 0 0">${a}</p><p class="muted" style="margin:6px 0 0">${b}</p></div>`;
   return `<h2>Cómo funciona</h2><p class="lead">Qué hace cada parte y en qué se basa.</p>
@@ -344,7 +374,7 @@ function vSes(){
   if(S.step==='before'){S.step='read';S.t0=Date.now();runClk()}
   if(S.step==='read'){const el=S.t0?Math.floor((Date.now()-S.t0)/1000):0,rd=readyTxt();
     return `<h2>${esc(s.t)}</h2>${S.r1?'':valCard(1)}<div class="card">${s.x?`<p class="muted" style="margin-top:0">${S.r1?'Sigue leyéndola, despacio. Nota lo que sientes, sin hacer nada con eso.':'Léela una vez, despacio, como si pasara ahora.'}</p><div class="read">${esc(s.x)}</div>`:'<p class="muted">Esta situación no tiene texto. Escríbelo en Escalera; mientras, imagina la escena.</p>'}
-    <p class="muted">Si sube, déjalo subir: no te distraigas, no te digas que todo está bien. Solo nótalo, y suelta la mandíbula.</p>
+    <p class="muted">Si llega una imagen, no la quites: nótala («tengo la imagen de…») y déjala estar; quitarla la hace volver. Si sube, déjalo subir. Suelta la mandíbula.</p>
     ${S.r1?'':'<button class="btn p w" data-act="sread1" style="margin-bottom:10px">Ya la leí una vez</button>'}
     <div class="row" style="justify-content:space-between;align-items:baseline"><span class="big" id="clk">${mmss(el)}</span><span class="muted">de 15:00</span></div>
     ${S.b!=null?`<p class="muted" style="margin:4px 0 10px">Tu nivel: ${[S.b].concat(S.lv.map(x=>x.v)).join(' → ')}</p>`:''}
@@ -373,7 +403,7 @@ function vSos(){const m=M,hd='<h2>Me está pasando ahora</h2>',back='<button cla
   if(m.step==='name'){let c;
     if(!m.em)c=`<b>¿Qué emoción es? Ponle nombre.</b><div class="ideas">${EMO.map(x=>`<button data-act="mem">${x}</button>`).join('')}</div><button class="btn ghost w" style="margin-top:8px" data-act="mem" data-x="-">No sé</button>`;
     else if(TH.length&&m.th==null)c=`${m.em!=='-'?`<p class="picked">Siento ${esc(m.em.toLowerCase())}.</p><p class="gresp" style="margin-top:0">Ponerle nombre ya lo baja un poco.</p>`:''}<b>¿Y qué te dice la alarma?</b><div class="ideas">${TH.map((x,j)=>`<button data-act="mth" data-j="${j}">${esc(x)}</button>`).join('')}</div><button class="btn ghost w" style="margin-top:8px" data-act="mth" data-j="-1">Ninguno se parece</button>`;
-    else c=`${m.em!=='-'?`<p class="picked">Siento ${esc(m.em.toLowerCase())}.</p>`:''}${m.th?`<p class="picked">«Estoy teniendo el pensamiento de que ${esc(m.th.toLowerCase())}».</p><p class="gresp">Dilo así, en voz baja. Es un pensamiento, no un hecho. No hace falta discutirlo ni resolverlo ahora.</p>`:'<p class="gresp">Lo que sea que piense tu cabeza ahora, es un pensamiento, no un hecho.</p>'}<button class="btn p w" data-act="mnext">Seguir</button>`;
+    else c=`${m.em!=='-'?`<p class="picked">Siento ${esc(m.em.toLowerCase())}.</p>`:''}${m.th?`<p class="picked">«Estoy teniendo el pensamiento de que ${esc(m.th.toLowerCase())}».</p><p class="gresp">Dilo así, en voz baja. Es un pensamiento, no un hecho. No hace falta discutirlo, resolverlo ni quitarlo.</p>`:'<p class="gresp">Lo que sea que piense tu cabeza ahora, es un pensamiento, no un hecho. Si es una imagen, no la pelees: nótala y déjala estar.</p>'}<button class="btn p w" data-act="mnext">Seguir</button>`;
     return hd+st(2,'Nómbralo')+`<div class="card">${c}</div>`+back}
   if(m.step==='urge')return hd+st(3,'La ola')+`<div class="card">${m.ur!=null?`<p class="picked">${esc(UR[m.ur][0])}</p><p class="gresp">${URT[UR[m.ur][1]]} Espera al menos 20 minutos antes de hacer nada con eso.</p><button class="btn p w" data-act="mnext">Seguir</button>`:`<b>¿Qué ganas tienes de hacer?</b><div class="ideas">${UR.map((x,j)=>`<button data-act="mur" data-j="${j}">${esc(x[0])}</button>`).join('')}</div><button class="btn ghost w" style="margin-top:8px" data-act="mnext">Ninguna</button>`}</div>`+back;
   if(m.step==='breath')return hd+st(4,'Respira, sin pelear con lo que sientes')+`${vResp()}<button class="btn ${B.cyc>=5?'p':'ghost'} w" data-act="mnext">${B.cyc>=5?'Seguir':'Saltar'}</button>`;
@@ -455,7 +485,7 @@ new ResizeObserver(()=>{if(tab==='reg')drawCharts()}).observe(document.body);
 
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.tab){if(b.dataset.tab==='sos'&&tab!=='sos')M=null;if(b.dataset.tab!=='out'&&PO&&PO.step!=='close')PO=null;go(b.dataset.tab);window.scrollTo(0,0);return}
+  if(b.dataset.tab){if(b.dataset.tab==='sos'&&tab!=='sos')M=null;if(b.dataset.tab!=='out'&&PO&&PO.step!=='close')PO=null;if(b.dataset.tab!=='chk')CK=null;go(b.dataset.tab);window.scrollTo(0,0);return}
   const a=b.dataset.act;if(!a)return;
   if(a==='breath'){B.run?(stopBreath(),render()):startBreath()}
   else if(a==='sos'){M=null;go('sos');window.scrollTo(0,0)}
@@ -480,6 +510,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(a==='ook'){PO.n=$('#on').value;PO.ok=+b.dataset.j;render()}
   else if(a==='oclose'){const x=PLANS.find(p=>p.id===PO.id);if(x){const o=Object.assign({},x,{st:'done',h:PO.h,ok:PO.ok,n:$('#on').value.trim(),dd:Date.now()});delete o.id;put(x.id,o)}PO={step:'done',ok:PO.ok};render();window.scrollTo(0,0)}
   else if(a==='ocancel'){const d=PO&&PO.step==='done';PO=null;d?go('ses'):render();window.scrollTo(0,0)}
+  else if(a==='ckstart'){CK={a:{g:Array(7).fill(null),cel:Array(4).fill(null),seg:Array(4).fill(null),cer:Array(2).fill(null)}};render();window.scrollTo(0,0)}
+  else if(a==='ckv'){CK.a[b.dataset.k][+b.dataset.i]=+b.dataset.n;const y=window.scrollY;render();window.scrollTo(0,y)}
+  else if(a==='cksave'){const sc=ckScore(CK.a),pv=CHKS[0]?CHKS[0].sc:null;put(nid('k'),{k:'chk',d:Date.now(),a:CK.a,sc});CK={done:1,sc,pv};render();window.scrollTo(0,0)}
+  else if(a==='ckcancel'){CK=null;render();window.scrollTo(0,0)}
+  else if(a==='ckok'){CK=null;go('ses');window.scrollTo(0,0)}
   else if(a==='xnew'){EX={step:'new'};render()}
   else if(a==='xidea'){EX={step:'form',s:b.textContent};render();window.scrollTo(0,0)}
   else if(a==='xown'){EX={step:'form',own:1,s:''};render();window.scrollTo(0,0)}
@@ -531,7 +566,7 @@ window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(PAGE
 let LERR='';
 function boot(){if(!AUTH){render();return}
   try{applyContent(JSON.parse(localStorage.getItem('pulso.content')||'{}'))}catch(e){}
-  const L=lget();DBS=L.s||[];SESS=L.h||[];EXPS=L.e||[];CALS=L.c||[];EPIS=L.m||[];VALS=L.v||[];PLANS=L.p||[];sortAll();
+  const L=lget();DBS=L.s||[];SESS=L.h||[];EXPS=L.e||[];CALS=L.c||[];EPIS=L.m||[];VALS=L.v||[];PLANS=L.p||[];CHKS=L.k||[];sortAll();
   try{restoreCur(localStorage.getItem('pulso.cur'))}catch(e){}
   loaded=!!(LIB.length||DBS.length||SESS.length);render();
   pull().then(()=>{if(!loaded){loaded=true;render()}})}
