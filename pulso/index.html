@@ -181,6 +181,7 @@ async function del(id,kind){const L=listOf(kind),i=L.findIndex(x=>x.id===id);if(
 const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 
+(()=>{const h=location.hash;if(h.startsWith('#add=')){try{const t=new TextDecoder().decode(Uint8Array.from(atob(h.slice(5).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));sessionStorage.setItem('pulso.add',t)}catch(e){}history.replaceState(null,'','#esc')}})();
 let tab=(location.hash||'#ses').slice(1);if(!PAGES.includes(tab))tab='ses';
 let B={run:false,cyc:0,ph:'',t:null};
 let S=null,DONE=null,M=null; 
@@ -236,6 +237,7 @@ function render(){saveCur();const a=$('#app');const head='<header><h1>Puls<span>
   if(!AUTH){$('#nav').innerHTML='';a.innerHTML=head+vLogin(LERR);return}
   if(!loaded){$('#nav').innerHTML='';a.innerHTML=head+'<p class="muted" style="text-align:center">Cargando…</p>';return}
   if(!LIB.length&&!DBS.length&&!SESS.length){$('#nav').innerHTML='';a.innerHTML=head+vImport();return}
+  {const pa=sessionStorage.getItem('pulso.add');if(pa&&!BULK){BULK=true;BULKTX=pa;tab='esc';history.replaceState(null,'','#esc')}}
   if(tab==='sos'&&!M)M={step:'lvl',b:null,a:null,th:null,ur:null,em:null};
   nav();a.innerHTML=head+(SUB[tab]?'<button class="back" data-tab="mas">‹ Más</button>':'')+(tab==='resp'?vResp():tab==='esc'?vEsc():tab==='ses'?vSes():tab==='sos'?vSos():tab==='mas'?vMas():tab==='how'?vHow():tab==='val'?vVal():tab==='out'?vOut():tab==='chk'?vChk():tab==='exp'?vExp():vReg())+`<p class="sync" id="sync">${syncTxt()}</p>`;
   if(tab==='reg')drawCharts();
@@ -275,9 +277,9 @@ function vEsc(){
   <button class="btn w" data-act="new">+ Nueva situación</button>
   <button class="btn ghost w" style="margin-top:8px" data-act="bulk">Pegar varias historias</button>
   <div class="card" style="margin-top:12px"><b>Reglas</b><ol class="rules" style="margin-top:6px"><li>Empieza siempre por lo verde.</li><li>Repite la misma historia hasta que el pico baje a la mitad (o a 3 dos veces). Entonces pasas a la siguiente.</li><li>Si con solo anticiparla ya estás en 7 o más, ese día solo respiras.</li><li>Lo rojo no se practica: es referencia.</li></ol></div>`}
-let BULK=false;
+let BULK=false,BULKTX='';
 function vBulk(){return `<h2>Pegar varias historias</h2><div class="card"><p class="muted" style="margin-top:0">Cada historia empieza con una línea así: <b>## Nombre · Verde</b> (o Amarilla, Roja). Debajo, el texto.</p>
-  <textarea id="bk" style="min-height:260px" placeholder="## Nombre · Verde&#10;Texto de la historia…"></textarea>
+  ${BULKTX?`<p class="picked" style="margin:0 0 8px">Te dejé ${parseBulk(BULKTX).length} historias listas. Revisa y toca Agregar.</p>`:''}<textarea id="bk" style="min-height:260px" placeholder="## Nombre · Verde&#10;Texto de la historia…">${esc(BULKTX)}</textarea>
   <div class="row" style="margin-top:10px"><button class="btn p" data-act="bksave">Agregar</button><button class="btn ghost" data-act="bkcancel">Cancelar</button></div></div>`}
 function parseBulk(t){const out=[];t.split(/^##\s*/m).slice(1).forEach(b=>{const L=b.split('\n'),h=L.shift().trim(),m=h.match(/^(.*?)\s*[·|-]\s*(verde|amarilla|roja)\s*$/i);const name=(m?m[1]:h).trim(),z=m?{verde:'v',amarilla:'a',roja:'r'}[m[2].toLowerCase()]:'v',x=L.join('\n').trim();if(name&&x)out.push({t:name.slice(0,60),z,x})});return out}
 function vEdit(){const s=edit;return `<h2>${s.id?'Editar':'Nueva'} situación</h2><div class="card">
@@ -534,8 +536,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(a==='starter'){if(SITS.length)return;const st=[['Cena en grupo, foto','v','3-4'],['Horas sin mensaje','a','3'],['Carro, una vez','r','8-9 al anticipar']];st.forEach((x,i)=>put(nid('s'),{k:'sit',t:x[0],z:x[1],x:'',lp:x[2],o:i,at:Date.now()}));toast('Listo. Escribe el texto de cada una con ✎.')}
   else if(a==='new'){edit={t:'',z:'v',x:''};render()}
   else if(a==='bulk'){BULK=true;render();window.scrollTo(0,0)}
-  else if(a==='bkcancel'){BULK=false;render()}
-  else if(a==='bksave'){const L=parseBulk($('#bk').value);if(!L.length){toast('No encontré historias. Revisa las líneas ##.');return}const n0=SITS.length;L.forEach((x,i)=>put(nid('s')+i,{k:'sit',t:x.t,z:x.z,x:x.x,o:n0+i,at:Date.now()}));BULK=false;toast(L.length+' historias agregadas.');render();window.scrollTo(0,0)}
+  else if(a==='bkcancel'){BULK=false;BULKTX='';sessionStorage.removeItem('pulso.add');render()}
+  else if(a==='bksave'){const have=new Set(SITS.map(x=>(x.t||'').toLowerCase())),L=parseBulk($('#bk').value).filter(x=>!have.has(x.t.toLowerCase()));sessionStorage.removeItem('pulso.add');BULKTX='';if(!L.length){toast('No hay historias nuevas para agregar.');BULK=false;render();return}const n0=SITS.length;L.forEach((x,i)=>put(nid('s')+i,{k:'sit',t:x.t,z:x.z,x:x.x,o:n0+i,at:Date.now()}));BULK=false;toast(L.length+' historias agregadas.');render();window.scrollTo(0,0)}
   else if(a==='edit'){const s=SITS.find(x=>x.id===b.dataset.id);if(s){edit=Object.assign({},s);render()}}
   else if(a==='ez'){edit.t=$('#et').value;edit.x=$('#ex').value;edit.z=b.dataset.z;render()}
   else if(a==='ecancel'){edit=null;render()}
