@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=393;
+var APP_VER=394;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1978,7 +1978,10 @@ function sdPick(c){var D=cur.sd;if(!D||cur.answered||D.picked)return;D.picked=c;
   if(c==='not'&&ok){   /* right: now show what to prepare with, on the board */
     $('fb').className='feedback good';$('fb').innerHTML='<b>'+t('sdOkNot2','<span class="mono">'+esc(r[5])+'</span>')+'</b><br>'+t('sdPrep');
     B.locked=false;B.onMove=function(mv){B.locked=true;B.onMove=null;var good=r[3].map(sdSan).indexOf(sdSan(mv.san))>=0||sdSan(mv.san)===sdSan(r[3][0]);
-      if(sdSan(mv.san)===sdSan(r[5]))good=false;D.prep=mv.san;D.prepOk=good;sdResult(true)};return}
+      if(sdSan(mv.san)===sdSan(r[5]))good=false;ch.hidden=true;ch.innerHTML='';D.prep=mv.san;D.prepOk=good;sdResult(true)};
+    /* Dec 16 (his screenshot: "it got stuck" — the board waited for the preparing move with nothing else on screen): a button too */
+    ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn" id="sdShowPrep" type="button">'+t('sdShowPrep')+'</button>';tapLock($('sdShowPrep'),300);
+    $('sdShowPrep').onclick=function(){if(cur.answered)return;B.locked=true;B.onMove=null;ch.hidden=true;ch.innerHTML='';sdResult(true)};return}
   sdResult(ok)}
 function sdWhy(D){var r=D.r,L=D.L,pm='<span class="mono">'+esc(r[5]||'')+'</span>',br=function(h){return h.replace(/\. (?=[A-ZÁÉÍÓÚ¿])/g,'.<br>').replace(/: (?=(Si|If) )/g,':<br>')};
   var w=r[13]&&r[13].w?'<div class="sdwait">'+chessLinks(esc(tt(r[13].w)))+'</div>':'';
