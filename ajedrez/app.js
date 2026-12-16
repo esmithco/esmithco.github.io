@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=391;
+var APP_VER=392;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1367,6 +1367,7 @@ function loadLine(op,i,played,stopAt){
   if(!played){lineIntro(op,i,function(){loadLine(op,i,true)});return}
   $('demoBar').hidden=true;
   cur.rep={op:op,i:i,l:l,ply:0,err:0,side:o.side,book:true,hist:[],end:Math.max(l.moves.length,16),map:bookMap(op),reply:null,replyFen:null,stopAt:stopAt||0,lerr:(cur.learnErr||0)};
+  var st00=S.rep[lineId(op,i)];cur.rep.timed=!stopAt&&!!(st00&&(st00.t||st00.box||st00.at));
   setBoard(new Chess().fen(),o.side==='b');setBar(null,false);
   var k=l.kind==='trap'?'trap':l.kind==='punish'?'punish':'rep'
   $('prompt').innerHTML='<div class="op">'+kindPill(k,esc(tt(o.name))+' · '+esc(tt(l.name)))+'</div>'+(l.kind==='trap'?t('pRepTrap'):l.kind==='punish'?t('pRepPunish'):t('pRep'))+' <span class="small">'+t('pRepExact')+'</span>';
@@ -1454,7 +1455,7 @@ function repStep(){
     setBtns({});$('fb').className='feedback good';$('fb').innerHTML='✓ '+t('lrnChunkOk');var ch=$('choices');ch.hidden=false;ch.classList.remove('grid');
     ch.innerHTML='<button class="btn primary" id="bLrnNext" type="button">'+t('lrnNext')+'</button>';tapLock($('bLrnNext'));$('bLrnNext').onclick=function(){ch.innerHTML='';ch.hidden=true;learnChunk(R.op,R.i,R.stopAt)};return}
   if((R.book&&R.ply>=R.l.moves.length)||(!R.book&&R.hist.length>=R.end)||B.chess.game_over()){if(R.stopAt)R.err+=R.lerr;repFinish();return}
-  if(B.chess.turn()===R.side){B.locked=false;drawBoard();R.t0=now();return}
+  if(B.chess.turn()===R.side){B.locked=false;drawBoard();R.t0=now();repClk(R);return}
   B.locked=true;
   later(function(){pickOpp().then(function(san){
     if(!cur||cur.rep!==R)return;if(!san){repFinish();return}
@@ -1477,7 +1478,7 @@ function pickOpp(){
   return analyse(fen,700).then(function(r){return r&&r.pv[0]});
 }
 function onRepMove(mv){
-  var R=cur.rep;B.locked=true;var want=R.book?R.l.moves[R.ply]:null;
+  var R=cur.rep;B.locked=true;if(R.timed)dclkPause();var want=R.book?R.l.moves[R.ply]:null;
   if(want&&mv.san===want){
     if(R.t0&&!(typeof EXP!=='undefined'&&EXP)){(R.ts=R.ts||[]).push((now()-R.t0)/1000)}R.t0=0;   /* Dec 15: seconds per book move */
     B.marks[mv.to]='ok';drawBoard();var nt=repNote(R.ply);addNote(t('repOk','<b class="mono">'+esc(mv.san)+'</b>')+(nt?' '+chessLinks(esc(nt)):''),'me');
@@ -1494,7 +1495,7 @@ function onRepMove(mv){
          line plays another, with the explanation, and take the move back"): a card under the board, then the move goes back with an arrow */
       var ntw=repNote(R.ply),oth=repBook(fen0,mv.san);$('fb').innerHTML='';
       noteCard(t('repNotLineA','<b class="mono">'+esc(mv.san)+'</b>',oth?t('repOther2'):'','<b class="mono">'+esc(want)+'</b>')+(realNote(ntw)?'<br>'+chessLinks(esc(ntw)):'')+repVs(R.ply),function(){if(!cur||cur.rep!==R)return;
-        B.chess.undo();B.marks={};var ar=arrowFor(fen0,want,'#0E9488');B.arrows=ar?[ar]:[];drawBoard();B.locked=false});
+        B.chess.undo();B.marks={};var ar=arrowFor(fen0,want,'#0E9488');B.arrows=ar?[ar]:[];drawBoard();B.locked=false;R.t0=now();repClk(R)});
       return}
     if(drop<REP_OK){
       B.marks[mv.to]='ok';drawBoard();R.hist.push(mv.san);
@@ -1511,7 +1512,7 @@ function repMistake(mv,fen0,good,a,sAfter,drop){
   var nt=R.book?repNote(R.ply):'';
   $('fb').innerHTML='';
   noteCard((why?why+'<br>':'')+t(R.book?'repMistA':'repMistB','<b class="mono">'+esc(mv.san)+'</b>','<b class="mono">'+esc(good||'')+'</b>')+(realNote(nt)?'<br>'+chessLinks(esc(nt)):'')+(R.book?repVs(R.ply):''),function(){if(!cur||cur.rep!==R)return;
-    B.chess.undo();B.marks={};var ar=good?arrowFor(fen0,good,'#0E9488'):null;B.arrows=ar?[ar]:[];drawBoard();B.locked=false});
+    B.chess.undo();B.marks={};var ar=good?arrowFor(fen0,good,'#0E9488'):null;B.arrows=ar?[ar]:[];drawBoard();B.locked=false;R.t0=now();repClk(R)});
   void showIt;
 }
 function repHint(color){var R=cur.rep,f=B.chess.fen();
@@ -1802,6 +1803,7 @@ function repFinish(){
      per move = right but slow → the line counts as learned but comes back tomorrow (box ≤ 1) until it is played fast */
   var ts=(R.ts||[]).slice().sort(function(a,b){return a-b}),med=ts.length>=3?ts[Math.floor(ts.length/2)]:null,slow=med!=null&&med>5;
   if(!R.err&&slow){st.box=Math.min(st.box||1,1);st.due=Math.min(st.due||now(),now()+20*36e5)}
+  if(R.timed){dclkStop();var lc=tclkSt('line'),ld=TCLK.line;if(R.tout)lc.sec=Math.min(ld[2],lc.sec+2);else if(!R.err&&med!=null&&med<=lc.sec/2)lc.sec=Math.max(ld[1],lc.sec-1);lc.n=(lc.n||0)+1}
   if(med!=null){st.sp=Math.round(med*10)/10;try{dlog('linespd',lineId(R.op,R.i),!slow,Math.round(med),0,'')}catch(e){}}
   var pin0=$('bPlanIn');if(pin0)pin0.remove();try{rowFix()}catch(e){}   /* the plan is in the bubble now; its button sat on top of Otra vez / Siguiente línea */
   $('line').innerHTML=moveLine(R.hist);
@@ -2306,7 +2308,17 @@ var DCLK={tok:0,left:0,onOut:null,run:false};
    At 0:00 it counts as a miss (like a flag): the answer is shown (the Respuesta button's path) with "⏱ Tiempo". Plans stay untimed. */
 /* Dec 16 ("when it's an exercise in the plans section, maybe I should have time too, I should think faster"): Aprende planes positions
    (now / not yet, trade yes / no, find the plan move) run the clock too; theory and the review questions stay untimed. */
-var TCLK={puz:[40,12,60],card:[45,15,60],open:[15,5,25],mid:[45,15,60],plan:[40,15,60]};
+var TCLK={puz:[40,12,60],card:[45,15,60],open:[15,5,25],mid:[45,15,60],plan:[40,15,60],line:[10,4,15]};
+/* Dec 16 (his screenshot of line practice: "No veo tiempo"): a line he has already practised runs a visible clock on EACH of his book
+   moves (S.tclk.line, 10 s to start). 0:00 = it counts as a mistake (the line must be replayed clean) and the teal arrow shows the move.
+   Line clean with a median ≤ half the clock → −1 s (floor 4); a timeout → +2 s (cap 15). New lines (first play after the demo) and the
+   learn-in-parts mode stay untimed. */
+function repClk(R){if(!R||!R.timed)return;if(!R.book||R.stopAt){dclkStop();return}
+  var sec=tclkSt('line').sec;dclkStart(sec,function(){
+    if(!cur||cur.rep!==R||!R.book||B.locked||B.chess.turn()!==R.side||(typeof EXP!=='undefined'&&EXP))return;
+    R.err++;R.tout=true;cur.first=false;R.miss=R.miss||{};R.miss[R.ply]=(R.miss[R.ply]||0)+1;if(R.t0){(R.ts=R.ts||[]).push((now()-R.t0)/1000)}R.t0=0;
+    var want=R.l.moves[R.ply],ar=arrowFor(B.chess.fen(),want,'#0E9488');B.arrows=ar?[ar]:[];drawBoard();
+    $('fb').className='feedback bad';$('fb').innerHTML='<b class="tout">⏱ '+t('tclkOut')+'</b> '+t('repTimeOut','<b class="mono">'+esc(want)+'</b>')})}
 function tclkSt(k){S.tclk=S.tclk||{};var d=TCLK[k];if(!S.tclk[k]||!S.tclk[k].sec)S.tclk[k]={sec:d[0],n:0};return S.tclk[k]}
 function thinkStart(k,moves){if(!TCLK[k]||!cur||cur.answered)return;var st=tclkSt(k),sec=Math.round(st.sec*(1+.5*((moves||1)-1)));
   cur.tk={k:k,sec:sec,c0:cur};dclkStart(sec,function(){var T=cur&&cur.tk;if(!T||T.c0!==cur||cur.answered)return;T.out=true;cur.first=false;
