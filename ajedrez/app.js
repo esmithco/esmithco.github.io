@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=386;
+var APP_VER=387;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -975,7 +975,7 @@ function renderItem(){try{$('guide').classList.remove('dvs')}catch(e){}expDrop()
   if(it.t==='card'){var c=S.cards[it.id];if(!c){skip();return}
     /* Nov 30: a daily built earlier may still hold a card he has seen since — skip it (only the review he asks for shows done cards) */
     if(X.src==='today'&&isDone(c)&&(S.cdone&&S.cdone[c.id]||0)<(X.started||0)&&!(c.reps>0&&(c.at||0)>=(X.started||0))){skip();return}
-    cur.card=c;loadCard(c)}
+    cur.card=c;loadCard(c);thinkStart('card')}
   else if(it.t==='review'){loadReview(it)}
   else if(it.t==='line'){if(!REP[it.op]||!REP[it.op].lines[it.i]||REP[it.op].lines[it.i].off){skip();return}if(it.watch)watchLine(it.op,it.i);else loadLine(it.op,it.i,!!it.again)}
   else if(it.t==='msg'&&(it.k==='noMine'||it.k==='noPun')){
@@ -991,11 +991,11 @@ function renderItem(){try{$('guide').classList.remove('dvs')}catch(e){}expDrop()
     if($('bMsgRev'))$('bMsgRev').onclick=function(){$('s-train').classList.remove('msgonly');quickSession(me0,true)};
     $('bMsgBack').onclick=function(){$('s-train').classList.remove('msgonly');X.items=[];go('home')}}
   else if(it.t==='msg'){$('boardwrap').hidden=true;$('prompt').innerHTML='<div class="bigq">'+t(it.k+'T')+'</div><p class="lend">'+t(it.k+'D',esc(it.n||''))+'</p>';cur.answered=true;setBtns({next:true})}
-  else if(it.t==='lpos'){if(!REP[it.op]||!REP[it.op].lines[it.i]){skip();return}loadLPos(it.op,it.i,it.ply)}
-  else if(it.t==='opun'){if(!REP[it.op]||!REP[it.op].lines[it.i]||typeof REP[it.op].lines[it.i].key!=='number'){skip();return}loadOPun(it.op,it.i)}
+  else if(it.t==='lpos'){if(!REP[it.op]||!REP[it.op].lines[it.i]){skip();return}loadLPos(it.op,it.i,it.ply);thinkStart('open')}
+  else if(it.t==='opun'){if(!REP[it.op]||!REP[it.op].lines[it.i]||typeof REP[it.op].lines[it.i].key!=='number'){skip();return}loadOPun(it.op,it.i);thinkStart('open')}
   else if(it.t==='name'){if(!REP[it.op]||!REP[it.op].lines[it.i]){skip();return}loadName(it.op,it.i)}
   else if(it.t==='theory'){var lt=lessonById(it.l);if(!lt){skip();return}loadTheory(lt)}
-  else if(it.t==='puz'){var lp=lessonById(it.l),pp=lp&&lp.p.filter(function(x){return x.id===it.id})[0];if(!pp){skip();return}loadPuz(lp,pp)}
+  else if(it.t==='puz'){var lp=lessonById(it.l),pp=lp&&lp.p.filter(function(x){return x.id===it.id})[0];if(!pp){skip();return}loadPuz(lp,pp);thinkStart('puz',Math.max(1,Math.floor(pp.m.length/2)))}
   else if(it.t==='ftheory'){var ff=fundById(it.f);if(!ff){skip();return}loadFTheory(ff)}
   else if(it.t==='quiz'){var qq=quizById(it.id);if(!qq){skip();return}loadQuiz(qq)}
   else if(it.t==='alarm'){loadAlarm()}
@@ -1010,13 +1010,14 @@ function renderItem(){try{$('guide').classList.remove('dvs')}catch(e){}expDrop()
   else if(it.t==='ptheory'){loadPTheory(it.id)}
   else if(it.t==='sex'){loadSEx(it.id,it.k)}
   else if(it.t==='sq'){loadSQ(it.id,it.k)}
-  else if(it.t==='mid'){loadMid(it.g,it.k)}
+  else if(it.t==='mid'){loadMid(it.g,it.k);thinkStart('mid')}
   else if(it.t==='idea'){var idea=IDEAS.filter(function(x){return x.id===it.id})[0];if(!idea){skip();return}loadIdea(idea)}
 }
 function skip(){X.i++;saveDaily();renderItem()}
 function saveDaily(){if(X.src==='today'&&S.daily){S.daily.idx=X.i;if(X.i>=S.daily.items.length&&!S.daily.done){S.daily.done=true;
   S.days=S.days||{};S.days[S.daily.date||today()]=1;syncStreak()}save()}}
 function itemDone(ok){
+  try{thinkDone(ok)}catch(e){}
   $('trBody').classList.add('answered');cur.answered=true;B.locked=true;B.onTap=null;if(ok&&cur.first)X.ok++;
   if(cur.it.t!=='theory'){S.log=S.log||[];S.log.push([now(),cur.it.t,ok&&cur.first?1:0,Math.min(600,Math.round((now()-(cur.t0||now()))/1000)),0,cur.it.t==='drill'?cur.it.f+':'+(cur.it.n||0):'']);if(S.log.length>4000)S.log=S.log.slice(-4000);cur.logI=S.log.length-1;save()}
   if(X.src==='today'&&ok&&cur.first&&S.daily)S.daily.ok=(S.daily.ok||0)+1;
@@ -2299,6 +2300,18 @@ function loadQuiz(q){
 /* a drill = one timed round */
 function mmss(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+('0'+sec%60).slice(-2)}
 var DCLK={tok:0,left:0,onOut:null,run:false};
+/* Dec 15 ("the clock is my big problem — the mate exercises have no clock, and many others don't"): puzzles (course, Ver el mate, bank),
+   his mistake / punish cards, opening positions, opening punish and after-the-book positions now run the drill clock. Per kind a ladder
+   S.tclk[k].sec: right on the first try using ≤ half the clock → −2 s (floor), time out → +3 s (cap); puzzles get +50 % per extra move of his.
+   At 0:00 it counts as a miss (like a flag): the answer is shown (the Respuesta button's path) with "⏱ Tiempo". Plans stay untimed. */
+var TCLK={puz:[40,12,60],card:[45,15,60],open:[15,5,25],mid:[45,15,60]};
+function tclkSt(k){S.tclk=S.tclk||{};var d=TCLK[k];if(!S.tclk[k]||!S.tclk[k].sec)S.tclk[k]={sec:d[0],n:0};return S.tclk[k]}
+function thinkStart(k,moves){if(!TCLK[k]||!cur||cur.answered)return;var st=tclkSt(k),sec=Math.round(st.sec*(1+.5*((moves||1)-1)));
+  cur.tk={k:k,sec:sec,c0:cur};dclkStart(sec,function(){var T=cur&&cur.tk;if(!T||T.c0!==cur||cur.answered)return;T.out=true;cur.first=false;
+    try{$('bShow').onclick()}catch(e){}later(function(){if(cur&&cur.tk===T){var fb=$('fb');if(fb&&fb.innerHTML.indexOf('⏱')<0)fb.innerHTML='<b class="tout">⏱ '+t('tclkOut')+'</b> '+fb.innerHTML}},60)})}
+function thinkDone(ok){var T=cur&&cur.tk;if(!T||T.done)return;T.done=true;var st=tclkSt(T.k),d=TCLK[T.k],used=T.sec-DCLK.left/1000;
+  if(T.out)st.sec=Math.min(d[2],st.sec+3);else if(ok&&cur.first&&used<=T.sec/2)st.sec=Math.max(d[1],st.sec-2);st.n=(st.n||0)+1;dclkStop();
+  if(T.out)later(function(){var fb=$('fb');if(fb&&cur&&cur.tk===T&&fb.innerHTML.indexOf('⏱')<0)fb.innerHTML='<b class="tout">⏱ '+t('tclkOut')+'</b> '+fb.innerHTML},80)}
 function dclkStart(sec,onOut){DCLK.run=false;DCLK.tok++;DCLK.left=sec*1000;DCLK.onOut=onOut;$('dclk').hidden=false;dclkResume()}
 function dclkResume(){if(DCLK.run||!DCLK.onOut)return;DCLK.run=true;var my=++DCLK.tok,t0=now(),l0=DCLK.left,el=$('dclk');
   (function tick(){if(my!==DCLK.tok)return;var left=Math.max(0,(l0-(now()-t0))/1000);DCLK.left=left*1000;
@@ -4533,11 +4546,12 @@ function payload(){
   Object.keys(S.games).forEach(function(k){if(S.games[k].src==='app')games[k]=S.games[k]});
   var m=function(o){var r={};Object.keys(o||{}).forEach(function(k){r[k]=prog(o[k])});return r};
   return {v:1,at:now(),user:S.user,cards:cards,appCards:app,games:games,rep:m(S.rep),ideas:m(S.ideas),puz:m(S.puz),tech:m(S.tech),quiz:m(S.quiz),plan:m(S.plan),opun:m(S.opun),dlog:(S.dlog||[]).slice(-400),pathReset:S.pathReset||{},dseen:S.dseen||{},cdone:S.cdone||{},bseen:S.bseen||{},drill:S.drill,
-    seenLesson:S.seenLesson,log:S.log,daily:S.daily,streak:S.streak,days:S.days,wdays:S.wdays||{},pdays:S.pdays||{},wdone:S.wdone||null,lastSync:S.lastSync};
+    seenLesson:S.seenLesson,log:S.log,daily:S.daily,streak:S.streak,days:S.days,wdays:S.wdays||{},pdays:S.pdays||{},wdone:S.wdone||null,tclk:S.tclk||{},lastSync:S.lastSync};
 }
 function newer(a,b){return (a.reps||0)>(b.reps||0)||((a.reps||0)===(b.reps||0)&&(a.due||0)>(b.due||0))}
 function mergeProgress(R){
   if(!R||!R.v)return;
+  if(R.tclk){S.tclk=S.tclk||{};Object.keys(R.tclk).forEach(function(k){var a=S.tclk[k],b=R.tclk[k];if(b&&(!a||(b.n||0)>(a.n||0)))S.tclk[k]=b})}   /* Dec 15: think-clock ladders, the copy with more answers wins */
   /* Nov 30: a card the phone's own analysis created (fresh, never tried) used to win over the copy with his progress from the other device,
      so solved cards came back as new. Now the newer progress wins for app cards too. */
   Object.keys(R.appCards||{}).forEach(function(k){var c=R.appCards[k],l=S.cards[k];if(!l){if(c.kind==='mine'?isMistake(c.s0,c.s1):isPunish(c.s0,c.s1))S.cards[k]=c;return}
