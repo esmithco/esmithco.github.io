@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=392;
+var APP_VER=393;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1803,7 +1803,7 @@ function repFinish(){
      per move = right but slow → the line counts as learned but comes back tomorrow (box ≤ 1) until it is played fast */
   var ts=(R.ts||[]).slice().sort(function(a,b){return a-b}),med=ts.length>=3?ts[Math.floor(ts.length/2)]:null,slow=med!=null&&med>5;
   if(!R.err&&slow){st.box=Math.min(st.box||1,1);st.due=Math.min(st.due||now(),now()+20*36e5)}
-  if(R.timed){dclkStop();var lc=tclkSt('line'),ld=TCLK.line;if(R.tout)lc.sec=Math.min(ld[2],lc.sec+2);else if(!R.err&&med!=null&&med<=lc.sec/2)lc.sec=Math.max(ld[1],lc.sec-1);lc.n=(lc.n||0)+1}
+  if(R.timed){dclkStop();var lc=tclkSt('line'),ld=TCLK.line;if(R.tout)lc.sec=Math.min(ld[2],lc.sec+2);else if(!R.err)lc.sec=Math.max(ld[1],lc.sec-(med!=null&&med<=lc.sec/3?2:1));lc.n=(lc.n||0)+1}
   if(med!=null){st.sp=Math.round(med*10)/10;try{dlog('linespd',lineId(R.op,R.i),!slow,Math.round(med),0,'')}catch(e){}}
   var pin0=$('bPlanIn');if(pin0)pin0.remove();try{rowFix()}catch(e){}   /* the plan is in the bubble now; its button sat on top of Otra vez / Siguiente línea */
   $('line').innerHTML=moveLine(R.hist);
@@ -2308,7 +2308,10 @@ var DCLK={tok:0,left:0,onOut:null,run:false};
    At 0:00 it counts as a miss (like a flag): the answer is shown (the Respuesta button's path) with "⏱ Tiempo". Plans stay untimed. */
 /* Dec 16 ("when it's an exercise in the plans section, maybe I should have time too, I should think faster"): Aprende planes positions
    (now / not yet, trade yes / no, find the plan move) run the clock too; theory and the review questions stay untimed. */
-var TCLK={puz:[40,12,60],card:[45,15,60],open:[15,5,25],mid:[45,15,60],plan:[40,15,60],line:[10,4,15]};
+/* Dec 16, later ("if I answer everything right, it can keep going down — some have 30 or 45 seconds"): lower starts (30 s), lower floors,
+   and EVERY right first-try answer takes time off: −4 s if he used ≤ 1/3 of the clock, −2 s if ≤ 60 %, −1 s otherwise. Stored clocks
+   above the new start are brought down once (st.v2). */
+var TCLK={puz:[30,10,60],card:[30,12,60],open:[15,5,25],mid:[30,12,60],plan:[30,12,60],line:[10,4,15]};
 /* Dec 16 (his screenshot of line practice: "No veo tiempo"): a line he has already practised runs a visible clock on EACH of his book
    moves (S.tclk.line, 10 s to start). 0:00 = it counts as a mistake (the line must be replayed clean) and the teal arrow shows the move.
    Line clean with a median ≤ half the clock → −1 s (floor 4); a timeout → +2 s (cap 15). New lines (first play after the demo) and the
@@ -2319,12 +2322,12 @@ function repClk(R){if(!R||!R.timed)return;if(!R.book||R.stopAt){dclkStop();retur
     R.err++;R.tout=true;cur.first=false;R.miss=R.miss||{};R.miss[R.ply]=(R.miss[R.ply]||0)+1;if(R.t0){(R.ts=R.ts||[]).push((now()-R.t0)/1000)}R.t0=0;
     var want=R.l.moves[R.ply],ar=arrowFor(B.chess.fen(),want,'#0E9488');B.arrows=ar?[ar]:[];drawBoard();
     $('fb').className='feedback bad';$('fb').innerHTML='<b class="tout">⏱ '+t('tclkOut')+'</b> '+t('repTimeOut','<b class="mono">'+esc(want)+'</b>')})}
-function tclkSt(k){S.tclk=S.tclk||{};var d=TCLK[k];if(!S.tclk[k]||!S.tclk[k].sec)S.tclk[k]={sec:d[0],n:0};return S.tclk[k]}
+function tclkSt(k){S.tclk=S.tclk||{};var d=TCLK[k];if(!S.tclk[k]||!S.tclk[k].sec)S.tclk[k]={sec:d[0],n:0};var st=S.tclk[k];if(!st.v2){st.v2=1;if(st.sec>d[0])st.sec=d[0]}return st}
 function thinkStart(k,moves){if(!TCLK[k]||!cur||cur.answered)return;var st=tclkSt(k),sec=Math.round(st.sec*(1+.5*((moves||1)-1)));
   cur.tk={k:k,sec:sec,c0:cur};dclkStart(sec,function(){var T=cur&&cur.tk;if(!T||T.c0!==cur||cur.answered)return;T.out=true;cur.first=false;
     try{if(cur.sd&&!cur.sd.picked)sdPick(cur.sd.r[2]==='now'?'not':'now');else if(cur.td&&!cur.td.picked)tdPick(cur.td.r[2]==='now'?'not':'now');else $('bShow').onclick()}catch(e){}later(function(){if(cur&&cur.tk===T){var fb=$('fb');if(fb&&fb.innerHTML.indexOf('⏱')<0)fb.innerHTML='<b class="tout">⏱ '+t('tclkOut')+'</b> '+fb.innerHTML}},60)})}
 function thinkDone(ok){var T=cur&&cur.tk;if(!T||T.done)return;T.done=true;var st=tclkSt(T.k),d=TCLK[T.k],used=T.sec-DCLK.left/1000;
-  if(T.out)st.sec=Math.min(d[2],st.sec+3);else if(ok&&cur.first&&used<=T.sec/2)st.sec=Math.max(d[1],st.sec-2);st.n=(st.n||0)+1;dclkStop();
+  if(T.out)st.sec=Math.min(d[2],st.sec+3);else if(ok&&cur.first)st.sec=Math.max(d[1],st.sec-(used<=T.sec/3?4:used<=T.sec*.6?2:1));st.n=(st.n||0)+1;dclkStop();
   if(T.out)later(function(){var fb=$('fb');if(fb&&cur&&cur.tk===T&&fb.innerHTML.indexOf('⏱')<0)fb.innerHTML='<b class="tout">⏱ '+t('tclkOut')+'</b> '+fb.innerHTML},80)}
 function dclkStart(sec,onOut){DCLK.run=false;DCLK.tok++;DCLK.left=sec*1000;DCLK.onOut=onOut;$('dclk').hidden=false;dclkResume()}
 function dclkResume(){if(DCLK.run||!DCLK.onOut)return;DCLK.run=true;var my=++DCLK.tok,t0=now(),l0=DCLK.left,el=$('dclk');
