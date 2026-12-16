@@ -10,7 +10,7 @@ window.PMAP = [
   {es: '¿Hay mate?', en: 'Is there a mate?', q: {es: 'Las casillas alrededor de su rey: ¿quién las cubre?', en: 'The squares around their king: who covers them?'}, r: ['l:mate1', 'l:mate2']}]},
  {g: {es: 'Tu plan (sin táctica)', en: 'Your plan (no tactic)'}, it: [
   {es: 'Mejora tu peor pieza', en: 'Improve your worst piece', q: {es: '¿Qué pieza mía no hace nada? ¿Dónde estaría mejor?', en: 'Which piece of mine does nothing? Where would it be better?'}, r: ['st:improve']},
-  {es: 'Rupturas de peones', en: 'Pawn breaks', q: {es: '¿Qué peón rompe su cadena? ¿Ya está preparado?', en: 'Which pawn breaks their chain? Is it ready?'}, r: ['sp:pyr', 'sp:chain', 'st:break']},
+  {es: 'Rupturas de peones', en: 'Pawn breaks', q: {es: '¿Qué peón rompe su cadena? ¿Ya está preparado?', en: 'Which pawn breaks their chain? Is it ready?'}, r: ['sp:pyr', 'sp:chain', 'sp:lact', 'st:break']},
   {es: 'Torres a la columna abierta', en: 'Rooks to the open file', q: {es: '¿Hay una columna sin peones? Mi torre, ahí.', en: 'Is there a file with no pawns? My rook goes there.'}, r: ['sp:file', 'st:rook']},
   {es: 'Casillas fuertes', en: 'Strong squares', q: {es: '¿Una casilla que sus peones ya no pueden atacar? Un caballo, ahí.', en: 'A square their pawns can no longer attack? A knight goes there.'}, r: ['st:outpost']},
   {es: 'Poco espacio', en: 'Short of space', q: {es: '¿Su caballo se metió en mi campo, con un peón detrás? No le des tu alfil: casi nunca sirve.', en: 'Their knight sits in my half, backed by a pawn? Don\'t give your bishop for it: it almost never works.'}, r: ['sp:tn']},
