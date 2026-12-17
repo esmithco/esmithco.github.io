@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=397;
+var APP_VER=398;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -206,27 +206,12 @@ function sndCtx(){if(ACX&&ACX.state==='closed')ACX=null;if(!ACX){var C=window.Au
 document.addEventListener('pointerdown',function(){if(SOUND)sndCtx()},{passive:true});document.addEventListener('touchend',function(){if(SOUND)sndCtx()},{passive:true});   /* iPhone: audio unlocks on a tap */
 /* Nov 28 ("it sounds double and a little light"): ONE fuller hit per move — a short pitched "thock" (triangle, falling pitch) plus a tiny
    click on top; capture = lower and louder, check = higher. No double knocks. */
-/* Dec 16 ("que suene a madera y seco, real"): the old sound was a triangle sweep (a "boing"). Now each move is a wooden impact made by
-   modal synthesis: a 2-ms click (filtered noise) + a soft low thud + 4 wood resonances (inharmonic, 20-45 ms decays), rendered once into
-   a buffer per kind, with ±4 % pitch per play so two moves never sound identical. Capture = a harder, lower clack with the captured
-   piece's quieter knock 22 ms before; check = brighter and a bit longer. No recorded files: all generated here. */
-var WOOD={};
-function woodBuf(ac,kind){var k=kind+ac.sampleRate;if(WOOD[k])return WOOD[k];
-  var P={move:{m:[[640,.034,1],[1310,.022,.55],[2230,.013,.32],[3550,.007,.18]],th:[150,.022,.45],cl:.55,g:.62},
-         capture:{m:[[560,.04,1],[1180,.026,.6],[2050,.015,.38],[3300,.008,.22]],th:[120,.03,.6],cl:.8,g:.9,pre:.022},
-         check:{m:[[820,.05,1],[1700,.032,.5],[2850,.018,.3],[4200,.01,.15]],th:[170,.02,.35],cl:.5,g:.66}}[kind]||null;if(!P)return null;
-  var sr=ac.sampleRate,len=Math.floor(sr*.22),buf=ac.createBuffer(1,len,sr),d=buf.getChannelData(0);
-  var hit=function(off,amp,fm){var o=Math.floor(off*sr),ph=P.m.map(function(){return Math.random()*6.283}),hp=0,lastN=0;
-    for(var i=0;i+o<len;i++){var t=i/sr,v=0;
-      P.m.forEach(function(m,q){v+=m[2]*Math.exp(-t/m[1])*Math.sin(6.2832*m[0]*fm*t+ph[q])});
-      v+=P.th[2]*Math.exp(-t/P.th[1])*Math.sin(6.2832*P.th[0]*t);
-      var n=(Math.random()*2-1)*Math.exp(-t/.0016);hp=.86*(hp+n-lastN);lastN=n;v+=P.cl*hp*3;
-      v*=Math.min(1,t/.0004);d[i+o]+=v*amp}};
-  if(P.pre)hit(0,.38,1.18);hit(P.pre||0,1,1);
-  var pk=0;for(var i=0;i<len;i++)pk=Math.max(pk,Math.abs(d[i]));if(pk)for(i=0;i<len;i++)d[i]=d[i]/pk*P.g;
-  return (WOOD[k]=buf)}
-function snd(kind){if(!SOUND)return;var ac=sndCtx();if(!ac)return;
-  try{var b=woodBuf(ac,kind)||woodBuf(ac,'move'),src=ac.createBufferSource();src.buffer=b;src.playbackRate.value=.96+Math.random()*.08;src.connect(ac.destination);src.start(ac.currentTime+.003)}catch(e){}}
+function thock(ac,t0,f0,f1,g){var o=ac.createOscillator(),gn=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f1,t0+.07);
+  gn.gain.setValueAtTime(0.0001,t0);gn.gain.exponentialRampToValueAtTime(g,t0+.004);gn.gain.exponentialRampToValueAtTime(0.0001,t0+.11);o.connect(gn);gn.connect(ac.destination);o.start(t0);o.stop(t0+.13);
+  var n=Math.floor(ac.sampleRate*.012),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+  var src=ac.createBufferSource();src.buffer=buf;var hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=1800;var cg=ac.createGain();cg.gain.value=g*.35;src.connect(hp);hp.connect(cg);cg.connect(ac.destination);src.start(t0)}
+function snd(kind){if(!SOUND)return;var ac=sndCtx();if(!ac)return;var t0=ac.currentTime+.005;
+  try{if(kind==='capture')thock(ac,t0,190,85,.9);else if(kind==='check')thock(ac,t0,420,260,.7);else thock(ac,t0,260,120,.65)}catch(e){}}
 function sndFor(m){return !m?'move':/[+#]/.test(m.san||'')?'check':m.captured?'capture':'move'}
 /* slide the piece on `from` to `to` (DOM only), then cb() — the caller applies the move and redraws */
 function animSq(from,to,ms,cb){
@@ -4692,5 +4677,5 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
     if(location.hash==='#train'){$('syncStatus').textContent=t('newVer');window.addEventListener('hashchange',function h(){if(location.hash!=='#train'){window.removeEventListener('hashchange',h);location.reload()}})}else location.reload()});
 }
 /* local testing only: start any session from the console (never on the real site) */
-if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={wood:function(k){var ac=new OfflineAudioContext(1,8000,44100),b=woodBuf(ac,k),d=b.getChannelData(0),pk=0,nan=0,last=0;for(var i=0;i<d.length;i++){if(isNaN(d[i]))nan++;pk=Math.max(pk,Math.abs(d[i]));if(Math.abs(d[i])>.01)last=i}return {pk:pk,nan:nan,ms:Math.round(last/44.1)}},snd:function(k){snd(k)},def:function(p){var x=defMake({p:p});if(!x)return null;cur.def={list:[x],n:0,ok:0,total:1,t0:now()};$('trBody').classList.remove('gating');$('boardwrap').hidden=false;defNext();return {fix:x.fix,delay:x.delay}},lv:function(f){return lv(f)},why:function(f,m){return whyTxt(f,m)},mixed:function(){var m=sMixed();return m&&m.items},expOpen:function(){expOpen()},merge:function(R){mergeProgress(R);save()},prog:function(k){var cs=cardsOf(k);return {total:cs.length,solved:cs.filter(function(c){return c.last===1}).length,done:cs.filter(isDone).length,queue:cardQueue(k).length,missed:cs.filter(function(c){return c.last===0}).length,notDone:cs.filter(function(c){return !isDone(c)}).map(function(c){return c.id.slice(-30)+'|'+(c.last)+'|'+(c.reps||0)})}},go:function(items,src){startSession(items,src||'weak')},sdh:function(r){return sdHand(r)},sl:function(L){return sLive(L)},rv:function(){return rvItems()},wk:function(){return weakItems().items},S:function(){return S},today:function(n){return buildToday(n)},mid:function(g,n){return midItems(g,n)},wl:function(op){return weakLine(op)},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},scn:function(){var o={};SPLAN.forEach(function(L){var c={};(L.ex||[]).forEach(function(r){var n=sdScenes({r:r}).length;c[r[2]+':'+n]=(c[r[2]+':'+n]||0)+1});o[L.id]=c});return o},sd:function(id,k){var L=window.SPLAN.filter(function(x){return x.id===id})[0];startSession([{t:'sex',id:id,k:k}],'plans')},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
+if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={snd:function(k){snd(k)},def:function(p){var x=defMake({p:p});if(!x)return null;cur.def={list:[x],n:0,ok:0,total:1,t0:now()};$('trBody').classList.remove('gating');$('boardwrap').hidden=false;defNext();return {fix:x.fix,delay:x.delay}},lv:function(f){return lv(f)},why:function(f,m){return whyTxt(f,m)},mixed:function(){var m=sMixed();return m&&m.items},expOpen:function(){expOpen()},merge:function(R){mergeProgress(R);save()},prog:function(k){var cs=cardsOf(k);return {total:cs.length,solved:cs.filter(function(c){return c.last===1}).length,done:cs.filter(isDone).length,queue:cardQueue(k).length,missed:cs.filter(function(c){return c.last===0}).length,notDone:cs.filter(function(c){return !isDone(c)}).map(function(c){return c.id.slice(-30)+'|'+(c.last)+'|'+(c.reps||0)})}},go:function(items,src){startSession(items,src||'weak')},sdh:function(r){return sdHand(r)},sl:function(L){return sLive(L)},rv:function(){return rvItems()},wk:function(){return weakItems().items},S:function(){return S},today:function(n){return buildToday(n)},mid:function(g,n){return midItems(g,n)},wl:function(op){return weakLine(op)},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},scn:function(){var o={};SPLAN.forEach(function(L){var c={};(L.ex||[]).forEach(function(r){var n=sdScenes({r:r}).length;c[r[2]+':'+n]=(c[r[2]+':'+n]||0)+1});o[L.id]=c});return o},sd:function(id,k){var L=window.SPLAN.filter(function(x){return x.id===id})[0];startSession([{t:'sex',id:id,k:k}],'plans')},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
 })();
