@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=408;
+var APP_VER=409;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -857,24 +857,39 @@ function renderCrit(){
    he trained anything in the app (openings, plans, habits or any logged exercise) */
 function anyStreakN(){return runN(anyDays())}
 function anyDays(){var D={};[S.days,S.wdays,S.pdays].forEach(function(x){for(var k in (x||{}))D[k]=1});(S.log||[]).forEach(function(r){if(r&&r[0])D[dkey(new Date(r[0]))]=1});(S.dlog||[]).forEach(function(r){if(r&&r[0])D[dkey(new Date(r[0]))]=1});return D}
-function renderHStats(){var el=$('hStats');if(!el)return;var gs=Object.values(S.games||{}).filter(function(g){return g.rt&&(!g.tc||/^600/.test(g.tc))}).sort(function(a,b){return a.date-b.date});
-  var elo=S.rating&&S.rating.rapid?S.rating.rapid:gs.length?gs[gs.length-1].rt:0,n=anyStreakN();
+function renderHStats(){var el=$('hStats');if(!el)return;var gs=Object.values(S.games||{}).filter(function(g){return g.rt&&(!g.tc||g.tc==='rapid'||/^600/.test(g.tc))}).sort(function(a,b){return a.date-b.date});
+  var elo=S.rating&&S.rating.rapid?S.rating.rapid:gs.length?gs[gs.length-1].rt:0,n=fullStreakN();
+  /* Dec 17: change in 30 days under the Elo (green up, red down), no graph */
+  var t30=now()/1000-30*86400,ago=gs.filter(function(g){return g.date<t30}).pop(),dl=elo&&ago?elo-ago.rt:null,
+    chip=dl==null?'':'<em class="hdl '+(dl>=0?'up':'dn')+'">'+(dl>=0?'▲ +'+dl:'▼ −'+Math.abs(dl))+' '+t('hs30')+'</em>';
+  /* Dec 17: this week's days in the streak box — full = all 4 done, half = trained a bit, ring = nothing yet */
+  var FD=S.fdays||{},AD=anyDays(),td0=new Date(),dow=(td0.getDay()+6)%7,wk='';
+  for(var i=0;i<7;i++){var dd=new Date(td0);dd.setDate(td0.getDate()-dow+i);var k=dkey(dd),c=i>dow?'fut':FD[k]?'full':AD[k]?'half':'none';wk+='<span class="wd '+c+(i===dow?' tod':'')+'"><i></i><small>'+t('wkD').split(',')[i]+'</small></span>'}
   var icE='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l4-4 3 2.5L14 4"/><path d="M10.5 4H14v3.5"/></svg>',
     icF='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8 1.8c.6 2.4 3.9 3.9 3.9 7.4A3.9 3.9 0 0 1 8 13.1a3.9 3.9 0 0 1-3.9-3.9c0-1.8.9-2.9 1.8-3.7.2 1.2.8 1.9 1.6 2.2C7.2 5.9 7.3 3.6 8 1.8z"/></svg>';
   /* Dec 17 ("if the streak is done today, fire; if not, grey or frozen"): a lit flame once he trained today, a frozen one until then */
-  var lit=!!anyDays()[today()],
+  var lit=!!FD[today()],
     big=lit?'<svg class="sflame" viewBox="0 0 24 24"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#FFFBEA"/></linearGradient></defs><path fill="url(#fg)" d="M12 1.5c.9 3.6 5.9 5.9 5.9 11.2A5.9 5.9 0 0 1 12 18.6a5.9 5.9 0 0 1-5.9-5.9c0-2.7 1.4-4.4 2.7-5.6.3 1.8 1.2 2.9 2.4 3.3C10.8 7.9 10.9 4.2 12 1.5z"/><path fill="#FF8A1F" d="M12 10.5c.4 1.4 2.4 2.3 2.4 4.3a2.4 2.4 0 0 1-4.8 0c0-1 .5-1.7 1-2.2.1.7.5 1.1.9 1.3-.1-1.2 0-2.4.5-3.4z"/></svg>'
       :'<svg class="sflame off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.6 10.4l3.4.9-.9 3.4M20.4 13.6l-3.4-.9.9-3.4M6.1 9.3l.9-3.4M17.9 14.7l-.9 3.4"/></svg>';
-  el.innerHTML='<div class="hst"><b>'+(elo||'—')+'</b><span>'+icE+t('hsElo')+'</span></div><div class="hst'+(lit?' lit':' cold')+'"><b>'+big+n+'</b><span>'+t(lit?(n===1?'hsDay1':'hsDays'):'hsCold')+'</span></div>'}
+  el.innerHTML='<div class="hst"><b>'+(elo||'—')+'</b><span>'+icE+t('hsElo')+'</span>'+chip+'</div><div class="hst'+(lit?' lit':' cold')+'"><b>'+big+n+'</b><span>'+t(lit?(n===1?'hsDay1':'hsDays'):'hsCold')+'</span><div class="wkd">'+wk+'</div></div>'}
 /* Dec 14 ("a way to know which ones I already did today, or if I have to continue one"): each home row gets a mark on the right —
    a green ✓ when today's part is done, "Seguir" when it is half done, nothing when not started */
+/* Dec 17 ("the streak should count only when I complete all the actions, at least the 4 main ones"): the 4 home rows' state today */
+function main4(){var td=today(),r={open:'',plans:'',weak:'',best:''};
+  try{var d=dailyNow(),dd=d.done||!!((S.days||{})[td]&&!(d.idx>0));r.open=dd?'done':d.idx>0?'part':''}catch(e){}
+  try{r.plans=(S.pdays||{})[td]?'done':''}catch(e){}
+  try{var wd=wDone(),wk=wKinds(),n=wk.filter(function(k){return wd[k]}).length;r.weak=n&&n>=wk.length?'done':n?'part':''}catch(e){}
+  try{var bh=((S.drill||{}).best||{}).h||[];r.best=bh.some(function(x){return x[0]===td&&x[2]>=5})?'done':''}catch(e){}
+  return r}
+function fullStamp(){var m=main4();S.fdays=S.fdays||{};if(m.open==='done'&&m.plans==='done'&&m.weak==='done'&&m.best==='done'&&!S.fdays[today()]){S.fdays[today()]=1;save()}}
+/* past days before this rule: a day counts if today's-practice, plans, habits and a Mejor jugada round of 5+ were all done that day */
+function seedFdays(){if(S.fdaysSeed)return;S.fdays=S.fdays||{};var bd={};(((S.drill||{}).best||{}).h||[]).forEach(function(x){if(x[2]>=5)bd[x[0]]=1});
+  Object.keys(S.days||{}).forEach(function(k){if((k<'2026-12-06'||(S.pdays||{})[k])&&(S.wdays||{})[k]&&(k<'2026-12-14'||bd[k]))S.fdays[k]=1});   /* only the sections that existed that day (Planes from Dec 6, Mejor jugada from Dec 14) */S.fdaysSeed=1;save()}
+function fullStreakN(){return runN(S.fdays||{})}
 function homeMarks(){var td=today(),mk=function(id,st){var b=$(id);if(!b)return;var m=b.querySelector('.hm');if(!m){m=document.createElement('span');m.className='hm';b.appendChild(m)}
     b.classList.toggle('rdone',st==='done');m.className='hm'+(st?' '+st:'');m.innerHTML=st==='done'?'✓':st==='part'?t('hmCont'):''};
-  try{var d=dailyNow(),dd=d.done||!!((S.days||{})[td]&&!(d.idx>0));mk('bOpen',dd?'done':d.idx>0?'part':'')}catch(e){}
-  try{mk('bPlans',(S.pdays||{})[td]?'done':'')}catch(e){}
-  try{var wd=wDone(),wk=wKinds(),n=wk.filter(function(k){return wd[k]}).length;mk('bWeak',n&&n>=wk.length?'done':n?'part':'')}catch(e){}
-  try{var bh=((S.drill||{}).best||{}).h||[];mk('bBest',bh.some(function(r){return r[0]===td&&r[2]>=5})?'done':'')}catch(e){}}
-function renderHome(){try{renderHStats()}catch(e){}try{homeMarks()}catch(e){}try{renderPlans()}catch(e){}try{renderBest()}catch(e){}
+  var m=main4();mk('bOpen',m.open);mk('bPlans',m.plans);mk('bWeak',m.weak);mk('bBest',m.best)}
+function renderHome(){try{seedFdays();fullStamp()}catch(e){}try{renderHStats()}catch(e){}try{homeMarks()}catch(e){}try{renderPlans()}catch(e){}try{renderBest()}catch(e){}
   try{renderWeak()}catch(e){}
   try{$('bWarm').onclick=startWarm;$('bAlarm').onclick=function(){startSession([{t:'alarm',n:10}],'alarm');X.back='home'}}catch(e){}
   var d=dailyNow(),n=d.items.length;
@@ -4466,7 +4481,7 @@ function renderProgress(){
   /* kpis */
   var L=S.log||[],days=Object.keys(S.days||{}).length;
   try{renderRvList()}catch(e){}
-  $('kpis').innerHTML='<div class="kpi"><b>'+(cur_||'—')+'</b><span>'+t('kRating')+'</span></div><div class="kpi"><b>'+anyStreakN()+'</b><span>'+t('kStreak')+'</span></div>';if($('progVer'))$('progVer').textContent=t('appVer',APP_VER);
+  $('kpis').innerHTML='<div class="kpi"><b>'+(cur_||'—')+'</b><span>'+t('kRating')+'</span></div><div class="kpi"><b>'+fullStreakN()+'</b><span>'+t('kStreak')+'</span></div>';if($('progVer'))$('progVer').textContent=t('appVer',APP_VER);
   /* course */
   var rows=CURSO.units.map(function(u){var ls=CURSO.lessons.filter(function(l){return l.unit===u.id}),ok=0,n=0;ls.forEach(function(l){var p=lessonProg(l);ok+=p.ok;n+=p.n});return [tt(u.t),ok,n]});
   var rl=allLines(),rok=rl.filter(function(x){return x.st&&x.st.box>=3}).length;rows.push([t('tRep'),rok,rl.length]);
@@ -4600,7 +4615,7 @@ function payload(){
   Object.keys(S.games).forEach(function(k){if(S.games[k].src==='app')games[k]=S.games[k]});
   var m=function(o){var r={};Object.keys(o||{}).forEach(function(k){r[k]=prog(o[k])});return r};
   return {v:1,at:now(),user:S.user,cards:cards,appCards:app,games:games,rep:m(S.rep),ideas:m(S.ideas),puz:m(S.puz),tech:m(S.tech),quiz:m(S.quiz),plan:m(S.plan),opun:m(S.opun),dlog:(S.dlog||[]).slice(-400),pathReset:S.pathReset||{},dseen:S.dseen||{},cdone:S.cdone||{},bseen:S.bseen||{},drill:S.drill,
-    seenLesson:S.seenLesson,log:S.log,daily:S.daily,streak:S.streak,days:S.days,wdays:S.wdays||{},pdays:S.pdays||{},wdone:S.wdone||null,tclk:S.tclk||{},lastSync:S.lastSync};
+    seenLesson:S.seenLesson,log:S.log,daily:S.daily,streak:S.streak,days:S.days,wdays:S.wdays||{},pdays:S.pdays||{},fdays:S.fdays||{},wdone:S.wdone||null,tclk:S.tclk||{},lastSync:S.lastSync};
 }
 function newer(a,b){return (a.reps||0)>(b.reps||0)||((a.reps||0)===(b.reps||0)&&(a.due||0)>(b.due||0))}
 function mergeProgress(R){
@@ -4627,6 +4642,7 @@ function mergeProgress(R){
   S.days=S.days||{};Object.keys(R.days||{}).forEach(function(k){S.days[padKey(k)]=1});
   S.wdays=S.wdays||{};Object.keys(R.wdays||{}).forEach(function(k){S.wdays[k]=1});
   S.pdays=S.pdays||{};Object.keys(R.pdays||{}).forEach(function(k){S.pdays[k]=1});
+  S.fdays=S.fdays||{};Object.keys(R.fdays||{}).forEach(function(k){S.fdays[k]=1});
   if(R.wdone&&R.wdone.date){if(!S.wdone||R.wdone.date>S.wdone.date)S.wdone=R.wdone;else if(R.wdone.date===S.wdone.date)Object.keys(R.wdone.k||{}).forEach(function(k){S.wdone.k[k]=1})}
   if(R.streak&&R.streak.last&&R.streak.n&&!R.days){var p=padKey(R.streak.last).split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);for(var i=0;i<R.streak.n;i++){S.days[dkey(d)]=1;d.setDate(d.getDate()-1)}}
   syncStreak();
