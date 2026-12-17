@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=412;
+var APP_VER=413;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1346,7 +1346,7 @@ function anEval(){
       /* Nov 30 (his screenshot: "✓ ¡Eso! e3" with a "?! Imprecisión" badge): a move of the opening line itself is never labelled */
       if(!isBest&&cur&&cur.it&&/^(lpos|line|opun|name|oplan)$/.test(cur.it.t)&&AN.i<=(AN.known||0))isBest=true;if(isBest)d=0;
       var q=repBook(prevFen,lastSan)?'book':qOf(Math.max(0,d),isBest),lm=c.history({verbose:true}).pop();if(lm){B.q={sq:lm.to,c:q};drawBoard()}
-      $('evtxt').textContent=$('evtxt').textContent+' · '+t('q_'+q);
+      /* Dec 17: the bar shows only the number (the badge on the piece says Libro/Buena…) */
       $('anEval').innerHTML=chip(lastSan,Math.max(0,d),mover==='w'?e.w:-e.w)+' '+h});
   });
 }
@@ -4330,7 +4330,7 @@ function expShow(){
     var h=c.history({verbose:true}),lm=h[h.length-1];
     if(lm){var pf=(function(){var x=new Chess();if(!x.load_pgn(c.pgn()))return null;x.undo();return x.fen()})();if(!pf)return;
       lv(pf,gone).then(function(p){if(EXP!==E||E.tok!==tok||!p)return;var d=Math.max(0,wp(p.s)-wp(-r.s)),isB=p.pv&&p.pv[0]&&sameMove(pf,p.pv[0],lm.san),q=repBook(pf,lm.san)?'book':qOf(isB||sdGood(pf,lm.san)?0:d,isB||sdGood(pf,lm.san));
-        B.q={sq:lm.to,c:q};drawBoard();$('expEval').textContent=evalTxt(E.me==='w'?mine:-mine)+' · '+t('q_'+q);$('evtxt').textContent+=' · '+t('q_'+q)})}
+        B.q={sq:lm.to,c:q};drawBoard();$('expEval').textContent=evalTxt(E.me==='w'?mine:-mine)+' · '+t('q_'+q)})}
     if(E.line&&fen===E.fen){$('expBest').innerHTML='<span class="small">'+t('exLineHere')+'</span>';return}
     var best=r.pv&&r.pv[0];if(!best)return;E.best=best;var a=arrowFor(fen,best,'#0E9488');B.arrows=a?[a]:[];drawBoard();
     $('expBest').innerHTML=t('exBestIs','<b class="mono">'+esc(best)+'</b>')+(r.pv.length>1?' <span class="small mono">'+esc(r.pv.slice(1,4).join(' '))+'</span>':'');
