@@ -1116,6 +1116,14 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #s-home .hgrid2 .weakbtn .wi{width:30px!important;height:30px!important;min-width:30px!important;border-radius:9px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
   #s-home .hgrid2 .weakbtn .wi svg{width:18px!important;height:18px!important}
   #bMineR .wi{background:#F7E3E1!important;color:#A8433A!important}#bPunR .wi{background:#DFF0EC!important;color:#2C7A6B!important}
+  /* Dec 17 ("put the top ones a bit higher"; "a faint board in the background and some pieces, very light") */
+  #s-home:not([hidden]){justify-content:flex-start!important;padding-top:2px}
+  #s-home>*:not(.hbg){position:relative;z-index:1}
+  #s-home .hbg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  #s-home .hbg .bd{position:absolute;left:-10%;right:-10%;bottom:-6%;height:62%;opacity:.07;
+    background:conic-gradient(#2F5D46 25%,transparent 0 50%,#2F5D46 0 75%,transparent 0) 0 0/88px 88px;
+    -webkit-mask:linear-gradient(to bottom,transparent,#000 55%);mask:linear-gradient(to bottom,transparent,#000 55%);transform:perspective(600px) rotateX(38deg);transform-origin:50% 100%}
+  #s-home .hbg svg{position:absolute;opacity:.07}
 </style>
 </head>
 <body>
@@ -1130,6 +1138,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 
   <!-- HOME -->
   <section class="screen" id="s-home">
+    <div class="hbg" aria-hidden="true"><i class="bd"></i><svg viewBox="0 0 45 45" style="width:128px;height:128px;right:-14px;bottom:88px;transform:rotate(-8deg)"><use href="#bn"/></svg><svg viewBox="0 0 45 45" style="width:104px;height:104px;left:6%;bottom:84px;transform:rotate(4deg)"><use href="#bk"/></svg><svg viewBox="0 0 45 45" style="width:58px;height:58px;left:46%;bottom:104px"><use href="#bp"/></svg></div>
     <div class="hero">
       <h2 id="hToday"></h2>
       <p class="small" style="color:#fff" data-t="todayMix"></p>
@@ -1317,6 +1326,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="ganar.js?v=1"></script>
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
-<script src="app.js?v=411"></script>
+<script src="app.js?v=412"></script>
 </body>
 </html>
