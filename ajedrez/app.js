@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=402;
+var APP_VER=403;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2697,7 +2697,8 @@ function pauseReview(fen,moves,ok,html,arrows,next,why,at){
    gameNext; only the first move is judged; after it, the verdict names what it was. Speed ladder BEST_SEC; S.drill.best={lvl,runs,h}. */
 var BEST_SEC=[0,30,25,20,16,13,10];
 function allSeen(tk){$('boardwrap').hidden=true;$('fb').innerHTML='';$('prompt').innerHTML='<div class="bigq">'+t('allSeenT')+'</div><p class="lend">'+t('allSeenD',esc(t(tk)))+'</p>';cur.answered=true;setBtns({next:true})}
-function bestSt(){var s=S.drill.best||(S.drill.best={best:0,bestT:0,runs:0,h:[]});if(!s.lvl)s.lvl=1;return s}
+function bestSt(o){if(o){var q=S.drill.only;if(!q){var b0=bestSt();q=S.drill.only={best:0,bestT:0,runs:0,h:[],lvl:b0.lvl}}if(!q.lvl)q.lvl=1;return q}   /* Dec 17: Solo una jugada ×10 gets its own ladder (starts at Mejor jugada's level) */
+  var s=S.drill.best||(S.drill.best={best:0,bestT:0,runs:0,h:[]});if(!s.lvl)s.lvl=1;return s}
 function cl0(x){return String(x||'').replace(/[+#]/g,'')}
 /* Dec 14 ("positions where I must find a precise move to keep the advantage, avoid a mate or avoid losing a piece — there I spend a lot of
    time and don't know what to do"): Solo una jugada. The why = what the other moves cost (kind) + what he did in his game and how long he thought */
@@ -2789,7 +2790,7 @@ function bestOk(x,fen,mv){var s=cl0(mv.san);
   if(x.type==='only')return x.r[3].map(cl0).indexOf(s)>=0;
   if(x.type==='free')return s===cl0(x.r[4])||(!!mv.captured&&freeGain(fen,mv.to)>=2);
   return s===cl0(x.c.best)||(x.c.alts||[]).map(cl0).indexOf(s)>=0}
-function loadBest(){var N=(cur.it&&cur.it.n)||10,st=bestSt(),L=[],shuf=function(a){return a.sort(function(){return Math.random()-.5})};
+function loadBest(){var N=(cur.it&&cur.it.n)||10,st=bestSt(!!(cur.it&&cur.it.only)),L=[],shuf=function(a){return a.sort(function(){return Math.random()-.5})};
   var onlyM=!!(cur.it&&cur.it.only),nOnly=window.ONLY?(onlyM?N:3):0,nHow=onlyM?0:window.HOWWIN?2:0,nFree=onlyM?0:window.FREE?2:0,nDef=onlyM?0:1,nPun=onlyM?0:1;
   /* Dec 14 ("if I already did the exercise, don't put it here; if I do it here, don't use it in another section; one day tell me you finished
      everything"): only positions never shown in ANY section (seenPuz stamps the id and the board, shared by every drill and synced) */
@@ -2805,7 +2806,7 @@ function loadBest(){var N=(cur.it&&cur.it.n)||10,st=bestSt(),L=[],shuf=function(
   L=shuf(L).slice(0,N);if(!L.length){allSeen(onlyM?'onlyT':'bestT');return}
   cur.game={list:L,n:0,ok:0,total:L.length,t0:now(),best:1,sec:BEST_SEC[st.lvl],lvl:st.lvl,times:[]};setBar(null,false);setBtns({});
   readyGate((onlyM?t('onlyT'):t('bestT'))+' · '+t('sfLvl',st.lvl),onlyM?t('onlyGate'):t('bestGate'),String(cur.game.sec),gameNext)}
-function bestEnd(){var G=cur.game,st=bestSt(),sec=Math.round((now()-G.t0)/1000),pct=G.total?G.ok/G.total:0,avg=G.times.length?G.times.reduce(function(a,b){return a+b},0)/G.times.length:99;
+function bestEnd(){var G=cur.game,st=bestSt(!!(cur.it&&cur.it.only)),sec=Math.round((now()-G.t0)/1000),pct=G.total?G.ok/G.total:0,avg=G.times.length?G.times.reduce(function(a,b){return a+b},0)/G.times.length:99;
   st.runs++;addTot('best',G.ok);if(cur.it&&cur.it.only&&!cur.stopped&&G.total>=3)markW('only');if(G.ok>st.best){st.best=G.ok;st.bestT=sec}
   var up=!cur.stopped&&G.total>=5&&pct>=.9&&avg<=G.sec*.6&&st.lvl<BEST_SEC.length-1,down=!cur.stopped&&G.total>=5&&pct<=.6&&st.lvl>1;
   if(up)st.lvl++;else if(down)st.lvl--;st.h=(st.h||[]).concat([[today(),G.ok,G.total,Math.round(avg*10)/10,G.lvl]]).slice(-60);save();
@@ -3961,7 +3962,7 @@ function wKinds(){return (window.SAFE?['look']:[]).concat(WEAKL.mnet||window.TRA
    free + long trades. PLAY = the alarm game. skip = leave out the half already ticked today. */
 /* later the same day ("¿Algo gratis? and Cuenta el cambio are the same question — sometimes the trade is short, sometimes long"): LOOK = only
    your own move (is it safe?); CALC = what YOU can win: something free (short), a long trade, or a mate — free ×3, trade ×3, mate ×3. */
-function lookItems(skip){var dn=skip?wDone():{},o=[];if(!dn.safe){if(!S.seenLesson.f_safe)o.push({t:'ftheory',f:'safe'});o.push({t:'drill',f:'safe',n:10})}if(window.THREATS&&!dn.threat)o.push({t:'drill',f:'threat',n:8});if(window.ONLY&&!dn.only)o.push({t:'drill',f:'best',n:3,only:1});return o}   /* Dec 14: + Solo una jugada ×3; Dec 17 ("I prefer 10"): ¿Está segura? back to 10 (10 + 8 + 3) */
+function lookItems(skip){var dn=skip?wDone():{},o=[];if(!dn.safe){if(!S.seenLesson.f_safe)o.push({t:'ftheory',f:'safe'});o.push({t:'drill',f:'safe',n:10})}if(window.THREATS&&!dn.threat)o.push({t:'drill',f:'threat',n:8});if(window.ONLY&&!dn.only)o.push({t:'drill',f:'best',n:10,only:1});return o}   /* Dec 14: + Solo una jugada (×10 since Dec 17, "I need more"); Dec 17 ("I prefer 10"): ¿Está segura? back to 10 (10 + 8 + 3) */
 function calcItems(skip){var dn=skip?wDone():{},o=[];if(window.FREE&&!dn.g){if(!S.seenLesson.f_free)o.push({t:'ftheory',f:'free'});o.push({t:'drill',f:'free',n:10})}if(window.HOWWIN&&!dn.hw){if(!S.seenLesson.f_how)o.push({t:'ftheory',f:'how'});o.push({t:'drill',f:'how',n:8})}if(window.TRADES&&!dn.trd){if(!S.seenLesson.f_trade)o.push({t:'ftheory',f:'trade'});o.push({t:'drill',f:'trade',n:10})}if(WEAKL.mnet&&!dn.mnet)o=o.concat(bankItems('mnet',10));return o}   /* Dec 3: "six is very little, let's make it 10" */
 function playItem(){if(winLvl()<=3)return {t:'win'};   /* Dec 14: while he climbs the easy levels, only Gana la partida (short games) */
   var r=(S.playRot||0)%6;S.playRot=r+1;save();return r!==2&&r!==5?{t:'win'}:r===2&&window.BLPOOL&&BLPOOL.length?{t:'alarm',n:10,src:'bl'}:{t:'alarm',n:10}}   /* Dec 7: the win ladder 2 of every 3 (converting is his leak); the alarm game the third */   /* Dec 3: Gana la partida twice in every 4 (it replaces Mantén la ventaja) */
