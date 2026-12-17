@@ -63,6 +63,9 @@ function mergeBase(D){
 function connectFromLink(){var h=location.hash;if(h.indexOf('#connect=')!==0)return;var tok=decodeURIComponent(h.slice(9));
   try{history.replaceState(null,'',location.pathname+'#home')}catch(e){location.hash='home'}
   if(tok&&tok!==CL.token)setTimeout(function(){cloudConnect(tok)},300)}
+/* Dec 17: the loading screen stays until the home has its final numbers (local data + the cloud copy, at most ~2.5 s after the data) */
+var SPLASH_T=setTimeout(splashOff,7000);
+function splashOff(){clearTimeout(SPLASH_T);var el=document.getElementById('splash');if(!el||el.classList.contains('off'))return;el.classList.add('off');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},300)}
 function boot(){connectFromLink();
   var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
   if(raw){try{S=JSON.parse(raw)}catch(e){S=blank()}}
@@ -78,7 +81,8 @@ function boot(){connectFromLink();
   fetch('datos.json?v=14',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(D){
     DATA.stats=D.stats||{};
     if(!S.base||S.base<(D.base||0)){mergeBase(D);save()}
-  }).catch(function(){}).then(function(){route();clStatus();cloudPull();
+  }).catch(function(){}).then(function(){route();clStatus();var cp=null;try{cp=cloudPull()}catch(e){}
+    Promise.race([cp||Promise.resolve(),new Promise(function(ok){setTimeout(ok,2500)})]).then(function(){try{if(!$('s-home').hidden)renderHome()}catch(e){}splashOff()});
     setTimeout(function(){if(now()-(S.lastSync||0)>20*6e4)syncGames();else analyzePending()},2500);
     document.addEventListener('visibilitychange',function(){if(!document.hidden&&now()-(S.lastSync||0)>20*6e4)setTimeout(syncGames,1500)})});
 }
@@ -178,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=404;
+var APP_VER=405;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
