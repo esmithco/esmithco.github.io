@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=409;
+var APP_VER=410;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -886,6 +886,12 @@ function fullStamp(){var m=main4();S.fdays=S.fdays||{};if(m.open==='done'&&m.pla
 function seedFdays(){if(S.fdaysSeed)return;S.fdays=S.fdays||{};var bd={};(((S.drill||{}).best||{}).h||[]).forEach(function(x){if(x[2]>=5)bd[x[0]]=1});
   Object.keys(S.days||{}).forEach(function(k){if((k<'2026-12-06'||(S.pdays||{})[k])&&(S.wdays||{})[k]&&(k<'2026-12-14'||bd[k]))S.fdays[k]=1});   /* only the sections that existed that day (Planes from Dec 6, Mejor jugada from Dec 14) */S.fdaysSeed=1;save()}
 function fullStreakN(){return runN(S.fdays||{})}
+/* Dec 17: one short line under each home tile — what is left today, or ✓ */
+function homeSubs(){var m=main4(),put=function(id,done,txt){var e=$(id);if(!e)return;e.className='hsub'+(done?' ok':'');e.textContent=done?t('hsDone'):txt};
+  try{var d=dailyNow(),n=d.items.length;put('hsOpen',m.open==='done',m.open==='part'?t('hsCont',d.idx,n):t('hsOpenS',n,Math.max(3,Math.round(estSec(d.items.slice(d.idx||0))/60))))}catch(e){}
+  try{var P=sPath(),p=P.filter(function(x){return !x.done})[0]||P[0];put('hsPlans',m.plans==='done',p?t('hsLesson',P.indexOf(p)+1,P.length):'')}catch(e){}
+  try{var wd=wDone(),wk=wKinds();put('hsWeak',m.weak==='done',t('hsParts',wk.filter(function(k){return wd[k]}).length,wk.length))}catch(e){}
+  try{var st=bestSt();put('hsBest',m.best==='done',t('hsLvl',st.lvl,BEST_SEC[st.lvl]))}catch(e){}}
 function homeMarks(){var td=today(),mk=function(id,st){var b=$(id);if(!b)return;var m=b.querySelector('.hm');if(!m){m=document.createElement('span');m.className='hm';b.appendChild(m)}
     b.classList.toggle('rdone',st==='done');m.className='hm'+(st?' '+st:'');m.innerHTML=st==='done'?'✓':st==='part'?t('hmCont'):''};
   var m=main4();mk('bOpen',m.open);mk('bPlans',m.plans);mk('bWeak',m.weak);mk('bBest',m.best)}
@@ -907,6 +913,7 @@ function renderHome(){try{seedFdays();fullStamp()}catch(e){}try{renderHStats()}c
   $('tMineN').innerHTML=chipN('mine');$('tPunN').innerHTML=chipN('punish');
   /* Dec 2 ("the alarm chip is in the exercises already; the Errores/Castiga cards are empty"): no alarm chip; the two chips only when new cards exist */
   try{var hm=tileState('mine').now.length,hp=tileState('punish').now.length;$('bAlarm').hidden=true;$('tMineN').parentNode.hidden=!hm;$('tPunN').parentNode.hidden=!hp}catch(e){}
+  try{homeSubs()}catch(e){}
   if(!running&&!$('syncStatus').textContent)$('syncStatus').textContent=S.lastSync?t('lastSync',new Date(S.lastSync).toLocaleDateString(LANG)):t('syncHint');
 }
 function soundUI(){var c=$('optSound');if(!c)return;c.checked=SOUND;c.onchange=function(){SOUND=c.checked;try{localStorage.setItem('taller-aperturas.sound',SOUND?'1':'0')}catch(e){}if(SOUND)snd('move')}}
