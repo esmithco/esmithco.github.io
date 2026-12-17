@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=405;
+var APP_VER=406;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -858,7 +858,9 @@ function renderCrit(){
 function anyStreakN(){var D={};[S.days,S.wdays,S.pdays].forEach(function(x){for(var k in (x||{}))D[k]=1});(S.log||[]).forEach(function(r){if(r&&r[0])D[dkey(new Date(r[0]))]=1});(S.dlog||[]).forEach(function(r){if(r&&r[0])D[dkey(new Date(r[0]))]=1});return runN(D)}
 function renderHStats(){var el=$('hStats');if(!el)return;var gs=Object.values(S.games||{}).filter(function(g){return g.rt&&(!g.tc||/^600/.test(g.tc))}).sort(function(a,b){return a.date-b.date});
   var elo=S.rating&&S.rating.rapid?S.rating.rapid:gs.length?gs[gs.length-1].rt:0,n=anyStreakN();
-  el.innerHTML='<div class="hst"><b>'+(elo||'—')+'</b><span>'+t('hsElo')+'</span></div><div class="hst"><b>'+n+'</b><span>'+t(n===1?'hsDay1':'hsDays')+'</span></div>'}
+  var icE='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l4-4 3 2.5L14 4"/><path d="M10.5 4H14v3.5"/></svg>',
+    icF='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8 1.8c.6 2.4 3.9 3.9 3.9 7.4A3.9 3.9 0 0 1 8 13.1a3.9 3.9 0 0 1-3.9-3.9c0-1.8.9-2.9 1.8-3.7.2 1.2.8 1.9 1.6 2.2C7.2 5.9 7.3 3.6 8 1.8z"/></svg>';
+  el.innerHTML='<div class="hst"><b>'+(elo||'—')+'</b><span>'+icE+t('hsElo')+'</span></div><div class="hst"><b>'+n+'</b><span>'+icF+t(n===1?'hsDay1':'hsDays')+'</span></div>'}
 /* Dec 14 ("a way to know which ones I already did today, or if I have to continue one"): each home row gets a mark on the right —
    a green ✓ when today's part is done, "Seguir" when it is half done, nothing when not started */
 function homeMarks(){var td=today(),mk=function(id,st){var b=$(id);if(!b)return;var m=b.querySelector('.hm');if(!m){m=document.createElement('span');m.className='hm';b.appendChild(m)}
