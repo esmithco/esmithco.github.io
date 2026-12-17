@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=406;
+var APP_VER=407;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -855,12 +855,17 @@ function renderCrit(){
 }
 /* Dec 14 ("centre it; maybe my Elo or the streak"): two numbers on top of the home — his Chess.com rapid rating and the days in a row
    he trained anything in the app (openings, plans, habits or any logged exercise) */
-function anyStreakN(){var D={};[S.days,S.wdays,S.pdays].forEach(function(x){for(var k in (x||{}))D[k]=1});(S.log||[]).forEach(function(r){if(r&&r[0])D[dkey(new Date(r[0]))]=1});(S.dlog||[]).forEach(function(r){if(r&&r[0])D[dkey(new Date(r[0]))]=1});return runN(D)}
+function anyStreakN(){return runN(anyDays())}
+function anyDays(){var D={};[S.days,S.wdays,S.pdays].forEach(function(x){for(var k in (x||{}))D[k]=1});(S.log||[]).forEach(function(r){if(r&&r[0])D[dkey(new Date(r[0]))]=1});(S.dlog||[]).forEach(function(r){if(r&&r[0])D[dkey(new Date(r[0]))]=1});return D}
 function renderHStats(){var el=$('hStats');if(!el)return;var gs=Object.values(S.games||{}).filter(function(g){return g.rt&&(!g.tc||/^600/.test(g.tc))}).sort(function(a,b){return a.date-b.date});
   var elo=S.rating&&S.rating.rapid?S.rating.rapid:gs.length?gs[gs.length-1].rt:0,n=anyStreakN();
   var icE='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l4-4 3 2.5L14 4"/><path d="M10.5 4H14v3.5"/></svg>',
     icF='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8 1.8c.6 2.4 3.9 3.9 3.9 7.4A3.9 3.9 0 0 1 8 13.1a3.9 3.9 0 0 1-3.9-3.9c0-1.8.9-2.9 1.8-3.7.2 1.2.8 1.9 1.6 2.2C7.2 5.9 7.3 3.6 8 1.8z"/></svg>';
-  el.innerHTML='<div class="hst"><b>'+(elo||'—')+'</b><span>'+icE+t('hsElo')+'</span></div><div class="hst"><b>'+n+'</b><span>'+icF+t(n===1?'hsDay1':'hsDays')+'</span></div>'}
+  /* Dec 17 ("if the streak is done today, fire; if not, grey or frozen"): a lit flame once he trained today, a frozen one until then */
+  var lit=!!anyDays()[today()],
+    big=lit?'<svg class="sflame" viewBox="0 0 24 24"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF5A1F"/><stop offset=".6" stop-color="#FF9A1F"/><stop offset="1" stop-color="#FFD25A"/></linearGradient></defs><path fill="url(#fg)" d="M12 1.5c.9 3.6 5.9 5.9 5.9 11.2A5.9 5.9 0 0 1 12 18.6a5.9 5.9 0 0 1-5.9-5.9c0-2.7 1.4-4.4 2.7-5.6.3 1.8 1.2 2.9 2.4 3.3C10.8 7.9 10.9 4.2 12 1.5z"/><path fill="#FFE9A8" d="M12 10.5c.4 1.4 2.4 2.3 2.4 4.3a2.4 2.4 0 0 1-4.8 0c0-1 .5-1.7 1-2.2.1.7.5 1.1.9 1.3-.1-1.2 0-2.4.5-3.4z"/></svg>'
+      :'<svg class="sflame off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.6 10.4l3.4.9-.9 3.4M20.4 13.6l-3.4-.9.9-3.4M6.1 9.3l.9-3.4M17.9 14.7l-.9 3.4"/></svg>';
+  el.innerHTML='<div class="hst"><b>'+(elo||'—')+'</b><span>'+icE+t('hsElo')+'</span></div><div class="hst'+(lit?' lit':' cold')+'"><b>'+big+n+'</b><span>'+t(lit?(n===1?'hsDay1':'hsDays'):'hsCold')+'</span></div>'}
 /* Dec 14 ("a way to know which ones I already did today, or if I have to continue one"): each home row gets a mark on the right —
    a green ✓ when today's part is done, "Seguir" when it is half done, nothing when not started */
 function homeMarks(){var td=today(),mk=function(id,st){var b=$(id);if(!b)return;var m=b.querySelector('.hm');if(!m){m=document.createElement('span');m.className='hm';b.appendChild(m)}
