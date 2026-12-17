@@ -182,14 +182,14 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=417;
+var APP_VER=418;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
 /* small static board picture (thumbnails / previews) */
 function miniBoard(fen,flip,last,cls){var c=new Chess(fen),bd=c.board(),h='<svg class="'+(cls||'mini')+'" viewBox="0 0 8 8" aria-hidden="true">';
   for(var r=0;r<8;r++)for(var f=0;f<8;f++){var x=flip?7-f:f,y=flip?7-r:r,sq='abcdefgh'[f]+(8-r),p=bd[r][f];
-    var col=last&&(last.from===sq||last.to===sq)?((r+f)%2?'#BBCB2B':'#F5F682'):((r+f)%2?'#739552':'#EBECD0');
+    var col=last&&(last.from===sq||last.to===sq)?((r+f)%2?'#D9974A':'#F4D98C'):((r+f)%2?'#C06937':'#EFCBA2');
     h+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+col+'"/>';
     if(p)h+='<svg x="'+x+'" y="'+y+'" width="1" height="1" viewBox="0 0 40 40"><use href="#'+p.color+p.type+'"/></svg>'}
   return h+'</svg>'}
@@ -4372,14 +4372,14 @@ function lineChart(pts,opt){ /* pts: [[x,y]] */
   var lab=function(y){return '<text x="2" y="'+(Y(y)+4)+'" font-size="9" fill="#8A94A3">'+Math.round(y)+'</text><line x1="'+P+'" x2="'+W+'" y1="'+Y(y)+'" y2="'+Y(y)+'" stroke="#E3E7EF"/>'};
   var last=pts[pts.length-1];
   var grid='';if(opt&&opt.pad){var stp=(y1-y0)<=300?50:100;for(var gy=y0;gy<=y1;gy+=stp)grid+=lab(gy)}else grid=lab(y0)+lab(y1)+lab((y0+y1)/2);
-  return '<svg viewBox="0 0 '+W+' '+H+'" role="img">'+grid+'<path d="'+d+'" fill="none" stroke="#2F5D46" stroke-width="2.2" stroke-linejoin="round"/>'+
-    '<circle cx="'+X(last[0])+'" cy="'+Y(last[1])+'" r="3.5" fill="#2F5D46"/>'+(opt&&opt.xl?opt.xl.map(function(l){return '<text x="'+X(l[0])+'" y="'+(H-4)+'" font-size="9" fill="#8A94A3" text-anchor="middle">'+l[1]+'</text>'}).join(''):'')+'</svg>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img">'+grid+'<path d="'+d+'" fill="none" stroke="#B8612F" stroke-width="2.2" stroke-linejoin="round"/>'+
+    '<circle cx="'+X(last[0])+'" cy="'+Y(last[1])+'" r="3.5" fill="#B8612F"/>'+(opt&&opt.xl?opt.xl.map(function(l){return '<text x="'+X(l[0])+'" y="'+(H-4)+'" font-size="9" fill="#8A94A3" text-anchor="middle">'+l[1]+'</text>'}).join(''):'')+'</svg>';
 }
 function barChart(rows,fmtV,color){ /* rows: [[label,value,sub]] */
   if(!rows.length)return '<p class="small">'+t('noData')+'</p>';
   var W=320,H=130,bw=Math.min((W-10)/rows.length,46),x0=(W-bw*rows.length)/2,mx=Math.max.apply(0,rows.map(function(r){return r[1]}))||1;
   return '<svg viewBox="0 0 '+W+' '+H+'" role="img">'+rows.map(function(r,i){var h=(r[1]/mx)*(H-34),x=x0+i*bw;
-    return '<rect x="'+(x+bw*.18)+'" y="'+(H-18-h)+'" width="'+(bw*.64)+'" height="'+h+'" rx="3" fill="'+(color||'#2F5D46')+'"/>'+
+    return '<rect x="'+(x+bw*.18)+'" y="'+(H-18-h)+'" width="'+(bw*.64)+'" height="'+h+'" rx="3" fill="'+(color||'#B8612F')+'"/>'+
       '<text x="'+(x+bw/2)+'" y="'+(H-21-h)+'" font-size="9" text-anchor="middle" fill="#172033">'+fmtV(r[1])+'</text>'+
       '<text x="'+(x+bw/2)+'" y="'+(H-5)+'" font-size="8.5" text-anchor="middle" fill="#8A94A3">'+r[0]+'</text>'}).join('')+'</svg>';
 }
