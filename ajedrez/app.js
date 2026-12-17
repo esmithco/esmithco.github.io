@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=399;
+var APP_VER=400;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1836,8 +1836,11 @@ function loadIdea(idea){
   var mv=idea.moves?idea.moves.split(' '):[];
   var flip=idea.orient?idea.orient==='b':new Chess(fen).turn()==='b';
   setBoard(fen,flip,mv.length?mv[mv.length-1]:null,mv.length?fenOf(mv.slice(0,-1)):null);setBar(null,false);
-  $('prompt').innerHTML='<div class="op">'+kindPill('idea')+'</div><h3 class="ideaT">'+esc(tt(idea.t))+'</h3><ul class="ideaB">'+
-    tt(idea.body).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><p><b>'+t('ideaDo')+':</b> '+esc(tt(idea.q))+'</p>';
+  /* Dec 17 (his screenshot of «Clavadas»: title + 3 points + the exercise in the fixed box above the board — the exercise line was cut
+     off behind the board): a lesson's points come first on their own card (no board, ¡Listo!), then only the exercise sits above the board */
+  var bl=tt(idea.body)||[];
+  if(bl.length&&!cur.ideaGated){cur.ideaGated=1;readyGate(tt(idea.t),'<ul class="ideaB gl">'+bl.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>',null,function(){loadIdea(idea)});return}
+  $('prompt').innerHTML='<div class="bigq">'+esc(tt(idea.q))+'</div>';
   setBtns({hint:idea.type==='move',show:true});
   if(idea.type==='move'){B.locked=false;B.onMove=onIdeaMove}
   else if(idea.type==='square'){B.locked=false;B.onTap=function(sq){B.marks={};B.marks[sq]=idea.answer.indexOf(sq)>=0?'ok':'bad';drawBoard();ideaResult(idea.answer.indexOf(sq)>=0)}}
