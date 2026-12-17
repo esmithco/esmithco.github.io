@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=401;
+var APP_VER=402;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3633,9 +3633,9 @@ function safeWhy(fen,san){try{
 function resDots(F){var R=F.res||[];return R.length?'<div class="sfdots">'+R.map(function(o,i){return '<span class="'+(o?'ok':'no')+'">'+(i+1)+(o?'✓':'✗')+'</span>'}).join('')+'</div>':''}
 /* Dec 11 (his screenshot: 10/10 at 4.4 s on level 6 said "Para subir: …menos de 5 s"): level 6 is the top of the ladder, and the limit is
    60 % of the clock (5.4 s, it was rounded to 5) — at the top it says so instead of asking for something that cannot move him up */
-function lvlStay(st,pct,avg){var top=st.lvl>=SAFE_SEC.length-1,lim=Math.floor(SAFE_SEC[st.lvl]*6)/10;
-  if(top)return pct>=.9&&avg<=lim?t('sfTopOk',st.lvl,SAFE_SEC[st.lvl]):t('sfTop',st.lvl,SAFE_SEC[st.lvl],String(lim).replace('.',LANG==='es'?',':'.'));
-  return t('sfStay',st.lvl,SAFE_SEC[st.lvl],String(lim).replace('.',LANG==='es'?',':'.'))}
+function lvlStay(st,pct,avg,n){var top=st.lvl>=SAFE_SEC.length-1,lim=Math.floor(SAFE_SEC[st.lvl]*6)/10;n=n>=5?n:10;var need=Math.ceil(n*.9-1e-9);   /* Dec 17 ("it says 9 of 10, but the round has 8"): the real count of this round */
+  if(top)return pct>=.9&&avg<=lim?t('sfTopOk',st.lvl,SAFE_SEC[st.lvl]):t('sfTop',st.lvl,SAFE_SEC[st.lvl],String(lim).replace('.',LANG==='es'?',':'.'),need,n);
+  return t('sfStay',st.lvl,SAFE_SEC[st.lvl],String(lim).replace('.',LANG==='es'?',':'.'),need,n)}
 function safeEnd(){dclkStop();
   var F=cur.safe;if(F.n>=3&&!cur.stopped){markW('safe');if(F.k)markW(F.k)}var sec=Math.round((now()-F.t0)/1000),st=safeSt(F.k),pct=F.total?F.ok/F.total:0,avg=F.times.length?F.times.reduce(function(a,b){return a+b},0)/F.times.length:99;
   st.runs++;addTot('safe',F.ok);if(F.ok>st.best){st.best=F.ok;st.bestT=sec}
@@ -3643,7 +3643,7 @@ function safeEnd(){dclkStop();
   if(up)st.lvl++;else if(down)st.lvl--;st.h=(st.h||[]).concat([[today(),F.ok,F.total,Math.round(avg*10)/10,F.lvl]]).slice(-60);save();
   anOff();B.locked=true;B.onMove=null;B.onTap=null;F.done=true;$('choices').hidden=true;
   $('fb').className='feedback '+(pct>=.8?'good':'bad');
-  $('fb').innerHTML=resDots(F)+t('drillRes',F.ok,F.total,mmss(sec))+(F.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+'<br>'+(up?'⬆ '+t('sfUp',st.lvl,SAFE_SEC[st.lvl]):down?'⬇ '+t('sfDown',st.lvl,SAFE_SEC[st.lvl]):lvlStay(st,pct,avg));
+  $('fb').innerHTML=resDots(F)+t('drillRes',F.ok,F.total,mmss(sec))+(F.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+'<br>'+(up?'⬆ '+t('sfUp',st.lvl,SAFE_SEC[st.lvl]):down?'⬇ '+t('sfDown',st.lvl,SAFE_SEC[st.lvl]):lvlStay(st,pct,avg,F.total));
   if(X.src==='warm')$('fb').innerHTML+='<div class="warmgo">'+t('warmGo')+'</div>';
   itemDone(pct>=.8);setBtns({next:true});
 }
@@ -3772,7 +3772,7 @@ function freeEnd(){dclkStop();
   if(up)st.lvl++;else if(down)st.lvl--;st.h=(st.h||[]).concat([[today(),F.ok,F.total,Math.round(avg*10)/10,F.lvl]]).slice(-60);save();
   anOff();B.locked=true;B.onMove=null;B.onTap=null;F.done=true;$('choices').hidden=true;
   $('fb').className='feedback '+(pct>=.8?'good':'bad');
-  $('fb').innerHTML=resDots(F)+t('drillRes',F.ok,F.total,mmss(sec))+(F.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+'<br>'+(up?'⬆ '+t('sfUp',st.lvl,SAFE_SEC[st.lvl]):down?'⬇ '+t('sfDown',st.lvl,SAFE_SEC[st.lvl]):lvlStay(st,pct,avg));
+  $('fb').innerHTML=resDots(F)+t('drillRes',F.ok,F.total,mmss(sec))+(F.times.length?' · '+t('sfAvg',avg.toFixed(1)):'')+'<br>'+(up?'⬆ '+t('sfUp',st.lvl,SAFE_SEC[st.lvl]):down?'⬇ '+t('sfDown',st.lvl,SAFE_SEC[st.lvl]):lvlStay(st,pct,avg,F.total));
   itemDone(pct>=.8);setBtns({next:true});
 }
 /* Dec 14 — ¿CÓMO LO GANAS? ("not only hanging pieces: a knight move that forks, two pieces on a pawn, the queen to a square with check
