@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=418;
+var APP_VER=419;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -667,7 +667,7 @@ function route(){
   if(LISTS[s]){quickSession(s);return}
   SCREENS.forEach(function(x){$('s-'+x).hidden=x!==s});
   $('tabbar').hidden=s==='train';$('bClose').hidden=s!=='train'&&s!=='data'&&s!=='weak';
-  $('topTitle').textContent=s==='train'?'':s==='home'?t('title'):t(TABS[s]);
+  if(s==='home')$('topTitle').innerHTML='Chess<span class="tout">OUT</span>';else $('topTitle').textContent=s==='train'?'':t(TABS[s]);   /* Dec 17: the app is ChessOUT */
   document.querySelectorAll('#tabbar button').forEach(function(b){if(b.getAttribute('data-tab')===s)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   if(s==='home')renderHome();if(s==='rep')renderRep(h[1]);if(s==='learn')renderLearn();if(s==='progress')renderProgress();
   if(s==='data')renderData();if(s==='weak')renderWeakScr();if(s==='train')renderItem();
