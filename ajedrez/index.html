@@ -1035,9 +1035,13 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .hst span{display:inline-flex;align-items:center;gap:5px;margin-top:2px;font-size:.8rem;color:rgba(255,255,255,.8)}
   .hst svg{width:15px;height:15px;flex:none}
   .hst b{display:inline-flex;align-items:center;gap:4px}
-  .hst svg.sflame{width:28px;height:28px;filter:drop-shadow(0 0 6px rgba(255,150,40,.55))}
-  .hst svg.sflame.off{width:24px;height:24px;color:#BFD8E6;filter:none;opacity:.9}
-  .hst.cold b{color:rgba(255,255,255,.62)}
+  /* Dec 17 (later, "the fire is the whole box, and the frozen one too, with the colour") */
+  .hst.lit{background:radial-gradient(120% 90% at 50% 110%,#FFC53D 0%,rgba(255,197,61,0) 60%),linear-gradient(160deg,#E8481C,#F47B20 55%,#F9A03A)}
+  .hst.cold{background:radial-gradient(120% 90% at 50% -10%,rgba(255,255,255,.45) 0%,rgba(255,255,255,0) 55%),linear-gradient(160deg,#5C8FB8,#86B3D3 60%,#A9CCE3)}
+  .hst.lit+.hst,.hst+.hst.lit,.hst+.hst.cold{border-left:0}
+  .hst svg.sflame{width:28px;height:28px;filter:drop-shadow(0 0 6px rgba(255,240,200,.7))}
+  .hst svg.sflame.off{width:24px;height:24px;color:#fff;filter:none}
+  .hst.lit span,.hst.cold span{color:rgba(255,255,255,.92)}
   /* Dec 14: done / half-done marks on the home rows */
   #s-home .weakbtn{position:relative}
   #s-home .hm{position:absolute;right:14px;top:50%;transform:translateY(-50%)}
@@ -1279,6 +1283,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="ganar.js?v=1"></script>
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
-<script src="app.js?v=407"></script>
+<script src="app.js?v=408"></script>
 </body>
 </html>

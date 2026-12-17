@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=407;
+var APP_VER=408;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -863,7 +863,7 @@ function renderHStats(){var el=$('hStats');if(!el)return;var gs=Object.values(S.
     icF='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8 1.8c.6 2.4 3.9 3.9 3.9 7.4A3.9 3.9 0 0 1 8 13.1a3.9 3.9 0 0 1-3.9-3.9c0-1.8.9-2.9 1.8-3.7.2 1.2.8 1.9 1.6 2.2C7.2 5.9 7.3 3.6 8 1.8z"/></svg>';
   /* Dec 17 ("if the streak is done today, fire; if not, grey or frozen"): a lit flame once he trained today, a frozen one until then */
   var lit=!!anyDays()[today()],
-    big=lit?'<svg class="sflame" viewBox="0 0 24 24"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF5A1F"/><stop offset=".6" stop-color="#FF9A1F"/><stop offset="1" stop-color="#FFD25A"/></linearGradient></defs><path fill="url(#fg)" d="M12 1.5c.9 3.6 5.9 5.9 5.9 11.2A5.9 5.9 0 0 1 12 18.6a5.9 5.9 0 0 1-5.9-5.9c0-2.7 1.4-4.4 2.7-5.6.3 1.8 1.2 2.9 2.4 3.3C10.8 7.9 10.9 4.2 12 1.5z"/><path fill="#FFE9A8" d="M12 10.5c.4 1.4 2.4 2.3 2.4 4.3a2.4 2.4 0 0 1-4.8 0c0-1 .5-1.7 1-2.2.1.7.5 1.1.9 1.3-.1-1.2 0-2.4.5-3.4z"/></svg>'
+    big=lit?'<svg class="sflame" viewBox="0 0 24 24"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#FFFBEA"/></linearGradient></defs><path fill="url(#fg)" d="M12 1.5c.9 3.6 5.9 5.9 5.9 11.2A5.9 5.9 0 0 1 12 18.6a5.9 5.9 0 0 1-5.9-5.9c0-2.7 1.4-4.4 2.7-5.6.3 1.8 1.2 2.9 2.4 3.3C10.8 7.9 10.9 4.2 12 1.5z"/><path fill="#FF8A1F" d="M12 10.5c.4 1.4 2.4 2.3 2.4 4.3a2.4 2.4 0 0 1-4.8 0c0-1 .5-1.7 1-2.2.1.7.5 1.1.9 1.3-.1-1.2 0-2.4.5-3.4z"/></svg>'
       :'<svg class="sflame off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.6 10.4l3.4.9-.9 3.4M20.4 13.6l-3.4-.9.9-3.4M6.1 9.3l.9-3.4M17.9 14.7l-.9 3.4"/></svg>';
   el.innerHTML='<div class="hst"><b>'+(elo||'—')+'</b><span>'+icE+t('hsElo')+'</span></div><div class="hst'+(lit?' lit':' cold')+'"><b>'+big+n+'</b><span>'+t(lit?(n===1?'hsDay1':'hsDays'):'hsCold')+'</span></div>'}
 /* Dec 14 ("a way to know which ones I already did today, or if I have to continue one"): each home row gets a mark on the right —
