@@ -178,7 +178,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=398;
+var APP_VER=399;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -203,14 +203,22 @@ var ACX=null;
    resumed the context and took it again). 'ambient' mixes the move sounds with his music; the price is that the silent switch mutes them. */
 try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
 function sndCtx(){if(ACX&&ACX.state==='closed')ACX=null;if(!ACX){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{ACX=new C()}catch(e){return null}}if(ACX.state!=='running'){try{ACX.resume()}catch(e){}}return ACX}
-document.addEventListener('pointerdown',function(){if(SOUND)sndCtx()},{passive:true});document.addEventListener('touchend',function(){if(SOUND)sndCtx()},{passive:true});   /* iPhone: audio unlocks on a tap */
+document.addEventListener('pointerdown',function(){if(SOUND)golpesLoad(sndCtx())},{passive:true});document.addEventListener('touchend',function(){if(SOUND)sndCtx()},{passive:true});   /* iPhone: audio unlocks on a tap */
 /* Nov 28 ("it sounds double and a little light"): ONE fuller hit per move — a short pitched "thock" (triangle, falling pitch) plus a tiny
    click on top; capture = lower and louder, check = higher. No double knocks. */
 function thock(ac,t0,f0,f1,g){var o=ac.createOscillator(),gn=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f1,t0+.07);
   gn.gain.setValueAtTime(0.0001,t0);gn.gain.exponentialRampToValueAtTime(g,t0+.004);gn.gain.exponentialRampToValueAtTime(0.0001,t0+.11);o.connect(gn);gn.connect(ac.destination);o.start(t0);o.stop(t0+.13);
   var n=Math.floor(ac.sampleRate*.012),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
   var src=ac.createBufferSource();src.buffer=buf;var hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=1800;var cg=ac.createGain();cg.gain.value=g*.35;src.connect(hp);hp.connect(cg);cg.connect(ac.destination);src.start(t0)}
-function snd(kind){if(!SOUND)return;var ac=sndCtx();if(!ac)return;var t0=ac.currentTime+.005;
+/* Dec 17 ("Ahí grabé varios"): his own recording of real wooden pieces — 4 moves (soft, ~750 Hz) and 3 captures (piece on piece, louder,
+   with a high click) cut into golpes.wav, one knock per 0.25-s slot (0-3 moves, 4-6 captures). Loaded once the audio is unlocked; a random
+   knock of the kind plays each time. Check = a move knock. Until the file loads (or if it fails) the old synthesized thock plays. */
+var GOLPES=null,GOLPES_ASK=false;
+function golpesLoad(ac){if(GOLPES||GOLPES_ASK||!ac||!window.fetch)return;GOLPES_ASK=true;
+  fetch('golpes.wav?v=1').then(function(r){return r.arrayBuffer()}).then(function(a){return new Promise(function(ok,ko){ac.decodeAudioData(a,ok,ko)})}).then(function(b){GOLPES=b}).catch(function(){GOLPES_ASK=false})}
+function golpe(ac,kind){if(!GOLPES)return false;var slots=kind==='capture'?[4,5,6]:[0,1,2,3],i=slots[Math.floor(Math.random()*slots.length)];
+  var src=ac.createBufferSource(),g=ac.createGain();src.buffer=GOLPES;g.gain.value=kind==='capture'?1:.9;src.connect(g);g.connect(ac.destination);src.start(ac.currentTime+.003,i*.25,.24);return true}
+function snd(kind){if(!SOUND)return;var ac=sndCtx();if(!ac)return;golpesLoad(ac);if(golpe(ac,kind))return;var t0=ac.currentTime+.005;
   try{if(kind==='capture')thock(ac,t0,190,85,.9);else if(kind==='check')thock(ac,t0,420,260,.7);else thock(ac,t0,260,120,.65)}catch(e){}}
 function sndFor(m){return !m?'move':/[+#]/.test(m.san||'')?'check':m.captured?'capture':'move'}
 /* slide the piece on `from` to `to` (DOM only), then cb() — the caller applies the move and redraws */
