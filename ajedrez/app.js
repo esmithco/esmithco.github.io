@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=424;
+var APP_VER=425;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2015,7 +2015,7 @@ function loadGuess(op,k){var r=((window.MASTERS||{})[op]||[])[k];if(!r){skip();r
     var showWhy=function(btn){if(!g)return;if(!wy&&!btn){g.hidden=true;return}g.innerHTML='<div class="gtxt"><div class="lsbody">'+(wy?'<b>'+t('gsWhy','<span class="mono">'+esc(ms)+'</span>')+'</b> '+chessLinks(esc(wy)):'')+'</div></div>'+(btn?'<div class="gtxt sdbtns"><button class="btn primary" id="gsGo" type="button">'+t('gsGo')+'</button></div>':'');g.hidden=false;try{fitGuide()}catch(e){}};
     if(q===2){setBoard(fen1,flip,ms,fen0);showWhy(false);reply()}
     else{if(mine)setBoard(fen0,flip);B.locked=true;oppMoveIn(fen0,mm.san,fen1,flip,function(){var ar=arrowFor(fen0,ms,'#2E9E6A');B.arrows=ar?[ar]:[];drawBoard();
-      showWhy(true);var go=$('gsGo');if(go)go.onclick=function(){go.disabled=true;B.arrows=[];drawBoard();showWhy(false);reply()}})}};
+      setBtns({});showWhy(true);var go=$('gsGo');if(go)go.onclick=function(){go.disabled=true;B.arrows=[];drawBoard();showWhy(false);setBtns({show:true});reply()}})}};
   setBoard(c.fen(),flip,hist[hist.length-1],prevFen);setBar(null,false);
   $('fb').className='feedback';$('fb').textContent='';ask();setBtns({show:true});
   B.onMove=function(mv){B.locked=true;step(mv)};

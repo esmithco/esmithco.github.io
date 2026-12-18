@@ -23,9 +23,8 @@ def why1(args):
     m = b.parse_san(seg[2 * i]); col = b.turn
     last = b.peek() if b.move_stack else None
     if last is not None and b.is_capture(m) and m.to_square == last.to_square:
-        pc = b.piece_at(m.to_square)
-        return {'es': f'Recaptura: recupera {"el" if pc and pc.piece_type in (2, 3, 6, 1) else "la"} {PN[pc.piece_type][0] if pc else "pieza"}; si no, quedas con material de menos.',
-                'en': f'A recapture: it takes back the {PN[pc.piece_type][1] if pc else "piece"}; otherwise you are material down.'}
+        sq = chess.square_name(m.to_square)
+        return {'es': f'Recaptura en {sq}: si no la haces, quedas con material de menos.', 'en': f'A recapture on {sq}: without it you are material down.'}
     eng = chess.engine.SimpleEngine.popen_uci('stockfish'); eng.configure({'Threads': 1, 'Hash': 32})
     try:
         es, en = explain(eng, b, m, 'op')
