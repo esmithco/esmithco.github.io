@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=425;
+var APP_VER=426;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1163,6 +1163,7 @@ function onCardMove(mv){
   if((c.alts||[]).indexOf(mv.san)>=0){B.marks[mv.to]='ok';drawBoard();cardResult(true,mv.san,cur.ref,null);return}
   if(c.kind==='mine'&&mv.san===c.played&&c.pvBad){B.marks[mv.to]='bad';drawBoard();cardResult(false,mv.san,c.s1,c.pvBad);return}
   $('fb').className='feedback';$('fb').textContent=t('checking',mv.san);
+  dclkPause();   /* Dec 18 ("I make my move and the clock continues"): his time ends when he moves, not when the phone's engine finishes checking it */
   liveBA(fen0,B.chess.fen()).then(function(x){
     if(x.a==null||x.b==null){B.marks[mv.to]='bad';drawBoard();cardResult(false,mv.san,null,null);return}
     var drop=wp(x.b)-wp(x.a);cur.refLive=x.b;
