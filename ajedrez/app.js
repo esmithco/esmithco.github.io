@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=420;
+var APP_VER=421;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -856,7 +856,7 @@ function renderCrit(){
 /* Dec 14 ("centre it; maybe my Elo or the streak"): two numbers on top of the home — his Chess.com rapid rating and the days in a row
    he trained anything in the app (openings, plans, habits or any logged exercise) */
 function anyStreakN(){return runN(anyDays())}
-function anyDays(){var D={};[S.days,S.wdays,S.pdays].forEach(function(x){for(var k in (x||{}))D[k]=1});(S.log||[]).forEach(function(r){if(r&&r[0])D[dkey(new Date(r[0]))]=1});(S.dlog||[]).forEach(function(r){if(r&&r[0])D[dkey(new Date(r[0]))]=1});return D}
+function anyDays(){var D={};[S.days,S.wdays,S.pdays,S.patdays].forEach(function(x){for(var k in (x||{}))D[k]=1});(S.log||[]).forEach(function(r){if(r&&r[0])D[dkey(new Date(r[0]))]=1});(S.dlog||[]).forEach(function(r){if(r&&r[0])D[dkey(new Date(r[0]))]=1});return D}
 function renderHStats(){var el=$('hStats');if(!el)return;var gs=Object.values(S.games||{}).filter(function(g){return g.rt&&(!g.tc||g.tc==='rapid'||/^600/.test(g.tc))}).sort(function(a,b){return a.date-b.date});
   var elo=S.rating&&S.rating.rapid?S.rating.rapid:gs.length?gs[gs.length-1].rt:0,n=fullStreakN();
   /* Dec 17: change in 30 days under the Elo (green up, red down), no graph */
@@ -875,13 +875,14 @@ function renderHStats(){var el=$('hStats');if(!el)return;var gs=Object.values(S.
 /* Dec 14 ("a way to know which ones I already did today, or if I have to continue one"): each home row gets a mark on the right —
    a green ✓ when today's part is done, "Seguir" when it is half done, nothing when not started */
 /* Dec 17 ("the streak should count only when I complete all the actions, at least the 4 main ones"): the 4 home rows' state today */
-function main4(){var td=today(),r={open:'',plans:'',weak:'',best:''};
+function main4(){var td=today(),r={open:'',plans:'',weak:'',best:'',pat:''};
   try{var d=dailyNow(),dd=d.done||!!((S.days||{})[td]&&!(d.idx>0));r.open=dd?'done':d.idx>0?'part':''}catch(e){}
   try{r.plans=(S.pdays||{})[td]?'done':''}catch(e){}
   try{var wd=wDone(),wk=wKinds(),n=wk.filter(function(k){return wd[k]}).length;r.weak=n&&n>=wk.length?'done':n?'part':''}catch(e){}
   try{var bh=((S.drill||{}).best||{}).h||[];r.best=bh.some(function(x){return x[0]===td&&x[2]>=5})?'done':''}catch(e){}
+  try{r.pat=(S.patdays||{})[td]?'done':''}catch(e){}
   return r}
-function fullStamp(){var m=main4();S.fdays=S.fdays||{};if(m.open==='done'&&m.plans==='done'&&m.weak==='done'&&m.best==='done'&&!S.fdays[today()]){S.fdays[today()]=1;save()}}
+function fullStamp(){var m=main4();S.fdays=S.fdays||{};if(m.open==='done'&&m.plans==='done'&&m.weak==='done'&&(today()<'2026-12-18'?m.best:m.pat)==='done'&&!S.fdays[today()])   /* Dec 18: Patrones replaces Mejor jugada in the streak; Mejor jugada stays as a free button */{S.fdays[today()]=1;save()}}
 /* past days before this rule: a day counts if today's-practice, plans, habits and a Mejor jugada round of 5+ were all done that day */
 function seedFdays(){if(S.fdaysSeed)return;S.fdays=S.fdays||{};var bd={};(((S.drill||{}).best||{}).h||[]).forEach(function(x){if(x[2]>=5)bd[x[0]]=1});
   Object.keys(S.days||{}).forEach(function(k){if((k<'2026-12-06'||(S.pdays||{})[k])&&(S.wdays||{})[k]&&(k<'2026-12-14'||bd[k]))S.fdays[k]=1});   /* only the sections that existed that day (Planes from Dec 6, Mejor jugada from Dec 14) */S.fdaysSeed=1;save()}
@@ -891,11 +892,12 @@ function homeSubs(){var m=main4(),put=function(id,done,txt){var e=$(id);if(!e)re
   try{var d=dailyNow(),n=d.items.length;put('hsOpen',m.open==='done',m.open==='part'?t('hsCont',d.idx,n):t('hsOpenS',n,Math.max(3,Math.round(estSec(d.items.slice(d.idx||0))/60))))}catch(e){}
   try{var P=sPath(),p=P.filter(function(x){return !x.done})[0]||P[0];put('hsPlans',m.plans==='done',p?t('hsLesson',P.indexOf(p)+1,P.length):'')}catch(e){}
   try{var wd=wDone(),wk=wKinds();put('hsWeak',m.weak==='done',t('hsParts',wk.filter(function(k){return wd[k]}).length,wk.length))}catch(e){}
-  try{var st=bestSt();put('hsBest',m.best==='done',t('hsLvl',st.lvl,BEST_SEC[st.lvl]))}catch(e){}}
+  try{var st=bestSt();put('hsBest',m.best==='done',t('hsLvl',st.lvl,BEST_SEC[st.lvl]))}catch(e){}
+  try{var pl=patCur();put('hsPat',m.pat==='done',pl?t('hsPatS',tt(pl.t),patProg(pl).ok,patProg(pl).goal):t('patAll'))}catch(e){}}
 function homeMarks(){var td=today(),mk=function(id,st){var b=$(id);if(!b)return;var m=b.querySelector('.hm');if(!m){m=document.createElement('span');m.className='hm';b.appendChild(m)}
     b.classList.toggle('rdone',st==='done');m.className='hm'+(st?' '+st:'');m.innerHTML=st==='done'?'✓':st==='part'?t('hmCont'):''};
-  var m=main4();mk('bOpen',m.open);mk('bPlans',m.plans);mk('bWeak',m.weak);mk('bBest',m.best)}
-function renderHome(){try{seedFdays();fullStamp()}catch(e){}try{renderHStats()}catch(e){}try{homeMarks()}catch(e){}try{renderPlans()}catch(e){}try{renderBest()}catch(e){}
+  var m=main4();mk('bOpen',m.open);mk('bPlans',m.plans);mk('bWeak',m.weak);mk('bBest',m.best);mk('bPat',m.pat)}
+function renderHome(){try{seedFdays();fullStamp()}catch(e){}try{renderHStats()}catch(e){}try{homeMarks()}catch(e){}try{renderPlans()}catch(e){}try{renderBest()}catch(e){}try{renderPat()}catch(e){}
   try{renderWeak()}catch(e){}
   try{$('bWarm').onclick=startWarm;$('bAlarm').onclick=function(){startSession([{t:'alarm',n:10}],'alarm');X.back='home'}}catch(e){}
   var d=dailyNow(),n=d.items.length;
@@ -1102,6 +1104,8 @@ function endSession(){closeItemTime();
     var P=sPath(),L=X.items[0]&&X.items[0].id&&sLesson(X.items[0].id),pg=L&&sProg(L);
     if(pg)$('trEndS').textContent+='  '+(pg.ok>=pg.goal?t('sLessDone',tt(L.t)):(pg.goal-pg.ok===1?t('sLessMore1'):t('sLessMore',pg.goal-Math.min(pg.ok,pg.goal))));
     if(pn)$('trEndS').textContent+='  🔥 '+t(pn===1?'streak1':'streak',pn)}
+  if(X.src==='pat'&&X.items.length){S.patdays=S.patdays||{};S.patdays[today()]=1;save();var pl=patCur();
+    $('trEndS').textContent+='  '+(pl?t('patLeft',tt(pl.t),patProg(pl).ok,patProg(pl).goal):t('patAll'))}
   if(X.src==='today'){saveDaily();$('trEndS').textContent+=S.streak.n?'  🔥 '+t(S.streak.n===1?'streak1':'streak',S.streak.n):''}
   $('trEndA').innerHTML=advTxt();
 }
@@ -1970,6 +1974,22 @@ function sMixed(){var Ls=window.SPLAN||[],seen=function(L){return !!S.seenLesson
 function startPlans(){var p=sStep();if(!p)return;var mx=p.k==='s'?sMixed():null;if(mx){startSession(mx.items,'plans');X.back='home';return}var it=p.k==='s'?sItems(p.L):p.k==='strat'?stratItems(p.x.id,5):[{t:'play',id:p.x.id}];
   var q=sQuestion();if(q&&p.k!=='s')it=it.concat(sPick((window.SPLAN||[]).filter(function(L){return S.seenLesson[sSeen(L.id)]})[0]||SPLAN[0],1));if(q)it.push(q);
   startSession(it,'plans');X.back='home'}
+/* Dec 18 (his "build my chess from the roots: a base of patterns in my head", after the Al Paso video: one theme a day, solve without
+   looking, misses back a week later): Patrones = the course's puzzle lessons as one path, ~15 puzzles of ONE theme per session.
+   A lesson is closed with 75 % of its puzzles right the last time; a puzzle he missed comes back after 7 days, at the end (mixed). */
+var PAT_N=15,PAT_OK=.75;
+function patProg(l){var n=l.p.length,ok=l.p.filter(function(p){var s=S.puz[p.id];return s&&s.last===1}).length;return {ok:ok,n:n,goal:Math.ceil(n*PAT_OK)}}
+function patDone(l){var g=patProg(l);return g.ok>=g.goal}
+function patCur(){return CURSO.lessons.filter(function(l){return !patDone(l)})[0]||null}
+function patItems(){var o=[],sn=seenView(),wk=now()-7*864e5,L=CURSO.lessons,i=Math.max(0,L.indexOf(patCur())),n=0,used={};
+  var rv=[];L.forEach(function(l){l.p.forEach(function(p){var s=S.puz[p.id];if(s&&s.last===0&&(sn[p.id]||0)<wk&&(s.at||0)<wk)rv.push({t:'puz',l:l.id,id:p.id})})});
+  rv=rv.slice(0,3);rv.forEach(function(x){used[x.id]=1;x.rv=1});
+  for(;i<L.length&&n<PAT_N-rv.length;i++){var l=L[i];if(patDone(l))continue;
+    var fr=l.p.filter(function(p){return !S.puz[p.id]&&!used[p.id]}).slice(0,PAT_N-rv.length-n);if(!fr.length)continue;
+    if(!S.seenLesson[l.id])o.push({t:'theory',l:l.id});fr.forEach(function(p){o.push({t:'puz',l:l.id,id:p.id})});n+=fr.length;
+    if(n>=8)break}   /* one theme per day: a second lesson only when the first one has fewer than 8 new puzzles left */
+  return o.concat(rv)}
+function renderPat(){var b=$('bPat');if(!b)return;b.onclick=function(){var it=patItems();if(!it.length){startSession([{t:'drill',f:'best',n:10}],'home');return}startSession(it,'pat');X.back='home'}}
 function renderBest(){var b=$('bBest');if(!b)return;var st=bestSt();$('bestSub').textContent=t('bestSub',st.lvl,BEST_SEC[st.lvl]);b.onclick=function(){startSession([{t:'drill',f:'best',n:10}],'home')}}
 function renderPlans(){var b=$('bPlans');if(!b)return;var P=sPath(),p=P.filter(function(x){return !x.done})[0]||P[0];if(!p){b.hidden=true;return}
   var pn=pstreakN(),pg=p.k==='s'?sProg(p.L):null;
@@ -2955,6 +2975,7 @@ function calcPool(lvl,att){
 function blockGate(it){if(!it||it._g)return null;var key=function(q){if(!q)return '';if(q.t==='card'){var c=S.cards[q.id];return 'card:'+(c?c.kind:'')}if(q.t==='puz')return 'puz:'+q.l;return q.t};
   var k=key(it),prev=X.items[X.i-1];if(prev&&key(prev)===k)return null;if(prev&&prev.t==='theory'&&it.t==='puz'&&prev.l===it.l)return null;
   if(k==='card:mine')return [t('gMineT'),t('gMineL')];if(k==='card:punish')return [t('gPunT'),t('gPunL')];
+  if(X.src==='pat'&&it.t==='puz'){if(it.rv)return prev&&prev.rv?null:[t('patRevT'),t('patRevL')];var pl=lessonById(it.l);if(pl)return [tt(pl.t),(pl.body[LANG]||pl.body.es)[0]]}
   if(it.t==='puz')return it.l==='w_mnet'?[t('wt_mnet'),t('gMnetL')]:[t('gPuzT'),t('gPuzL')];
   if(it.t==='mid'){if(X.mg&&X.mg[it.g==='rk'?1:0])return null;X.mg=X.mg||[];X.mg[it.g==='rk'?1:0]=1;return it.g==='rk'?[t('gRkT'),t('gRkL')]:[t('gMidT'),t('gMidL')]}if(it.t==='opun')return [t('gOpunT'),t('gOpunL')];if(it.t==='lpos')return [t('gLposT'),t('gLposL')];return null}
 /* text that does not fit its box gets smaller (never a scroll bar, never a taller box): every text element inside `root` is scaled down
@@ -4125,7 +4146,7 @@ function loadPuz(l,p){
   var c=new Chess(p.fen),me=c.turn()==='w'?'b':'w';cur.puz={l:l,p:p,ply:0,me:me};
   setBoard(p.fen,me==='b');setBar(null,false);B.locked=true;
   /* Nov 20: outside Aprender the theme is hidden until he answers ("if you tell me it's a mate I stop looking at the position") */
-  var showTheme=X.src==='learn'&&!/^w_/.test(l.id);cur.puzHidden=!showTheme;
+  var showTheme=(X.src==='learn'||X.src==='pat')&&!/^w_/.test(l.id);cur.puzHidden=!showTheme;
   $('prompt').innerHTML='<div class="op">'+kindPill('puz',sideTxt(me))+(showTheme?' <b class="pth">'+esc(tt(l.t))+'</b>':'')+'</div>'+t('puzQ')+(showTheme?' <span class="small">'+t('puzRating',p.r)+'</span>':'');
   setBtns({scan:true,hint:true,show:true});B.onMove=onPuzMove;
   later(function(){puzOpp()},600);
@@ -4622,7 +4643,7 @@ function payload(){
   Object.keys(S.games).forEach(function(k){if(S.games[k].src==='app')games[k]=S.games[k]});
   var m=function(o){var r={};Object.keys(o||{}).forEach(function(k){r[k]=prog(o[k])});return r};
   return {v:1,at:now(),user:S.user,cards:cards,appCards:app,games:games,rep:m(S.rep),ideas:m(S.ideas),puz:m(S.puz),tech:m(S.tech),quiz:m(S.quiz),plan:m(S.plan),opun:m(S.opun),dlog:(S.dlog||[]).slice(-400),pathReset:S.pathReset||{},dseen:S.dseen||{},cdone:S.cdone||{},bseen:S.bseen||{},drill:S.drill,
-    seenLesson:S.seenLesson,log:S.log,daily:S.daily,streak:S.streak,days:S.days,wdays:S.wdays||{},pdays:S.pdays||{},fdays:S.fdays||{},wdone:S.wdone||null,tclk:S.tclk||{},lastSync:S.lastSync};
+    seenLesson:S.seenLesson,log:S.log,daily:S.daily,streak:S.streak,days:S.days,wdays:S.wdays||{},pdays:S.pdays||{},patdays:S.patdays||{},fdays:S.fdays||{},wdone:S.wdone||null,tclk:S.tclk||{},lastSync:S.lastSync};
 }
 function newer(a,b){return (a.reps||0)>(b.reps||0)||((a.reps||0)===(b.reps||0)&&(a.due||0)>(b.due||0))}
 function mergeProgress(R){
@@ -4649,6 +4670,7 @@ function mergeProgress(R){
   S.days=S.days||{};Object.keys(R.days||{}).forEach(function(k){S.days[padKey(k)]=1});
   S.wdays=S.wdays||{};Object.keys(R.wdays||{}).forEach(function(k){S.wdays[k]=1});
   S.pdays=S.pdays||{};Object.keys(R.pdays||{}).forEach(function(k){S.pdays[k]=1});
+  S.patdays=S.patdays||{};Object.keys(R.patdays||{}).forEach(function(k){S.patdays[k]=1});
   S.fdays=S.fdays||{};Object.keys(R.fdays||{}).forEach(function(k){S.fdays[k]=1});
   if(R.wdone&&R.wdone.date){if(!S.wdone||R.wdone.date>S.wdone.date)S.wdone=R.wdone;else if(R.wdone.date===S.wdone.date)Object.keys(R.wdone.k||{}).forEach(function(k){S.wdone.k[k]=1})}
   if(R.streak&&R.streak.last&&R.streak.n&&!R.days){var p=padKey(R.streak.last).split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);for(var i=0;i<R.streak.n;i++){S.days[dkey(d)]=1;d.setDate(d.getDate()-1)}}

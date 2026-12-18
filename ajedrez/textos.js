@@ -534,3 +534,6 @@ window.IDEAS = [
   why: {es: 'Rd1 toma la única columna abierta; desde ahí puede entrar a d7 más tarde.',
         en: 'Rd1 takes the only open file; from there it can invade on d7 later.'}}
 ];
+/* Dec 18: Patrones */
+Object.assign(TXT.es,{patT:'Patrones',hsPatS:'{0} · {1}/{2}',patAll:'✓ Todos los temas cerrados',patLeft:'Tema: {0} · {1} de {2} bien para cerrarlo.',patRevT:'Repaso',patRevL:'Los que fallaste hace una semana, de otros temas.'});
+Object.assign(TXT.en,{patT:'Patterns',hsPatS:'{0} · {1}/{2}',patAll:'✓ Every theme closed',patLeft:'Theme: {0} · {1} of {2} right to close it.',patRevT:'Review',patRevL:'The ones you missed a week ago, from other themes.'});
