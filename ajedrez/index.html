@@ -763,6 +763,8 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .ophero .opdesc{margin:4px 0 0;color:var(--muted);font-size:.95rem}
   .ophero .opst{margin:8px 0 0;font-size:.85rem}
   #bRepLearn{width:100%;padding:14px 8px;font-size:1.05rem;border-radius:14px;margin:16px 0 8px}
+  #bRepSys{width:100%;padding:14px 8px;font-size:1.05rem;border-radius:14px;margin:14px 0 8px}
+  #s-rep #bRepLearn{margin:0 0 8px;padding:12px 8px;font-size:1rem}
   #s-rep>.row{grid-template-columns:repeat(3,1fr)!important;margin:0 0 6px!important}
   #s-rep>.row:has(#bRepGo[hidden]){grid-template-columns:1fr 1fr!important}
   #s-rep>.row .btn{padding:11px 4px!important;font-size:clamp(.78rem,3.5vw,.9rem)!important;border-radius:12px!important;background:#F7F6F2!important;border:0!important;color:var(--accent)!important;font-weight:600!important;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04)!important;grid-column:auto!important}
@@ -1247,7 +1249,8 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     <div class="h-only" id="repCards"></div>
     <div class="ophead o-only" id="repHead"></div>
     <div class="ophero o-only" id="repHero"></div>
-    <button class="btn primary o-only" id="bRepLearn" type="button"></button>
+    <button class="btn primary o-only" id="bRepSys" type="button"></button>
+    <button class="btn o-only" id="bRepLearn" type="button"></button>
     <div class="row o-only"><button class="btn" id="bRepGo"></button><button class="btn" id="bRepEx" data-t="repEx"></button><button class="btn" id="bRepQuiz"></button></div>
     <div class="list o-only" id="repList"></div>
   </section>
@@ -1327,7 +1330,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=226"></script>
+<script src="textos.js?v=227"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=46"></script>
 <script src="planes_aperturas.js?v=33"></script>
@@ -1361,9 +1364,11 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="medio.js?v=4"></script>
 <script src="maestros.js?v=1"></script>
 <script src="patrones.js?v=1"></script>
+<script src="sistema.js?v=1"></script>
+<script src="sistema_teoria.js?v=1"></script>
 <script src="ganar.js?v=1"></script>
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
-<script src="app.js?v=422"></script>
+<script src="app.js?v=423"></script>
 </body>
 </html>

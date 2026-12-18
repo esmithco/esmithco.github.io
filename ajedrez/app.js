@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=422;
+var APP_VER=423;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -640,13 +640,15 @@ function buildToday(n){
   /* Dec 7 (later): the position exercise of each opening comes from the line he knows least (weakLine), not a random learned one */
   var wk=function(op,l){var w=weakLine(op,ux(op).concat(l?[l.i]:[])),r=w!=null?lposItems(op,w,1):l?lposItems(op,l.i,1):[];return r.length?r:lposItems(op,null,1)};   /* Dec 10: nothing learned yet → a position from the line just played */
   var lL=ln('london'),lC=ln('caro'),lS=ln('slav');
-  var it=[lL].concat(wk('london',lL),opunPick(1),midItems('london',1),[lC],wk('caro',lC),midItems('caro',1),[lS],wk('slav',lS),midItems('slav',1)).filter(Boolean);   /* Dec 15: the trap moment before the 'after the book' items, so the trim never drops it */
+  /* Dec 18: + 2 'Tu sistema' positions per opening (keep the system or respond?) right after each line */
+  var sy=function(op){return window.SYS?sysItems(op,2):[]};
+  var it=[lL].concat(sy('london'),wk('london',lL),opunPick(1),midItems('london',1),[lC],sy('caro'),wk('caro',lC),midItems('caro',1),[lS],sy('slav'),wk('slav',lS),midItems('slav',1)).filter(Boolean);   /* Dec 15: the trap moment before the 'after the book' items, so the trim never drops it */
   while(it.length>5&&estSec(it)>720)it.splice(it.length-1,1);
   while(it.length&&it[it.length-1].t==='theory')it.pop();
-  S.daily={v:35,date:today(),items:it,idx:0,ok:0,done:false,n:n,used:used};save();
+  S.daily={v:36,date:today(),items:it,idx:0,ok:0,done:false,n:n,used:used};save();
 }
 /* how long things take him: median of his last logged times per type, defaults otherwise */
-var EST={mid:50,keep:240,alarm:200,lpos:20,opun:30,drill:75,line:80,puz:60,card:90,plan:60,quiz:25,idea:60,name:25,theory:40,ftheory:40,stheory:40,play:150};
+var EST={sys:20,systh:60,mid:50,keep:240,alarm:200,lpos:20,opun:30,drill:75,line:80,puz:60,card:90,plan:60,quiz:25,idea:60,name:25,theory:40,ftheory:40,stheory:40,play:150};
 function estOne(it){
   var med=function(a){a=a.slice(-15).map(function(e){return Math.min(240,e[3])}).sort(function(x,y){return x-y});return a[Math.floor(a.length/2)]};
   var full=(S.log||[]).filter(function(e){return e[4]===1});
@@ -656,7 +658,7 @@ function estOne(it){
   return a.length>=4?med(a):(EST[it.t]||60);
 }
 function estSec(items){return items.reduce(function(a,x){return a+estOne(x)},0)}
-function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<35&&!S.daily.idx&&!S.daily.done))buildToday();   /* Dec 15: an untouched session from before is rebuilt (his had the Moderna again) */return S.daily}
+function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<36&&!S.daily.idx&&!S.daily.done))buildToday();   /* Dec 15: an untouched session from before is rebuilt (his had the Moderna again) */return S.daily}
 
 /* ---------- routing / screens ---------- */
 var SCREENS=['home','train','rep','learn','progress','data','weak'],LISTS={mine:1,punish:1},TABS={weak:'weakScrT',home:'navToday',rep:'navRep',learn:'navLearn',progress:'navProg',data:'tData'};
@@ -1055,6 +1057,8 @@ function renderItem(){try{$('guide').classList.remove('dvs')}catch(e){}expDrop()
   else if(it.t==='sq'){loadSQ(it.id,it.k)}
   else if(it.t==='mid'){loadMid(it.g,it.k);thinkStart('mid')}
   else if(it.t==='guess'){loadGuess(it.op,it.k)}
+  else if(it.t==='sys'){loadSys(it.op,it.k)}
+  else if(it.t==='systh'){loadSysTh(it.op)}
   else if(it.t==='idea'){var idea=IDEAS.filter(function(x){return x.id===it.id})[0];if(!idea){skip();return}loadIdea(idea)}
 }
 function skip(){X.i++;saveDaily();renderItem()}
@@ -1413,7 +1417,9 @@ function loadLine(op,i,played,stopAt){
   if(!played){lineIntro(op,i,function(){loadLine(op,i,true)});return}
   $('demoBar').hidden=true;
   cur.rep={op:op,i:i,l:l,ply:0,err:0,side:o.side,book:true,hist:[],end:Math.max(l.moves.length,16),map:bookMap(op),reply:null,replyFen:null,stopAt:stopAt||0,lerr:(cur.learnErr||0)};
-  var st00=S.rep[lineId(op,i)];cur.rep.timed=!stopAt&&!!(st00&&(st00.t||st00.box||st00.at));
+  /* Dec 18 ("I move from memory so I don't lose on time in the app; I don't even look at what the opponent threatens"): the clock only
+     on lines he already masters (box ≥ 2); while a line is being learned he plays it untimed, looking at the position */
+  var st00=S.rep[lineId(op,i)];cur.rep.timed=!stopAt&&!!(st00&&(st00.box||0)>=2);
   setBoard(new Chess().fen(),o.side==='b');setBar(null,false);
   var k=l.kind==='trap'?'trap':l.kind==='punish'?'punish':'rep'
   $('prompt').innerHTML='<div class="op">'+kindPill(k,esc(tt(o.name))+' · '+esc(tt(l.name)))+'</div>'+(l.kind==='trap'?t('pRepTrap'):l.kind==='punish'?t('pRepPunish'):t('pRep'))+' <span class="small">'+t('pRepExact')+'</span>';
@@ -2002,8 +2008,14 @@ function loadGuess(op,k){var r=((window.MASTERS||{})[op]||[])[k];if(!r){skip();r
     var mm=c.move(ms,{sloppy:true});var fen1=c.fen();i++;
     var reply=function(){var rs=r.seg[2*i-1];if(i>=r.st.length||!rs){end();return}var f1=c.fen(),m2=c.move(rs,{sloppy:true});if(!m2){end();return}
       setTimeout(function(){oppMoveIn(f1,m2.san,c.fen(),flip,function(){ask()})},700)};
-    if(q===2){setBoard(fen1,flip,ms,fen0);reply()}
-    else{if(mine)setBoard(fen0,flip);B.locked=true;oppMoveIn(fen0,mm.san,fen1,flip,function(){var ar=arrowFor(fen0,ms,'#2E9E6A');B.arrows=ar?[ar]:[];drawBoard();setTimeout(function(){B.arrows=[];drawBoard();reply()},900)})}};
+    /* Dec 18 ("it shows what the master played but not why — why the trades, why not castle yet"): each master move carries its reason
+       (tools/maestros_why.py: what it stops / threatens, the plan, how much worse the next best is), shown under the board; after a miss
+       the board waits on it until he taps Seguir */
+    var wy=S0[3]?tt(S0[3]):'',g=$('guide');
+    var showWhy=function(btn){if(!g)return;if(!wy&&!btn){g.hidden=true;return}g.innerHTML='<div class="gtxt"><div class="lsbody">'+(wy?'<b>'+t('gsWhy','<span class="mono">'+esc(ms)+'</span>')+'</b> '+chessLinks(esc(wy)):'')+'</div></div>'+(btn?'<div class="gtxt sdbtns"><button class="btn primary" id="gsGo" type="button">'+t('gsGo')+'</button></div>':'');g.hidden=false;try{fitGuide()}catch(e){}};
+    if(q===2){setBoard(fen1,flip,ms,fen0);showWhy(false);reply()}
+    else{if(mine)setBoard(fen0,flip);B.locked=true;oppMoveIn(fen0,mm.san,fen1,flip,function(){var ar=arrowFor(fen0,ms,'#2E9E6A');B.arrows=ar?[ar]:[];drawBoard();
+      showWhy(true);var go=$('gsGo');if(go)go.onclick=function(){go.disabled=true;B.arrows=[];drawBoard();showWhy(false);reply()}})}};
   setBoard(c.fen(),flip,hist[hist.length-1],prevFen);setBar(null,false);
   $('fb').className='feedback';$('fb').textContent='';ask();setBtns({show:true});
   B.onMove=function(mv){B.locked=true;step(mv)};
@@ -2279,6 +2291,69 @@ function loadMid(g,k){var r=((window.MIDP||{})[g]||[])[k];if(!r){skip();return}v
   cur.mid=true;cur.show=function(){cur.first=false;fin(false,t('midWas','<b class="mono">'+esc(r[3][0])+'</b>'))};
 }
 
+/* ---------- Tu sistema (Dec 18) ----------
+   "I know the London structure — the pyramid, where the knights go, the bishops, castling — but not the move orders; when they fianchetto
+   or play a5-b5, or take my plan away, I get lost". Stockfish: in his openings the ORDER of the system moves almost never matters
+   (1.d4 d5 2.Bf4 Nf6: e3 +0.15, Nf3 +0.12); a few opponent moves do. tools/sistema.py → sistema.js (window.SYS[op]) = positions from his
+   own games right after the opponent's move: 'n' = a system move is as good as the best (any system move within 0.4 counts — the order
+   is free), 'x' = every system move is ≥ 0.8 worse (depth 18): their move changed something, answer it. Rows [fen, prevFen, lastSan,
+   kind, ok[], alsoGood[], his game move, [failing system move, pawns], game id, times reached, [best line, failing line]].
+   One question per position: "keep your system or respond?" — the habit he needs in a game, where he can't know if they left the book.
+   Untimed: understanding first. Theory (systh) = window.SYSTH[op], a board walk of the setup and its exceptions (sistema_teoria.js). */
+var SYSMV={london:['d2d4','c1f4','e2e3','g1f3','c2c3','b1d2','f1d3','e1g1','h2h3','f1e2'],
+  caro:['c7c6','d7d5','c8f5','c8g4','e7e6','b8d7','g8f6','g8e7','f8d6','f8e7','e8g8','h7h6'],
+  slav:['d7d5','c7c6','g8f6','c8f5','c8g4','e7e6','b8d7','f8d6','f8e7','e8g8','h7h6']};
+function sysRows(op){return (window.SYS||{})[op]||[]}
+function sysKey(op,k){return 'sy:'+op+':'+k}
+function sysItems(op,n){var A=sysRows(op);
+  var pick=function(kind){return A.map(function(r,k){return k}).filter(function(k){return A[k][3]===kind}).map(function(k){var s=S.ideas[sysKey(op,k)],due=s&&s.last===0&&(s.due||0)<=now();
+    return {k:k,o:due?0:seenAny(sysKey(op,k))?2:1}}).sort(function(a,b){return a.o-b.o||a.k-b.k}).map(function(x){return x.k})};
+  var xs=pick('x'),ns=pick('n'),out=[];
+  for(var j=0;j<n;j++){var from=j%2?ns:xs,k=from.shift();if(k==null)k=(from===xs?ns:xs).shift();if(k!=null)out.push({t:'sys',op:op,k:k})}
+  return out.sort(function(){return Math.random()-.5})}
+function sysSession(op){var a=sysItems(op,10);if(!a.length)return;if(window.SYSTH&&SYSTH[op]&&!S.seenLesson['sys_'+op])a.unshift({t:'systh',op:op});startSession(a,'rep')}
+function loadSysTh(op){var L=window.SYSTH&&SYSTH[op];if(!L){skip();return}S.seenLesson['sys_'+op]=1;
+  cur.splan={L:L,i:0};setBar(null,false);B.locked=true;
+  $('prompt').innerHTML='<div class="op">'+kindPill('rep',esc(t('sysT')))+'</div><div class="bigq">'+esc(tt(L.t))+'</div>';
+  $('trBody').classList.add('answered');$('fb').className='feedback';$('fb').innerHTML='<b>'+esc(tt(L.t))+'</b>';setBtns({next:true});splanDraw()}
+function sysIsSys(op,fen,san){var m=new Chess(fen).move(san,{sloppy:true});return !!m&&(SYSMV[op]||[]).indexOf(m.from+m.to)>=0}
+function sysPawns(x){x=Math.max(.5,Math.round(x*2)/2);return x<=1?t('sysPawn1'):t('sysPawnN',String(x).replace('.',LANG==='es'?',':'.'))}
+function loadSys(op,k){var r=sysRows(op)[k],o=REP[op];if(!r||!o){skip();return}var key=sysKey(op,k);seenPuz(key);
+  var fen=r[0],me=new Chess(fen).turn(),flip=me==='b',ok=r[4].map(sdSan),alt=(r[5]||[]).map(sdSan),x=r[3]==='x',tries=0,tok={};cur.fen=fen;cur.sys=tok;
+  setBar(null,false);B.locked=true;
+  $('prompt').innerHTML='<div class="op">'+kindPill('rep',esc(t('sysT')+' · '+tt(o.name)))+'</div><div class="bigq">'+t('sysQ','<b class="mono">'+(me==='w'?'…':'')+esc(r[2])+'</b>')+'</div>';
+  setBtns({show:true});
+  var cl=function(L){return L?L.map(function(x){return String(x).replace(/^\d+\.+/,'')}).filter(Boolean):L},lines=r[10]||null,best=lines&&lines[0]?cl(lines[0]):[r[4][0]],badL=lines&&lines[1]?cl(lines[1]):null;
+  var why=function(mv,good){var g=$('guide'),tx=[];
+    if(x&&r[7]){var tb=null;try{tb=teachBad(fen,r[7][0],badL?badL.slice(1):[],me)}catch(e){}
+      tx.push(tb&&tb.txt?'<b>'+t('sysCon','<span class="mono">'+esc(r[7][0])+'</span>')+':</b> '+tb.txt:t('sysLoss','<b class="mono">'+esc(r[7][0])+'</b>',sysPawns(r[7][1])))}
+    if(!x){var oth=ok.filter(function(a){return a!==sdSan(mv||'')});if(oth.length)tx.push(t('sysAlsoN',oth.map(function(a){return '<b class="mono">'+esc(a)+'</b>'}).join(', ')))}
+    if(r[6]){var hs=sdSan(r[6]);tx.push(ok.indexOf(hs)>=0||alt.indexOf(hs)>=0?t('sysGameOk','<b class="mono">'+esc(r[6])+'</b>'):t('sysGame','<b class="mono">'+esc(r[6])+'</b>'))}
+    var bt=!x&&good?'':'<button class="btn" id="syG" type="button">▶ '+t('sysCon',esc(best[0]))+'</button>'+(badL?'<button class="btn" id="syB" type="button">▶ '+t('sysCon',esc(badL[0]))+'</button>':'');
+    g.innerHTML='<div class="gtxt"><div class="lsbody">'+tx.join('<br>')+'</div></div>'+(bt?'<div class="gtxt sdbtns">'+bt+'</div>':'');g.hidden=!tx.length&&!bt;
+    var back=function(){setBoard(fen,flip,r[2],r[1]);B.locked=true;B.arrows=cur.syAr||[];drawBoard();why(mv,good)};
+    var wire=function(){var a=$('syG'),b=$('syB');if(a)a.onclick=function(){lineShow(fen,best,me,flip,function(){lsAdd('<button class="btn" id="syBk" type="button">↩</button>');$('syBk').onclick=back},true)};
+      if(b)b.onclick=function(){lineShow(fen,badL,me,flip,function(){lsAdd('<button class="btn" id="syBk" type="button">↩</button>');$('syBk').onclick=back},true)}};
+    wire();try{fitGuide()}catch(e){}};
+  var fin=function(good,head,mv){if(cur.sys!==tok)return;B.locked=true;B.onMove=null;setBoard(fen,flip,r[2],r[1]);B.locked=true;
+    var ars=[],a1=arrowFor(fen,good&&mv?mv:r[4][0],'#2E9E6A');if(a1)ars.push(a1);
+    if(!good&&mv&&sdSan(mv)!==sdSan(r[4][0])){var a3=arrowFor(fen,mv,'#9AA3AD');if(a3)ars.push(a3)}
+    if(x&&r[7]&&(!good||!mv)){var a2=arrowFor(fen,r[7][0],'#DC2626');if(a2&&(!mv||sdSan(mv)===sdSan(r[7][0])))ars.push(a2)}
+    B.arrows=ars;cur.syAr=ars;drawBoard();
+    var st=S.ideas[key]||(S.ideas[key]={box:0,due:0});gradeObj(st,good&&cur.first);st.last=good&&cur.first?1:0;
+    $('fb').className='feedback '+(good?'good':'bad');$('fb').innerHTML=head;itemDone(good&&cur.first);why(mv,good)};
+  oppMoveIn(r[1],r[2],fen,flip,function(){if(cur.sys!==tok)return;B.locked=false;
+    B.onMove=function(mv){var a=sdSan(mv.san),isS=sysIsSys(op,fen,mv.san);
+      if(ok.indexOf(a)>=0){fin(true,x?t('sysOkX'):(isS?t('sysOkN'):t('sysOkAlt')),mv.san);return}
+      if(!x&&alt.indexOf(a)>=0){fin(true,t('sysOkAlt'),mv.san);return}
+      if(x&&isS){cur.first=false;fin(false,t('sysBadX','<b class="mono">'+esc(mv.san)+'</b>','<b class="mono">'+esc(r[4][0])+'</b>'),mv.san);return}
+      /* any other move: the phone's engine decides (same look before/after, < 5 win-% lost = fine) */
+      B.locked=true;B.onMove=null;var f1=B.chess.fen();$('fb').className='feedback';$('fb').textContent=t('sysChk');
+      liveBA(fen,f1).then(function(v){if(cur.sys!==tok)return;var d=v&&v.b!=null&&v.a!=null?wp(v.b)-wp(v.a):99;
+        if(d<5){fin(true,isS?t('sysOkN'):t('sysOkAlt'),mv.san);return}
+        cur.first=false;fin(false,x?t('sysBad','<b class="mono">'+esc(r[4][0])+'</b>'):t('sysBadN','<b class="mono">'+esc(r[4][0])+'</b>'),mv.san)})}});
+  cur.show=function(){cur.first=false;fin(false,t('sysWas','<b class="mono">'+esc(r[4][0])+'</b>'))};
+}
 /* ---------- repertoire screen ---------- */
 var repTab='london';
 /* folded sections (Repertorio sections, Aprender units): open state kept while the app is open */
@@ -2321,6 +2396,7 @@ function renderRep(op){
   $('bRepLearn').textContent=t(nl?'opLearn':'opReview');
   $('bRepLearn').onclick=function(){if(nl)startSession(sectionItems(op,nl),'rep');else $('bRepGo').onclick()};
   $('bRepGo').hidden=!nl;
+  var bs=$('bRepSys');if(bs){bs.hidden=!sysRows(op).length;bs.textContent=t('sysBtn');bs.onclick=function(){sysSession(op)}}
   var ls=repLines(repTab);
   var row=function(x){var st=x.st,lab=!st?t('repNew'):st.box>=3?t('repOkS'):lineDue(x)?t('repDue'):'';
     var kind=x.l.kind==='trap'?'<span class="pill blun">'+t('kindTrap')+'</span> ':x.l.kind==='punish'?'<span class="pill good">'+t('kindPunish')+'</span> ':x.l.surprise?'<span class="pill mist">'+t('kindSurprise')+'</span> ':'';
@@ -2452,7 +2528,8 @@ var TCLK={puz:[30,10,60],card:[30,12,60],open:[15,5,25],mid:[30,12,60],plan:[30,
 function repClk(R){if(!R||!R.timed)return;if(!R.book||R.stopAt){dclkStop();return}
   var sec=tclkSt('line').sec;dclkStart(sec,function(){
     if(!cur||cur.rep!==R||!R.book||B.locked||B.chess.turn()!==R.side||(typeof EXP!=='undefined'&&EXP))return;
-    R.err++;R.tout=true;cur.first=false;R.miss=R.miss||{};R.miss[R.ply]=(R.miss[R.ply]||0)+1;if(R.t0){(R.ts=R.ts||[]).push((now()-R.t0)/1000)}R.t0=0;
+    R.tout=true;R.miss=R.miss||{};   /* Dec 18: a timeout shows the move but is not a mistake (the line is not replayed for it) */
+    R.miss[R.ply]=(R.miss[R.ply]||0)+1;if(R.t0){(R.ts=R.ts||[]).push((now()-R.t0)/1000)}R.t0=0;
     var want=R.l.moves[R.ply],ar=arrowFor(B.chess.fen(),want,'#0E9488');B.arrows=ar?[ar]:[];drawBoard();
     $('fb').className='feedback bad';$('fb').innerHTML='<b class="tout">⏱ '+t('tclkOut')+'</b> '+t('repTimeOut','<b class="mono">'+esc(want)+'</b>')})}
 function tclkSt(k){S.tclk=S.tclk||{};var d=TCLK[k];if(!S.tclk[k]||!S.tclk[k].sec)S.tclk[k]={sec:d[0],n:0};var st=S.tclk[k];if(!st.v2){st.v2=1;if(st.sec>d[0])st.sec=d[0]}return st}
@@ -3042,7 +3119,7 @@ function blockGate(it){if(!it||it._g)return null;var key=function(q){if(!q)retur
   if(k==='card:mine')return [t('gMineT'),t('gMineL')];if(k==='card:punish')return [t('gPunT'),t('gPunL')];
   if(X.src==='pat'&&it.t==='puz'){if(it.mix)return prev&&prev.mix?null:[tt(patCat(it.mix).t),t('patMixL')];if(it.rv)return prev&&prev.rv?null:[t('patRevT'),t('patRevL')];var pl=lessonById(it.l);if(pl)return [tt(pl.t),(pl.body[LANG]||pl.body.es)[0]]}
   if(it.t==='puz')return it.l==='w_mnet'?[t('wt_mnet'),t('gMnetL')]:[t('gPuzT'),t('gPuzL')];
-  if(it.t==='mid'){if(X.mg&&X.mg[it.g==='rk'?1:0])return null;X.mg=X.mg||[];X.mg[it.g==='rk'?1:0]=1;return it.g==='rk'?[t('gRkT'),t('gRkL')]:[t('gMidT'),t('gMidL')]}if(it.t==='guess')return [t('gsT'),t('gsGateL')];if(it.t==='opun')return [t('gOpunT'),t('gOpunL')];if(it.t==='lpos')return [t('gLposT'),t('gLposL')];return null}
+  if(it.t==='mid'){if(X.mg&&X.mg[it.g==='rk'?1:0])return null;X.mg=X.mg||[];X.mg[it.g==='rk'?1:0]=1;return it.g==='rk'?[t('gRkT'),t('gRkL')]:[t('gMidT'),t('gMidL')]}if(it.t==='guess')return [t('gsT'),t('gsGateL')];if(it.t==='sys'){if(prev&&prev.t==='systh')return null;return [t('sysT'),t('sysGateL')]}if(it.t==='opun')return [t('gOpunT'),t('gOpunL')];if(it.t==='lpos')return [t('gLposT'),t('gLposL')];return null}
 /* text that does not fit its box gets smaller (never a scroll bar, never a taller box): every text element inside `root` is scaled down
    in steps until fits() is true (min 58 %); buttons keep their size */
 function shrinkFit(root,fits,min){if(!root)return;var all=[root].concat([].slice.call(root.querySelectorAll('*'))).filter(function(e){return !(e.closest&&e.closest('button,svg'))});
@@ -3799,7 +3876,7 @@ function freeWhy(fen,sq){try{var c=new Chess(fen),me=c.turn(),opp=me==='w'?'b':'
    the time grows with the level (15 / 25 / 35 s). 8 of 10 = up, 4 or less = down. */
 var THR_SEC=20,THR_LV=[0,15,25,35];
 function thrSt(){var s=S.drill.threat||(S.drill.threat={runs:0,tot:0,h:[]});if(!s.lvl)s.lvl=1;return s}
-function loadThreat(){var N=(cur.it&&cur.it.n)||10,key=function(r){return 'th:'+r[0]},lv=thrSt().lvl,all=freshFirst(window.THREATS||[],key,function(r){return r[2]});
+function loadThreat(){var N=(cur.it&&cur.it.n)||10,key=function(r){return 'th:'+r[0]},lv=thrSt().lvl,all=freshFirst((window.THREATS||[]).filter(function(r){return realChoice(r[0])}),key,function(r){return r[2]});   /* Dec 18 ("sometimes it only lets me move the right answer"): 23 of 203 positions had his move giving check, so their reply was forced — out */
   /* Dec 10: level 3 holds only 39 positions and he had played 60 there, so the 'seen last' order still served old ones. New positions of
      any level now come before a position he has already answered (his level first, then the easier ones, then the harder ones) */
   var sn=function(r){return !!(seenAny(key(r))||seenView()['pos:'+r[2].split(' ').slice(0,4).join(' ')])},lvOf=function(r){return r[8]||2};
@@ -4032,6 +4109,7 @@ function itemName(it){if(!it)return '';try{
   if(it.t==='mid')return it.g==='rk'?t('midRk'):t('finMid');
   if(it.t==='ptheory'||it.t==='sex'||it.t==='sq'){var sl=sLesson(it.id);return sl?tt(sl.t):t('sBtn')}
   if(it.t==='guess')return t('gsT');
+  if(it.t==='sys'||it.t==='systh')return t('sysT');
   if(it.t==='win')return t('winT');if(it.t==='keep')return t('kpT');if(it.t==='alarm')return t(it.src==='bl'?'blT':'alT');
   if(it.t==='line'&&REP[it.op]&&REP[it.op].lines[it.i])return tt(REP[it.op].lines[it.i].name);
   var m={lpos:'finLpos',opun:'finOpun',card:'finCard',quiz:'finQuiz',puz:'finPuz',idea:'finIdea',name:'finName',plan:'finPlan',play:'finPlay'};
