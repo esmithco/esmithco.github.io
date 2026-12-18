@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=423;
+var APP_VER=424;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -4535,12 +4535,14 @@ function lineChart(pts,opt){ /* pts: [[x,y]] */
   if(pts.length<2)return '<p class="small">'+t('noData')+'</p>';
   var W=320,H=140,P=26,xs=pts.map(function(p){return p[0]}),ys=pts.map(function(p){return p[1]});
   var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);if(y1-y0<20){y0-=10;y1+=10}
-  if(opt&&opt.pad){y1=Math.ceil((y1+opt.pad)/50)*50;y0=Math.floor((y0-opt.pad/2)/50)*50}   /* Dec 17 ("wider bands, at least 100 above the top"): rating chart room + round lines */
+  if(opt&&opt.pad){y1=Math.ceil((y1+opt.pad)/50)*50;y0=Math.floor((y0-opt.pad/2)/50)*50}
+  if(opt&&opt.top!=null){y1=opt.top;y0=Math.min(y0,y1-60)}   /* Dec 18 ("too wide, I want to see how close I am"): top = his best + 50, bottom = his lowest of the 2 months */
   var X=function(x){return P+(x-x0)/(x1-x0||1)*(W-P-6)},Y=function(y){return 8+(1-(y-y0)/(y1-y0))*(H-26)};
   var d=pts.map(function(p,i){return (i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)}).join('');
   var lab=function(y){return '<text x="2" y="'+(Y(y)+4)+'" font-size="9" fill="#8A94A3">'+Math.round(y)+'</text><line x1="'+P+'" x2="'+W+'" y1="'+Y(y)+'" y2="'+Y(y)+'" stroke="#E3E7EF"/>'};
   var last=pts[pts.length-1];
-  var grid='';if(opt&&opt.pad){var stp=(y1-y0)<=300?50:100;for(var gy=y0;gy<=y1;gy+=stp)grid+=lab(gy)}else grid=lab(y0)+lab(y1)+lab((y0+y1)/2);
+  var grid='';if(opt&&opt.top!=null){grid=lab(y0)+lab(y1);for(var gy=Math.ceil((y0+1)/50)*50;gy<y1;gy+=50)if(Math.abs(Y(gy)-Y(y0))>=12&&Math.abs(Y(gy)-Y(y1))>=12)grid+=lab(gy)}
+  else if(opt&&opt.pad){var stp=(y1-y0)<=300?50:100;for(var gy=y0;gy<=y1;gy+=stp)grid+=lab(gy)}else grid=lab(y0)+lab(y1)+lab((y0+y1)/2);
   return '<svg viewBox="0 0 '+W+' '+H+'" role="img">'+grid+'<path d="'+d+'" fill="none" stroke="#B8612F" stroke-width="2.2" stroke-linejoin="round"/>'+
     '<circle cx="'+X(last[0])+'" cy="'+Y(last[1])+'" r="3.5" fill="#B8612F"/>'+(opt&&opt.xl?opt.xl.map(function(l){return '<text x="'+X(l[0])+'" y="'+(H-4)+'" font-size="9" fill="#8A94A3" text-anchor="middle">'+l[1]+'</text>'}).join(''):'')+'</svg>';
 }
@@ -4651,8 +4653,8 @@ function renderProgress(){
   var byd={},t60=now()/1000-60*86400;gs.forEach(function(g){if(g.date<t60)return;var k=Math.floor(g.date/86400);byd[k]=g.rt});
   var ks=Object.keys(byd).map(Number).sort(function(a,b){return a-b}),pts=ks.map(function(k){return [k,byd[k]]});
   var xl=ks.filter(function(k,i){return i%Math.max(1,Math.ceil(ks.length/5))===0||i===ks.length-1}).map(function(k){var d=new Date(k*864e5);return [k,d.getUTCDate()+' '+MON[LANG][d.getUTCMonth()]]});
-  $('chRating').innerHTML=lineChart(pts,{xl:xl,pad:100});
   var cur_=S.rating&&S.rating.rapid?S.rating.rapid:gs.length?gs[gs.length-1].rt:0,ago=gs.filter(function(g){return g.date<now()/1000-30*86400}).pop(),best=Math.max(gs.reduce(function(m,g){return Math.max(m,g.rt)},0),S.rating&&S.rating.best||0);
+  $('chRating').innerHTML=lineChart(pts,{xl:xl,top:Math.max(best,pts.reduce(function(m,p){return Math.max(m,p[1])},0))+50});
   $('capRating').textContent=gs.length?t('ratingCap',cur_,ago?(cur_-ago.rt>=0?'+':'')+(cur_-ago.rt):'—',best):'';
   /* kpis */
   var L=S.log||[],days=Object.keys(S.days||{}).length;

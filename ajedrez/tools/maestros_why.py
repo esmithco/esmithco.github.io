@@ -10,6 +10,12 @@ sys.path.insert(0, __import__('os').path.dirname(__file__))
 from mid2 import explain, PN, settle
 
 def why(args):
+    for _ in range(3):
+        try: return why1(args)
+        except Exception: pass
+    return None
+
+def why1(args):
     pre, seg, i = args
     b = chess.Board()
     for m in pre: b.push_san(m)
@@ -46,7 +52,8 @@ def why(args):
         es = [x.replace(': mejora tu pieza peor.', ': más activa.') for x in es]; en = [x.replace(': it improves your worst piece.', ': more active.') for x in en]
         return {'es': ' '.join(es[:2]), 'en': ' '.join(en[:2])}
     finally:
-        eng.quit()
+        try: eng.quit()
+        except Exception: pass
 
 if __name__ == '__main__':
     src = open(sys.argv[1]).read()
@@ -57,8 +64,18 @@ if __name__ == '__main__':
         for k, r in enumerate(rows):
             for i in range(len(r['st'])):
                 jobs.append((r['pre'], r['seg'], i)); where.append((op, k, i))
-    with Pool(6) as p: res = p.map(why, jobs, chunksize=4)
+    # a cache next to the output, so a crash or a sleep never loses the work done
+    cp = sys.argv[2] + '.cache'; C = {}
+    try:
+        for ln in open(cp): x = json.loads(ln); C[x[0]] = x[1]
+    except FileNotFoundError: pass
+    todo = [n for n in range(len(jobs)) if str(n) not in C]
+    with open(cp, 'a') as f, Pool(6) as p:
+        for n, w in zip(todo, p.imap(why, [jobs[n] for n in todo], chunksize=2)):
+            C[str(n)] = w; f.write(json.dumps([str(n), w], ensure_ascii=False) + '\n'); f.flush()
+    res = [C.get(str(n)) for n in range(len(jobs))]
     for (op, k, i), w in zip(where, res):
+        if not w: continue
         st = M[op][k]['st'][i]
         if len(st) > 3: st[3] = w
         else: st.append(w)
