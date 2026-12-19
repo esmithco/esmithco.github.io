@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=430;
+var APP_VER=431;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3875,14 +3875,14 @@ function freeWhy(fen,sq){try{var c=new Chess(fen),me=c.turn(),opp=me==='w'?'b':'
 /* Dec 4 ("some don't punish me right away but 2-3 moves later; start with the quick punishments, by levels; some need more thinking"):
    rows carry a level (r[8]: 1 = their reply itself wins material, 2 = within 3 plies, 3 = within 6; positional ones were dropped);
    the time grows with the level (15 / 25 / 35 s). 8 of 10 = up, 4 or less = down. */
-var THR_SEC=20,THR_LV=[0,15,25,35];
-function thrSt(){var s=S.drill.threat||(S.drill.threat={runs:0,tot:0,h:[]});if(!s.lvl)s.lvl=1;return s}
+var THR_SEC=20,THR_LV=[0,25,30,35,20,14];   /* Dec 18 ("start with obvious punishments; by levels harder or less time"): 1-3 = how soon the material falls, 4-5 = all mixed, less time */
+function thrSt(){var s=S.drill.threat||(S.drill.threat={runs:0,tot:0,h:[]});if(!s.lvl)s.lvl=1;if(!s.v3){s.v3=1;s.lvl=1}return s}
 function loadThreat(){var N=(cur.it&&cur.it.n)||10,key=function(r){return 'th:'+r[0]},lv=thrSt().lvl,all=freshFirst((window.THREATS||[]).filter(function(r){return realChoice(r[0])}),key,function(r){return r[2]});   /* Dec 18 ("sometimes it only lets me move the right answer"): 23 of 203 positions had his move giving check, so their reply was forced — out */
   /* Dec 10: level 3 holds only 39 positions and he had played 60 there, so the 'seen last' order still served old ones. New positions of
      any level now come before a position he has already answered (his level first, then the easier ones, then the harder ones) */
-  var sn=function(r){return !!(seenAny(key(r))||seenView()['pos:'+r[2].split(' ').slice(0,4).join(' ')])},lvOf=function(r){return r[8]||2};
+  var sn=function(r){return !!(seenAny(key(r))||seenView()['pos:'+r[2].split(' ').slice(0,4).join(' ')])},lvOf=function(r){return lv>=4?lv:(r[8]||2)};
   var fresh=all.filter(function(r){return !sn(r)}),old=all.filter(sn);
-  var rows=fresh.filter(function(r){return lvOf(r)===lv}).concat(fresh.filter(function(r){return lvOf(r)<lv}).reverse(),fresh.filter(function(r){return lvOf(r)>lv}),old.filter(function(r){return lvOf(r)<=lv}));
+  var rows=fresh.filter(function(r){return lvOf(r)===lv}).concat(fresh.filter(function(r){return lvOf(r)<lv}).reverse(),old.filter(function(r){return lvOf(r)<=lv}),fresh.filter(function(r){return lvOf(r)>lv}));   /* Dec 18: his level (even seen before, oldest first) before anything harder */
   /* Dec 18 ("it comes too late: I have to catch the move BEFORE I play it"): half of the positions are now really safe moves of his
      (seguras.js 's' rows, already checked: not even a pawn lost), and the question comes before the move: his move glows, not played;
      ✓ Segura / ✗ Me castiga → his move slides in and he plays THEIR punishment. A bad row is right only with a punishing reply. */
@@ -3892,7 +3892,7 @@ function loadThreat(){var N=(cur.it&&cur.it.n)||10,key=function(r){return 'th:'+
   rows=bad.concat(safe);for(var i=rows.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=rows[i];rows[i]=rows[j];rows[j]=x}
   if(!rows.length){skip();return}
   THR_SEC=THR_LV[lv]||20;cur.thr={list:rows,n:0,ok:0,total:rows.length,t0:now(),times:[],lvl:lv};setBar(null,false);setBtns({});
-  readyGate(t('thT')+' · '+t('kpLvl',lv),t('thGate'+lv),String(THR_SEC),thrNext)}
+  readyGate(t('thT')+' · '+t('thLvl',lv),t('thGate'+lv),String(THR_SEC),thrNext)}
 function thrNext(){var T=cur.thr;if(T.n>=T.total){thrEnd();return}
   var P=T.list[T.n],r=P.r,fenA=P.fenA,my=P.my,fenB=P.fenB,me=new Chess(fenB).turn(),flip=me==='b';
   if(P.bad)seenPuz('th:'+fenA);else seenPuz(P.key);seenPuz('pos:'+fenB.split(' ').slice(0,4).join(' '));
@@ -3960,7 +3960,7 @@ function thrNext(){var T=cur.thr;if(T.n>=T.total){thrEnd();return}
     else{var ma3=arrowFor(fenB,my,'#2563EB');finish(false,'✗ '+t('thTimeS','<b class="mono">'+esc(my)+'</b>'),fenA,[],ma3?[ma3]:[])}})}
 function thrEnd(){dclkStop();var T=cur.thr;T.done=true;if(T.n>=3&&!cur.stopped)markW('threat');
   var st=thrSt(),avg=T.times.length?T.times.reduce(function(a,b){return a+b},0)/T.times.length:0;st.runs++;st.tot=(st.tot||0)+T.ok;st.h=(st.h||[]).concat([[today(),T.ok,T.total,Math.round(avg*10)/10,T.lvl]]).slice(-60);
-  var up=!cur.stopped&&T.total>=8&&T.ok>=T.total*.8&&st.lvl<3,down=!cur.stopped&&T.total>=5&&T.ok<=T.total*.4&&st.lvl>1;if(up)st.lvl++;else if(down)st.lvl--;save();
+  var up=!cur.stopped&&T.total>=8&&T.ok>=T.total*.8&&st.lvl<5,down=!cur.stopped&&T.total>=5&&T.ok<=T.total*.4&&st.lvl>1;if(up)st.lvl++;else if(down)st.lvl--;save();
   anOff();B.locked=true;B.onMove=null;$('choices').hidden=true;var pct=T.total?T.ok/T.total:0;
   $('fb').className='feedback '+(pct>=.8?'good':'bad');$('fb').innerHTML=t('drillRes',T.ok,T.total,mmss(Math.round((now()-T.t0)/1000)))+' · '+t('sfAvg',avg.toFixed(1))+(T.bn?'<br>'+t('thBetterSum',T.bok||0,T.bn):'')+'<br>'+t(pct>=.8?'thGood':'thHard')+(up?'<br>⬆ '+t('thUp',st.lvl):down?'<br>⬇ '+t('thDown',st.lvl):'');
   itemDone(pct>=.8);setBtns({next:true})}
