@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=429;
+var APP_VER=430;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3905,13 +3905,26 @@ function thrNext(){var T=cur.thr;if(T.n>=T.total){thrEnd();return}
   var best=P.bad?r[3][0]:null,acc=P.bad?r[3].filter(function(o){return o[1]>=Math.max(150,best[1]-80)}).map(function(o){return cl(o[0])}):[];
   var ch=$('choices');ch.className='choices';ch.hidden=false;
   ch.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn primary" id="thSafe" type="button" style="min-height:52px">✓ '+t('thSafeB')+'</button><button class="btn" id="thHurt" type="button" style="min-height:52px">✗ '+t('thHurtB')+'</button></div>';
-  var finish=function(ok,h,fen,line,arrows,noBetter){if(done)return;done=true;dclkPause();var sec=(now()-t0)/1000;T.times.push(sec);T.n++;if(ok)T.ok++;
+  var finish=function(ok,h,fen,line,arrows,noBetter,played){if(done)return;done=true;dclkPause();var sec=(now()-t0)/1000;T.times.push(sec);T.n++;if(ok)T.ok++;
     ch.hidden=true;ch.innerHTML='';B.onMove=null;
     if(!P.bad||noBetter){pauseReview(fen,line,ok,h,arrows,thrNext,'');return}
     /* Dec 18 ("after a bad move, maybe we try a better move?"): in a game, seeing that a move is bad is not the end — he still has to
        find another one. The board goes back to before his move (his move = grey arrow) and he plays an alternative; the phone engine
        judges it like the cards (< 8 win-% below its best); then the usual review of the punishment. Untimed. */
-    dclkStop();setBoard(fenB,flip);var ga=arrowFor(fenB,my,'#8A8F98');B.arrows=ga?[ga]:[];drawBoard();B.locked=false;
+    /* Dec 18, later ("I move the punishment and it doesn't move… I want to see it"): first the punishment stays on the board — his own
+       reply if it was right; else his wrong reply for a moment, then the real one slides in (after «Segura», his move and then theirs) —
+       with the verdict and one button, «Buscar una mejor ▶»; only then the board goes back for the alternative. */
+    dclkStop();var vline='<div class="thv '+(ok?'ok':'no')+'">'+(ok?'✓ ':'✗ ')+t(ok?'thVOk':'thVNo','<b class="mono">'+esc(best[0])+'</b>')+'</div>';
+    var fenP=(function(){try{var c=new Chess(fenA);c.move(best[0],{sloppy:true});return c.fen()}catch(e){return fenA}})();
+    var landed=function(){if(cur.thr!==T)return;$('prompt').innerHTML=head+vline+'<div class="bigq">'+t(ok?'thSeeOk':'thSee','<b class="mono">'+esc(best[0])+'</b>')+'</div>';try{fitSlot()}catch(e){}
+      ch.className='choices';ch.hidden=false;ch.innerHTML='<button class="btn primary" id="thAlt" type="button" style="width:100%;min-height:52px">'+t('thAltB')+'</button>';
+      tapLock($('thAlt'));$('thAlt').onclick=function(){ch.hidden=true;ch.innerHTML='';altStep()}};
+    $('prompt').innerHTML=head+vline;B.locked=true;
+    if(played&&ok)landed();
+    else if(played)later(function(){oppMoveIn(fenA,best[0],fenP,flip,landed)},700);
+    else oppMoveIn(fenB,my,fenA,flip,function(){later(function(){oppMoveIn(fenA,best[0],fenP,flip,landed)},250)});
+    function altStep(){
+    setBoard(fenB,flip);var ga=arrowFor(fenB,my,'#8A8F98');B.arrows=ga?[ga]:[];drawBoard();B.locked=false;
     $('fb').className='feedback';$('fb').innerHTML='';
     $('prompt').innerHTML=head+'<div class="thv '+(ok?'ok':'no')+'">'+(ok?'✓ ':'✗ ')+t(ok?'thVOk':'thVNo','<b class="mono">'+esc(best[0])+'</b>')+'</div><div class="bigq">'+t('thBetterQ','<b class="mono">'+esc(my)+'</b>')+'</div>';
     try{fitSlot()}catch(e){}
@@ -3923,7 +3936,7 @@ function thrNext(){var T=cur.thr;if(T.n>=T.total){thrEnd();return}
         var bs=vb&&vb.pv&&vb.pv[0]?(function(){try{return new Chess(fenB).move(vb.pv[0],{sloppy:true}).san}catch(e){return null}})():null;
         if(x.a==null||x.b==null){end(true,t('thBetterOk','<b class="mono">'+esc(san)+'</b>'));return}
         var drop=wp(x.b)-wp(x.a),good=drop<8||(bs&&sameMove(fenB,san,bs));
-        end(good,good?(bs&&cl(bs)!==cl(san)?t('thBetterAlso','<b class="mono">'+esc(san)+'</b>','<b class="mono">'+esc(bs)+'</b>'):t('thBetterOk','<b class="mono">'+esc(san)+'</b>')):t('thBetterNo','<b class="mono">'+esc(san)+'</b>','<b class="mono">'+esc(bs||'?')+'</b>'))})})}};
+        end(good,good?(bs&&cl(bs)!==cl(san)?t('thBetterAlso','<b class="mono">'+esc(san)+'</b>','<b class="mono">'+esc(bs)+'</b>'):t('thBetterOk','<b class="mono">'+esc(san)+'</b>')):t('thBetterNo','<b class="mono">'+esc(san)+'</b>','<b class="mono">'+esc(bs||'?')+'</b>'))})})}}};
   var log=function(ok,to,san){try{dlog('threat:'+(P.bad?'b':'s'),fenB,ok,Math.round((now()-t0)/1000),to,san||'')}catch(e){}};
   var game=P.bad?' <span class="small">'+t('thGame','<b class="mono">'+esc(my)+'</b>',evalTxt(r[5]),evalTxt(r[6]))+'</span>':'';
   var punish=function(lead){var ar=arrowFor(fenA,best[0],'#C0392B');return {h:lead+game,ar:ar?[ar]:[]}};
@@ -3938,7 +3951,7 @@ function thrNext(){var T=cur.thr;if(T.n>=T.total){thrEnd();return}
     oppMoveIn(fenB,my,fenA,flip,function(){if(done||cur.thr!==T)return;B.locked=false;
       B.onMove=function(mv){B.locked=true;B.onMove=null;var san=mv.san;
         if(P.bad){var ok=acc.indexOf(cl(san))>=0;log(ok,false,san);
-          var o=punish(ok?'✓ '+t('thOk','<b class="mono">'+esc(san)+'</b>'):'✗ '+t('thBad','<b class="mono">'+esc(san)+'</b>','<b class="mono">'+esc(best[0])+'</b>'));finish(ok,o.h,fenA,r[4],o.ar)}
+          var o=punish(ok?'✓ '+t('thOk','<b class="mono">'+esc(san)+'</b>'):'✗ '+t('thBad','<b class="mono">'+esc(san)+'</b>','<b class="mono">'+esc(best[0])+'</b>'));finish(ok,o.h,fenA,r[4],o.ar,0,san)}
         else{log(false,false,san);dclkPause();$('fb').className='feedback';$('fb').textContent=t('checking',san);
           lv(fenA).then(function(v){var bm=v&&v.pv&&v.pv.length?new Chess(fenA).move(v.pv[0],{sloppy:true}):null,bs=bm?bm.san:san,line=v&&v.pv?v.pv.slice(0,6).map(function(u,k){try{var c=new Chess(fenA);for(var q=0;q<k;q++)c.move(v.pv[q],{sloppy:true});return c.move(u,{sloppy:true}).san}catch(e){return u}}):[];
             var ar=arrowFor(fenA,bs,'#C0392B');finish(false,'✗ '+t('thWasSafe','<b class="mono">'+esc(my)+'</b>','<b class="mono">'+esc(bs)+'</b>'),fenA,line,ar?[ar]:[])})}}})};
@@ -4206,7 +4219,7 @@ function wKinds(){return (window.SAFE?['look']:[]).concat(WEAKL.mnet||window.TRA
    free + long trades. PLAY = the alarm game. skip = leave out the half already ticked today. */
 /* later the same day ("¿Algo gratis? and Cuenta el cambio are the same question — sometimes the trade is short, sometimes long"): LOOK = only
    your own move (is it safe?); CALC = what YOU can win: something free (short), a long trade, or a mate — free ×3, trade ×3, mate ×3. */
-function lookItems(skip){var dn=skip?wDone():{},o=[];if(!dn.safe){if(!S.seenLesson.f_safe)o.push({t:'ftheory',f:'safe'});o.push({t:'drill',f:'safe',n:10})}if(window.THREATS&&!dn.threat)o.push({t:'drill',f:'threat',n:8});if(window.ONLY&&!dn.only)o.push({t:'drill',f:'best',n:10,only:1});return o}   /* Dec 14: + Solo una jugada (×10 since Dec 17, "I need more"); Dec 17 ("I prefer 10"): ¿Está segura? back to 10 (10 + 8 + 3) */
+function lookItems(skip){var dn=skip?wDone():{},o=[];if(!dn.safe){if(!S.seenLesson.f_safe)o.push({t:'ftheory',f:'safe'});o.push({t:'drill',f:'safe',n:10})}if(window.THREATS&&!dn.threat)o.push({t:'drill',f:'threat',n:10});if(window.ONLY&&!dn.only)o.push({t:'drill',f:'best',n:10,only:1});return o}   /* Dec 14: + Solo una jugada (×10 since Dec 17, "I need more"); Dec 17 ("I prefer 10"): ¿Está segura? back to 10 (10 + 8 + 3) */
 function calcItems(skip){var dn=skip?wDone():{},o=[];if(window.FREE&&!dn.g){if(!S.seenLesson.f_free)o.push({t:'ftheory',f:'free'});o.push({t:'drill',f:'free',n:10})}if(window.HOWWIN&&!dn.hw){if(!S.seenLesson.f_how)o.push({t:'ftheory',f:'how'});o.push({t:'drill',f:'how',n:8})}if(window.TRADES&&!dn.trd){if(!S.seenLesson.f_trade)o.push({t:'ftheory',f:'trade'});o.push({t:'drill',f:'trade',n:10})}if(WEAKL.mnet&&!dn.mnet)o=o.concat(bankItems('mnet',10));return o}   /* Dec 3: "six is very little, let's make it 10" */
 function playItem(){if(winLvl()<=3)return {t:'win'};   /* Dec 14: while he climbs the easy levels, only Gana la partida (short games) */
   var r=(S.playRot||0)%6;S.playRot=r+1;save();return r!==2&&r!==5?{t:'win'}:r===2&&window.BLPOOL&&BLPOOL.length?{t:'alarm',n:10,src:'bl'}:{t:'alarm',n:10}}   /* Dec 7: the win ladder 2 of every 3 (converting is his leak); the alarm game the third */   /* Dec 3: Gana la partida twice in every 4 (it replaces Mantén la ventaja) */
