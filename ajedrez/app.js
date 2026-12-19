@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=435;
+var APP_VER=436;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1003,7 +1003,7 @@ function fitIntro(){var db=$('demoBar'),demo=db&&!db.hidden,intro=cur&&cur.lintr
   /* Nov 27: also on the line demo ("I can't see the board": the fixed ◀ ▶ bar covered it) — the board shrinks to end above that bar */
   var top=bw.getBoundingClientRect().top+scrollY,avail=demo?Math.floor(barTop()-22-96-bw.getBoundingClientRect().top):innerHeight-top-150,w=bw.getBoundingClientRect().width;
   if(avail<w)bw.style.setProperty('max-width',Math.max(200,Math.round(avail))+'px','important')}
-function renderItem(){try{$('guide').classList.remove('dvs')}catch(e){}expDrop();var sdc=document.querySelector('.sdcard');if(sdc)sdc.remove();$('s-train').classList.remove('exploring');$('trBody').classList.remove('indemo');
+function renderItem(){try{$('guide').classList.remove('dvs');matChip(null)}catch(e){}expDrop();var sdc=document.querySelector('.sdcard');if(sdc)sdc.remove();$('s-train').classList.remove('exploring');$('trBody').classList.remove('indemo');
   if(PEEK)peekOff();var ns0=$('noteSheet');if(ns0)ns0.remove();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('trBody').classList.remove('drillrev','alwatch','canexp','sfwatch','gating');if($('slotNav'))$('slotNav').innerHTML='';$('prompt').style.minHeight='';$('choices').classList.remove('fixbar');var pin=$('bPlanIn');if(pin)pin.remove();$('choices').classList.remove('four');$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
   if(X.i>=X.items.length){endSession();return}
   $('boardwrap').style.removeProperty('max-width');setTimeout(fitIntro,80);$('s-train').classList.remove('msgonly');
@@ -2107,7 +2107,12 @@ function sdSan(x){return String(x||'').replace(/[+#]/g,'')}
 function sdPlan(r){return r[2]==='now'?r[3][0]:r[5]}
 /* the lesson position's right answers (depth 18) — never labelled '?! Imprecisión' by the phone's 1.5 s look in free analysis */
 function sdGood(fen,san){var D=cur&&cur.sd;if(!D||!D.r||fen.split(' ').slice(0,4).join(' ')!==D.r[0].split(' ').slice(0,4).join(' '))return false;return (D.r[2]==='now'?D.r[3]:D.r[3]).map(sdSan).indexOf(sdSan(san))>=0}
-function loadSDec(id,k,L,r){var key=sKey(id,k),fen=r[0],me=new Chess(fen).turn(),flip=me==='b';cur.sd={L:L,r:r,key:key,me:me,flip:flip};cur.fen=fen;
+/* Dec 18 ("in a trade question I have no time to count whether I'm 2 points ahead — in a game I'd know"): plans positions show the
+   material balance next to the clock before he answers (like the captured-pieces count of a game app), so the clock measures the decision */
+function matChip(fen){var el=$('matchip');if(!el)return;if(!fen){el.hidden=true;return}var V={p:1,n:3,b:3,r:5,q:9,k:0},c=new Chess(fen),me=c.turn(),d=0;
+  c.board().forEach(function(row){row.forEach(function(x){if(x)d+=(x.color===me?1:-1)*V[x.type]})});
+  el.textContent='⚖ '+(d>0?t('matUp',d):d<0?t('matDown',-d):t('matEq'));el.className=d>0?'up':d<0?'down':'';el.hidden=false}
+function loadSDec(id,k,L,r){matChip(r[0]);var key=sKey(id,k),fen=r[0],me=new Chess(fen).turn(),flip=me==='b';cur.sd={L:L,r:r,key:key,me:me,flip:flip};cur.fen=fen;
   setBar(null,false);setBtns({});var pm=sdPlan(r),ch=$('choices');ch.hidden=true;ch.innerHTML='';
   $('prompt').innerHTML='<div class="bigq">'+t('sdAsk','<span class="mono">'+esc(pm)+'</span>')+'</div>'+(L.dsteps?'<div class="sdsteps">'+esc(tt(L.dsteps))+'</div>':'');
   var san=r[1]?lastSanTo(r[1],fen):null;
@@ -2207,7 +2212,7 @@ function sdLines(k){var D=cur.sd;if(!D)return;var r=D.r,g=$('guide'),w=r[13]||{}
    eval trade, eval other (cp, his side), {es,en} reason, rings 'sq g|r,…', src, date, his game move]. */
 /* Dec 12: say WHO gives WHAT ('¿Das tu alfil por su caballo?') — with a bare '¿Cambias?' he read some reasons as the opponent trading */
 function tdQ(fen,r,tm){try{var m=new Chess(fen).move(r[3],{sloppy:true});if(m&&m.captured&&m.captured!==m.piece)return t('tdAsk2',pcName(m.piece),pcName(m.captured),tm)}catch(e){}return t('tdAsk',tm)}
-function loadTDec(id,k,L,r){var key=sKey(id,k),fen=r[0],me=new Chess(fen).turn(),flip=me==='b';cur.td={L:L,r:r,key:key,me:me,flip:flip};cur.fen=fen;
+function loadTDec(id,k,L,r){matChip(r[0]);var key=sKey(id,k),fen=r[0],me=new Chess(fen).turn(),flip=me==='b';cur.td={L:L,r:r,key:key,me:me,flip:flip};cur.fen=fen;
   setBar(null,false);setBtns({});var ch=$('choices');ch.hidden=true;ch.innerHTML='';var tm='<span class="mono">'+esc(r[3])+'</span>';
   $('prompt').innerHTML='<div class="bigq">'+tdQ(fen,r,tm)+'</div>';
   var san=r[1]?lastSanTo(r[1],fen):null;
@@ -2533,7 +2538,7 @@ var DCLK={tok:0,left:0,onOut:null,run:false};
 /* Dec 16, later ("if I answer everything right, it can keep going down — some have 30 or 45 seconds"): lower starts (30 s), lower floors,
    and EVERY right first-try answer takes time off: −4 s if he used ≤ 1/3 of the clock, −2 s if ≤ 60 %, −1 s otherwise. Stored clocks
    above the new start are brought down once (st.v2). */
-var TCLK={puz:[30,10,60],card:[30,12,60],open:[15,5,25],mid:[30,12,60],plan:[30,12,60],line:[10,4,15]};
+var TCLK={puz:[30,10,60],card:[30,12,60],open:[15,5,25],mid:[30,12,60],plan:[30,20,60],line:[10,4,15]};
 /* Dec 16 (his screenshot of line practice: "No veo tiempo"): a line he has already practised runs a visible clock on EACH of his book
    moves (S.tclk.line, 10 s to start). 0:00 = it counts as a mistake (the line must be replayed clean) and the teal arrow shows the move.
    Line clean with a median ≤ half the clock → −1 s (floor 4); a timeout → +2 s (cap 15). New lines (first play after the demo) and the
@@ -2545,7 +2550,7 @@ function repClk(R){if(!R||!R.timed)return;if(!R.book||R.stopAt){dclkStop();retur
     R.miss[R.ply]=(R.miss[R.ply]||0)+1;if(R.t0){(R.ts=R.ts||[]).push((now()-R.t0)/1000)}R.t0=0;
     var want=R.l.moves[R.ply],ar=arrowFor(B.chess.fen(),want,'#0E9488');B.arrows=ar?[ar]:[];drawBoard();
     $('fb').className='feedback bad';$('fb').innerHTML='<b class="tout">⏱ '+t('tclkOut')+'</b> '+t('repTimeOut','<b class="mono">'+esc(want)+'</b>')})}
-function tclkSt(k){S.tclk=S.tclk||{};var d=TCLK[k];if(!S.tclk[k]||!S.tclk[k].sec)S.tclk[k]={sec:d[0],n:0};var st=S.tclk[k];if(!st.v2){st.v2=1;if(st.sec>d[0])st.sec=d[0]}return st}
+function tclkSt(k){S.tclk=S.tclk||{};var d=TCLK[k];if(!S.tclk[k]||!S.tclk[k].sec)S.tclk[k]={sec:d[0],n:0};var st=S.tclk[k];if(!st.v2){st.v2=1;if(st.sec>d[0])st.sec=d[0]}if(st.sec<d[1])st.sec=d[1];return st}   /* Dec 18: a raised floor applies at once (plan 12 → 20 s) */
 function thinkStart(k,moves){if(!TCLK[k]||!cur||cur.answered)return;var st=tclkSt(k),sec=Math.round(st.sec*(1+.5*((moves||1)-1)));
   cur.tk={k:k,sec:sec,c0:cur};dclkStart(sec,function(){var T=cur&&cur.tk;if(!T||T.c0!==cur||cur.answered)return;T.out=true;cur.first=false;
     try{if(cur.sd&&!cur.sd.picked)sdPick(cur.sd.r[2]==='now'?'not':'now');else if(cur.td&&!cur.td.picked)tdPick(cur.td.r[2]==='now'?'not':'now');else $('bShow').onclick()}catch(e){}later(function(){if(cur&&cur.tk===T){var fb=$('fb');if(fb&&fb.innerHTML.indexOf('⏱')<0)fb.innerHTML='<b class="tout">⏱ '+t('tclkOut')+'</b> '+fb.innerHTML}},60)})}
@@ -4963,7 +4968,7 @@ document.addEventListener('visibilitychange',function(){if(!cloudOn())return;
 /* Dec 2: the question / verdict share one box of fixed height above the board (phones); the line chips of the coach bubble sit at its
    bottom (#slotNav) so the bubble under the board keeps only its sentence */
 (function(){var pr=$('prompt'),fb=$('fb');if(!pr||!fb)return;var sb=document.createElement('div');sb.id='slotbox';pr.parentNode.insertBefore(sb,pr);sb.appendChild(pr);sb.appendChild(fb);var sn=document.createElement('div');sn.id='slotNav';sb.appendChild(sn)})();
-(function(){var c=$('dclk'),bw=$('boardwrap');if(!c||!bw)return;var row=document.createElement('div');row.id='clkrow';bw.parentNode.insertBefore(row,bw);row.appendChild(c)})();
+(function(){var c=$('dclk'),bw=$('boardwrap');if(!c||!bw)return;var row=document.createElement('div');row.id='clkrow';bw.parentNode.insertBefore(row,bw);var m=document.createElement('span');m.id='matchip';m.hidden=true;row.appendChild(m);row.appendChild(c)})();
 applyStatic();B.chess=new Chess();drawBoard();boot();
 /* updates: check for a new version on start and whenever the app comes back; when the new one takes over, reload once (unless mid-exercise) */
 if('serviceWorker' in navigator&&location.protocol==='https:'){
