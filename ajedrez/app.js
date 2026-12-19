@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=433;
+var APP_VER=434;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -4237,7 +4237,7 @@ function wKinds(){return (window.SAFE?['look']:[]).concat(WEAKL.mnet||window.TRA
 /* later the same day ("¿Algo gratis? and Cuenta el cambio are the same question — sometimes the trade is short, sometimes long"): LOOK = only
    your own move (is it safe?); CALC = what YOU can win: something free (short), a long trade, or a mate — free ×3, trade ×3, mate ×3. */
 function lookItems(skip){var dn=skip?wDone():{},o=[];if(!dn.safe){if(!S.seenLesson.f_safe)o.push({t:'ftheory',f:'safe'});o.push({t:'drill',f:'safe',n:10})}if(window.THREATS&&!dn.threat)o.push({t:'drill',f:'threat',n:10});if(window.ONLY&&!dn.only)o.push({t:'drill',f:'best',n:10,only:1});return o}   /* Dec 14: + Solo una jugada (×10 since Dec 17, "I need more"); Dec 17 ("I prefer 10"): ¿Está segura? back to 10 (10 + 8 + 3) */
-function calcItems(skip){var dn=skip?wDone():{},o=[];if(window.FREE&&!dn.g){if(!S.seenLesson.f_free)o.push({t:'ftheory',f:'free'});o.push({t:'drill',f:'free',n:10})}if(window.HOWWIN&&!dn.hw){if(!S.seenLesson.f_how)o.push({t:'ftheory',f:'how'});o.push({t:'drill',f:'how',n:8})}if(window.TRADES&&!dn.trd){if(!S.seenLesson.f_trade)o.push({t:'ftheory',f:'trade'});o.push({t:'drill',f:'trade',n:10})}if(WEAKL.mnet&&!dn.mnet)o=o.concat(bankItems('mnet',10));return o}   /* Dec 3: "six is very little, let's make it 10" */
+function calcItems(skip){var dn=skip?wDone():{},o=[];if(window.FREE&&!dn.g){if(!S.seenLesson.f_free)o.push({t:'ftheory',f:'free'});o.push({t:'drill',f:'free',n:10})}if(window.HOWWIN&&!dn.hw){if(!S.seenLesson.f_how)o.push({t:'ftheory',f:'how'});o.push({t:'drill',f:'how',n:8})}if(window.TRADES&&!dn.trd){if(!S.seenLesson.f_trade)o.push({t:'ftheory',f:'trade'});o.push({t:'drill',f:'trade',n:10})}if(WEAKL.mnet&&!dn.mnet){var nm=10-(WEAKL.pind?2:0)-(WEAKL.sac?2:0);o=o.concat(bankItems('mnet',nm),bankItems('pind',2),bankItems('sac',2))}return o}   /* Dec 18 ("use those exercises inside the sections I already do"): the 10 mate puzzles become 6 mates + 2 pinned-defender + 2 sacrifices; the extra list is hidden */   /* Dec 3: "six is very little, let's make it 10" */
 function playItem(){if(winLvl()<=3)return {t:'win'};   /* Dec 14: while he climbs the easy levels, only Gana la partida (short games) */
   var r=(S.playRot||0)%6;S.playRot=r+1;save();return r!==2&&r!==5?{t:'win'}:r===2&&window.BLPOOL&&BLPOOL.length?{t:'alarm',n:10,src:'bl'}:{t:'alarm',n:10}}   /* Dec 7: the win ladder 2 of every 3 (converting is his leak); the alarm game the third */   /* Dec 3: Gana la partida twice in every 4 (it replaces Mantén la ventaja) */
 /* days he trained his repeated mistakes before the streak existed: 8+ positions of ¿Está segura? / ¿Algo gratis? / alarm / keep in the per-position log */
