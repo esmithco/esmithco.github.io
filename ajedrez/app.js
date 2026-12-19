@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=427;
+var APP_VER=429;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3905,8 +3905,25 @@ function thrNext(){var T=cur.thr;if(T.n>=T.total){thrEnd();return}
   var best=P.bad?r[3][0]:null,acc=P.bad?r[3].filter(function(o){return o[1]>=Math.max(150,best[1]-80)}).map(function(o){return cl(o[0])}):[];
   var ch=$('choices');ch.className='choices';ch.hidden=false;
   ch.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn primary" id="thSafe" type="button" style="min-height:52px">✓ '+t('thSafeB')+'</button><button class="btn" id="thHurt" type="button" style="min-height:52px">✗ '+t('thHurtB')+'</button></div>';
-  var finish=function(ok,h,fen,line,arrows){if(done)return;done=true;dclkPause();var sec=(now()-t0)/1000;T.times.push(sec);T.n++;if(ok)T.ok++;
-    ch.hidden=true;ch.innerHTML='';B.onMove=null;pauseReview(fen,line,ok,h,arrows,thrNext,'')};
+  var finish=function(ok,h,fen,line,arrows,noBetter){if(done)return;done=true;dclkPause();var sec=(now()-t0)/1000;T.times.push(sec);T.n++;if(ok)T.ok++;
+    ch.hidden=true;ch.innerHTML='';B.onMove=null;
+    if(!P.bad||noBetter){pauseReview(fen,line,ok,h,arrows,thrNext,'');return}
+    /* Dec 18 ("after a bad move, maybe we try a better move?"): in a game, seeing that a move is bad is not the end — he still has to
+       find another one. The board goes back to before his move (his move = grey arrow) and he plays an alternative; the phone engine
+       judges it like the cards (< 8 win-% below its best); then the usual review of the punishment. Untimed. */
+    dclkStop();setBoard(fenB,flip);var ga=arrowFor(fenB,my,'#8A8F98');B.arrows=ga?[ga]:[];drawBoard();B.locked=false;
+    $('fb').className='feedback';$('fb').innerHTML='';
+    $('prompt').innerHTML=head+'<div class="thv '+(ok?'ok':'no')+'">'+(ok?'✓ ':'✗ ')+t(ok?'thVOk':'thVNo','<b class="mono">'+esc(best[0])+'</b>')+'</div><div class="bigq">'+t('thBetterQ','<b class="mono">'+esc(my)+'</b>')+'</div>';
+    try{fitSlot()}catch(e){}
+    B.onMove=function(mv){B.locked=true;B.onMove=null;var san=mv.san;T.bn=(T.bn||0)+1;
+      var end=function(bok,txt){if(bok)T.bok=(T.bok||0)+1;try{dlog('threat:alt',fenB,bok,0,false,san)}catch(e){}pauseReview(fen,line,ok,h+'<br>'+(bok?'✓ ':'✗ ')+txt,arrows,thrNext,'')};
+      if(cl(san)===cl(my)){end(false,t('thBetterSame','<b class="mono">'+esc(san)+'</b>'));return}
+      $('fb').textContent=t('checking',san);
+      lv(fenB).then(function(vb){return liveBA(fenB,B.chess.fen()).then(function(x){
+        var bs=vb&&vb.pv&&vb.pv[0]?(function(){try{return new Chess(fenB).move(vb.pv[0],{sloppy:true}).san}catch(e){return null}})():null;
+        if(x.a==null||x.b==null){end(true,t('thBetterOk','<b class="mono">'+esc(san)+'</b>'));return}
+        var drop=wp(x.b)-wp(x.a),good=drop<8||(bs&&sameMove(fenB,san,bs));
+        end(good,good?(bs&&cl(bs)!==cl(san)?t('thBetterAlso','<b class="mono">'+esc(san)+'</b>','<b class="mono">'+esc(bs)+'</b>'):t('thBetterOk','<b class="mono">'+esc(san)+'</b>')):t('thBetterNo','<b class="mono">'+esc(san)+'</b>','<b class="mono">'+esc(bs||'?')+'</b>'))})})}};
   var log=function(ok,to,san){try{dlog('threat:'+(P.bad?'b':'s'),fenB,ok,Math.round((now()-t0)/1000),to,san||'')}catch(e){}};
   var game=P.bad?' <span class="small">'+t('thGame','<b class="mono">'+esc(my)+'</b>',evalTxt(r[5]),evalTxt(r[6]))+'</span>':'';
   var punish=function(lead){var ar=arrowFor(fenA,best[0],'#C0392B');return {h:lead+game,ar:ar?[ar]:[]}};
@@ -3926,13 +3943,13 @@ function thrNext(){var T=cur.thr;if(T.n>=T.total){thrEnd();return}
           lv(fenA).then(function(v){var bm=v&&v.pv&&v.pv.length?new Chess(fenA).move(v.pv[0],{sloppy:true}):null,bs=bm?bm.san:san,line=v&&v.pv?v.pv.slice(0,6).map(function(u,k){try{var c=new Chess(fenA);for(var q=0;q<k;q++)c.move(v.pv[q],{sloppy:true});return c.move(u,{sloppy:true}).san}catch(e){return u}}):[];
             var ar=arrowFor(fenA,bs,'#C0392B');finish(false,'✗ '+t('thWasSafe','<b class="mono">'+esc(my)+'</b>','<b class="mono">'+esc(bs)+'</b>'),fenA,line,ar?[ar]:[])})}}})};
   dclkStart(THR_SEC,function(){if(!cur||cur.thr!==T||T.n!==myPos||done)return;B.locked=true;B.onMove=null;log(false,true,'');
-    if(P.bad){var o=punish('✗ '+t('thTime','<b class="mono">'+esc(best[0])+'</b>'));finish(false,o.h,fenA,r[4],o.ar)}
+    if(P.bad){var o=punish('✗ '+t('thTime','<b class="mono">'+esc(best[0])+'</b>'));finish(false,o.h,fenA,r[4],o.ar,1)}
     else{var ma3=arrowFor(fenB,my,'#2563EB');finish(false,'✗ '+t('thTimeS','<b class="mono">'+esc(my)+'</b>'),fenA,[],ma3?[ma3]:[])}})}
 function thrEnd(){dclkStop();var T=cur.thr;T.done=true;if(T.n>=3&&!cur.stopped)markW('threat');
   var st=thrSt(),avg=T.times.length?T.times.reduce(function(a,b){return a+b},0)/T.times.length:0;st.runs++;st.tot=(st.tot||0)+T.ok;st.h=(st.h||[]).concat([[today(),T.ok,T.total,Math.round(avg*10)/10,T.lvl]]).slice(-60);
   var up=!cur.stopped&&T.total>=8&&T.ok>=T.total*.8&&st.lvl<3,down=!cur.stopped&&T.total>=5&&T.ok<=T.total*.4&&st.lvl>1;if(up)st.lvl++;else if(down)st.lvl--;save();
   anOff();B.locked=true;B.onMove=null;$('choices').hidden=true;var pct=T.total?T.ok/T.total:0;
-  $('fb').className='feedback '+(pct>=.8?'good':'bad');$('fb').innerHTML=t('drillRes',T.ok,T.total,mmss(Math.round((now()-T.t0)/1000)))+' · '+t('sfAvg',avg.toFixed(1))+'<br>'+t(pct>=.8?'thGood':'thHard')+(up?'<br>⬆ '+t('thUp',st.lvl):down?'<br>⬇ '+t('thDown',st.lvl):'');
+  $('fb').className='feedback '+(pct>=.8?'good':'bad');$('fb').innerHTML=t('drillRes',T.ok,T.total,mmss(Math.round((now()-T.t0)/1000)))+' · '+t('sfAvg',avg.toFixed(1))+(T.bn?'<br>'+t('thBetterSum',T.bok||0,T.bn):'')+'<br>'+t(pct>=.8?'thGood':'thHard')+(up?'<br>⬆ '+t('thUp',st.lvl):down?'<br>⬇ '+t('thDown',st.lvl):'');
   itemDone(pct>=.8);setBtns({next:true})}
 function loadFree(){
   var N=(cur.it&&cur.it.n)||12,st=freeSt(),key=function(r){return 'fr:'+r[0]};
