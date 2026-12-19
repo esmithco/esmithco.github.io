@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=432;
+var APP_VER=433;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2158,18 +2158,18 @@ function sdHand(r){return r.sc.map(function(s){var c=new Chess(r[0]),last=null;S
   var fen=c.fen(),ar=[],rings={};String(s[1]||'').split(' ').filter(Boolean).forEach(function(mk){var i=mk.lastIndexOf(':'),x=mk.slice(0,i),col=mk.slice(i+1);
     if(x[0]==='@')rings[x.slice(1)]=col==='g'?'g':'r';else if(/^[a-h][1-8][a-h][1-8]$/.test(x))ar.push({sq:[x.slice(0,2),x.slice(2)],c:SDC[col]});else ar.push([fen,x,SDC[col]])});
   var tx=esc(LANG==='en'?s[3]:s[2]).replace(/(…?(?:O-O(?:-O)?|[NBRQK]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)[+#]?)(?=[\s.,:;)]|$)/g,'<span class="mono">$1</span>');
-  return {fen:fen,last:last,ar:ar,rings:rings,tx:tx}})}
+  return {fen:fen,last:last,ar:ar,rings:rings,tx:tx,mv:String(s[0]||'').split(' ').filter(Boolean)}})}
 function sdScenes(D){if(D.r.sc)return sdHand(D.r);var r=D.r,w=r[13]||{},pm=sdPlan(r),S0=r[0],o=[],m=function(x){return '<span class="mono">'+esc(x)+'</span>'},
     pv=function(x){return String(x||'').replace(/\d+\.(\.\.)?\s*/g,'').split(/\s+/).filter(Boolean)},
     aft=function(f,san){var c=new Chess(f),mv=c.move(san,{sloppy:true});return mv?{fen:c.fen(),mv:mv}:null},ww=String((w.w&&(w.w.es||w.w))||'');
-  if(r[2]==='now'){o.push({fen:S0,ar:[[S0,pm,'#0E9488']],tx:t('sdS1now',m(pm))});
+  if(r[2]==='now'){o.push({fen:S0,mv:[],ar:[[S0,pm,'#0E9488']],tx:t('sdS1now',m(pm))});
     var L=pv(w.pl);if(w.p&&L[0]&&L[1]&&sdSan(L[0])===sdSan(w.p)){var a1=aft(S0,L[0]);if(a1&&aft(a1.fen,L[1])){
-      o.push({fen:S0,ar:[[S0,L[0],'#2563EB']],tx:t('sdSw1',m(L[0]))});
-      o.push({fen:a1.fen,last:a1.mv,ar:[[a1.fen,L[1],'#DC2626']],tx:t(/ya no/.test(ww)?'sdSw2k':'sdSw2',m(L[1]),m(pm))})}}}
-  else{o.push({fen:S0,ar:[[S0,pm,'#DC2626']],tx:t('sdS1not',m(pm))});
+      o.push({fen:S0,mv:[],ar:[[S0,L[0],'#2563EB']],tx:t('sdSw1',m(L[0]))});
+      o.push({fen:a1.fen,mv:[a1.mv.san],last:a1.mv,ar:[[a1.fen,L[1],'#DC2626']],tx:t(/ya no/.test(ww)?'sdSw2k':'sdSw2',m(L[1]),m(pm))})}}}
+  else{o.push({fen:S0,mv:[],ar:[[S0,pm,'#DC2626']],tx:t('sdS1not',m(pm))});
     var P=pv(r[7]);if(P[0]&&P[1]&&sdSan(P[0])===sdSan(pm)){var b1=aft(S0,P[0]);if(b1&&aft(b1.fen,P[1]))
-      o.push({fen:b1.fen,last:b1.mv,ar:[[b1.fen,P[1],'#DC2626']],tx:r[10]!=null&&r[10]<=-1?t('sdSnL',m(P[1]),matTxt(r[10])):/^O-O/.test(r[3][0]||'')?t('sdSnK',m(P[1])):t('sdSnW',m(P[1]))})}
-    if(r[3][0])o.push({fen:S0,ar:[[S0,r[3][0],'#0E9488']],tx:t(/ya funciona/.test(ww)?'sdSpOk':'sdSp',m(r[3][0]),m(pm))})}
+      o.push({fen:b1.fen,mv:[b1.mv.san],last:b1.mv,ar:[[b1.fen,P[1],'#DC2626']],tx:r[10]!=null&&r[10]<=-1?t('sdSnL',m(P[1]),matTxt(r[10])):/^O-O/.test(r[3][0]||'')?t('sdSnK',m(P[1])):t('sdSnW',m(P[1]))})}
+    if(r[3][0])o.push({fen:S0,mv:[],ar:[[S0,r[3][0],'#0E9488']],tx:t(/ya funciona/.test(ww)?'sdSpOk':'sdSp',m(r[3][0]),m(pm))})}
   return o}
 function sdLines(k){var D=cur.sd;if(!D)return;var r=D.r,g=$('guide'),w=r[13]||{},pv=function(x){return String(x||'').replace(/\d+\.(\.\.)?\s*/g,'').split(/\s+/).filter(Boolean)};
   var now=r[2]==='now',pm=sdPlan(r),planLine=now?r[6]:r[7],otherMv=now?w.p:r[3][0],otherLine=now?w.pl:r[6];
@@ -2180,10 +2180,22 @@ function sdLines(k){var D=cur.sd;if(!D)return;var r=D.r,g=$('guide'),w=r[13]||{}
   var run=function(moves,ev){lineShow(r[0],moves,D.me,D.flip,function(){lsAdd('<button class="btn" id="sdW" type="button">↩ '+t('sdWhyB')+'</button>'+bt);wire()},true,ev)};
   var wire=function(){var b=$('sdB'),p=$('sdP'),x=$('sdW'),an=$('sdA');if(x)x.onclick=function(){sdLines(0)};if(an)an.onclick=function(){sdLines(0);try{expOpen()}catch(e){}};
     if(p)p.onclick=function(){run(pv(planLine),now?null:{before:r[8],after:r[9]})};if(b)b.onclick=function(){run(pv(otherLine),now&&w.sp!=null?{before:r[8],after:w.sp}:null)}};
-  if(sc.length){var s0=sc[i];B.animTok=(B.animTok||0)+1;B.chess=new Chess(s0.fen);B.marks={};if(s0.last){B.marks[s0.last.from]='last';B.marks[s0.last.to]='last'}
-    B.arrows=s0.ar.map(function(a){return a.sq?{from:a.sq[0],to:a.sq[1],c:a.c}:arrowFor(a[0],a[1],a[2])}).filter(Boolean);B.rings=s0.rings||{};B.locked=true;drawBoard()}
+  /* Dec 18 ("the board jumps between the two versions"): the scenes belong to two lines (e.g. «e4 now» and «castle first»). Going
+     forward, the board now plays the new moves (slide + sound) from the last shared position, and a switch of line says «↩ Otra versión»;
+     going back stays instant. */
+  var prevI=D.si,fwd=prevI!=null&&i===prevI+1,pm0=fwd&&sc[prevI]&&sc[prevI].mv,nm=sc.length&&sc[i].mv,branch=false;D.si=i;
+  var paint=function(){var s0=sc[i];B.chess=new Chess(s0.fen);B.flip=D.flip;B.marks={};if(s0.last){B.marks[s0.last.from]='last';B.marks[s0.last.to]='last'}
+    B.arrows=s0.ar.map(function(a){return a.sq?{from:a.sq[0],to:a.sq[1],c:a.c}:arrowFor(a[0],a[1],a[2])}).filter(Boolean);B.rings=s0.rings||{};B.locked=true;drawBoard()};
+  if(sc.length){B.animTok=(B.animTok||0)+1;
+    if(pm0&&nm){var p0=0;while(p0<pm0.length&&p0<nm.length&&sdSan(pm0[p0])===sdSan(nm[p0]))p0++;branch=p0<pm0.length;
+      var c0=new Chess(r[0]);for(var q=0;q<p0;q++)c0.move(nm[q],{sloppy:true});
+      var rest=nm.slice(p0),tk=D.atok=(D.atok||0)+1;
+      if(!rest.length){if(branch){setBoard(c0.fen(),D.flip);later(function(){if(D.atok===tk)paint()},250)}else paint()}
+      else{var stepM=function(j,f0){if(D.atok!==tk)return;if(j>=rest.length){paint();return}var c1=new Chess(f0),mv=c1.move(rest[j],{sloppy:true});if(!mv){paint();return}
+        oppMoveIn(f0,mv.san,c1.fen(),D.flip,function(){if(D.atok===tk)later(function(){stepM(j+1,c1.fen())},120)})};stepM(0,c0.fen())}}
+    else{D.atok=(D.atok||0)+1;paint()}}
   g.innerHTML='<div class="gnav"><button class="btn" id="lsPrev" type="button"'+(i?'':' disabled')+'>◀</button><button class="btn primary" id="lsNext" type="button"'+(i<sc.length-1?'':' disabled')+'>▶</button></div>'+
-    (sc.length?'<div class="gtxt"><div class="lsbody">'+sc[i].tx+'</div></div>':'')+(i===sc.length-1||!sc.length?'<div class="gtxt sdbtns">'+bt+'</div>':'');
+    (sc.length?'<div class="gtxt"><div class="lsbody">'+(branch?'<b class="sdver">↩ '+t('sdOther')+'</b> ':'')+sc[i].tx+'</div></div>':'')+(i===sc.length-1||!sc.length?'<div class="gtxt sdbtns">'+bt+'</div>':'');
   g.hidden=false;$('lsPrev').onclick=function(){sdLines(i-1)};$('lsNext').onclick=function(){sdLines(i+1)};
   wire();try{fitGuide()}catch(e){}}
 /* Dec 10 ("start with much more basic lessons… the good and bad bishop, knight versus bishop, when not to trade, trading queens when
