@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=436;
+var APP_VER=437;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3934,9 +3934,11 @@ function thrNext(){var T=cur.thr;if(T.n>=T.total){thrEnd();return}
     /* Dec 18, later ("I move the punishment and it doesn't move… I want to see it"): first the punishment stays on the board — his own
        reply if it was right; else his wrong reply for a moment, then the real one slides in (after «Segura», his move and then theirs) —
        with the verdict and one button, «Buscar una mejor ▶»; only then the board goes back for the alternative. */
-    dclkStop();var vline='<div class="thv '+(ok?'ok':'no')+'">'+(ok?'✓ ':'✗ ')+t(ok?'thVOk':'thVNo','<b class="mono">'+esc(best[0])+'</b>')+'</div>';
+    dclkStop();var mate=/#/.test(best[0]),vk=(ok?'thVOk':'thVNo')+(mate?'M':''),vline='<div class="thv '+(ok?'ok':'no')+'">'+(ok?'✓ ':'✗ ')+t(vk,'<b class="mono">'+esc(best[0])+'</b>')+'</div>';
     var fenP=(function(){try{var c=new Chess(fenA);c.move(best[0],{sloppy:true});return c.fen()}catch(e){return fenA}})();
-    var landed=function(){if(cur.thr!==T)return;cur.answered=true;$('trBody').classList.add('answered');cur.expH={fen0:fenB,moves:[my].concat(played&&ok&&cl(played)!==cl(best[0])?[played]:r[4]||[best[0]])};$('prompt').innerHTML=head+vline+'<div class="bigq">'+t(ok?'thSeeOk':'thSee','<b class="mono">'+esc(best[0])+'</b>')+'</div>';try{fitSlot()}catch(e){}
+    var landed=function(){if(cur.thr!==T)return;cur.answered=true;$('trBody').classList.add('answered');cur.expH={fen0:fenB,moves:[my].concat(played&&ok&&cl(played)!==cl(best[0])?[played]:r[4]||[best[0]])};/* Dec 19 (his report: "the app goes white… after I close it says I did it right"): once answered, phones hide #prompt and show #fb
+         in its slot, so the verdict written into #prompt was invisible — a blank box over the board. It goes into #fb now, with the next step */
+        $('prompt').innerHTML=head;$('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML=vline+'<div class="thnext">'+t('thNext','<b class="mono">'+esc(my)+'</b>')+'</div>';try{fitSlot()}catch(e){}
       ch.className='choices';ch.hidden=false;ch.innerHTML='<button class="btn primary" id="thAlt" type="button" style="width:100%;min-height:52px">'+t('thAltB')+'</button>';
       tapLock($('thAlt'));$('thAlt').onclick=function(){ch.hidden=true;ch.innerHTML='';altStep()}};
     $('prompt').innerHTML=head+vline;B.locked=true;
@@ -3946,7 +3948,7 @@ function thrNext(){var T=cur.thr;if(T.n>=T.total){thrEnd();return}
     function altStep(){cur.answered=false;$('trBody').classList.remove('answered');cur.expH=null;
     setBoard(fenB,flip);var ga=arrowFor(fenB,my,'#8A8F98');B.arrows=ga?[ga]:[];drawBoard();B.locked=false;
     $('fb').className='feedback';$('fb').innerHTML='';
-    $('prompt').innerHTML=head+'<div class="thv '+(ok?'ok':'no')+'">'+(ok?'✓ ':'✗ ')+t(ok?'thVOk':'thVNo','<b class="mono">'+esc(best[0])+'</b>')+'</div><div class="bigq">'+t('thBetterQ','<b class="mono">'+esc(my)+'</b>')+'</div>';
+    $('prompt').innerHTML=head+'<div class="thv '+(ok?'ok':'no')+'">'+(ok?'✓ ':'✗ ')+t(vk,'<b class="mono">'+esc(best[0])+'</b>')+'</div><div class="bigq">'+t('thBetterQ','<b class="mono">'+esc(my)+'</b>')+'</div>';
     try{fitSlot()}catch(e){}
     B.onMove=function(mv){B.locked=true;B.onMove=null;var san=mv.san;T.bn=(T.bn||0)+1;
       var end=function(bok,txt,pv,bs2){if(bok)T.bok=(T.bok||0)+1;try{dlog('threat:alt',fenB,bok,0,false,san)}catch(e){}
