@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=445;
+var APP_VER=447;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3030,7 +3030,7 @@ function bestOk(x,fen,mv){var s=cl0(mv.san);
   if(x.type==='free')return s===cl0(x.r[4])||(!!mv.captured&&freeGain(fen,mv.to)>=2);
   return s===cl0(x.c.best)||(x.c.alts||[]).map(cl0).indexOf(s)>=0}
 function loadBest(){var N=(cur.it&&cur.it.n)||10,st=bestSt(!!(cur.it&&cur.it.only)),L=[],shuf=function(a){return a.sort(function(){return Math.random()-.5})};
-  var onlyM=!!(cur.it&&cur.it.only),nOnly=window.ONLY?(onlyM?N:3):0,nHow=onlyM?0:window.HOWWIN?2:0,nFree=onlyM?0:window.FREE?2:0,nDef=onlyM?0:1,nPun=onlyM?0:1;
+  var onlyM=!!(cur.it&&cur.it.only),nOnly=window.ONLY?(onlyM?N:3):0,nHow=onlyM?0:window.HOWWIN?2:0,nFree=onlyM?0:window.FREE?2:0,nDef=onlyM?0:1,nPun=onlyM?0:1,nCalm=onlyM?0:window.FREE?3:0;
   /* Dec 14 ("if I already did the exercise, don't put it here; if I do it here, don't use it in another section; one day tell me you finished
      everything"): only positions never shown in ANY section (seenPuz stamps the id and the board, shared by every drill and synced) */
   var sn=seenView(),fresh=function(a,k){return shuf(a.filter(function(r){return !seenAny(k+r[0])}))};
@@ -3038,6 +3038,10 @@ function loadBest(){var N=(cur.it&&cur.it.n)||10,st=bestSt(!!(cur.it&&cur.it.onl
   (window.ONLY||[]).filter(function(r){return !seenAny('on:'+r[0])}).slice(0,Math.max(nOnly*4,12)).sort(function(a,b){return (b[14]-a[14])||Math.random()-.5}).slice(0,nOnly).forEach(function(r){L.push({type:'only',r:r})});
   fresh(window.HOWWIN||[],'hw:').slice(0,nHow).forEach(function(r){L.push({type:'how',r:r})});
   fresh((window.FREE||[]).filter(function(r){return r[2]==='g'}),'fr:').slice(0,nFree).forEach(function(r){L.push({type:'free',r:r})});
+  /* Dec 21 (his words: "in the exercise someone always tells you there is a mate or something in danger; in a game nobody tells you
+     anything"): 3 of 10 positions have NOTHING to find (gratis.js 'n' rows: no capture wins material, checked with Stockfish; some hold a
+     tempting capture that loses) — any sensible move that keeps the position is right, judged by the same quick look as everything else */
+  fresh((window.FREE||[]).filter(function(r){return r[2]==='n'}),'fr:').slice(0,nCalm).forEach(function(r){L.push({type:'calm',r:r})});
   cardsOf('punish').filter(function(c){return !isDone(c)&&c.best}).sort(function(){return Math.random()-.5}).slice(0,nPun).forEach(function(c){L.push({type:'pun',c:c})});
   var dp=puzPool(['mate1','hanging','backrank','fork'],1500).filter(function(it){return !sn[it.p.id]}),nd=0,used={};for(var i=0;i<dp.length&&nd<nDef;i++){var d=defMake(dp[i]);if(d){d.type='def';L.push(d);nd++;used[dp[i].p.id]=1}}
   /* the rest: short puzzles (first move judged), never seen first */
@@ -3078,11 +3082,14 @@ function gameHead(){var G=cur.game;return '<div class="op">'+(G.best?'':kindPill
 function gameNext(){
   var G=cur.game;if(G.n>=G.total){gameEnd();return}
   var x=G.list[G.n],fen,me,last=null,prev=null;anOff();cur.answered=false;$('choices').hidden=true;$('fb').innerHTML='';$('fb').className='feedback';
-  seenPuz(x.type==='def'?x.pid:x.type==='tac'?x.it.p.id:x.type==='how'?'hw:'+x.r[0]:x.type==='only'?'on:'+x.r[0]:x.type==='free'?'fr:'+x.r[0]:x.type==='pun'?x.c.id:x.type==='quiet'?'pl:'+x.p.fen:x.type==='mine'?x.c.id:x.type==='good'?'gd:'+x.r[0]:null);if(x.type==='mine')cardShown(x.c);  if(x.type==='def')fen=x.d.fen();else if(x.type==='how'||x.type==='free'||x.type==='only'){fen=x.r[0];prev=x.r[1];last=(x.type==='how'||x.type==='only')&&x.r[2]?x.r[2]:lastSanTo(prev,fen)}else if(x.type==='pun'){fen=x.c.id.slice(2)+' 0 1';last=x.c.oppMove||null;cardShown(x.c)}else if(x.type==='quiet')fen=x.p.fen;else if(x.type==='good'){fen=x.r[0];prev=x.r[4]||null;last=prev?lastSanTo(prev,fen):null}else if(x.type==='mine'){fen=fenOf(x.c.line);last=x.c.line[x.c.line.length-1];prev=fenOf(x.c.line.slice(0,-1))}else{var a=afterFirst(x.it.p);fen=a.c.fen();last=a.m.san;prev=x.it.p.fen}
+  seenPuz(x.type==='def'?x.pid:x.type==='tac'?x.it.p.id:x.type==='how'?'hw:'+x.r[0]:x.type==='only'?'on:'+x.r[0]:x.type==='free'||x.type==='calm'?'fr:'+x.r[0]:x.type==='pun'?x.c.id:x.type==='quiet'?'pl:'+x.p.fen:x.type==='mine'?x.c.id:x.type==='good'?'gd:'+x.r[0]:null);if(x.type==='mine')cardShown(x.c);  if(x.type==='def')fen=x.d.fen();else if(x.type==='how'||x.type==='free'||x.type==='only'||x.type==='calm'){fen=x.r[0];prev=x.r[1];last=(x.type==='how'||x.type==='only')&&x.r[2]?x.r[2]:lastSanTo(prev,fen)}else if(x.type==='pun'){fen=x.c.id.slice(2)+' 0 1';last=x.c.oppMove||null;cardShown(x.c)}else if(x.type==='quiet')fen=x.p.fen;else if(x.type==='good'){fen=x.r[0];prev=x.r[4]||null;last=prev?lastSanTo(prev,fen):null}else if(x.type==='mine'){fen=fenOf(x.c.line);last=x.c.line[x.c.line.length-1];prev=fenOf(x.c.line.slice(0,-1))}else{var a=afterFirst(x.it.p);fen=a.c.fen();last=a.m.san;prev=x.it.p.fen}
   me=new Chess(fen).turn();setBoard(fen,me==='b',last,prev);slideIn();
   $('prompt').innerHTML=gameHead()+'<div class="bigq">'+t('gameQ')+'</div><p class="small">'+sideTxt(me)+'</p>';
   B.locked=false;B.onMove=function(mv){B.locked=true;B.onMove=null;G.n++;
     var done=function(ok,h,arr,moves,why){if(ok)G.ok++;(G.res=G.res||[]).push(ok);if(G.best){var sec0=(now()-G.tq)/1000;if(ok)G.times.push(sec0);try{dlog('best:'+x.type,fen,ok,Math.round(sec0),0,mv.san)}catch(e){}}pauseReview(fen,moves||[mv.san],ok,h,arr,gameNext,why)};
+    if(x.type==='calm'){$('fb').className='feedback';$('fb').textContent=t('thinking');
+      liveBA(fen,B.chess.fen()).then(function(e){var ok=e.a!=null&&e.b!=null&&wp(e.a)>=wp(e.b)-10;lv(fen).then(function(b){var bs=b&&b.pv&&b.pv[0],ar=!ok&&bs?arrowFor(fen,bs,'#0E9488'):null;
+        done(ok,(ok?'✓ '+t('calmOk'):'✗ '+t('calmBad','<b class="mono">'+esc(mv.san)+'</b>',evalTxt(e.b),evalTxt(e.a),bs?'<b class="mono">'+esc(bs)+'</b>':'…'))+' <span class="sfwhy">'+t('calmWas')+'</span>',ar?[ar]:[],[mv.san].concat((e.pv||[]).slice(0,4)))})});return}
     if(x.type==='how'||x.type==='free'||x.type==='pun'||x.type==='only'){var bx=bestOf(x,fen),okb=bestOk(x,fen,mv),ba=arrowFor(fen,okb?mv.san:bx.san,'#0E9488');
       done(okb,(okb?'✓ '+t('bestOk','<b class="mono">'+esc(mv.san)+'</b>'):'✗ '+t('bestWas','<b class="mono">'+esc(bx.san)+'</b>'))+' <span class="sfwhy">'+(x.type==='only'?onlyWhy(x,mv.san):t('bestKind',t(bx.k)))+'</span>',ba?[ba]:[],okb&&cl0(mv.san)!==cl0(bx.san)?[mv.san]:bx.line,'');if(x.type==='only'&&!okb)onlyWhyBtn(x,fen,mv.san,me);return}
     if(x.type==='def'){defDelayCheck(x,fen,mv.san,B.chess.fen(),function(chk,ca){var dl=!!(x.delay&&x.delay[mv.san]),ok=!dl&&(chk||x.good.indexOf(mv.san)>=0),th=t(x.kind==='mate'?'defIsMate':'defIsHang',sanList(x.th));
@@ -3110,6 +3117,7 @@ function gameNext(){
       done(ok3,ok3?'✓ '+t('gameQuietOk2',ev,'<b class="mono">'+esc(q.best)+'</b>',esc(tt(st.t))):'✗ '+t('gameQuietBad',ev,evalTxt(bef),'<b class="mono">'+esc(q.best)+'</b>',esc(tt(st.t))),bestA?[bestA]:[],null,fold(t('stPlan',esc(q.best)),story(fen,q.pv,me,4)))});
   };
   var myPos=G.n;G.tq=now();dclkStart(G.sec||45,function(){if(!cur||cur.game!==G||G.n!==myPos||cur.answered)return;B.locked=true;B.onMove=null;G.n++;var T='⏱ '+t('timeOut')+' ';(G.res=G.res||[]).push(false);
+    if(x.type==='calm'){try{dlog('best:calm',fen,false,G.sec,1,'')}catch(e){}pauseReview(fen,[],false,T+t('calmTime'),[],gameNext,'');return}
     if(x.type==='how'||x.type==='free'||x.type==='pun'||x.type==='only'){var bt=bestOf(x,fen),bta=arrowFor(fen,bt.san,'#0E9488');try{dlog('best:'+x.type,fen,false,G.sec,1,'')}catch(e){}
       pauseReview(fen,bt.line,false,T+t('bestWas','<b class="mono">'+esc(bt.san)+'</b>')+' <span class="sfwhy">'+(x.type==='only'?onlyWhy(x,''):t('bestKind',t(bt.k)))+'</span>',bta?[bta]:[],gameNext,'');return}
     /* Nov 27 (his screenshot: the clock hit 0:00.0 on a 'Tus partidas' position and the screen stayed empty — no solution, no Next):
