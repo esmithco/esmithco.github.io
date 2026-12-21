@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=437;
+var APP_VER=440;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -830,7 +830,7 @@ function renderWeakScr(){
   var oldRows=mkRows.replace(/<b>\d+\. /g,'<b>');
   var row=function(k,title,sub,i){return '<button class="crow critrow mkrow" data-mk="'+k+'" type="button"><span class="ci">·</span><span class="ct"><b>'+i+'. '+esc(title)+'</b><small>'+esc(sub)+'</small></span><span class="go">›</span></button>'};
   var ss=safeSt(''),fs=window.FREE?freeSt():null,ii=1;mkRows='';
-  if(window.SAFE)mkRows+=row('look',t('w3Look'),t('w3LookS',ss.lvl),ii++);
+  if(window.SAFE)mkRows+=row('look',t('w3Look'),t('w3LookS',window.THREATS?thrSt().lvl:ss.lvl),ii++);
   if(WEAKL.mnet||window.TRADES)mkRows+=row('calc',t('w3Calc'),t('w3CalcS'),ii++);
   if(window.SAFE)mkRows+=row('play',t('alT'),t('w5Play'),ii++);
   mkRows=mkRows.replace(/<button class="crow critrow mkrow" data-mk="([a-z]+)"/g,function(m0,k){return dn[k]?m0.replace('mkrow','mkrow wdone'):m0}).replace(/(<button class="crow critrow mkrow wdone"[^>]*><span class="ci">)[^<]*(<\/span>)/g,'$1✓$2');
@@ -3893,8 +3893,12 @@ function freeWhy(fen,sq){try{var c=new Chess(fen),me=c.turn(),opp=me==='w'?'b':'
    rows carry a level (r[8]: 1 = their reply itself wins material, 2 = within 3 plies, 3 = within 6; positional ones were dropped);
    the time grows with the level (15 / 25 / 35 s). 8 of 10 = up, 4 or less = down. */
 var THR_SEC=20,THR_LV=[0,25,30,35,20,14];   /* Dec 18 ("start with obvious punishments; by levels harder or less time"): 1-3 = how soon the material falls, 4-5 = all mixed, less time */
-function thrSt(){var s=S.drill.threat||(S.drill.threat={runs:0,tot:0,h:[]});if(!s.lvl)s.lvl=1;if(!s.v3){s.v3=1;s.lvl=1}return s}
-function loadThreat(){var N=(cur.it&&cur.it.n)||10,key=function(r){return 'th:'+r[0]},lv=thrSt().lvl,all=freshFirst((window.THREATS||[]).filter(function(r){return realChoice(r[0])}),key,function(r){return r[2]});   /* Dec 18 ("sometimes it only lets me move the right answer"): 23 of 203 positions had his move giving check, so their reply was forced — out */
+function thrSt(kg){var id=kg?'kthreat':'threat',s=S.drill[id]||(S.drill[id]={runs:0,tot:0,h:[]});if(!s.lvl)s.lvl=1;if(!s.v3){s.v3=1;s.lvl=1}return s}
+/* Dec 20 («¿Y tu rey?», his words: "I need to defend better… an exercise like 'is it secure?'… it doesn't need to be only my games"): the same
+   drill with the king bank (kingsafe.js, Lichess mate puzzles, CC0): his move lets a mate in 1/2/3 in, or it is a quiet safe move of
+   another puzzle. Texts: a 'th…' key has a 'ks…' twin for the king version (tth). */
+function tth(k){if(cur&&cur.thr&&cur.thr.kg&&typeof k==='string'&&k.indexOf('th')===0&&TXT.es['ks'+k.slice(2)]!=null)k='ks'+k.slice(2);return t.apply(null,[k].concat([].slice.call(arguments,1)))}
+function loadThreat(){var KG=!!(cur.it&&cur.it.king),N=(cur.it&&cur.it.n)||10,key=function(r){return (KG?'ks:':'th:')+r[0]},lv=thrSt(KG).lvl,all=freshFirst(((KG?window.KSAFE&&KSAFE.bad:window.THREATS)||[]).filter(function(r){return realChoice(r[0])}),key,function(r){return r[2]});   /* Dec 18 ("sometimes it only lets me move the right answer"): 23 of 203 positions had his move giving check, so their reply was forced — out */
   /* Dec 10: level 3 holds only 39 positions and he had played 60 there, so the 'seen last' order still served old ones. New positions of
      any level now come before a position he has already answered (his level first, then the easier ones, then the harder ones) */
   var sn=function(r){return !!(seenAny(key(r))||seenView()['pos:'+r[2].split(' ').slice(0,4).join(' ')])},lvOf=function(r){return lv>=4?lv:(r[8]||2)};
@@ -3905,23 +3909,35 @@ function loadThreat(){var N=(cur.it&&cur.it.n)||10,key=function(r){return 'th:'+
      ✓ Segura / ✗ Me castiga → his move slides in and he plays THEIR punishment. A bad row is right only with a punishing reply. */
   var nb=Math.ceil(N/2),bad=rows.slice(0,nb).map(function(r){return {bad:1,r:r,fenA:r[0],my:r[1],fenB:r[2]}});
   var sk=function(r){return 'ths:'+r[0]+'|'+r[2]},safe=[];
-  freshFirst((window.SAFE||[]).filter(function(r){return r[3]==='s'}),sk).some(function(r){try{var c=new Chess(r[0]),m=c.move(r[2],{sloppy:true});if(!m||m.san.indexOf('+')>=0||!realChoice(c.fen()))return false;safe.push({bad:0,r:r,fenA:c.fen(),my:m.san,fenB:r[0],prev:r[1],key:sk(r)})}catch(e){}return safe.length>=N-bad.length});
+  if(KG)freshFirst((window.KSAFE&&KSAFE.safe)||[],function(r){return 'kss:'+r[0]}).some(function(r){if(!realChoice(r[2]))return false;safe.push({bad:0,r:r,fenA:r[2],my:r[1],fenB:r[0],key:'kss:'+r[0]});return safe.length>=N-bad.length});
+  else freshFirst((window.SAFE||[]).filter(function(r){return r[3]==='s'}),sk).some(function(r){try{var c=new Chess(r[0]),m=c.move(r[2],{sloppy:true});if(!m||m.san.indexOf('+')>=0||!realChoice(c.fen()))return false;safe.push({bad:0,r:r,fenA:c.fen(),my:m.san,fenB:r[0],prev:r[1],key:sk(r)})}catch(e){}return safe.length>=N-bad.length});
+  /* Dec 20 (his words: "I don't want a lot of exercises… if two are the same with another name, only one"): the king positions
+     (kingsafe.js, Lichess mate puzzles, CC0) are not a new drill: about 4 of every 10 positions here are about his KING — his move lets
+     a mate in 1/2/3 in, or a quiet move of another mate puzzle that is safe. Same buttons, same level; the texts say «¿tu rey?». */
+  if(!KG&&window.KSAFE){var kk=function(r){return 'ks:'+r[0]},kAll=freshFirst((KSAFE.bad||[]).filter(function(r){return realChoice(r[0])}),kk),
+      ksn=function(r){return !!(seenAny(kk(r))||seenView()['pos:'+r[2].split(' ').slice(0,4).join(' ')])},kf=kAll.filter(function(r){return !ksn(r)}),ko=kAll.filter(ksn),
+      kRows=kf.filter(function(r){return lvOf(r)===lv}).concat(kf.filter(function(r){return lvOf(r)<lv}).reverse(),ko.filter(function(r){return lvOf(r)<=lv}),kf.filter(function(r){return lvOf(r)>lv})),
+      nkb=Math.min(kRows.length,Math.round(bad.length*.4)),nks=Math.round(safe.length*.4),kSafe=[];
+    freshFirst(KSAFE.safe||[],function(r){return 'kss:'+r[0]}).some(function(r){if(!realChoice(r[2]))return false;kSafe.push({bad:0,kg:1,r:r,fenA:r[2],my:r[1],fenB:r[0],key:'kss:'+r[0]});return kSafe.length>=nks});
+    bad=bad.slice(0,bad.length-nkb).concat(kRows.slice(0,nkb).map(function(r){return {bad:1,kg:1,r:r,fenA:r[0],my:r[1],fenB:r[2]}}));
+    safe=safe.slice(0,safe.length-kSafe.length).concat(kSafe)}
+  if(KG){bad.forEach(function(P){P.kg=1});safe.forEach(function(P){P.kg=1})}
   rows=bad.concat(safe);for(var i=rows.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=rows[i];rows[i]=rows[j];rows[j]=x}
   if(!rows.length){skip();return}
-  THR_SEC=THR_LV[lv]||20;cur.thr={list:rows,n:0,ok:0,total:rows.length,t0:now(),times:[],lvl:lv};setBar(null,false);setBtns({});
-  readyGate(t('thT')+' · '+t('thLvl',lv),t('thGate'+lv),String(THR_SEC),thrNext)}
+  THR_SEC=THR_LV[lv]||20;cur.thr={list:rows,n:0,ok:0,total:rows.length,t0:now(),times:[],lvl:lv,KG:KG,kg:KG};setBar(null,false);setBtns({});
+  readyGate(tth('thT')+' · '+tth('thLvl',lv),tth('thGate'+lv)+(!KG&&rows.some(function(P){return P.kg})?' '+t('thKingMix'):''),String(THR_SEC),thrNext)}
 function thrNext(){var T=cur.thr;if(T.n>=T.total){thrEnd();return}
-  var P=T.list[T.n],r=P.r,fenA=P.fenA,my=P.my,fenB=P.fenB,me=new Chess(fenB).turn(),flip=me==='b';
-  if(P.bad)seenPuz('th:'+fenA);else seenPuz(P.key);seenPuz('pos:'+fenB.split(' ').slice(0,4).join(' '));
+  var P=T.list[T.n];T.kg=!!P.kg;var r=P.r,fenA=P.fenA,my=P.my,fenB=P.fenB,me=new Chess(fenB).turn(),flip=me==='b';
+  if(P.bad)seenPuz((P.kg?'ks:':'th:')+fenA);else seenPuz(P.key);seenPuz('pos:'+fenB.split(' ').slice(0,4).join(' '));
   anOff();cur.answered=false;cur.expH=null;$('trBody').classList.remove('answered');$('fb').innerHTML='';$('fb').className='feedback';
   setBoard(fenB,flip);B.locked=true;B.onMove=null;
   var head='<div class="op"><span class="counter">'+(T.n+1)+'/'+T.total+' · ✓ '+T.ok+'</span></div>';
-  $('prompt').innerHTML=head+'<div class="bigq">'+t('thQ','<b class="mono">'+esc(my)+'</b>')+'</div>';
+  $('prompt').innerHTML=head+'<div class="bigq">'+tth('thQ','<b class="mono">'+esc(my)+'</b>')+'</div>';
   var ma=arrowFor(fenB,my,'#2563EB');if(ma)hintFlash([ma.from,ma.to],1100);
   var t0=now(),cl=function(x){return String(x).replace(/[+#]/g,'')},myPos=T.n,done=false;
   var best=P.bad?r[3][0]:null,acc=P.bad?r[3].filter(function(o){return o[1]>=Math.max(150,best[1]-80)}).map(function(o){return cl(o[0])}):[];
   var ch=$('choices');ch.className='choices';ch.hidden=false;
-  ch.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn primary" id="thSafe" type="button" style="min-height:52px">✓ '+t('thSafeB')+'</button><button class="btn" id="thHurt" type="button" style="min-height:52px">✗ '+t('thHurtB')+'</button></div>';
+  ch.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn primary" id="thSafe" type="button" style="min-height:52px">✓ '+tth('thSafeB')+'</button><button class="btn" id="thHurt" type="button" style="min-height:52px">✗ '+tth('thHurtB')+'</button></div>';
   var finish=function(ok,h,fen,line,arrows,noBetter,played){if(done)return;done=true;dclkPause();var sec=(now()-t0)/1000;T.times.push(sec);T.n++;if(ok)T.ok++;
     ch.hidden=true;ch.innerHTML='';B.onMove=null;
     /* Dec 18, later ("I can't go back to analyse it; the board jumps back to the bad/good move"): every review is the line from BEFORE his
@@ -3934,12 +3950,12 @@ function thrNext(){var T=cur.thr;if(T.n>=T.total){thrEnd();return}
     /* Dec 18, later ("I move the punishment and it doesn't move… I want to see it"): first the punishment stays on the board — his own
        reply if it was right; else his wrong reply for a moment, then the real one slides in (after «Segura», his move and then theirs) —
        with the verdict and one button, «Buscar una mejor ▶»; only then the board goes back for the alternative. */
-    dclkStop();var mate=/#/.test(best[0]),vk=(ok?'thVOk':'thVNo')+(mate?'M':''),vline='<div class="thv '+(ok?'ok':'no')+'">'+(ok?'✓ ':'✗ ')+t(vk,'<b class="mono">'+esc(best[0])+'</b>')+'</div>';
+    dclkStop();var mate=/#/.test(best[0]),vk=(ok?'thVOk':'thVNo')+(mate?'M':''),vline='<div class="thv '+(ok?'ok':'no')+'">'+(ok?'✓ ':'✗ ')+tth(vk,'<b class="mono">'+esc(best[0])+'</b>')+'</div>';
     var fenP=(function(){try{var c=new Chess(fenA);c.move(best[0],{sloppy:true});return c.fen()}catch(e){return fenA}})();
     var landed=function(){if(cur.thr!==T)return;cur.answered=true;$('trBody').classList.add('answered');cur.expH={fen0:fenB,moves:[my].concat(played&&ok&&cl(played)!==cl(best[0])?[played]:r[4]||[best[0]])};/* Dec 19 (his report: "the app goes white… after I close it says I did it right"): once answered, phones hide #prompt and show #fb
          in its slot, so the verdict written into #prompt was invisible — a blank box over the board. It goes into #fb now, with the next step */
-        $('prompt').innerHTML=head;$('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML=vline+'<div class="thnext">'+t('thNext','<b class="mono">'+esc(my)+'</b>')+'</div>';try{fitSlot()}catch(e){}
-      ch.className='choices';ch.hidden=false;ch.innerHTML='<button class="btn primary" id="thAlt" type="button" style="width:100%;min-height:52px">'+t('thAltB')+'</button>';
+        $('prompt').innerHTML=head;$('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML=vline+'<div class="thnext">'+tth('thNext','<b class="mono">'+esc(my)+'</b>')+'</div>';try{fitSlot()}catch(e){}
+      ch.className='choices';ch.hidden=false;ch.innerHTML='<button class="btn primary" id="thAlt" type="button" style="width:100%;min-height:52px">'+tth('thAltB')+'</button>';
       tapLock($('thAlt'));$('thAlt').onclick=function(){ch.hidden=true;ch.innerHTML='';altStep()}};
     $('prompt').innerHTML=head+vline;B.locked=true;
     if(played&&ok)landed();
@@ -3948,45 +3964,45 @@ function thrNext(){var T=cur.thr;if(T.n>=T.total){thrEnd();return}
     function altStep(){cur.answered=false;$('trBody').classList.remove('answered');cur.expH=null;
     setBoard(fenB,flip);var ga=arrowFor(fenB,my,'#8A8F98');B.arrows=ga?[ga]:[];drawBoard();B.locked=false;
     $('fb').className='feedback';$('fb').innerHTML='';
-    $('prompt').innerHTML=head+'<div class="thv '+(ok?'ok':'no')+'">'+(ok?'✓ ':'✗ ')+t(vk,'<b class="mono">'+esc(best[0])+'</b>')+'</div><div class="bigq">'+t('thBetterQ','<b class="mono">'+esc(my)+'</b>')+'</div>';
+    $('prompt').innerHTML=head+'<div class="thv '+(ok?'ok':'no')+'">'+(ok?'✓ ':'✗ ')+tth(vk,'<b class="mono">'+esc(best[0])+'</b>')+'</div><div class="bigq">'+tth('thBetterQ','<b class="mono">'+esc(my)+'</b>')+'</div>';
     try{fitSlot()}catch(e){}
     B.onMove=function(mv){B.locked=true;B.onMove=null;var san=mv.san;T.bn=(T.bn||0)+1;
-      var end=function(bok,txt,pv,bs2){if(bok)T.bok=(T.bok||0)+1;try{dlog('threat:alt',fenB,bok,0,false,san)}catch(e){}
+      var end=function(bok,txt,pv,bs2){if(bok)T.bok=(T.bok||0)+1;try{dlog((P.kg?'threat:kalt':'threat:alt'),fenB,bok,0,false,san)}catch(e){}
         var mv2=[san];try{var c2=new Chess(fenB);c2.move(san,{sloppy:true});(pv||[]).slice(0,5).forEach(function(u){var m3=c2.move(u,{sloppy:true});if(m3)mv2.push(m3.san)})}catch(e){}
         var ga2=!bok&&bs2?arrowFor(fenB,bs2,'#2E9E6A'):null;rv(fenB,mv2,ok,h+'<br>'+(bok?'✓ ':'✗ ')+txt,ga2?[ga2]:[])};
-      if(cl(san)===cl(my)){end(false,t('thBetterSame','<b class="mono">'+esc(san)+'</b>'));return}
-      $('fb').textContent=t('checking',san);
+      if(cl(san)===cl(my)){end(false,tth('thBetterSame','<b class="mono">'+esc(san)+'</b>'));return}
+      $('fb').textContent=tth('checking',san);
       lv(fenB).then(function(vb){return liveBA(fenB,B.chess.fen()).then(function(x){
         var bs=vb&&vb.pv&&vb.pv[0]?(function(){try{return new Chess(fenB).move(vb.pv[0],{sloppy:true}).san}catch(e){return null}})():null;
-        if(x.a==null||x.b==null){end(true,t('thBetterOk','<b class="mono">'+esc(san)+'</b>'),[]);return}
+        if(x.a==null||x.b==null){end(true,tth('thBetterOk','<b class="mono">'+esc(san)+'</b>'),[]);return}
         var drop=wp(x.b)-wp(x.a),good=drop<8||(bs&&sameMove(fenB,san,bs));
-        end(good,good?(bs&&cl(bs)!==cl(san)?t('thBetterAlso','<b class="mono">'+esc(san)+'</b>','<b class="mono">'+esc(bs)+'</b>'):t('thBetterOk','<b class="mono">'+esc(san)+'</b>')):t('thBetterNo','<b class="mono">'+esc(san)+'</b>','<b class="mono">'+esc(bs||'?')+'</b>'),x.pv,bs)})})}}};
-  var log=function(ok,to,san){try{dlog('threat:'+(P.bad?'b':'s'),fenB,ok,Math.round((now()-t0)/1000),to,san||'')}catch(e){}};
-  var game=P.bad&&r[5]!=null?' <span class="small">'+t('thGame','<b class="mono">'+esc(my)+'</b>',evalTxt(r[5]),evalTxt(r[6]))+'</span>':'';
+        end(good,good?(bs&&cl(bs)!==cl(san)?tth('thBetterAlso','<b class="mono">'+esc(san)+'</b>','<b class="mono">'+esc(bs)+'</b>'):tth('thBetterOk','<b class="mono">'+esc(san)+'</b>')):tth('thBetterNo','<b class="mono">'+esc(san)+'</b>','<b class="mono">'+esc(bs||'?')+'</b>'),x.pv,bs)})})}}};
+  var log=function(ok,to,san){try{dlog('threat:'+(P.kg?'k':'')+(P.bad?'b':'s'),fenB,ok,Math.round((now()-t0)/1000),to,san||'')}catch(e){}};
+  var game=P.bad&&r[5]!=null?' <span class="small">'+tth('thGame','<b class="mono">'+esc(my)+'</b>',evalTxt(r[5]),evalTxt(r[6]))+'</span>':'';
   var punish=function(lead){var ar=arrowFor(fenA,best[0],'#C0392B');return {h:lead+game,ar:ar?[ar]:[]}};
   var safeOk=function(){var o=punish('');return o};
   /* step 1: Segura */
   $('thSafe').onclick=function(){if(done||cur.thr!==T)return;
-    if(!P.bad){log(true,false,'safe');var ma2=arrowFor(fenB,my,'#2563EB');finish(true,'✓ '+t('thSafeOk','<b class="mono">'+esc(my)+'</b>'),fenA,[],ma2?[ma2]:[])}
-    else{log(false,false,'safe');var o=punish('✗ '+t('thSafeNo','<b class="mono">'+esc(my)+'</b>','<b class="mono">'+esc(best[0])+'</b>'));finish(false,o.h,fenA,r[4],o.ar)}};
+    if(!P.bad){log(true,false,'safe');var ma2=arrowFor(fenB,my,'#2563EB');finish(true,'✓ '+tth('thSafeOk','<b class="mono">'+esc(my)+'</b>'),fenA,[],ma2?[ma2]:[])}
+    else{log(false,false,'safe');var o=punish('✗ '+tth('thSafeNo','<b class="mono">'+esc(my)+'</b>','<b class="mono">'+esc(best[0])+'</b>'));finish(false,o.h,fenA,r[4],o.ar)}};
   /* step 2: Me castiga → his move slides in, he plays their reply */
   $('thHurt').onclick=function(){if(done||cur.thr!==T)return;ch.hidden=true;ch.innerHTML='';
-    $('prompt').innerHTML=head+'<div class="bigq">'+t('thPlay','<b class="mono">'+esc(my)+'</b>')+'</div>';
+    $('prompt').innerHTML=head+'<div class="bigq">'+tth('thPlay','<b class="mono">'+esc(my)+'</b>')+'</div>';
     oppMoveIn(fenB,my,fenA,flip,function(){if(done||cur.thr!==T)return;B.locked=false;
       B.onMove=function(mv){B.locked=true;B.onMove=null;var san=mv.san;
         if(P.bad){var ok=acc.indexOf(cl(san))>=0;log(ok,false,san);
-          var o=punish(ok?'✓ '+t('thOk','<b class="mono">'+esc(san)+'</b>'):'✗ '+t('thBad','<b class="mono">'+esc(san)+'</b>','<b class="mono">'+esc(best[0])+'</b>'));finish(ok,o.h,fenA,r[4],o.ar,0,san)}
-        else{log(false,false,san);dclkPause();$('fb').className='feedback';$('fb').textContent=t('checking',san);
+          var o=punish(ok?'✓ '+tth('thOk','<b class="mono">'+esc(san)+'</b>'):'✗ '+tth('thBad','<b class="mono">'+esc(san)+'</b>','<b class="mono">'+esc(best[0])+'</b>'));finish(ok,o.h,fenA,r[4],o.ar,0,san)}
+        else{log(false,false,san);dclkPause();$('fb').className='feedback';$('fb').textContent=tth('checking',san);
           lv(fenA).then(function(v){var bm=v&&v.pv&&v.pv.length?new Chess(fenA).move(v.pv[0],{sloppy:true}):null,bs=bm?bm.san:san,line=v&&v.pv?v.pv.slice(0,6).map(function(u,k){try{var c=new Chess(fenA);for(var q=0;q<k;q++)c.move(v.pv[q],{sloppy:true});return c.move(u,{sloppy:true}).san}catch(e){return u}}):[];
-            var ar=arrowFor(fenA,bs,'#C0392B');finish(false,'✗ '+t('thWasSafe','<b class="mono">'+esc(my)+'</b>','<b class="mono">'+esc(bs)+'</b>'),fenA,line,ar?[ar]:[])})}}})};
+            var ar=arrowFor(fenA,bs,'#C0392B');finish(false,'✗ '+tth('thWasSafe','<b class="mono">'+esc(my)+'</b>','<b class="mono">'+esc(bs)+'</b>'),fenA,line,ar?[ar]:[])})}}})};
   dclkStart(THR_SEC,function(){if(!cur||cur.thr!==T||T.n!==myPos||done)return;B.locked=true;B.onMove=null;log(false,true,'');
-    if(P.bad){var o=punish('✗ '+t('thTime','<b class="mono">'+esc(best[0])+'</b>'));finish(false,o.h,fenA,r[4],o.ar,1)}
-    else{var ma3=arrowFor(fenB,my,'#2563EB');finish(false,'✗ '+t('thTimeS','<b class="mono">'+esc(my)+'</b>'),fenA,[],ma3?[ma3]:[])}})}
-function thrEnd(){dclkStop();var T=cur.thr;T.done=true;if(T.n>=3&&!cur.stopped)markW('threat');
-  var st=thrSt(),avg=T.times.length?T.times.reduce(function(a,b){return a+b},0)/T.times.length:0;st.runs++;st.tot=(st.tot||0)+T.ok;st.h=(st.h||[]).concat([[today(),T.ok,T.total,Math.round(avg*10)/10,T.lvl]]).slice(-60);
+    if(P.bad){var o=punish('✗ '+tth('thTime','<b class="mono">'+esc(best[0])+'</b>'));finish(false,o.h,fenA,r[4],o.ar,1)}
+    else{var ma3=arrowFor(fenB,my,'#2563EB');finish(false,'✗ '+tth('thTimeS','<b class="mono">'+esc(my)+'</b>'),fenA,[],ma3?[ma3]:[])}})}
+function thrEnd(){dclkStop();var T=cur.thr;T.done=true;T.kg=T.KG;if(T.n>=3&&!cur.stopped)markW(T.KG?'kthr':'threat');
+  var st=thrSt(T.KG),avg=T.times.length?T.times.reduce(function(a,b){return a+b},0)/T.times.length:0;st.runs++;st.tot=(st.tot||0)+T.ok;st.h=(st.h||[]).concat([[today(),T.ok,T.total,Math.round(avg*10)/10,T.lvl]]).slice(-60);
   var up=!cur.stopped&&T.total>=8&&T.ok>=T.total*.8&&st.lvl<5,down=!cur.stopped&&T.total>=5&&T.ok<=T.total*.4&&st.lvl>1;if(up)st.lvl++;else if(down)st.lvl--;save();
   anOff();B.locked=true;B.onMove=null;$('choices').hidden=true;var pct=T.total?T.ok/T.total:0;
-  $('fb').className='feedback '+(pct>=.8?'good':'bad');$('fb').innerHTML=t('drillRes',T.ok,T.total,mmss(Math.round((now()-T.t0)/1000)))+' · '+t('sfAvg',avg.toFixed(1))+(T.bn?'<br>'+t('thBetterSum',T.bok||0,T.bn):'')+'<br>'+t(pct>=.8?'thGood':'thHard')+(up?'<br>⬆ '+t('thUp',st.lvl):down?'<br>⬇ '+t('thDown',st.lvl):'');
+  $('fb').className='feedback '+(pct>=.8?'good':'bad');$('fb').innerHTML=tth('drillRes',T.ok,T.total,mmss(Math.round((now()-T.t0)/1000)))+' · '+tth('sfAvg',avg.toFixed(1))+(T.bn?'<br>'+tth('thBetterSum',T.bok||0,T.bn):'')+'<br>'+tth(pct>=.8?'thGood':'thHard')+(up?'<br>⬆ '+tth('thUp',st.lvl):down?'<br>⬇ '+tth('thDown',st.lvl):'');
   itemDone(pct>=.8);setBtns({next:true})}
 function loadFree(){
   var N=(cur.it&&cur.it.n)||12,st=freeSt(),key=function(r){return 'fr:'+r[0]};
@@ -4187,7 +4203,7 @@ function endRunningDrill(){if(cur)cur.stopped=true;if(cur&&cur.thr&&!cur.thr.don
    'end the session' goes */
 function itemName(it){if(!it)return '';try{
   if(it.t==='review')return t('rvT');
-  if(it.t==='drill'&&it.f==='threat')return t('thT');
+  if(it.t==='drill'&&it.f==='threat')return t(it.king?'ksT':'thT');
   if(it.t==='drill'){if(it.f==='safe')return it.k&&it.k!=='f'?t('mk_'+it.k):t('sfT');if(it.f==='free')return t('frT');if(it.f==='how')return t('hwT');if(it.f==='best')return it.only?t('onlyT'):t('bestT');if(it.f==='conv'||it.f==='keep')return t('kpT');var fd=fundById(it.f);return fd?tt(fd.t):t('finThis')}
   if(it.t==='mid')return it.g==='rk'?t('midRk'):t('finMid');
   if(it.t==='ptheory'||it.t==='sex'||it.t==='sq'){var sl=sLesson(it.id);return sl?tt(sl.t):t('sBtn')}
@@ -4230,9 +4246,9 @@ function wStamp(){S.wdays=S.wdays||{};S.wdays[today()]=1;save()}
    and when all are done, 'one more'"): S.wdone = {date, k:{kind:1}} (synced); a kind is ticked when 3+ of its positions (or 3+ moves of
    a game) were played, wherever it was started */
 function wDone(){var w=S.wdone,k=w&&w.date===today()?Object.assign({},w.k||{}):{};   /* Dec 3: the row ticks are recomputed from their parts (a tick stored before ¿Qué responde él? existed said the row was done) */
-  k.look=!!(k.safe&&(k.threat||!window.THREATS)&&(k.only||!window.ONLY));if(!k.play){var wh=(S.drill.win&&S.drill.win.h)||[];if(wh.some(function(r){return r[0]===today()&&r[1]===1}))k.play=1}   /* a game won today counts, even one finished before this fix */
-  k.calc=!!((k.g||!window.FREE)&&(k.hw||!window.HOWWIN)&&(k.mnet||!WEAKL.mnet)&&(k.trd||!window.TRADES));return k}
-function markW(k){if(!k)return;if(!S.wdone||S.wdone.date!==today())S.wdone={date:today(),k:{}};S.wdone.k[k]=1;var K=S.wdone.k;if(K.safe&&(K.threat||!window.THREATS)&&(K.only||!window.ONLY))K.look=1;if((K.g||!window.FREE)&&(K.hw||!window.HOWWIN)&&(K.mnet||!WEAKL.mnet)&&(K.trd||!window.TRADES))K.calc=1;wStamp()}   /* Dec 2: 'look' = safe + free, 'calc' = mates + trades */
+  k.look=!!(window.THREATS?k.threat:k.safe);if(!k.play){var wh=(S.drill.win&&S.drill.win.h)||[];if(wh.some(function(r){return r[0]===today()&&r[1]===1}))k.play=1}   /* a game won today counts, even one finished before this fix */
+  k.calc=!!((k.g||!window.FREE)&&(k.hw||!window.HOWWIN)&&(k.trd||!window.TRADES));return k}
+function markW(k){if(!k)return;if(!S.wdone||S.wdone.date!==today())S.wdone={date:today(),k:{}};S.wdone.k[k]=1;var K=S.wdone.k;if(window.THREATS?K.threat:K.safe)K.look=1;if((K.g||!window.FREE)&&(K.hw||!window.HOWWIN)&&(K.trd||!window.TRADES))K.calc=1;wStamp()}   /* Dec 2: 'look' = safe + free, 'calc' = mates + trades */
 /* Dec 2 ("I don't want more and more exercises — it takes longer and I get tired; maybe 2 or 3 can be condensed into one"): five exercises.
    ¿Está segura? mixes all the safety kinds (moved piece, unguarded piece, what their move attacked); Juega con alarma rotates its start:
    a winning position (keep the advantage), a level moment right before one of your blunders, a calm position. The old per-kind rows sit
@@ -4243,8 +4259,8 @@ function wKinds(){return (window.SAFE?['look']:[]).concat(WEAKL.mnet||window.TRA
    free + long trades. PLAY = the alarm game. skip = leave out the half already ticked today. */
 /* later the same day ("¿Algo gratis? and Cuenta el cambio are the same question — sometimes the trade is short, sometimes long"): LOOK = only
    your own move (is it safe?); CALC = what YOU can win: something free (short), a long trade, or a mate — free ×3, trade ×3, mate ×3. */
-function lookItems(skip){var dn=skip?wDone():{},o=[];if(!dn.safe){if(!S.seenLesson.f_safe)o.push({t:'ftheory',f:'safe'});o.push({t:'drill',f:'safe',n:10})}if(window.THREATS&&!dn.threat)o.push({t:'drill',f:'threat',n:10});if(window.ONLY&&!dn.only)o.push({t:'drill',f:'best',n:10,only:1});return o}   /* Dec 14: + Solo una jugada (×10 since Dec 17, "I need more"); Dec 17 ("I prefer 10"): ¿Está segura? back to 10 (10 + 8 + 3) */
-function calcItems(skip){var dn=skip?wDone():{},o=[];if(window.FREE&&!dn.g){if(!S.seenLesson.f_free)o.push({t:'ftheory',f:'free'});o.push({t:'drill',f:'free',n:10})}if(window.HOWWIN&&!dn.hw){if(!S.seenLesson.f_how)o.push({t:'ftheory',f:'how'});o.push({t:'drill',f:'how',n:8})}if(window.TRADES&&!dn.trd){if(!S.seenLesson.f_trade)o.push({t:'ftheory',f:'trade'});o.push({t:'drill',f:'trade',n:10})}if(WEAKL.mnet&&!dn.mnet){var nm=10-(WEAKL.pind?2:0)-(WEAKL.sac?2:0);o=o.concat(bankItems('mnet',nm),bankItems('pind',2),bankItems('sac',2))}return o}   /* Dec 18 ("use those exercises inside the sections I already do"): the 10 mate puzzles become 6 mates + 2 pinned-defender + 2 sacrifices; the extra list is hidden */   /* Dec 3: "six is very little, let's make it 10" */
+function lookItems(skip){var dn=skip?wDone():{},o=[];if(!window.THREATS){if(!dn.safe)o.push({t:'drill',f:'safe',n:10});return o}if(!dn.threat)o.push({t:'drill',f:'threat',n:10});return o}   /* Dec 20 (his words: "if two exercises are the same with another name, only one"): row 1 = ¿Qué te responde? ×10 only (with king positions mixed in). ¿Está segura? asked the same question (its safe moves already feed this drill) and Solo una jugada lives in Mejor jugada; both stay in Aprender. Was 10 + 10 + 10. */
+function calcItems(skip){var dn=skip?wDone():{},o=[];if(window.FREE&&!dn.g){if(!S.seenLesson.f_free)o.push({t:'ftheory',f:'free'});o.push({t:'drill',f:'free',n:5})}if(window.HOWWIN&&!dn.hw){if(!S.seenLesson.f_how)o.push({t:'ftheory',f:'how'});o.push({t:'drill',f:'how',n:4})}if(window.TRADES&&!dn.trd){if(!S.seenLesson.f_trade)o.push({t:'ftheory',f:'trade'});o.push({t:'drill',f:'trade',n:4})}return o}   /* Dec 20 ("fewer exercises, no repeats"): free 5 + how 4 + trade 4 = 13 (was 10 + 8 + 10 + 10 mate/pin/sacrifice puzzles = 38); mate patterns are Patrones' job, the pin/sacrifice banks stay in Aprender. */
 function playItem(){if(winLvl()<=3)return {t:'win'};   /* Dec 14: while he climbs the easy levels, only Gana la partida (short games) */
   var r=(S.playRot||0)%6;S.playRot=r+1;save();return r!==2&&r!==5?{t:'win'}:r===2&&window.BLPOOL&&BLPOOL.length?{t:'alarm',n:10,src:'bl'}:{t:'alarm',n:10}}   /* Dec 7: the win ladder 2 of every 3 (converting is his leak); the alarm game the third */   /* Dec 3: Gana la partida twice in every 4 (it replaces Mantén la ventaja) */
 /* days he trained his repeated mistakes before the streak existed: 8+ positions of ¿Está segura? / ¿Algo gratis? / alarm / keep in the per-position log */
