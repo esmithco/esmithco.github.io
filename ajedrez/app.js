@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=442;
+var APP_VER=443;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3907,7 +3907,7 @@ function thrSt(kg){var id=kg?'kthreat':'threat',s=S.drill[id]||(S.drill[id]={run
 /* Dec 20 («¿Y tu rey?», his words: "I need to defend better… an exercise like 'is it secure?'… it doesn't need to be only my games"): the same
    drill with the king bank (kingsafe.js, Lichess mate puzzles, CC0): his move lets a mate in 1/2/3 in, or it is a quiet safe move of
    another puzzle. Texts: a 'th…' key has a 'ks…' twin for the king version (tth). */
-function tth(k){if(cur&&cur.thr&&cur.thr.kg&&typeof k==='string'&&k.indexOf('th')===0&&TXT.es['ks'+k.slice(2)]!=null)k='ks'+k.slice(2);return t.apply(null,[k].concat([].slice.call(arguments,1)))}
+function tth(k){/* Dec 21 (his words: "I'm the one who has to see whether they mate me"): mixed rounds keep the neutral question and buttons; only a king-only round (KG) uses the ks… texts — the verdict still says when it was mate */if(cur&&cur.thr&&cur.thr.KG&&typeof k==='string'&&k.indexOf('th')===0&&TXT.es['ks'+k.slice(2)]!=null)k='ks'+k.slice(2);return t.apply(null,[k].concat([].slice.call(arguments,1)))}
 function loadThreat(){var KG=!!(cur.it&&cur.it.king),N=(cur.it&&cur.it.n)||10,key=function(r){return (KG?'ks:':'th:')+r[0]},lv=thrSt(KG).lvl,all=freshFirst(((KG?window.KSAFE&&KSAFE.bad:window.THREATS)||[]).filter(function(r){return realChoice(r[0])}),key,function(r){return r[2]});   /* Dec 18 ("sometimes it only lets me move the right answer"): 23 of 203 positions had his move giving check, so their reply was forced — out */
   /* Dec 10: level 3 holds only 39 positions and he had played 60 there, so the 'seen last' order still served old ones. New positions of
      any level now come before a position he has already answered (his level first, then the easier ones, then the harder ones) */
@@ -3935,7 +3935,7 @@ function loadThreat(){var KG=!!(cur.it&&cur.it.king),N=(cur.it&&cur.it.n)||10,ke
   rows=bad.concat(safe);for(var i=rows.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=rows[i];rows[i]=rows[j];rows[j]=x}
   if(!rows.length){skip();return}
   THR_SEC=THR_LV[lv]||20;cur.thr={list:rows,n:0,ok:0,total:rows.length,t0:now(),times:[],lvl:lv,KG:KG,kg:KG};setBar(null,false);setBtns({});
-  readyGate(tth('thT')+' · '+tth('thLvl',lv),tth('thGate'+lv)+(!KG&&rows.some(function(P){return P.kg})?' '+t('thKingMix'):''),String(THR_SEC),thrNext)}
+  readyGate(tth('thT')+' · '+tth('thLvl',lv),tth('thGate'+lv),String(THR_SEC),thrNext)}
 function thrNext(){var T=cur.thr;if(T.n>=T.total){thrEnd();return}
   var P=T.list[T.n];T.kg=!!P.kg;var r=P.r,fenA=P.fenA,my=P.my,fenB=P.fenB,me=new Chess(fenB).turn(),flip=me==='b';
   if(P.bad)seenPuz((P.kg?'ks:':'th:')+fenA);else seenPuz(P.key);seenPuz('pos:'+fenB.split(' ').slice(0,4).join(' '));
