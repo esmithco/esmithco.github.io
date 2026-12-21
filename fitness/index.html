@@ -323,6 +323,19 @@
   .pex .spk{width:90px;height:26px;color:var(--accent)}
   .pex .pv{text-align:right;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
   .pex .pv small{display:block;font-size:11.5px;font-weight:600}.pex .pv small.up{color:var(--accent)}.pex .pv small.down{color:#B4443C}
+  /* Dec 21: chest log card, same calm look as the week card */
+  .chest{background:var(--panel);border:1px solid var(--panel-line);border-radius:18px;padding:14px 14px 16px;margin-bottom:14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+  .chest .wt{font-size:15px;font-weight:650}.chest .csub{font-size:12px;color:var(--steel);margin-top:-6px}
+  .chest .pnums{display:flex;gap:3px;justify-content:center;flex-wrap:nowrap}
+  .chest .pn{width:28px;height:32px;padding:0;border-radius:9px;border:1px solid var(--panel-line);background:transparent;color:var(--chalk);font:600 14px var(--sans)}
+  .chest .pn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chest .ploc{display:flex;gap:8px}.chest .ploc button{padding:7px 14px;border-radius:999px;border:1px solid var(--panel-line);background:transparent;color:var(--steel);font:600 13px var(--sans)}
+  .chest .ploc button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chest .phrs{display:flex;gap:16px;font-size:14px;color:var(--steel)}.chest .phrs input{width:52px;font-size:16px;text-align:center}
+  .chest .cdays{display:flex;gap:8px}.chest .cd{display:flex;flex-direction:column;align-items:center;width:30px}
+  .chest .cd b{font-size:14px;color:var(--chalk)}.chest .cd small{font-size:11px;color:var(--steel)}.chest .cd.tod b{color:var(--accent)}
+  .chest .cplan{width:100%;font-size:13px;color:var(--steel);text-align:left}.chest .cplan summary{text-align:center;cursor:pointer;color:var(--accent);font-weight:600}
+  .chest .cplan ul{margin:8px 0 0;padding-left:18px;line-height:1.45}.chest .cplan .urg{color:#B4443C;font-weight:600}
 </style>
 </head>
 <body>
@@ -341,6 +354,8 @@
   </div>
 
   <div class="week" id="week"></div>
+
+  <div class="chest" id="chest"></div>
 
   <div id="days"></div>
 
@@ -418,7 +433,7 @@
       setCloudStatus('Guardado · ' + hhmm(cloudOk));
     } catch(e){ cloudOk = 0; setCloudStatus('Sin conexión · guardado en el teléfono'); }
     cloudBusy = false;
-    renderSave(); renderWeek();
+    renderSave(); renderWeek(); if(!document.activeElement || !document.activeElement.closest('#chest')) renderChest();
   }
   function cloudSoon(){ setCloudStatus('Guardando…'); clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudSync, 1500); }
   let cloudOk = 0;
@@ -548,11 +563,11 @@
      "Día corto" hides D + optional. */
   const IMG_BASE = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
   const EX = {
-    d1e7:{n:'Press inclinado con barra', s:3, r:'6–10', rest:'2 min', mg:{pecho:1}, m:'Pecho superior · hombro · tríceps', c:'Banco a 30°. Agarre algo más ancho que los hombros, escápulas juntas. Baja al pecho alto con los codos a ~45°. Solo: topes de seguridad justo bajo el pecho.', img:'Barbell_Incline_Bench_Press_-_Medium_Grip', alt:{n:'Press inclinado en Smith (lo más seguro solo)', img:'Smith_Machine_Incline_Bench_Press'}},
+    d1e7:{n:'Press inclinado con barra', s:2, r:'10 · mitad del peso', rest:'2 min', mg:{pecho:1}, m:'Pecho superior · hombro · tríceps', c:'Por el pecho: más o menos la mitad de tu peso de antes, lejos del fallo (te sobran 4–5 repeticiones). Si duele mientras lo haces o en los 2 días siguientes, quítalo. Banco a 30°. Agarre algo más ancho que los hombros, escápulas juntas. Baja al pecho alto con los codos a ~45°. Solo: topes de seguridad justo bajo el pecho.', img:'Barbell_Incline_Bench_Press_-_Medium_Grip', alt:{n:'Press inclinado en Smith (lo más seguro solo)', img:'Smith_Machine_Incline_Bench_Press'}},
     d4e2:{n:'Jalón al pecho', s:3, r:'8–12', rest:'90 s', mg:{espalda:1}, m:'Dorsal ancho · espalda · bíceps', c:'Agarre algo más ancho que los hombros. Lleva la barra al pecho tirando con los codos hacia abajo, pecho arriba y sin balancearte.', img:'Wide-Grip_Lat_Pulldown', alt:{n:'Dominadas asistidas', img:'Pullups'}},
-    d1e9:{n:'Press de banca con barra', s:3, r:'6–10', rest:'2 min', mg:{pecho:1}, m:'Pecho · hombro · tríceps', c:'Banco plano. Agarre algo más ancho que los hombros, escápulas juntas. Baja al pecho medio con los codos a ~45° y empuja sin bloquear. Solo: topes de seguridad justo bajo el pecho.', img:'Barbell_Bench_Press_-_Medium_Grip', alt:{n:'Press de banca en Smith (lo más seguro solo)', img:'Smith_Machine_Bench_Press'}},
+    d1e9:{n:'Press de banca con barra', s:2, r:'10 · mitad del peso', rest:'2 min', mg:{pecho:1}, m:'Pecho · hombro · tríceps', c:'Por el pecho: más o menos la mitad de tu peso de antes, lejos del fallo (te sobran 4–5 repeticiones). Si duele mientras lo haces o en los 2 días siguientes, quítalo. Banco plano. Agarre algo más ancho que los hombros, escápulas juntas. Baja al pecho medio con los codos a ~45° y empuja sin bloquear. Solo: topes de seguridad justo bajo el pecho.', img:'Barbell_Bench_Press_-_Medium_Grip', alt:{n:'Press de banca en Smith (lo más seguro solo)', img:'Smith_Machine_Bench_Press'}},
     d1e5:{n:'Press de banca con mancuernas', s:3, r:'8–12', rest:'90 s', mg:{pecho:1}, m:'Pecho · hombro · tríceps', c:'Banco plano. Baja las mancuernas al pecho con los codos a ~45° y empuja arriba sin bloquear.', img:'Dumbbell_Bench_Press', alt:{n:'Press de banca con barra', img:'Barbell_Bench_Press_-_Medium_Grip'}},
-    d1e2:{n:'Remo en máquina (apoyo en pecho)', s:3, r:'10–12', mg:{espalda:1}, m:'Espalda media · dorsal · bíceps', c:'Pecho apoyado, tira del agarre hacia ti juntando las escápulas. Baja controlando.', img:'Leverage_High_Row', alt:{n:'Remo con barra', img:'Bent_Over_Barbell_Row'}},
+    d1e2:{n:'Remo en máquina (apoyo en pecho)', s:3, r:'10–12', mg:{espalda:1}, m:'Espalda media · dorsal · bíceps', c:'Poco peso. Pecho apoyado, tira del agarre hacia ti juntando las escápulas. Baja controlando. Si el apoyo te molesta en el pecho, hazlo con banda.', img:'Leverage_High_Row', alt:{n:'Remo con banda (sentado)', img:'Seated_Cable_Rows'}},
     d1e4:{n:'Curl de bíceps', s:2, r:'8–10', mg:{}, m:'Bíceps', c:'Sube la mancuerna sin mover el codo y baja despacio.', img:'Dumbbell_Bicep_Curl', alt:{n:'Curl con barra', img:'Barbell_Curl'}},
 
     d2e1:{n:'Sentadilla', s:3, r:'6–10', rest:'2–3 min', mg:{piernas:1}, m:'Cuádriceps · glúteo · core', c:'Baja como si te sentaras, rodillas hacia afuera y espalda recta, hasta que los muslos queden paralelos. Con barra o goblet (mancuerna al pecho).', img:'Barbell_Squat', alt:{n:'Sentadilla goblet', img:'Goblet_Squat'}},
@@ -561,13 +576,13 @@
     d5e4:{n:'Elevación de talones', s:3, r:'12–15', mg:{}, m:'Gemelos (pantorrilla)', c:'Sube sobre las puntas lo más alto posible, pausa 1 s arriba y baja lento.', img:'Rocking_Standing_Calf_Raise', alt:{n:'Talones sentado', img:'Seated_Calf_Raise'}},
     d2e5:{n:'Plancha', s:2, r:'30–40 s', mg:{}, m:'Core · abdomen', c:'Cuerpo recto sobre los antebrazos. Aprieta abdomen y glúteo; no hundas ni subas la cadera.', img:'Plank', alt:{n:'Rueda abdominal', img:'Ab_Roller'}},
 
-    d4e1:{n:'Press de pecho en máquina', s:3, r:'8–12', rest:'2 min', mg:{pecho:1}, m:'Pecho · hombro · tríceps', c:'Empuja hasta casi estirar los brazos y controla la vuelta. Hombros atrás y pecho arriba.', img:'Machine_Bench_Press', alt:{n:'Press de banca con mancuernas', img:'Dumbbell_Bench_Press'}},
+    d4e1:{n:'Press de pecho en máquina', s:2, r:'10 · mitad del peso', rest:'2 min', mg:{pecho:1}, m:'Pecho · hombro · tríceps', c:'Por el pecho: más o menos la mitad de tu peso de antes, lejos del fallo. Si duele mientras lo haces o en los 2 días siguientes, quítalo. Empuja hasta casi estirar los brazos y controla la vuelta. Hombros atrás y pecho arriba.', img:'Machine_Bench_Press', alt:{n:'Press de banca con mancuernas', img:'Dumbbell_Bench_Press'}},
     d4e6:{n:'Remo sentado en polea', s:3, r:'8–12', rest:'90 s', mg:{espalda:1}, m:'Espalda media · dorsal · bíceps', c:'Tira del agarre hacia el abdomen juntando las escápulas. Pecho arriba, sin encorvarte ni usar impulso.', img:'Seated_Cable_Rows', alt:{n:'Remo con mancuerna a una mano', img:'One-Arm_Dumbbell_Row'}},
     d1e6:{n:'Aperturas en máquina (pec-deck)', s:3, r:'12–15', mg:{pecho:1}, m:'Pecho (pectoral)', c:'Brazos casi estirados. Junta los agarres al frente apretando el pecho y abre despacio hasta sentir el estiramiento.', img:'Butterfly', alt:{n:'Aperturas con mancuernas', img:'Dumbbell_Flyes'}},
     d4e4:{n:'Face pull (a la cara)', s:2, r:'12–15', mg:{hombro:1}, m:'Hombro posterior · espalda alta', c:'Polea a la altura de la cara. Tira de la cuerda hacia la frente abriendo los codos. Ligero y controlado: es salud de hombro.', img:'Face_Pull', alt:{n:'Pájaros en polea', img:'Cable_Rear_Delt_Fly'}},
     d1e3:{n:'Elevaciones laterales', s:2, r:'10–12', mg:{hombro:1}, m:'Hombro (deltoides lateral)', c:'Sube los brazos por los lados hasta la altura del hombro, codo algo flexionado y sin impulso.', img:'Side_Lateral_Raise', alt:{n:'Press de hombro en máquina', img:'Leverage_Shoulder_Press'}},
 
-    d1e8:{n:'Extensión de tríceps en polea', s:2, r:'8–10', mg:{}, m:'Tríceps', c:'Codos pegados al cuerpo, baja la cuerda o barra hasta estirar los brazos y sube controlando. Solo se mueve el antebrazo.', img:'Triceps_Pushdown', alt:{n:'Fondos en máquina', img:'Dip_Machine'}},
+    d1e8:{n:'Extensión de tríceps en polea', s:2, r:'8–10', mg:{}, m:'Tríceps', c:'Codos pegados al cuerpo, baja la cuerda o barra hasta estirar los brazos y sube controlando. Solo se mueve el antebrazo.', img:'Triceps_Pushdown', alt:{n:'Extensión con mancuerna a una mano', img:'Standing_One-Arm_Dumbbell_Triceps_Extension'}},
     d4e8:{n:'Tríceps en polea por encima de la cabeza', s:2, r:'8–10', mg:{}, m:'Tríceps (porción larga)', c:'De espaldas a la polea, cuerda detrás de la cabeza. Estira los brazos hacia arriba y adelante; codos quietos.', img:'Cable_Rope_Overhead_Triceps_Extension', alt:{n:'Extensión de tríceps en polea', img:'Triceps_Pushdown'}},
     d4e10:{n:'Curl en máquina', s:2, r:'8–10', mg:{}, m:'Bíceps', c:'Sentado, espalda pegada al respaldo, brazos colgando a los lados. Sube hacia el pecho sin mover los codos y baja despacio. Si los agarres dejan las palmas mirándose, mejor: trabaja como el martillo. (La imagen es con mancuernas: el movimiento es el mismo.)', img:'Seated_Dumbbell_Curl', alt:{n:'Curl martillo', img:'Hammer_Curls'}},   /* Dec 17: Thursday is all on the first floor; the machine curl replaces the hammer curl (2nd floor). d4e7 kept so its history still shows */
     d4e7:{n:'Curl martillo', s:2, r:'8–10', mg:{}, m:'Bíceps · antebrazo', c:'Mancuernas con las palmas mirándose. Sube sin mover el codo y baja despacio.', img:'Hammer_Curls', alt:{n:'Curl de bíceps', img:'Dumbbell_Bicep_Curl'}},
@@ -577,28 +592,39 @@
     d5e3:{n:'Hip thrust', s:2, r:'10–12', rest:'90 s', mg:{gluteo:1}, m:'Glúteo', c:'Espalda alta apoyada en el banco. Empuja la cadera arriba y aprieta el glúteo 1 s.', img:'Barbell_Hip_Thrust', alt:{n:'Puente de glúteo', img:'Barbell_Glute_Bridge'}},
     d2e4:{n:'Curl femoral', s:3, r:'10–12', mg:{gluteo:1}, m:'Isquios (parte de atrás del muslo)', c:'Flexiona la rodilla llevando el talón hacia el glúteo y baja despacio.', img:'Lying_Leg_Curls', alt:{n:'Curl femoral sentado', img:'Seated_Leg_Curl'}},
     d5e5:{n:'Dead bug', s:3, r:'10', mg:{}, m:'Core · abdomen', c:'Espalda baja pegada al suelo. Extiende brazo y pierna contrarios despacio sin arquear la espalda.', img:'Dead_Bug', alt:{n:'Plancha', img:'Plank'}},
+    /* Dec 21 (chest pain, 3 weeks until Jan 11 2027): new ids so their weights never mix with the barbell versions */
+    d2e6:{n:'Sentadilla goblet', s:3, r:'8–12', rest:'2 min', mg:{piernas:1}, m:'Cuádriceps · glúteo · core', c:'Mancuerna pegada al pecho, codos abajo. Baja como si te sentaras y sube. Por ahora en vez de la barra: la barra en la espalda abre el pecho y obliga a aguantar el aire. Respira: suelta el aire al subir.', img:'Goblet_Squat', alt:{n:'Sentadilla hack (máquina)', img:'Hack_Squat'}},
+    d5e7:{n:'Puente de glúteo en el suelo', s:3, r:'12–15', rest:'60 s', mg:{gluteo:1}, m:'Glúteo · isquios', c:'Boca arriba, rodillas dobladas, brazos a los lados. Sube la cadera apretando el glúteo, pausa 2 s y baja lento. Sin peso al principio; respira normal. Reemplaza el peso muerto: trabaja lo mismo sin cargar el pecho ni la espalda.', img:'Butt_Lift_Bridge', alt:{n:'Puente a una pierna', img:'Single_Leg_Glute_Bridge'}},
+    d4e11:{n:'Remo con apoyo en el pecho', s:2, r:'12–15', rest:'90 s', mg:{espalda:1}, m:'Espalda media · bíceps', c:'Poco peso. Pecho apoyado, tira juntando las escápulas y baja controlando. Si el apoyo te molesta en el pecho, hazlo con banda.', img:'Leverage_High_Row', alt:{n:'Remo con banda (sentado)', img:'Seated_Cable_Rows'}},
     d5e6:{n:'Extensión de cuádriceps', s:3, r:'10–12', rest:'90 s', mg:{piernas:1}, m:'Cuádriceps', c:'Espalda apoyada en el respaldo. Estira las rodillas hasta casi bloquear, pausa 1 s y baja lento.', img:'Leg_Extensions'}
   };
   const MG = {pecho:'Pecho', espalda:'Espalda', piernas:'Piernas', gluteo:'Glúteo e isquios', hombro:'Hombro'};
   const WARM = {
-    upper:{n:'Movilidad + series ligeras', t:'2–3 min', m:'Prepara hombros y pecho', c:'Ya vienes caliente de la caminata: círculos de brazos y apertura dinámica de pecho, luego 1–2 series ligeras del ejercicio A.', imgs:['Arm_Circles','Dynamic_Chest_Stretch']},
-    lower:{n:'Movilidad + series ligeras', t:'2–3 min', m:'Prepara cadera y rodillas', c:'Ya vienes caliente de la caminata: movilidad de cadera y 10 sentadillas sin peso, luego 1–2 series ligeras del ejercicio A.', imgs:['Bodyweight_Squat','Worlds_Greatest_Stretch']}
+    /* Dec 21: the chest-opening stretches are out (stretching the chest makes the pain worse); his relief movement goes first */
+    upper:{n:'Movilidad + series ligeras', t:'3 min', m:'Pecho: suave y sin dolor', c:'Manos en la cabeza, codos adelante y atrás: 10–15 veces. Giros de tronco: 8–10 por lado. Luego 1–2 series ligeras del ejercicio A. Nada que estire el pecho.', imgs:['Elbow_Circles','Torso_Rotation']},
+    lower:{n:'Movilidad + series ligeras', t:'3 min', m:'Pecho, cadera y rodillas', c:'Manos en la cabeza, codos adelante y atrás: 10–15 veces. Giros de tronco: 8–10 por lado. Luego 10 sentadillas sin peso y 1–2 series ligeras del ejercicio A.', imgs:['Elbow_Circles','Bodyweight_Squat']}
   };
   const STRETCH = {
-    upper:{n:'Estirar', t:'3 min', m:'Pecho, hombro y espalda', c:'Pecho contra el marco de una puerta, brazo cruzado y dorsal colgando de la barra. 20–30 s cada uno.', imgs:['Shoulder_Stretch','Triceps_Stretch']},
+    upper:{n:'Estirar', t:'3 min', m:'Hombro, brazos y cuello', c:'Brazo cruzado, tríceps y cuello de lado: 20–30 s cada uno. Por ahora sin estirar el pecho (nada de marco de puerta ni colgarte de la barra).', imgs:['Shoulder_Stretch','Side_Neck_Stretch']},
     lower:{n:'Estirar', t:'3 min', m:'Isquios, cadera y cuádriceps', c:'Isquios sentado, flexor de cadera de rodillas y cuádriceps de pie. 20–30 s por lado.', imgs:['Seated_Floor_Hamstring_Stretch','Kneeling_Hip_Flexor']}
   };
+  /* Dec 21 2026 (chest pain, 3 weeks until Jan 11 2027 — his plan from a medical-style chat; no diagnosis yet): out = deadlift and Romanian
+     deadlift, barbell rows, dips, flyes, push-ups; presses at about half weight, 2 sets, far from failure; back squat -> goblet (the bar on the
+     back opens the chest and makes him hold his breath); the deadlift -> leg curl + floor glute bridge (NOT the leg press: still off for the
+     testicle discomfort); the seated cable row (lean and straighten) is out; after one calmer week (from Mon Dec 28) a light chest-supported
+     row comes back on Monday and Thursday. Nothing switches back by itself on Jan 11: he decides with how he feels and the doctor. */
+  const ROWS_ON = new Date() >= new Date(2026, 11, 28);
   const DAYS = [
     /* Nov 30 (his own upper days: "2 chest heavy, 1 back, then shoulder, triceps, biceps — 2 serious sets"; Thursday the mirror with 2 back):
        chest/back 3 sets, shoulder and arms 2 heavy sets; the week ends with ~9 sets of chest and of back */
-    {d:1, name:'Lunes', lab:'Upper A', color:'blue', kind:'upper', focus:'Pecho', A:'d1e7', B:'d1e9', C:['d4e2','d1e3','d1e8','d4e7']},   /* Dec 17: Monday's curl is the hammer curl (dumbbells are on that floor; forearms); same id d4e7 so his hammer weights carry over */,
+    {d:1, name:'Lunes', lab:'Upper A', color:'blue', kind:'upper', focus:'Pecho suave · espalda', A:'d1e7', B:'d1e9', C:['d4e2'].concat(ROWS_ON ? ['d1e2'] : []).concat(['d1e3','d1e8','d4e7'])},   /* Dec 17: Monday's curl is the hammer curl (dumbbells are on that floor; forearms); same id d4e7 so his hammer weights carry over */,
     /* Nov 25 ("squats and lunges take all my time, with a bit of calves, and I'm done"): Tuesday = 3 exercises; the Romanian deadlift moved to Friday */
-    {d:2, name:'Martes', lab:'Lower A', color:'red', kind:'lower', focus:'Piernas', A:'d2e1', B:'d2e3', C:['d5e4'], mins:'50 min'},
-    {d:3, name:'Miércoles', rest:'Descanso', text:'Día libre.'},
-    {d:4, name:'Jueves', lab:'Upper B', color:'yellow', kind:'upper', focus:'Espalda', A:'d4e6', B:'d4e9', C:['d4e1','d4e4','d4e8','d4e10']},
-    {d:5, name:'Viernes', lab:'Lower B', color:'green', kind:'lower', focus:'Piernas y glúteo', A:'d5e6', B:'d2e2', C:['d2e4','d5e5']},
-    {d:6, name:'Sábado', rest:'Descanso', text:'Día libre.'},
-    {d:7, name:'Domingo', rest:'Descanso', text:'Día libre.'}
+    {d:2, name:'Martes', lab:'Lower A', color:'red', kind:'lower', focus:'Piernas', A:'d2e6', B:'d2e3', C:['d5e4'], mins:'50 min'},
+    {d:3, name:'Miércoles', rest:'Descanso', text:'Día libre. Movilidad del pecho 3–4 veces: manos en la cabeza, codos adelante y atrás (10–15) y giros de tronco (8–10 por lado, 2 veces al día).'},
+    {d:4, name:'Jueves', lab:'Upper B', color:'yellow', kind:'upper', focus:'Espalda', A:'d4e9', B:'d4e1', C:(ROWS_ON ? ['d4e11'] : []).concat(['d4e4','d4e8','d4e10'])},
+    {d:5, name:'Viernes', lab:'Lower B', color:'green', kind:'lower', focus:'Piernas y glúteo', A:'d5e6', B:'d2e4', C:['d5e7','d5e5']},
+    {d:6, name:'Sábado', rest:'Descanso', text:'Día libre. Movilidad del pecho 3–4 veces: manos en la cabeza, codos adelante y atrás (10–15) y giros de tronco (8–10 por lado, 2 veces al día).'},
+    {d:7, name:'Domingo', rest:'Descanso', text:'Día libre. Movilidad del pecho 3–4 veces: manos en la cabeza, codos adelante y atrás (10–15) y giros de tronco (8–10 por lado, 2 veces al día).'}
   ];
   const ZONE = {mod:122, vig:147, top:178};   // 29 years: max HR ≈ 191; CDC moderate 64–76 %, vigorous 77–93 %
 
@@ -802,6 +828,26 @@
       '<button class="wlink" type="button" onclick="openProg()">Ver progreso</button>';
   }
 
+  /* ---------- Dec 21: chest log — pain 0-10, where, hours sitting, sleep; one value per DATE in the synced weights map (pc_/pl_/ps_/pz_ +
+     YYYY-MM-DD), so he can compare Saturday, Sunday and Monday after Friday's legs. The weekly reset only clears cv keys, so these stay. ---------- */
+  function renderChest(){
+    const box = document.getElementById('chest'); if(!box) return;
+    const w = loadWeights(), td = ymd(new Date()), v = w['pc_' + td], loc = w['pl_' + td] || '';
+    let nums = ''; for(let i = 0; i <= 10; i++) nums += '<button type="button" class="pn' + (String(i) === v ? ' on' : '') + '" onclick="chestSet(\'pc\',\'' + i + '\')">' + i + '</button>';
+    let days = ''; for(let i = 6; i >= 0; i--){ const d = new Date(); d.setDate(d.getDate() - i); const k = ymd(d), x = w['pc_' + k];
+      days += '<span class="cd' + (i === 0 ? ' tod' : '') + '"><b>' + (x != null && x !== '' ? esc(x) : '·') + '</b><small>' + 'DLMXJVS'[d.getDay()] + '</small></span>'; }
+    box.innerHTML = '<b class="wt">Pecho hoy</b><span class="csub">0 = nada · 10 = mucho</span><div class="pnums">' + nums + '</div>' +
+      '<div class="ploc"><button type="button" class="' + (loc.includes('c') ? 'on' : '') + '" onclick="chestLoc(\'c\')">Centro</button><button type="button" class="' + (loc.includes('k') ? 'on' : '') + '" onclick="chestLoc(\'k\')">Clavículas</button></div>' +
+      '<div class="phrs"><label>Sentado <input class="weight-input" inputmode="decimal" value="' + esc(w['ps_' + td] || '') + '" oninput="chestSet(\'ps\',this.value,1)"> h</label><label>Sueño <input class="weight-input" inputmode="decimal" value="' + esc(w['pz_' + td] || '') + '" oninput="chestSet(\'pz\',this.value,1)"> h</label></div>' +
+      '<div class="cdays">' + days + '</div>' +
+      '<details class="cplan"><summary>Plan del pecho · hasta el 11 ene</summary><ul>' +
+      '<li>Si un ejercicio aumenta el dolor, quítalo.</li><li>Press a la mitad del peso, lejos del fallo. Fuera si duele durante o en los 2 días siguientes.</li>' +
+      '<li>Fuera: peso muerto, remo con barra, fondos, aperturas y flexiones.</li><li>El peso muerto no vuelve solo: si mejoraste, poco peso y subir poco a poco; si no, espera la valoración médica.</li>' +
+      '<li class="urg">Urgencias si hay dolor u opresión con el esfuerzo, falta de aire, desmayo, sudor frío o palpitaciones.</li></ul></details>';
+  }
+  function chestSet(k, v, quiet){ const td = ymd(new Date()); setVal(k + '_' + td, v); if(!quiet) renderChest(); else { const b = document.querySelector('#chest .cdays'); if(!b) renderChest(); } }
+  function chestLoc(c){ const td = ymd(new Date()), w = loadWeights(); let l = w['pl_' + td] || ''; l = l.includes(c) ? l.replace(c, '') : l + c; setVal('pl_' + td, l); renderChest(); }
+
   /* ---------- Progreso (Nov 29): weeks (days + cardio) and each exercise's weight over time, from the history ---------- */
   function cardioOf(e, D){ if(!e.s.includes('cv' + e.d)) return 0; if(D.rest) return parseFloat(e.cv.m) || 30; const p = parseFloat(String(e.cv.p || '').replace(',', '.')); return p && p * 6 >= ZONE.vig ? 20 : 10; }
   function kg(v){ const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; }
@@ -890,7 +936,7 @@
   renderTimer();
   markToday();
   snapAll();
-  renderWeek(); renderSave();
+  renderWeek(); renderSave(); renderChest();
   showProg();
   cloudSync();
 </script>
