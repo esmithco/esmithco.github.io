@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=447;
+var APP_VER=448;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -873,7 +873,12 @@ function anyDays(){var D={};[S.days,S.wdays,S.pdays,S.patdays].forEach(function(
 function renderHStats(){var el=$('hStats');if(!el)return;var gs=Object.values(S.games||{}).filter(function(g){return g.rt&&(!g.tc||g.tc==='rapid'||/^600/.test(g.tc))}).sort(function(a,b){return a.date-b.date});
   var elo=S.rating&&S.rating.rapid?S.rating.rapid:gs.length?gs[gs.length-1].rt:0,n=fullStreakN();
   /* Dec 17: change in 30 days under the Elo (green up, red down), no graph */
-  var t30=now()/1000-30*86400,ago=gs.filter(function(g){return g.date<t30}).pop(),dl=elo&&ago?elo-ago.rt:null,
+  /* Dec 21 (his words: "one day I was very high and then dropped a lot, so it looks like I improved or got worse very fast"): one game against
+     one game a month ago swings ±30 in a day; now the average of THIS week (each day's mean, so a 30-game day weighs as one) against the
+     same 7 days a month ago — needs 3+ days with games in both weeks */
+  var wkAvg=function(end){var by={};gs.forEach(function(g){if(g.date<=end&&g.date>end-7*86400){var k=dkey(new Date(g.date*1000));(by[k]=by[k]||[]).push(g.rt)}});
+      var d=Object.values(by);return d.length>=3?d.reduce(function(a,v){return a+v.reduce(function(x,y){return x+y},0)/v.length},0)/d.length:null},
+    tn=now()/1000,w1=wkAvg(tn),w0=wkAvg(tn-30*86400),dl=w1!=null&&w0!=null?Math.round(w1-w0):null,
     chip=dl==null?'':'<em class="hdl '+(dl>=0?'up':'dn')+'">'+(dl>=0?'▲ +'+dl:'▼ −'+Math.abs(dl))+' '+t('hs30')+'</em>';
   /* Dec 17: this week's days in the streak box — full = all 4 done, half = trained a bit, ring = nothing yet */
   var FD=S.fdays||{},AD=anyDays(),td0=new Date(),dow=(td0.getDay()+6)%7,wk='';
