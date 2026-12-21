@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=444;
+var APP_VER=445;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -242,6 +242,16 @@ function oppMoveIn(prevFen,san,fen,flip,done){
   setBoard(prevFen,flip);B.locked=true;var tok=(B.animTok=(B.animTok||0)+1);
   setTimeout(function(){if(B.animTok!==tok)return;animSq(m.from,m.to,260,function(){if(B.animTok!==tok)return;setBoard(fen,flip,san,prevFen);snd(sndFor(m));done()})},380);
 }
+/* Dec 21 (his words: "'what does their move attack' should not be a lonely exercise of 10 positions in one section — it should be
+   everywhere"): every exercise that starts right after the opponent's move shows that move SLIDING IN with its sound, like a real game
+   (cards, Castiga, puzzles, opening positions and punishments, Mejor jugada, Planes, Sin tiempo). Call it right after setBoard(fen, flip,
+   lastSan, prevFen); it starts once the loader has set the lock/handlers, keeps the board's own chess object (with its history), and
+   gives the board back exactly as the loader left it. */
+function slideIn(){var pf=B.prevFen,ps=B.prevSan;if(!pf||!ps)return;var tok0=B.animTok;
+  setTimeout(function(){if(B.animTok!==tok0||B.prevFen!==pf)return;var m=new Chess(pf).move(ps,{sloppy:true});if(!m)return;
+    var orig=B.chess,marks=B.marks,arrows=B.arrows,wasLocked=B.locked,tok=(B.animTok=B.animTok+1);
+    B.chess=new Chess(pf);B.marks={};B.arrows=[];B.locked=true;drawBoard();
+    setTimeout(function(){if(B.animTok!==tok){return}animSq(m.from,m.to,260,function(){if(B.animTok!==tok)return;B.chess=orig;B.marks=marks;B.arrows=arrows;B.locked=wasLocked;drawBoard();snd(sndFor(m))})},300)},0)}
 function hintFlash(sqs,ms){ms=ms||1000;var t0=Date.now(),F={sqs:sqs.filter(Boolean),fade:t0+ms,end:t0+ms+600};B.flash=F;
   var cls=function(){if(B.flash!==F)return;var n=Date.now();F.sqs.forEach(function(q){var e=boardEl.querySelector('[data-sq="'+q+'"]');if(!e)return;
     e.classList.toggle('hflash',n<F.end);e.classList.toggle('hfade',n>=F.fade)});if(n>=F.end)B.flash=null};
@@ -304,6 +314,7 @@ function endDrag(e){if(!B.drag)return;var d=B.drag;B.drag=null;var to=e&&e.type=
   if(to===d.from&&d.wasSel&&!d.moved){B.sel=null;B.targets=[]}drawBoard()}
 boardEl.addEventListener('pointerup',endDrag);boardEl.addEventListener('pointercancel',endDrag);
 function setBoard(fen,flip,lastSan,prevFen){
+  B.animTok=(B.animTok||0)+1;   /* a new board cancels any slide still running */
   B.chess=new Chess(fen);B.flip=flip;B.sel=null;B.targets=[];B.marks={};B.flash=null;B.arrows=[];B.drag=null;B.onTap=null;B.badges={};B.rings={};B.q=null;
   B.prevFen=prevFen||null;B.prevSan=lastSan||null;   /* free analysis can step back to it */
   if(lastSan&&prevFen){var m=new Chess(prevFen).move(lastSan,{sloppy:true});if(m){B.marks[m.from]='last';B.marks[m.to]='last'}}
@@ -1143,7 +1154,7 @@ function seedDeep(c,fen){try{
 function loadCard(c){
   seenPuz(c.id);cardShown(c);
   var fen=fenOf(c.line),prev=c.line.length?fenOf(c.line.slice(0,-1)):null;
-  setBoard(fen,c.side==='b',c.line[c.line.length-1],prev);
+  setBoard(fen,c.side==='b',c.line[c.line.length-1],prev);slideIn();
   var ref=c.kind==='mine'?c.s0:c.s1;cur.fen=fen;cur.ref=ref;
   setBar(toW(ref,c.side),false);
   var head=kindPill(c.kind==='mine'?(c.trap?'trap':'mine'):'punish',sideTxt(c.side));
@@ -1667,7 +1678,7 @@ function opunPick(n){var sn=seenView(),rec=now()-20*36e5;S.opun=S.opun||{};
   var out=[];picked.forEach(function(o){if(!o.known)out.push({t:'line',op:o.x.op,i:o.x.i});out.push({t:'opun',op:o.x.op,i:o.x.i})});return out}
 function loadOPun(op,i){
   var o=REP[op],l=REP[op].lines[i],k=l.key,id='op:'+op+':'+i,pre=l.moves.slice(0,k),fen=fenOf(pre),want=l.moves[k];seenPuz(id);
-  setBoard(fen,o.side==='b',pre[pre.length-1],fenOf(pre.slice(0,-1)));setBar(null,false);B.locked=false;
+  setBoard(fen,o.side==='b',pre[pre.length-1],fenOf(pre.slice(0,-1)));slideIn();setBar(null,false);B.locked=false;
   var og=planOf(op,i);   /* Dec 2: the section's name as context (not the line's, which often gives the answer away) */
   $('prompt').innerHTML='<div class="op">'+kindPill('punish',esc(tt(o.name))+(og?' · '+esc(tt(og.t)):''))+'</div><div class="bigq">'+t('opunQ','<b class="mono">'+esc(noMate(pre[pre.length-1]))+'</b>')+'</div>';
   setBtns({hint:false,show:true});cur.opun={op:op,i:i,want:want};
@@ -1813,7 +1824,7 @@ var LPR={};function lposRoutine(op){if(LPR[op])return LPR[op];var cnt={},tot={},
   return LPR[op]=out}
 function loadLPos(op,i,ply){
   var o=REP[op],l=o.lines[i],pre=l.moves.slice(0,ply),fen=fenOf(pre),want=l.moves[ply],tries=0;seenPuz('lp:'+op+':'+i+':'+ply);
-  setBoard(fen,o.side==='b',pre[pre.length-1],fenOf(pre.slice(0,-1)));setBar(null,false);B.locked=false;
+  setBoard(fen,o.side==='b',pre[pre.length-1],fenOf(pre.slice(0,-1)));slideIn();setBar(null,false);B.locked=false;
   $('prompt').innerHTML='<div class="op">'+kindPill('rep',esc(tt(o.name)))+'</div><div class="bigq">'+t('lposQ','<b class="mono">'+esc(pre[pre.length-1])+'</b>')+'</div><p class="lend">'+esc(tt(l.name))+'</p>';
   setBtns({show:true});
   var fin=function(ok,html,right){B.locked=true;B.onMove=null;var ar=arrowFor(fen,want,'#0E9488');B.arrows=ar?[ar]:[];drawBoard();var nt=l.notes[String(ply)];
@@ -1894,7 +1905,7 @@ function loadIdea(idea){
   cur.idea=idea;var fen=idea.fen||fenOf(idea.moves.split(' '));cur.fen=fen;
   var mv=idea.moves?idea.moves.split(' '):[];
   var flip=idea.orient?idea.orient==='b':new Chess(fen).turn()==='b';
-  setBoard(fen,flip,mv.length?mv[mv.length-1]:null,mv.length?fenOf(mv.slice(0,-1)):null);setBar(null,false);
+  setBoard(fen,flip,mv.length?mv[mv.length-1]:null,mv.length?fenOf(mv.slice(0,-1)):null);slideIn();setBar(null,false);
   /* Dec 17 (his screenshot of «Clavadas»: title + 3 points + the exercise in the fixed box above the board — the exercise line was cut
      off behind the board): a lesson's points come first on their own card (no board, ¡Listo!), then only the exercise sits above the board */
   var bl=tt(idea.body)||[];
@@ -3068,7 +3079,7 @@ function gameNext(){
   var G=cur.game;if(G.n>=G.total){gameEnd();return}
   var x=G.list[G.n],fen,me,last=null,prev=null;anOff();cur.answered=false;$('choices').hidden=true;$('fb').innerHTML='';$('fb').className='feedback';
   seenPuz(x.type==='def'?x.pid:x.type==='tac'?x.it.p.id:x.type==='how'?'hw:'+x.r[0]:x.type==='only'?'on:'+x.r[0]:x.type==='free'?'fr:'+x.r[0]:x.type==='pun'?x.c.id:x.type==='quiet'?'pl:'+x.p.fen:x.type==='mine'?x.c.id:x.type==='good'?'gd:'+x.r[0]:null);if(x.type==='mine')cardShown(x.c);  if(x.type==='def')fen=x.d.fen();else if(x.type==='how'||x.type==='free'||x.type==='only'){fen=x.r[0];prev=x.r[1];last=(x.type==='how'||x.type==='only')&&x.r[2]?x.r[2]:lastSanTo(prev,fen)}else if(x.type==='pun'){fen=x.c.id.slice(2)+' 0 1';last=x.c.oppMove||null;cardShown(x.c)}else if(x.type==='quiet')fen=x.p.fen;else if(x.type==='good'){fen=x.r[0];prev=x.r[4]||null;last=prev?lastSanTo(prev,fen):null}else if(x.type==='mine'){fen=fenOf(x.c.line);last=x.c.line[x.c.line.length-1];prev=fenOf(x.c.line.slice(0,-1))}else{var a=afterFirst(x.it.p);fen=a.c.fen();last=a.m.san;prev=x.it.p.fen}
-  me=new Chess(fen).turn();setBoard(fen,me==='b',last,prev);
+  me=new Chess(fen).turn();setBoard(fen,me==='b',last,prev);slideIn();
   $('prompt').innerHTML=gameHead()+'<div class="bigq">'+t('gameQ')+'</div><p class="small">'+sideTxt(me)+'</p>';
   B.locked=false;B.onMove=function(mv){B.locked=true;B.onMove=null;G.n++;
     var done=function(ok,h,arr,moves,why){if(ok)G.ok++;(G.res=G.res||[]).push(ok);if(G.best){var sec0=(now()-G.tq)/1000;if(ok)G.times.push(sec0);try{dlog('best:'+x.type,fen,ok,Math.round(sec0),0,mv.san)}catch(e){}}pauseReview(fen,moves||[mv.san],ok,h,arr,gameNext,why)};
@@ -3326,7 +3337,7 @@ function loadConv(){
 function convNext(){
   var C=cur.conv;if(C.n>=C.total){convEnd();return}
   var r=C.list[C.n],fen=r[0],me=new Chess(fen).turn();seenPuz('cv:'+fen);anOff();cur.answered=false;$('trBody').classList.remove('answered');$('fb').innerHTML='';$('fb').className='feedback';$('choices').hidden=true;
-  setBoard(fen,me==='b',r[8]?lastSanTo(r[8],fen):null,r[8]||null);setBar(null,false);
+  setBoard(fen,me==='b',r[8]?lastSanTo(r[8],fen):null,r[8]||null);slideIn();setBar(null,false);
   $('prompt').innerHTML='<div class="op">'+kindPill('idea',t('cvT'))+' <span class="counter">'+(C.n+1)+'/'+C.total+' · ✓ '+C.ok+'</span></div><div class="bigq">'+(r[10]?t('cvL1'):t(C.fast?'cvQfast':'cvQ'))+'</div>';
   var t1=now();
   B.locked=false;B.onMove=function(mv){B.locked=true;B.onMove=null;C.n++;dclkPause();var sec=Math.round((now()-t1)/1000);C.secs.push(sec);
@@ -4413,7 +4424,8 @@ function loadPuz(l,p){
   setBtns({scan:true,hint:true,show:true});B.onMove=onPuzMove;
   later(function(){puzOpp()},600);
 }
-function puzOpp(){var P=cur.puz,fen=B.chess.fen(),m=B.chess.move(P.p.m[P.ply],{sloppy:true});if(m){B.marks={};B.marks[m.from]='last';B.marks[m.to]='last'}P.ply++;drawBoard();
+function puzOpp(){var P=cur.puz,c0=cur,mm=null;try{mm=new Chess(B.chess.fen()).move(P.p.m[P.ply],{sloppy:true})}catch(e){}if(mm&&!P.slid){P.slid=1;B.locked=true;var tk=B.animTok;animSq(mm.from,mm.to,240,function(){if(cur!==c0||cur.puz!==P||B.animTok!==tk)return;puzOpp();snd(sndFor(mm))});return}P.slid=0;   /* Dec 21: the opponent's move slides in */
+  var fen=B.chess.fen(),m=B.chess.move(P.p.m[P.ply],{sloppy:true});if(m){B.marks={};B.marks[m.from]='last';B.marks[m.to]='last'}P.ply++;drawBoard();
   if(P.ply>=P.p.m.length){puzSolved();return}B.locked=false;cur.fen=B.chess.fen()}
 function onPuzMove(mv){
   var P=cur.puz,want=P.p.m[P.ply];B.locked=true;
