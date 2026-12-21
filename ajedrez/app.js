@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=440;
+var APP_VER=441;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -638,14 +638,14 @@ function buildToday(n){
   /* Dec 7: one of the two position exercises per opening is now 'after the book' (a 2400 game that followed his line: what to do next) */
   /* Dec 7 (later): the win ladder lives in Arregla tus errores only — he wants the daily for openings ("I still fail sometimes, I haven't memorized them"); a game here pushed opening exercises out of the time budget */
   /* Dec 7 (later): the position exercise of each opening comes from the line he knows least (weakLine), not a random learned one */
-  var wk=function(op,l){var w=weakLine(op,ux(op).concat(l?[l.i]:[])),r=w!=null?lposItems(op,w,1):l?lposItems(op,l.i,1):[];return r.length?r:lposItems(op,null,1)};   /* Dec 10: nothing learned yet → a position from the line just played */
+  var wk=function(op,l){if(l){var r0=lposItems(op,l.i,3);if(r0.length)return r0}var w=weakLine(op,ux(op)),r=w!=null?lposItems(op,w,1):[];return r.length?r:lposItems(op,null,1)};   /* Dec 21: right after a line, 3 positions of THAT line at different moments (start, middle, end); the weakest line only when no line was played */   /* Dec 10: nothing learned yet → a position from the line just played */
   var lL=ln('london'),lC=ln('caro'),lS=ln('slav');
   /* Dec 18: + 2 'Tu sistema' positions per opening (keep the system or respond?) right after each line */
   var sy=function(op){return window.SYS?sysItems(op,2):[]};
   var it=[lL].concat(sy('london'),wk('london',lL),opunPick(1),midItems('london',1),[lC],sy('caro'),wk('caro',lC),midItems('caro',1),[lS],sy('slav'),wk('slav',lS),midItems('slav',1)).filter(Boolean);   /* Dec 15: the trap moment before the 'after the book' items, so the trim never drops it */
-  while(it.length>5&&estSec(it)>720)it.splice(it.length-1,1);
+  while(it.length>5&&estSec(it)>840)it.splice(it.length-1,1);
   while(it.length&&it[it.length-1].t==='theory')it.pop();
-  S.daily={v:36,date:today(),items:it,idx:0,ok:0,done:false,n:n,used:used};save();
+  S.daily={v:37,date:today(),items:it,idx:0,ok:0,done:false,n:n,used:used};save();
 }
 /* how long things take him: median of his last logged times per type, defaults otherwise */
 var EST={sys:20,systh:60,mid:50,keep:240,alarm:200,lpos:20,opun:30,drill:75,line:80,puz:60,card:90,plan:60,quiz:25,idea:60,name:25,theory:40,ftheory:40,stheory:40,play:150};
@@ -658,7 +658,7 @@ function estOne(it){
   return a.length>=4?med(a):(EST[it.t]||60);
 }
 function estSec(items){return items.reduce(function(a,x){return a+estOne(x)},0)}
-function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<36&&!S.daily.idx&&!S.daily.done))buildToday();   /* Dec 15: an untouched session from before is rebuilt (his had the Moderna again) */return S.daily}
+function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<37&&!S.daily.idx&&!S.daily.done))buildToday();   /* Dec 15: an untouched session from before is rebuilt (his had the Moderna again) */return S.daily}
 
 /* ---------- routing / screens ---------- */
 var SCREENS=['home','train','rep','learn','progress','data','weak'],LISTS={mine:1,punish:1},TABS={weak:'weakScrT',home:'navToday',rep:'navRep',learn:'navLearn',progress:'navProg',data:'tData'};
@@ -1412,16 +1412,20 @@ function lineIntro(op,i,fn){
   $('bLineEx').onclick=function(){leave();X.items.splice(X.i+1,0,{t:'lineex'});var it=lposItems(op,i,6);X.items.splice.apply(X.items,[X.i+1,1].concat(it));X.i++;renderItem()};
   $('bGo').onclick=function(){leave();ch.innerHTML='';ch.hidden=true;fn()};$('bWatch').onclick=function(){leave();watchLine(op,i)};
 }
+/* Dec 21 (his words: "instead of a line from the start, a special punishment of the line: it starts already in the position, you show me
+   the punishment and I repeat it"): a trap/punish line with a key move is watched and played from the opponent's mistake (key − 1),
+   not from move 1 — the moves before are the ones every line shares */
+function lineFrom(l){return (l&&(l.kind==='trap'||l.kind==='punish')&&typeof l.key==='number'&&l.key>=1)?l.key-1:0}
 function loadLine(op,i,played,stopAt){
   var o=REP[op],l=o.lines[i];
   if(!played&&!pathDone(op,i)&&!demoDone(op,i)){loadDemo(op,i);return}   /* Nov 24: back to 'watch it once, then play it' — the learn-in-parts mode (learnChunk) tired him ('watching everything over and over') */
   if(!played){lineIntro(op,i,function(){loadLine(op,i,true)});return}
   $('demoBar').hidden=true;
-  cur.rep={op:op,i:i,l:l,ply:0,err:0,side:o.side,book:true,hist:[],end:Math.max(l.moves.length,16),map:bookMap(op),reply:null,replyFen:null,stopAt:stopAt||0,lerr:(cur.learnErr||0)};
+  var f0=stopAt?0:lineFrom(l);cur.rep={op:op,i:i,l:l,ply:f0,err:0,side:o.side,book:true,hist:l.moves.slice(0,f0),from:f0,end:Math.max(l.moves.length,16),map:bookMap(op),reply:null,replyFen:null,stopAt:stopAt||0,lerr:(cur.learnErr||0)};
   /* Dec 18 ("I move from memory so I don't lose on time in the app; I don't even look at what the opponent threatens"): the clock only
      on lines he already masters (box ≥ 2); while a line is being learned he plays it untimed, looking at the position */
   var st00=S.rep[lineId(op,i)];cur.rep.timed=!stopAt&&!!(st00&&(st00.box||0)>=2);
-  setBoard(new Chess().fen(),o.side==='b');setBar(null,false);
+  setBoard(f0?fenOf(l.moves.slice(0,f0)):new Chess().fen(),o.side==='b',f0?l.moves[f0-1]:null,f0>1?fenOf(l.moves.slice(0,f0-1)):null);setBar(null,false);
   var k=l.kind==='trap'?'trap':l.kind==='punish'?'punish':'rep'
   $('prompt').innerHTML='<div class="op">'+kindPill(k,esc(tt(o.name))+' · '+esc(tt(l.name)))+'</div>'+(l.kind==='trap'?t('pRepTrap'):l.kind==='punish'?t('pRepPunish'):t('pRep'))+' <span class="small">'+t('pRepExact')+'</span>';
   setBtns({hint:true,show:true});B.onMove=onRepMove;$('trBody').classList.add('canexp');
@@ -1445,9 +1449,9 @@ function learnChunk(op,i,from){
 }
 /* new line: watch it first, move by move with its notes, then play it */
 function loadDemo(op,i){
-  var o=REP[op],l=o.lines[i];cur.demo={op:op,i:i,l:l,ply:0,side:o.side};$('trBody').classList.add('canexp');
+  var o=REP[op],l=o.lines[i],f0=lineFrom(l);cur.demo={op:op,i:i,l:l,ply:f0,from0:f0,side:o.side};$('trBody').classList.add('canexp');
   setBar(null,false);B.locked=true;
-  $('prompt').innerHTML='<div class="op">'+kindPill('rep',esc(tt(o.name))+' · '+esc(tt(l.name)))+'</div><b>'+t('demoT')+'</b> <span class="small">'+t('demoHint')+'</span>'+(function(){var g0=planOf(op,i);return g0&&g0.gist?'<p class="lgist">'+esc(tt(g0.gist))+'</p>':''})();
+  $('prompt').innerHTML='<div class="op">'+kindPill('rep',esc(tt(o.name))+' · '+esc(tt(l.name)))+'</div><b>'+t(f0?'demoTrapT':'demoT')+'</b> <span class="small">'+t(f0?'demoTrapH':'demoHint')+'</span>'+(function(){var g0=planOf(op,i);return g0&&g0.gist?'<p class="lgist">'+esc(tt(g0.gist))+'</p>':''})();
   $('demoBar').hidden=false;$('bDemoPlay').textContent=t('bDemoPlay');setBtns({});demoShow();
 }
 function demoShow(){
@@ -1457,7 +1461,7 @@ function demoShow(){
   var n=D.ply>0?l.notes[String(D.ply-1)]:null,who=D.ply>0?(((D.ply-1)%2===0)===(D.side==='w')?'me':'opp'):'';
   var nt0=n?tt(n):'',san0=D.ply>0?l.moves[D.ply-1]:'',dup=nt0&&nt0.replace(/^…/,'').indexOf(san0.replace(/[+#]/g,''))===0;   /* Dec 1: no "d4 — d4: …" */
   $('fb').className='feedback';$('fb').innerHTML=D.ply>0?(dup?'':'<span class="mono">'+esc(san0)+'</span>'+(n?' — ':''))+(n?'<span class="'+who+'n">'+chessLinks(esc(nt0))+'</span>':''):'';
-  var lo=D.learn?D.from:0,hi=D.learn?D.to:l.moves.length;$('bDemoPrev').disabled=D.ply<=lo;$('bDemoNext').disabled=D.ply>=hi;
+  var lo=D.learn?D.from:(D.from0||0),hi=D.learn?D.to:l.moves.length;$('bDemoPrev').disabled=D.ply<=lo;$('bDemoNext').disabled=D.ply>=hi;
   $('bDemoPlay').classList.toggle('primary',D.ply>=hi);$('bDemoPlay').disabled=D.learn&&D.ply<hi;
   /* Nov 30 (his screenshot: at the end of a demo the move note + the plan bubble slid under the ◀ ▶ bar): one note block of fixed
      height (scrolls inside), the plan appended to it, the bubble hidden, the board sized to leave that block above the bar */
@@ -1778,6 +1782,12 @@ function lposItems(op,li,n){var o=REP[op],side=o.side,c=[],sn=seenView();
      the early positions are shared by almost every line, so a random pick was mostly moves 2-4. Now each POSITION counts once
      (the line that reaches it first), and the pick is weighted to later moments: ~15 % moves 2-4, ~35 % moves 5-8, ~50 % move 9 on,
      with at most 2 positions from one line (when it is a mix of lines), shuffled */
+  /* Dec 21 (his words: "you ask only once about the opening I just saw, and one of the first moments, which is very easy — 3 or 4 at
+     different moments of the opening I already saw"): for ONE line and n ≥ 2, its own moves (not routine, from move 2) are split into
+     n equal stretches, start to end, and one position is taken from each (unseen first) — never a cluster at the start */
+  if(li!=null&&n>=2){var l0=o.lines[li],ch0=new Chess(),cand=[];l0.moves.forEach(function(m,p){if(p>=2&&(p%2===0)===(side==='w')&&(l0.key===p||rt[p]!==m.replace(/[+#]/g,'')))cand.push({t:'lpos',op:op,i:li,ply:p});ch0.move(m,{sloppy:true})});
+    if(cand.length>=n){var res=[],kq=function(x){return 'lp:'+x.op+':'+x.i+':'+x.ply};for(var q=0;q<n;q++){var part=cand.slice(Math.floor(q*cand.length/n),Math.floor((q+1)*cand.length/n));res.push(freshFirst(part,kq)[0])}return res}
+    if(cand.length)return cand}
   var seenK={},B3=[[],[],[]];
   lines.forEach(function(i){var l=o.lines[i],ch=new Chess();l.moves.forEach(function(m,p){
     if(p>=2&&p<maxP(i)&&(p%2===0)===(side==='w')&&(l.key===p||rt[p]!==m.replace(/[+#]/g,''))){var k=posKey(ch.fen());
