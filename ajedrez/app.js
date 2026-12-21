@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=443;
+var APP_VER=444;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -1255,7 +1255,11 @@ function guideStep(c0,m,c1,col,prevTo){
   return {ic:ic,txt:s,badges:badges,rings:rings,who:mine?'me':'op'};
 }
 /* what the line wins or loses from the exercise position to here */
-function guideResult(col){var a=anChess(AN.base),b=anChess(AN.i);if(b.in_checkmate())return '';var d=bal(b,col)-bal(a,col);
+function guideResult(col){var a=anChess(AN.base),b=anChess(AN.i);if(b.in_checkmate())return '';
+  /* Dec 21 (his screenshot: a line ending 33…Qxb1 said "you win a rook" — Rxb1 takes the queen back next): a line that stops in the
+     middle of a trade is finished with the obvious recaptures (padPv) before the material is counted */
+  try{var pm=AN.moves.slice(AN.base,AN.i),pp=padPv(a.fen(),pm);if(pp.length>pm.length){b=new Chess(a.fen());pp.forEach(function(x){b.move(x,{sloppy:true})})}}catch(e){}
+  var d=bal(b,col)-bal(a,col);
   return d>=1?t('gResWin',matTxt(d)):d<=-1?t('gResLose',matTxt(d)):''}
 function guideRender(){
   var el=$('guide');if(!el)return;if(cur&&(cur.rep||cur.oplan)&&!AN.i_moved){if(cur.oplan)return;if(cur.rep&&AN.i===AN.moves.length)return}
@@ -1922,7 +1926,8 @@ function ideaResult(ok,san){
   showWhy([esc(tt(idea.why))]);
   if(idea.type==='move'){cur.goodLine=idea.line&&idea.line.length?idea.line.slice(0,6):[idea.answer[0]]}
   if(idea.line){cur.g0=tt(idea.why);var c0=cur;if(!ok)later(function(){if(cur!==c0)return;var gd=$('guide');gd.innerHTML='<div class="gtxt me"><span class="gic">💡</span><span>'+chessLinks(esc(c0.g0))+'</span></div>';gd.hidden=false;try{fitGuide()}catch(e){}},950)}   /* Dec 15: the reason goes in the coach bubble on the first step (the written block is folded on phones) */
-  if(idea.type!=='choice'){var im=idea.moves?idea.moves.split(' '):[];cur.anPath=function(){return {start:idea.fen||INIT,moves:im.concat(ok&&idea.type==='move'?[idea.answer[0]]:[]),base:im.length,i:im.length+(ok&&idea.type==='move'?1:0)}}}
+  if(idea.type!=='choice'){var im=idea.moves?idea.moves.split(' '):[],gl=idea.type==='move'&&idea.line&&idea.line.length&&idea.line[0]===idea.answer[0]?idea.line.slice(0,8):null;   /* Dec 21: a Planes position with a stored engine line — after the answer, ◀ ▶ step the BEST line (he could only see an arrow, then explored his own losing move and thought the whole position was lost) */
+    cur.anPath=function(){if(gl)return {start:idea.fen||INIT,moves:im.concat(gl),base:im.length,i:im.length+(ok?1:0)};return {start:idea.fen||INIT,moves:im.concat(ok&&idea.type==='move'?[idea.answer[0]]:[]),base:im.length,i:im.length+(ok&&idea.type==='move'?1:0)}}}
   itemDone(ok);setBtns({next:true});
 }
 
@@ -3734,7 +3739,7 @@ function loadSafe(){
     list=pick(by[K],Math.round(N*.6));var dec=by.s.filter(function(r){return r[9]===K});list=list.concat(dec.slice(0,N-list.length));
     list=list.concat(by.s.filter(function(r){return r[9]!==K}).slice(0,N-list.length))}
   else{/* Dec 10 ("before moving I don't see that two of my pieces end up where a pawn can attack both"): 20 % pawn forks (kind p, tenedores.js) */
-    var nm=Math.round(N*.25),ni=Math.round(N*.15),nd=Math.round(N*.1),np=Math.round(N*.2),nf=0;
+    var nm=Math.round(N*.2),ni=Math.round(N*.15),nd=Math.round(N*.1),np=Math.round(N*.3),nf=0;   /* Dec 21 ("I failed a lot with forks"; his last 4 days: pawn forks 7 of 12 right, the weakest kind): 30 % pawn forks, 20 % moved piece, 15 % what their move attacks, 10 % the piece it guarded, 25 % safe */
     list=pick(by.m,nm).concat(pick(by.i,ni),pick(by.d,nd),pick(by.p,np),pick(by.f,nf));list=list.concat(by.s.slice(0,N-list.length))}
   list.sort(function(){return Math.random()-.5});
   cur.safe={list:list,n:0,ok:0,total:list.length,t0:now(),sec:SAFE_SEC[st.lvl],lvl:st.lvl,times:[],k:K};setBar(null,false);setBtns({});
@@ -4256,9 +4261,9 @@ function wStamp(){S.wdays=S.wdays||{};S.wdays[today()]=1;save()}
    and when all are done, 'one more'"): S.wdone = {date, k:{kind:1}} (synced); a kind is ticked when 3+ of its positions (or 3+ moves of
    a game) were played, wherever it was started */
 function wDone(){var w=S.wdone,k=w&&w.date===today()?Object.assign({},w.k||{}):{};   /* Dec 3: the row ticks are recomputed from their parts (a tick stored before ¿Qué responde él? existed said the row was done) */
-  k.look=!!(window.THREATS?k.threat:k.safe);if(!k.play){var wh=(S.drill.win&&S.drill.win.h)||[];if(wh.some(function(r){return r[0]===today()&&r[1]===1}))k.play=1}   /* a game won today counts, even one finished before this fix */
+  k.look=!!(k.safe&&(k.threat||!window.THREATS));if(!k.play){var wh=(S.drill.win&&S.drill.win.h)||[];if(wh.some(function(r){return r[0]===today()&&r[1]===1}))k.play=1}   /* a game won today counts, even one finished before this fix */
   k.calc=!!((k.g||!window.FREE)&&(k.hw||!window.HOWWIN)&&(k.trd||!window.TRADES));return k}
-function markW(k){if(!k)return;if(!S.wdone||S.wdone.date!==today())S.wdone={date:today(),k:{}};S.wdone.k[k]=1;var K=S.wdone.k;if(window.THREATS?K.threat:K.safe)K.look=1;if((K.g||!window.FREE)&&(K.hw||!window.HOWWIN)&&(K.trd||!window.TRADES))K.calc=1;wStamp()}   /* Dec 2: 'look' = safe + free, 'calc' = mates + trades */
+function markW(k){if(!k)return;if(!S.wdone||S.wdone.date!==today())S.wdone={date:today(),k:{}};S.wdone.k[k]=1;var K=S.wdone.k;if(K.safe&&(K.threat||!window.THREATS))K.look=1;if((K.g||!window.FREE)&&(K.hw||!window.HOWWIN)&&(K.trd||!window.TRADES))K.calc=1;wStamp()}   /* Dec 2: 'look' = safe + free, 'calc' = mates + trades */
 /* Dec 2 ("I don't want more and more exercises — it takes longer and I get tired; maybe 2 or 3 can be condensed into one"): five exercises.
    ¿Está segura? mixes all the safety kinds (moved piece, unguarded piece, what their move attacked); Juega con alarma rotates its start:
    a winning position (keep the advantage), a level moment right before one of your blunders, a calm position. The old per-kind rows sit
@@ -4269,7 +4274,7 @@ function wKinds(){return (window.SAFE?['look']:[]).concat(WEAKL.mnet||window.TRA
    free + long trades. PLAY = the alarm game. skip = leave out the half already ticked today. */
 /* later the same day ("¿Algo gratis? and Cuenta el cambio are the same question — sometimes the trade is short, sometimes long"): LOOK = only
    your own move (is it safe?); CALC = what YOU can win: something free (short), a long trade, or a mate — free ×3, trade ×3, mate ×3. */
-function lookItems(skip){var dn=skip?wDone():{},o=[];if(!window.THREATS){if(!dn.safe)o.push({t:'drill',f:'safe',n:10});return o}if(!dn.threat)o.push({t:'drill',f:'threat',n:10});return o}   /* Dec 20 (his words: "if two exercises are the same with another name, only one"): row 1 = ¿Qué te responde? ×10 only (with king positions mixed in). ¿Está segura? asked the same question (its safe moves already feed this drill) and Solo una jugada lives in Mejor jugada; both stay in Aprender. Was 10 + 10 + 10. */
+function lookItems(skip){var dn=skip?wDone():{},o=[];if(!dn.safe){if(!S.seenLesson.f_safe)o.push({t:'ftheory',f:'safe'});o.push({t:'drill',f:'safe',n:10})}if(window.THREATS&&!dn.threat)o.push({t:'drill',f:'threat',n:10});return o}   /* Dec 21 (later, his words: "I keep making mistakes, I failed a lot with forks — don't cut time just because; every minute on what matters"): ¿Está segura? ×10 is back (your pieces after YOUR move: hanging pieces and forks = about half his blunders), then ¿Qué te responde? ×10 (their reply, king positions included). Solo una jugada stays in Mejor jugada. */
 function calcItems(skip){var dn=skip?wDone():{},o=[];if(window.FREE&&!dn.g){if(!S.seenLesson.f_free)o.push({t:'ftheory',f:'free'});o.push({t:'drill',f:'free',n:5})}if(window.HOWWIN&&!dn.hw){if(!S.seenLesson.f_how)o.push({t:'ftheory',f:'how'});o.push({t:'drill',f:'how',n:4})}if(window.TRADES&&!dn.trd){if(!S.seenLesson.f_trade)o.push({t:'ftheory',f:'trade'});o.push({t:'drill',f:'trade',n:4})}return o}   /* Dec 20 ("fewer exercises, no repeats"): free 5 + how 4 + trade 4 = 13 (was 10 + 8 + 10 + 10 mate/pin/sacrifice puzzles = 38); mate patterns are Patrones' job, the pin/sacrifice banks stay in Aprender. */
 function playItem(){if(winLvl()<=3)return {t:'win'};   /* Dec 14: while he climbs the easy levels, only Gana la partida (short games) */
   var r=(S.playRot||0)%6;S.playRot=r+1;save();return r!==2&&r!==5?{t:'win'}:r===2&&window.BLPOOL&&BLPOOL.length?{t:'alarm',n:10,src:'bl'}:{t:'alarm',n:10}}   /* Dec 7: the win ladder 2 of every 3 (converting is his leak); the alarm game the third */   /* Dec 3: Gana la partida twice in every 4 (it replaces Mantén la ventaja) */
