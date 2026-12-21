@@ -182,7 +182,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=441;
+var APP_VER=442;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -642,10 +642,10 @@ function buildToday(n){
   var lL=ln('london'),lC=ln('caro'),lS=ln('slav');
   /* Dec 18: + 2 'Tu sistema' positions per opening (keep the system or respond?) right after each line */
   var sy=function(op){return window.SYS?sysItems(op,2):[]};
-  var it=[lL].concat(sy('london'),wk('london',lL),opunPick(1),midItems('london',1),[lC],sy('caro'),wk('caro',lC),midItems('caro',1),[lS],sy('slav'),wk('slav',lS),midItems('slav',1)).filter(Boolean);   /* Dec 15: the trap moment before the 'after the book' items, so the trim never drops it */
+  var it=[lL].concat(sy('london'),wk('london',lL),opunPick(1),[lC],sy('caro'),wk('caro',lC),[lS],sy('slav'),wk('slav',lS)).filter(Boolean);   /* Dec 21 (his results: 55 % on 42 positions, and it trained the same moment as Tu sistema; he said "do what I need"): no 'after the book' (2400) item; Tu sistema covers leaving the book with positions from his own games */   /* Dec 15: the trap moment before the 'after the book' items, so the trim never drops it */
   while(it.length>5&&estSec(it)>840)it.splice(it.length-1,1);
   while(it.length&&it[it.length-1].t==='theory')it.pop();
-  S.daily={v:37,date:today(),items:it,idx:0,ok:0,done:false,n:n,used:used};save();
+  S.daily={v:38,date:today(),items:it,idx:0,ok:0,done:false,n:n,used:used};save();
 }
 /* how long things take him: median of his last logged times per type, defaults otherwise */
 var EST={sys:20,systh:60,mid:50,keep:240,alarm:200,lpos:20,opun:30,drill:75,line:80,puz:60,card:90,plan:60,quiz:25,idea:60,name:25,theory:40,ftheory:40,stheory:40,play:150};
@@ -658,7 +658,7 @@ function estOne(it){
   return a.length>=4?med(a):(EST[it.t]||60);
 }
 function estSec(items){return items.reduce(function(a,x){return a+estOne(x)},0)}
-function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<37&&!S.daily.idx&&!S.daily.done))buildToday();   /* Dec 15: an untouched session from before is rebuilt (his had the Moderna again) */return S.daily}
+function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<38&&!S.daily.idx&&!S.daily.done))buildToday();   /* Dec 15: an untouched session from before is rebuilt (his had the Moderna again) */return S.daily}
 
 /* ---------- routing / screens ---------- */
 var SCREENS=['home','train','rep','learn','progress','data','weak'],LISTS={mine:1,punish:1},TABS={weak:'weakScrT',home:'navToday',rep:'navRep',learn:'navLearn',progress:'navProg',data:'tData'};
@@ -1987,7 +1987,7 @@ function sMixed(){var Ls=window.SPLAN||[],seen=function(L){return !!S.seenLesson
   for(var round=0;round<2&&rv.length<R;round++)oth.forEach(function(L){if(rv.length>=R)return;var got=sPick(L,round+1).filter(function(x){return !rv.some(function(y){return y.id===x.id&&y.k===x.k})});if(got.length)rv.push(got[0])});
   if(rv.length<R)rv=rv.concat(sPick(F,3+R-rv.length).slice(3));   /* few other lessons yet: more of the focus */
   it=it.concat(rv.sort(function(){return Math.random()-.5}));
-  var gi=guessItem();if(gi)it.push(gi);
+  /* Dec 21: Adivina la jugada left Planes (0 of 5 games; same moment as Tu sistema) */
   var q1=sQuestion();if(q1){it.push(q1);var q2=sQuestion(q1);if(q2)it.push(q2)}
   return {items:it}}
 /* Dec 18 ("guess the master's move", phase 4 of the Al Paso video; Charness 2005: serious solo study of strong games is what separates
