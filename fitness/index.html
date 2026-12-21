@@ -596,6 +596,10 @@
     d2e6:{n:'Sentadilla goblet', s:3, r:'8–12', rest:'2 min', mg:{piernas:1}, m:'Cuádriceps · glúteo · core', c:'Mancuerna pegada al pecho, codos abajo. Baja como si te sentaras y sube. Por ahora en vez de la barra: la barra en la espalda abre el pecho y obliga a aguantar el aire. Respira: suelta el aire al subir.', img:'Goblet_Squat', alt:{n:'Sentadilla hack (máquina)', img:'Hack_Squat'}},
     d5e7:{n:'Puente de glúteo en el suelo', s:3, r:'12–15', rest:'60 s', mg:{gluteo:1}, m:'Glúteo · isquios', c:'Boca arriba, rodillas dobladas, brazos a los lados. Sube la cadera apretando el glúteo, pausa 2 s y baja lento. Sin peso al principio; respira normal. Reemplaza el peso muerto: trabaja lo mismo sin cargar el pecho ni la espalda.', img:'Butt_Lift_Bridge', alt:{n:'Puente a una pierna', img:'Single_Leg_Glute_Bridge'}},
     d4e11:{n:'Remo con apoyo en el pecho', s:2, r:'12–15', rest:'90 s', mg:{espalda:1}, m:'Espalda media · bíceps', c:'Poco peso. Pecho apoyado, tira juntando las escápulas y baja controlando. Si el apoyo te molesta en el pecho, hazlo con banda.', img:'Leverage_High_Row', alt:{n:'Remo con banda (sentado)', img:'Seated_Cable_Rows'}},
+    /* Dec 21, later ("if there are exercises that can help me, include them; the gym is to be healthy"): health extras that spare the chest */
+    d2e7:{n:'Plancha lateral', s:2, r:'20–30 s c/lado', rest:'45 s', mg:{}, m:'Core lateral · cadera', c:'De lado sobre el antebrazo, codo bajo el hombro, cuerpo recto. Protege la espalda baja. Respira normal, sin aguantar el aire. Si molesta el pecho, apoya las rodillas.', img:'Side_Bridge', alt:{n:'Dead bug', img:'Dead_Bug'}},
+    d4e12:{n:'Rotación externa en polea', s:2, r:'12–15 c/brazo', rest:'45 s', mg:{hombro:1}, m:'Manguito rotador · hombro', c:'Codo pegado al costado, doblado a 90°. Gira el antebrazo hacia afuera y vuelve despacio. Muy ligero: es salud de hombro y ayuda a la postura.', img:'External_Rotation_with_Cable', alt:{n:'Rotación externa con banda', img:'External_Rotation_with_Band'}},
+    d5e9:{n:'Abducción de cadera en máquina', s:2, r:'15', rest:'60 s', mg:{gluteo:1}, m:'Glúteo medio · cadera', c:'Espalda apoyada. Abre las piernas, pausa 1 s y vuelve despacio. Cuida rodillas y cadera.', img:'Thigh_Abductor'},
     d5e6:{n:'Extensión de cuádriceps', s:3, r:'10–12', rest:'90 s', mg:{piernas:1}, m:'Cuádriceps', c:'Espalda apoyada en el respaldo. Estira las rodillas hasta casi bloquear, pausa 1 s y baja lento.', img:'Leg_Extensions'}
   };
   const MG = {pecho:'Pecho', espalda:'Espalda', piernas:'Piernas', gluteo:'Glúteo e isquios', hombro:'Hombro'};
@@ -605,8 +609,8 @@
     lower:{n:'Movilidad + series ligeras', t:'3 min', m:'Pecho, cadera y rodillas', c:'Manos en la cabeza, codos adelante y atrás: 10–15 veces. Giros de tronco: 8–10 por lado. Luego 10 sentadillas sin peso y 1–2 series ligeras del ejercicio A.', imgs:['Elbow_Circles','Bodyweight_Squat']}
   };
   const STRETCH = {
-    upper:{n:'Estirar', t:'3 min', m:'Hombro, brazos y cuello', c:'Brazo cruzado, tríceps y cuello de lado: 20–30 s cada uno. Por ahora sin estirar el pecho (nada de marco de puerta ni colgarte de la barra).', imgs:['Shoulder_Stretch','Side_Neck_Stretch']},
-    lower:{n:'Estirar', t:'3 min', m:'Isquios, cadera y cuádriceps', c:'Isquios sentado, flexor de cadera de rodillas y cuádriceps de pie. 20–30 s por lado.', imgs:['Seated_Floor_Hamstring_Stretch','Kneeling_Hip_Flexor']}
+    upper:{n:'Estirar', t:'3 min', m:'Hombro, brazos y cuello', c:'Gato-camello: 8 lentos, redondeando y estirando la espalda. Brazo cruzado, tríceps y cuello de lado: 20–30 s cada uno. Por ahora sin estirar el pecho (nada de marco de puerta ni colgarte de la barra).', imgs:['Cat_Stretch','Shoulder_Stretch']},
+    lower:{n:'Estirar', t:'3 min', m:'Isquios, cadera y cuádriceps', c:'Gato-camello: 8 lentos. Isquios sentado, flexor de cadera de rodillas y cuádriceps de pie: 20–30 s por lado.', imgs:['Seated_Floor_Hamstring_Stretch','Kneeling_Hip_Flexor']}
   };
   /* Dec 21 2026 (chest pain, 3 weeks until Jan 11 2027 — his plan from a medical-style chat; no diagnosis yet): out = deadlift and Romanian
      deadlift, barbell rows, dips, flyes, push-ups; presses at about half weight, 2 sets, far from failure; back squat -> goblet (the bar on the
@@ -619,10 +623,10 @@
        chest/back 3 sets, shoulder and arms 2 heavy sets; the week ends with ~9 sets of chest and of back */
     {d:1, name:'Lunes', lab:'Upper A', color:'blue', kind:'upper', focus:'Pecho suave · espalda', A:'d1e7', B:'d1e9', C:['d4e2'].concat(ROWS_ON ? ['d1e2'] : []).concat(['d1e3','d1e8','d4e7'])},   /* Dec 17: Monday's curl is the hammer curl (dumbbells are on that floor; forearms); same id d4e7 so his hammer weights carry over */,
     /* Nov 25 ("squats and lunges take all my time, with a bit of calves, and I'm done"): Tuesday = 3 exercises; the Romanian deadlift moved to Friday */
-    {d:2, name:'Martes', lab:'Lower A', color:'red', kind:'lower', focus:'Piernas', A:'d2e6', B:'d2e3', C:['d5e4'], mins:'50 min'},
+    {d:2, name:'Martes', lab:'Lower A', color:'red', kind:'lower', focus:'Piernas', A:'d2e6', B:'d2e3', C:['d5e4','d2e7'], mins:'55 min'},
     {d:3, name:'Miércoles', rest:'Descanso', text:'Día libre. Movilidad del pecho 3–4 veces: manos en la cabeza, codos adelante y atrás (10–15) y giros de tronco (8–10 por lado, 2 veces al día).'},
-    {d:4, name:'Jueves', lab:'Upper B', color:'yellow', kind:'upper', focus:'Espalda', A:'d4e9', B:'d4e1', C:(ROWS_ON ? ['d4e11'] : []).concat(['d4e4','d4e8','d4e10'])},
-    {d:5, name:'Viernes', lab:'Lower B', color:'green', kind:'lower', focus:'Piernas y glúteo', A:'d5e6', B:'d2e4', C:['d5e7','d5e5']},
+    {d:4, name:'Jueves', lab:'Upper B', color:'yellow', kind:'upper', focus:'Espalda', A:'d4e9', B:'d4e1', C:(ROWS_ON ? ['d4e11'] : []).concat(['d4e4','d4e12','d4e8','d4e10'])},
+    {d:5, name:'Viernes', lab:'Lower B', color:'green', kind:'lower', focus:'Piernas y glúteo', A:'d5e6', B:'d2e4', C:['d5e7','d5e9','d5e5']},
     {d:6, name:'Sábado', rest:'Descanso', text:'Día libre. Movilidad del pecho 3–4 veces: manos en la cabeza, codos adelante y atrás (10–15) y giros de tronco (8–10 por lado, 2 veces al día).'},
     {d:7, name:'Domingo', rest:'Descanso', text:'Día libre. Movilidad del pecho 3–4 veces: manos en la cabeza, codos adelante y atrás (10–15) y giros de tronco (8–10 por lado, 2 veces al día).'}
   ];
