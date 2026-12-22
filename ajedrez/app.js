@@ -192,7 +192,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=462;
+var APP_VER=463;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -882,6 +882,8 @@ function renderCrit(){
    he trained anything in the app (openings, plans, habits or any logged exercise) */
 function anyStreakN(){return runN(anyDays())}
 function anyDays(){var D={};[S.days,S.wdays,S.pdays,S.patdays].forEach(function(x){for(var k in (x||{}))D[k]=1});(S.log||[]).forEach(function(r){if(r&&r[0])D[dkey(new Date(r[0]))]=1});(S.dlog||[]).forEach(function(r){if(r&&r[0])D[dkey(new Date(r[0]))]=1});return D}
+var HSCH=[],HSI=0,HST=null;
+function hsNext(){var e=$('hsChip');if(!e||HSCH.length<2)return;HSI=(HSI+1)%HSCH.length;e.style.opacity=0;setTimeout(function(){var c=HSCH[HSI];if(!c)return;e.className=c[0];e.textContent=c[1];e.style.opacity=1},220)}
 function renderHStats(){var el=$('hStats');if(!el)return;var gs=Object.values(S.games||{}).filter(function(g){return g.rt&&(!g.tc||g.tc==='rapid'||/^600/.test(g.tc))}).sort(function(a,b){return a.date-b.date});
   var elo=S.rating&&S.rating.rapid?S.rating.rapid:gs.length?gs[gs.length-1].rt:0,n=fullStreakN();
   /* Dec 17: change in 30 days under the Elo (green up, red down), no graph */
@@ -889,7 +891,13 @@ function renderHStats(){var el=$('hStats');if(!el)return;var gs=Object.values(S.
      today's change — the rating now against the last rapid game before today (how he ended yesterday or his last day); no game today = no chip */
   var d0=new Date();d0.setHours(0,0,0,0);var t0=d0.getTime()/1000,todayG=gs.filter(function(g){return g.date>=t0}),before=gs.filter(function(g){return g.date<t0}).pop(),
     dl=todayG.length&&before?todayG[todayG.length-1].rt-before.rt:null,
-    chip=dl==null?'':'<em class="hdl '+(dl>0?'up':dl<0?'dn':'eq')+'">'+(dl>0?'▲ +'+dl:dl<0?'▼ −'+Math.abs(dl):'= 0')+' '+t('hs30')+'</em>';
+    chips=[];if(dl!=null)chips.push(['hdl '+(dl>0?'up':dl<0?'dn':'eq'),(dl>0?'▲ +'+dl:dl<0?'▼ −'+Math.abs(dl):'= 0')+' '+t('hs30')]);
+  /* Dec 22 (his words: "mix it a little: sometimes yesterday, sometimes the difference with my best; if I'm already at my best, something
+     different"): the chip alternates every 6 s (tap = next) between today vs yesterday and the gap to his best rapid rating ever
+     (Chess.com's best or his highest game); at or above his best it says so */
+  var best=Math.max(gs.reduce(function(m,g){return Math.max(m,g.rt||0)},0),S.rating&&S.rating.best||0);
+  if(elo&&best){if(elo>=best)chips.push(['hdl up',t('hsBestNow')]);else chips.push(['hdl eq',t('hsToBest',best-elo,best)])}
+  var chip=chips.length?'<em class="'+chips[0][0]+'" id="hsChip">'+chips[0][1]+'</em>':'';HSCH=chips;
   /* Dec 17: this week's days in the streak box — full = all 4 done, half = trained a bit, ring = nothing yet */
   var FD=S.fdays||{},AD=anyDays(),td0=new Date(),dow=(td0.getDay()+6)%7,wk='';
   for(var i=0;i<7;i++){var dd=new Date(td0);dd.setDate(td0.getDate()-dow+i);var k=dkey(dd),c=i>dow?'fut':FD[k]?'full':AD[k]?'half':'none';wk+='<span class="wd '+c+(i===dow?' tod':'')+'"><i></i><small>'+t('wkD').split(',')[i]+'</small></span>'}
@@ -899,7 +907,8 @@ function renderHStats(){var el=$('hStats');if(!el)return;var gs=Object.values(S.
   var lit=!!FD[today()],
     big=lit?'<svg class="sflame" viewBox="0 0 24 24"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#FFFBEA"/></linearGradient></defs><path fill="url(#fg)" d="M12 1.5c.9 3.6 5.9 5.9 5.9 11.2A5.9 5.9 0 0 1 12 18.6a5.9 5.9 0 0 1-5.9-5.9c0-2.7 1.4-4.4 2.7-5.6.3 1.8 1.2 2.9 2.4 3.3C10.8 7.9 10.9 4.2 12 1.5z"/><path fill="#FF8A1F" d="M12 10.5c.4 1.4 2.4 2.3 2.4 4.3a2.4 2.4 0 0 1-4.8 0c0-1 .5-1.7 1-2.2.1.7.5 1.1.9 1.3-.1-1.2 0-2.4.5-3.4z"/></svg>'
       :'<svg class="sflame off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.6 10.4l3.4.9-.9 3.4M20.4 13.6l-3.4-.9.9-3.4M6.1 9.3l.9-3.4M17.9 14.7l-.9 3.4"/></svg>';
-  el.innerHTML='<div class="hst"><b>'+(elo||'—')+'</b><span>'+icE+t('hsElo')+'</span>'+chip+'</div><div class="hst'+(lit?' lit':' cold')+'"><b>'+big+n+'</b><span>'+t(lit?(n===1?'hsDay1':'hsDays'):'hsCold')+'</span><div class="wkd">'+wk+'</div></div>'}
+  el.innerHTML='<div class="hst"><b>'+(elo||'—')+'</b><span>'+icE+t('hsElo')+'</span>'+chip+'</div><div class="hst'+(lit?' lit':' cold')+'"><b>'+big+n+'</b><span>'+t(lit?(n===1?'hsDay1':'hsDays'):'hsCold')+'</span><div class="wkd">'+wk+'</div></div>';
+  HSI=0;var hc=$('hsChip');if(hc){hc.onclick=function(ev){ev.stopPropagation();hsNext()};hc.style.transition='opacity .22s'}if(!HST)HST=setInterval(function(){if(!$('s-home').hidden)hsNext()},6000)}
 /* Dec 14 ("a way to know which ones I already did today, or if I have to continue one"): each home row gets a mark on the right —
    a green ✓ when today's part is done, "Seguir" when it is half done, nothing when not started */
 /* Dec 17 ("the streak should count only when I complete all the actions, at least the 4 main ones"): the 4 home rows' state today */
