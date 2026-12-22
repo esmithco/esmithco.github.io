@@ -550,3 +550,22 @@ Object.assign(TXT.en,{sysT:'Your system',sysQ:'Opponent: {0}. Keep your system o
  sysAlsoN:'Also fine: {0}.',sysLoss:'With {0} you end up {1} worse.',sysGame:'In your game you played {0}.',sysGameOk:'In your game you also played {0}.',
  sysBtn:'Your system',sysSub:'Keep your plan or respond: positions from your games',sysThB:'See the system',sysCon:'With {0}',sysPawn1:'1 pawn',sysPawnN:'{0} pawns'});
 Object.assign(TXT.es,{gsWhy:'Por qué {0}:',gsGo:'Seguir ▶'});Object.assign(TXT.en,{gsWhy:'Why {0}:',gsGo:'Continue ▶'});
+/* Dec 22: Contra gambitos (gambitos.js) */
+Object.assign(TXT.es,{gamT:'Contra el Englund',gamBtn:'Contra el Englund (1.d4 e5)',gamGateL:'Posiciones de tus partidas contra el Englund. Antes de mover: ¿qué ataca su última jugada? ¿Adónde apuntan su dama y sus alfiles?',
+ gamWatch:'Míralo',gamBack:'Volver al plan',gamQ:'Rival: {0}. Tu jugada.',gamOk:'✓ Buena.',gamOkLive:'✓ Buena: no regalas nada.',
+ gamBad:'✗ {0} no. La buena: {1}.',gamBadGame:'✗ {0}: lo mismo que en tu partida. La buena: {1}.',gamShow:'La buena era {0}.',
+ gamGameBad:'En tu partida jugaste {0} y ahí empezó a irse.',gamGameOk:'En tu partida jugaste {0}: bien.',
+ gamI_thr:'La idea: primero su amenaza. Si no la frenas, {0}. Mira adónde apuntan su dama y sus alfiles.',
+ gamI_give:'La idea: devuelve el peón. Sujetarlo te costaba jugadas; con tus piezas fuera quedas mejor.',
+ gamI_dev:'La idea: saca una pieza o enroca. Contra un gambito, el desarrollo manda.',
+ gamI_take:'La idea: tómalo, es gratis.',gamI_trade:'La idea: cambia damas. Sin su dama, su ataque se acaba.',
+ gamI_calm:'La idea: una jugada sólida que no deja nada colgando. No todo es una amenaza.'});
+Object.assign(TXT.en,{gamT:'Against the Englund',gamBtn:'Against the Englund (1.d4 e5)',gamGateL:'Positions from your games against the Englund. Before you move: what does their last move attack? Where do their queen and bishops point?',
+ gamWatch:'Watch it',gamBack:'Back to the plan',gamQ:'Opponent: {0}. Your move.',gamOk:'✓ Good.',gamOkLive:'✓ Good: you give nothing away.',
+ gamBad:'✗ Not {0}. The good one: {1}.',gamBadGame:'✗ {0}: the same as in your game. The good one: {1}.',gamShow:'The good one was {0}.',
+ gamGameBad:'In your game you played {0}, and that is where it started to slip.',gamGameOk:'In your game you played {0}: good.',
+ gamI_thr:'The idea: their threat first. If you don\'t stop it, {0}. Look where their queen and bishops point.',
+ gamI_give:'The idea: give the pawn back. Holding it cost moves; with your pieces out you are better.',
+ gamI_dev:'The idea: bring a piece out or castle. Against a gambit, development comes first.',
+ gamI_take:'The idea: take it, it is free.',gamI_trade:'The idea: trade queens. Without their queen, their attack is over.',
+ gamI_calm:'The idea: a solid move that leaves nothing hanging. Not everything is a threat.'});
