@@ -569,3 +569,5 @@ Object.assign(TXT.en,{gamT:'Against the Englund',gamBtn:'Against the Englund (1.
  gamI_dev:'The idea: bring a piece out or castle. Against a gambit, development comes first.',
  gamI_take:'The idea: take it, it is free.',gamI_trade:'The idea: trade queens. Without their queen, their attack is over.',
  gamI_calm:'The idea: a solid move that leaves nothing hanging. Not everything is a threat.'});
+Object.assign(TXT.es,{thNoSave:'Aquí ya no había salvación: todas las jugadas pierden. Esta posición no cuenta.'});
+Object.assign(TXT.en,{thNoSave:'Nothing saved it here: every move loses. This position does not count.'});

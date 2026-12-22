@@ -192,7 +192,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=461;
+var APP_VER=462;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -4188,9 +4188,13 @@ function thrNext(){var T=cur.thr;if(T.n>=T.total){thrEnd();return}
       var end=function(bok,txt,pv,bs2){if(bok)T.bok=(T.bok||0)+1;try{dlog((P.kg?'threat:kalt':'threat:alt'),fenB,bok,0,false,san)}catch(e){}
         var mv2=[san];try{var c2=new Chess(fenB);c2.move(san,{sloppy:true});(pv||[]).slice(0,5).forEach(function(u){var m3=c2.move(u,{sloppy:true});if(m3)mv2.push(m3.san)})}catch(e){}
         var ga2=!bok&&bs2?arrowFor(fenB,bs2,'#2E9E6A'):null;rv(fenB,mv2,ok,h+'<br>'+(bok?'✓ ':'✗ ')+txt,ga2?[ga2]:[])};
-      if(cl(san)===cl(my)){end(false,tth('thBetterSame','<b class="mono">'+esc(san)+'</b>'));return}
       $('fb').textContent=tth('checking',san);
-      lv(fenB).then(function(vb){return liveBA(fenB,B.chess.fen()).then(function(x){
+      lv(fenB).then(function(vb){
+        /* Dec 22 (his screenshot: Ke6 "no era segura" and "la misma jugada mala" — but every move was mate in 1-3): if even the best move
+           loses big, there was nothing better to find — say so and do not count it against him */
+        if(vb&&vb.s!=null&&vb.s<=-500){end(true,t('thNoSave'),[]);return}
+        if(cl(san)===cl(my)){end(false,tth('thBetterSame','<b class="mono">'+esc(san)+'</b>'));return}
+        return liveBA(fenB,B.chess.fen()).then(function(x){
         var bs=vb&&vb.pv&&vb.pv[0]?(function(){try{return new Chess(fenB).move(vb.pv[0],{sloppy:true}).san}catch(e){return null}})():null;
         if(x.a==null||x.b==null){end(true,tth('thBetterOk','<b class="mono">'+esc(san)+'</b>'),[]);return}
         var drop=wp(x.b)-wp(x.a),good=drop<8||(bs&&sameMove(fenB,san,bs));
