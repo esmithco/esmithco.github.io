@@ -192,7 +192,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=457;
+var APP_VER=458;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3510,7 +3510,15 @@ function botPick(G){var fen=G.c.fen(),bk=botBook(G);
     var cs=(R||[]).map(function(r){return {san:uciPv(fen,r.pv.slice(0,1))[0],s:r.score}}).filter(function(x){return x.san});
     if(!cs.length)return {san:ms[Math.floor(Math.random()*ms.length)]};
     var best=cs[0].s,E=G.elo,T=Math.max(25,(2300-E)/9),sty=G.sty;
-    var bon=function(san){var b=0;if(sty==='agg'||sty==='gam'){if(/\+/.test(san))b+=40;if(/x/.test(san))b+=20}
+    /* Dec 21, later (his words: "I chose aggressive and it wasn't really aggressive"): the old bonus (+40 checks, +20 captures) was small
+       next to the engine's own choice, so after the book it played normal chess. Aggressive now = goes for his king: pieces landing near his
+       king, pawn storms on his king's side, checks, keeping queens on, and it accepts a move up to ~1.5 pawns worse if it attacks */
+    var kq=(function(){var bd=c.board(),me=c.turn()==='w'?'b':'w';for(var r=0;r<8;r++)for(var f=0;f<8;f++){var p=bd[r][f];if(p&&p.type==='k'&&p.color===me)return {f:f,r:7-r}}return null})();
+    var near=function(sq){if(!kq)return 9;var f=sq.charCodeAt(0)-97,r=+sq[1]-1;return Math.max(Math.abs(f-kq.f),Math.abs(r-kq.r))};
+    var bon=function(san){var b=0;if(sty==='agg'||sty==='gam'){var mv=c.move(san,{sloppy:true});if(mv){c.undo();var d=near(mv.to),mid=G.hist.length>=14;
+        if(/\+/.test(san))b+=70;if(mv.captured)b+=15;if(mv.piece!=='k'&&mv.piece!=='p'&&d<=2)b+=55;else if(mv.piece!=='k'&&mv.piece!=='p'&&d===3)b+=25;
+        if(mid&&mv.piece==='p'&&kq&&Math.abs(mv.from.charCodeAt(0)-97-kq.f)<=1&&!mv.captured)b+=50;
+        if(mv.piece==='q'&&mv.captured==='q')b-=60;if(mv.flags.indexOf('k')<0&&mv.flags.indexOf('q')<0&&mv.piece==='k')b-=40}}
       else if(sty==='closed'){if(/^[a-h][1-8]$/.test(san))b+=30;if(/x/.test(san))b-=15}
       else if(sty==='solid'){if(/\+/.test(san))b-=15;if(/^[NB][a-h]?[1-8]?[a-h][1-8]$/.test(san))b+=15}
       /* opening (first 12 moves each): play like a person — develop knights and bishops from home, castle, central pawns; not rim pawns,
@@ -3520,7 +3528,7 @@ function botPick(G){var fen=G.c.fen(),bk=botBook(G);
         if(mv.piece==='p'&&/[abgh]/.test(mv.from[0])&&!mv.captured)b-=35;if(mv.piece==='k'&&!/^O-O/.test(san))b-=70;if(mv.piece==='q'&&G.hist.length<12&&!mv.captured)b-=25}}
       return b};
     if(best<9000&&Math.random()<Math.max(.01,(2000-E)/7000)){var bl=cs.filter(function(x){return best-x.s>=120&&best-x.s<=700});if(bl.length)return {san:bl[Math.floor(Math.random()*bl.length)].san,bl:1}}
-    var ws=cs.map(function(x){return Math.exp(-(Math.min(1500,best-x.s)-bon(x.san))/T)}),tot=ws.reduce(function(a,b){return a+b},0),r=Math.random()*tot;
+    var ws=cs.map(function(x){var ls=best-x.s,bb=bon(x.san);if((sty==='agg'||sty==='gam')&&ls>160)bb=Math.min(bb,40);return Math.exp(-(Math.min(1500,ls)-bb)/T)}),tot=ws.reduce(function(a,b){return a+b},0),r=Math.random()*tot;
     for(var i=0;i<cs.length;i++){r-=ws[i];if(r<=0)return {san:cs[i].san}}return {san:cs[0].san}})}
 function loadBot(){var it=cur.it||{},cfg=botCfg(),st=botSt();if(it.side)cfg.side=it.side;if(it.sty)cfg.sty=it.sty;if(it.lvl)cfg.lvl=it.lvl;
   var seg=function(k,vals){return '<div class="bseg" data-k="'+k+'">'+vals.map(function(v){return '<button type="button" data-v="'+v[0]+'"'+(cfg[k]===v[0]?' class="on"':'')+'>'+esc(v[1])+'</button>'}).join('')+'</div>'};
