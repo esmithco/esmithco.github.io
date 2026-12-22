@@ -192,7 +192,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=458;
+var APP_VER=459;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3485,7 +3485,7 @@ function alarmStart(){
    closed = Classical London, fianchetto, symmetrical, Advance, Réti, Queen's Gambit setup; solid = the calm main lines). After the book:
    the phone's Stockfish with MultiPV 8, a human-like choice — moves weighted by how much they lose (temperature from the bot's rating),
    a style bonus (aggressive: checks and captures; closed: pawn moves; solid: quiet development) and, about once every 14 moves at 1500,
-   a real mistake (a move 1.2–7 pawns worse). The bot's rating adapts (win +50, loss −50, Terminar = nothing), so he wins about half. */
+   a real mistake (a move 1.2–7 pawns worse). The bot's rating adapts (win +8, loss −8 like Chess.com, Terminar = nothing; reset once to 1500 via st.v8), so he wins about half. */
 var BOT_GRP={gam:{london:['englund'],caro:['gam'],slav:['gam']},
   agg:{london:['englund','rare','qb6','c5'],caro:['adv','fantasy','gam','other'],slav:['gam','other']},
   closed:{london:['classic','kid','bf5'],caro:['adv','nf3'],slav:['qg','london']},
@@ -3493,7 +3493,7 @@ var BOT_GRP={gam:{london:['englund'],caro:['gam'],slav:['gam']},
 /* Dec 21, later ("can we make the rating of the bot editable?"): Auto = adapts (±50), or a fixed level that never changes */
 var BOT_LV=[1000,1200,1400,1600,1800,2000];
 function botLvlOf(cfg){return cfg&&cfg.lvl&&cfg.lvl!=='auto'?+cfg.lvl:botSt().elo}
-function botSt(){var s=S.drill.bot;if(!s||typeof s!=='object')s=S.drill.bot={elo:1500,runs:0,w:0,d:0,l:0,h:[]};return s}
+function botSt(){var s=S.drill.bot;if(!s||typeof s!=='object')s=S.drill.bot={elo:1500,runs:0,w:0,d:0,l:0,h:[],v8:1};if(!s.v8){s.elo=1500;s.v8=1}return s}
 function botCfg(){try{var c=JSON.parse(localStorage.getItem('taller-aperturas.bot')||'{}');return {side:c.side||'r',sty:c.sty||'mix',lvl:c.lvl||'auto'}}catch(e){return {side:'r',sty:'mix',lvl:'auto'}}}
 function botLines(ops,sty){var out=[];ops.forEach(function(op){var L=(window.REP&&REP[op]&&REP[op].lines)||[],ix=null;
     if(sty!=='mix'&&window.OPLAN&&OPLAN[op]){ix={};var keys=(BOT_GRP[sty]||{})[op]||[];(OPLAN[op].groups||[]).forEach(function(g){if(keys.indexOf(g.k)>=0)(g.g||[]).forEach(function(i){ix[i]=1})})}
@@ -3562,7 +3562,7 @@ function botMove(G){var t0=now(),prev=G.c.fen();
       oppMoveIn(prev,m.san,G.c.fen(),G.me==='b',function(){if(cur.bot!==G||G.over)return;var o=botOver(G);if(o){botEnd(o[0],o[1]);return}botMyTurn(G);
         var q=document.querySelector('#prompt .botq');if(q){q.classList.add('pulse')}})},wait)})}
 function botEnd(res,why){var G=cur.bot;if(!G||G.over)return;G.over=true;clearInterval(G.sw);dclkStop();B.locked=true;B.onMove=null;var st=botSt(),old=st.elo;
-  if(why!=='stop'){st.runs++;if(res>0){st.w++;if(G.auto)st.elo=Math.min(2300,st.elo+50)}else if(res<0){st.l++;if(G.auto)st.elo=Math.max(800,st.elo-50)}else st.d++;
+  if(why!=='stop'){st.runs++;if(res>0){st.w++;if(G.auto)st.elo=Math.min(2300,st.elo+8)}else if(res<0){st.l++;if(G.auto)st.elo=Math.max(800,st.elo-8)}else st.d++;
     st.h=(st.h||[]).concat([[today(),old,res,G.mine,Math.round(G.mySec),G.sty,G.me]]).slice(-60);
     /* Dec 21, later ("are you saving my games with the bot? that can help to analyse me"): every finished game is kept whole — moves, both
        clocks after each ply, level, style, colour, result — synced (S.bgames, last 40) and listed with his Chess.com games in Progreso,
