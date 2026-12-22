@@ -192,7 +192,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=453;
+var APP_VER=455;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -883,13 +883,11 @@ function anyDays(){var D={};[S.days,S.wdays,S.pdays,S.patdays].forEach(function(
 function renderHStats(){var el=$('hStats');if(!el)return;var gs=Object.values(S.games||{}).filter(function(g){return g.rt&&(!g.tc||g.tc==='rapid'||/^600/.test(g.tc))}).sort(function(a,b){return a.date-b.date});
   var elo=S.rating&&S.rating.rapid?S.rating.rapid:gs.length?gs[gs.length-1].rt:0,n=fullStreakN();
   /* Dec 17: change in 30 days under the Elo (green up, red down), no graph */
-  /* Dec 21 (his words: "one day I was very high and then dropped a lot, so it looks like I improved or got worse very fast"): one game against
-     one game a month ago swings ±30 in a day; now the average of THIS week (each day's mean, so a 30-game day weighs as one) against the
-     same 7 days a month ago — needs 3+ days with games in both weeks */
-  var wkAvg=function(end){var by={};gs.forEach(function(g){if(g.date<=end&&g.date>end-7*86400){var k=dkey(new Date(g.date*1000));(by[k]=by[k]||[]).push(g.rt)}});
-      var d=Object.values(by);return d.length>=3?d.reduce(function(a,v){return a+v.reduce(function(x,y){return x+y},0)/v.length},0)/d.length:null},
-    tn=now()/1000,w1=wkAvg(tn),w0=wkAvg(tn-30*86400),dl=w1!=null&&w0!=null?Math.round(w1-w0):null,
-    chip=dl==null?'':'<em class="hdl '+(dl>=0?'up':'dn')+'">'+(dl>=0?'▲ +'+dl:'▼ −'+Math.abs(dl))+' '+t('hs30')+'</em>';
+  /* Dec 21, later (his words: "I don't want 'you won or lost X points compared to a month'… maybe compare with yesterday"): the chip is
+     today's change — the rating now against the last rapid game before today (how he ended yesterday or his last day); no game today = no chip */
+  var d0=new Date();d0.setHours(0,0,0,0);var t0=d0.getTime()/1000,todayG=gs.filter(function(g){return g.date>=t0}),before=gs.filter(function(g){return g.date<t0}).pop(),
+    dl=todayG.length&&before?todayG[todayG.length-1].rt-before.rt:null,
+    chip=dl==null?'':'<em class="hdl '+(dl>0?'up':dl<0?'dn':'eq')+'">'+(dl>0?'▲ +'+dl:dl<0?'▼ −'+Math.abs(dl):'= 0')+' '+t('hs30')+'</em>';
   /* Dec 17: this week's days in the streak box — full = all 4 done, half = trained a bit, ring = nothing yet */
   var FD=S.fdays||{},AD=anyDays(),td0=new Date(),dow=(td0.getDay()+6)%7,wk='';
   for(var i=0;i<7;i++){var dd=new Date(td0);dd.setDate(td0.getDate()-dow+i);var k=dkey(dd),c=i>dow?'fut':FD[k]?'full':AD[k]?'half':'none';wk+='<span class="wd '+c+(i===dow?' tod':'')+'"><i></i><small>'+t('wkD').split(',')[i]+'</small></span>'}
@@ -2110,7 +2108,7 @@ function patAfter(ok){var it=cur.it;if(!it||!/^pt_/.test(it.l||''))return;S.pats
   if(it.rvp){X.prv=X.prv||{};var a=X.prv[it.rvp]=X.prv[it.rvp]||[];if(a.done)return;a.push(ok?1:0);if(a.length>=(it.rvn||1)){a.done=1;patGrade(it.rvp,a.every(Boolean))}return}
   var l=patById(it.l);if(l&&patDone(l)&&!S.patsr[l.id]){S.patsr[l.id]={box:0,due:now()+864e5-36e5,reps:0,lapses:0};save()}}
 function renderPat(){var b=$('bPat');if(!b)return;b.onclick=function(){var it=patItems();if(!it.length){startSession([{t:'drill',f:'best',n:10}],'home');return}startSession(it,'pat');X.back='home'}}
-function renderBest(){var bb=$('bBot');if(bb){bb.onclick=function(){startSession([{t:'bot'}],'home')};var bn=$('tBotN');if(bn)bn.textContent=botSt().elo}var b=$('bBest');if(!b)return;var st=bestSt();$('bestSub').textContent=t('bestSub',st.lvl,BEST_SEC[st.lvl]);b.onclick=function(){startSession([{t:'drill',f:'best',n:10}],'home')}}
+function renderBest(){var bb=$('bBot');if(bb){bb.onclick=function(){startSession([{t:'bot'}],'home')};var bn=$('tBotN');if(bn)bn.textContent=t('botHn',botLvlOf(botCfg()))}var b=$('bBest');if(!b)return;var st=bestSt();$('bestSub').textContent=t('bestSub',st.lvl,BEST_SEC[st.lvl]);b.onclick=function(){startSession([{t:'drill',f:'best',n:10}],'home')}}
 function renderPlans(){var b=$('bPlans');if(!b)return;var P=sPath(),p=P.filter(function(x){return !x.done})[0]||P[0];if(!p){b.hidden=true;return}
   var pn=pstreakN(),pg=p.k==='s'?sProg(p.L):null;
   $('plansSub').textContent=(pn?'🔥 '+t(pn===1?'streak1':'streak',pn)+' · ':'')+t('sSub',tt(p.t),P.indexOf(p)+1,P.length)+(pg?' · '+Math.min(pg.ok,pg.goal)+'/'+pg.goal:'');b.onclick=startPlans}
@@ -3492,8 +3490,11 @@ var BOT_GRP={gam:{london:['englund'],caro:['gam'],slav:['gam']},
   agg:{london:['englund','rare','qb6','c5'],caro:['adv','fantasy','gam','other'],slav:['gam','other']},
   closed:{london:['classic','kid','bf5'],caro:['adv','nf3'],slav:['qg','london']},
   solid:{london:['classic','bf5','nc6'],caro:['classical','exch','panov'],slav:['qg','exch','london']}},BOT_STY=['mix','agg','gam','closed','solid'];
+/* Dec 21, later ("can we make the rating of the bot editable?"): Auto = adapts (±50), or a fixed level that never changes */
+var BOT_LV=[1000,1200,1400,1600,1800,2000];
+function botLvlOf(cfg){return cfg&&cfg.lvl&&cfg.lvl!=='auto'?+cfg.lvl:botSt().elo}
 function botSt(){var s=S.drill.bot;if(!s||typeof s!=='object')s=S.drill.bot={elo:1500,runs:0,w:0,d:0,l:0,h:[]};return s}
-function botCfg(){try{var c=JSON.parse(localStorage.getItem('taller-aperturas.bot')||'{}');return {side:c.side||'r',sty:c.sty||'mix'}}catch(e){return {side:'r',sty:'mix'}}}
+function botCfg(){try{var c=JSON.parse(localStorage.getItem('taller-aperturas.bot')||'{}');return {side:c.side||'r',sty:c.sty||'mix',lvl:c.lvl||'auto'}}catch(e){return {side:'r',sty:'mix',lvl:'auto'}}}
 function botLines(ops,sty){var out=[];ops.forEach(function(op){var L=(window.REP&&REP[op]&&REP[op].lines)||[],ix=null;
     if(sty!=='mix'&&window.OPLAN&&OPLAN[op]){ix={};var keys=(BOT_GRP[sty]||{})[op]||[];(OPLAN[op].groups||[]).forEach(function(g){if(keys.indexOf(g.k)>=0)(g.g||[]).forEach(function(i){ix[i]=1})})}
     var gn=function(l){return /gambit|blackmar|englund|budapest|von hennig|bayoneta|bayonet/i.test(JSON.stringify(l.name||''))};   /* any line named as a gambit counts for 'gam' and 'agg' */
@@ -3521,16 +3522,17 @@ function botPick(G){var fen=G.c.fen(),bk=botBook(G);
     if(best<9000&&Math.random()<Math.max(.01,(2000-E)/7000)){var bl=cs.filter(function(x){return best-x.s>=120&&best-x.s<=700});if(bl.length)return {san:bl[Math.floor(Math.random()*bl.length)].san,bl:1}}
     var ws=cs.map(function(x){return Math.exp(-(Math.min(1500,best-x.s)-bon(x.san))/T)}),tot=ws.reduce(function(a,b){return a+b},0),r=Math.random()*tot;
     for(var i=0;i<cs.length;i++){r-=ws[i];if(r<=0)return {san:cs[i].san}}return {san:cs[0].san}})}
-function loadBot(){var it=cur.it||{},cfg=botCfg(),st=botSt();if(it.side)cfg.side=it.side;if(it.sty)cfg.sty=it.sty;
+function loadBot(){var it=cur.it||{},cfg=botCfg(),st=botSt();if(it.side)cfg.side=it.side;if(it.sty)cfg.sty=it.sty;if(it.lvl)cfg.lvl=it.lvl;
   var seg=function(k,vals){return '<div class="bseg" data-k="'+k+'">'+vals.map(function(v){return '<button type="button" data-v="'+v[0]+'"'+(cfg[k]===v[0]?' class="on"':'')+'>'+esc(v[1])+'</button>'}).join('')+'</div>'};
   var html='<div class="botset"><p class="bsl">'+t('botColor')+'</p>'+seg('side',[['w',t('botW')],['b',t('botB')],['r',t('botR')]])+
-    '<p class="bsl">'+t('botSty')+'</p>'+seg('sty',BOT_STY.map(function(k){return [k,t('bst_'+k)]}))+'<p class="botrule">'+t('botQ')+'</p></div>';
-  readyGate(t('botT')+' · '+t('botLvlS',st.elo),html,null,function(){botStart(cfg)});
+    '<p class="bsl">'+t('botSty')+'</p>'+seg('sty',BOT_STY.map(function(k){return [k,t('bst_'+k)]}))+
+    '<p class="bsl">'+t('botLvlL')+'</p>'+seg('lvl',[['auto',t('botAuto',st.elo)]].concat(BOT_LV.map(function(v){return [String(v),String(v)]})))+'<p class="botrule">'+t('botQ')+'</p></div>';
+  readyGate(t('botT'),html,null,function(){botStart(cfg)});
   $('prompt').onclick=function(e){var b=e.target.closest('.bseg button');if(!b)return;var k=b.parentNode.dataset.k;cfg[k]=b.dataset.v;
     b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});try{localStorage.setItem('taller-aperturas.bot',JSON.stringify(cfg))}catch(_){}}}
 function botHead(G){var b=Math.max(0,G.bsec);return '<div class="bothead"><span>'+t('botLvl',G.elo,t('bst_'+G.sty))+'</span><span class="botclk">⏱ '+mmss(Math.ceil(b))+'</span></div><div class="bigq botq'+(G.pulse?' pulse':'')+'">'+t('botQ')+'</div>'}
 function botStart(cfg){$('prompt').onclick=null;var me=cfg.side==='r'?(Math.random()<.5?'w':'b'):cfg.side,st=botSt();
-  var ops=me==='w'?['london']:['caro','slav'],G=cur.bot={me:me,sty:cfg.sty,cfg:cfg,elo:st.elo,c:new Chess(),hist:[],fen0:new Chess().fen(),bsec:300,mine:0,mySec:0,slow:0,over:false,tTurn:0};
+  var ops=me==='w'?['london']:['caro','slav'],G=cur.bot={me:me,sty:cfg.sty,cfg:cfg,elo:botLvlOf(cfg),auto:!(cfg.lvl&&cfg.lvl!=='auto'),c:new Chess(),hist:[],fen0:new Chess().fen(),bsec:300,mine:0,mySec:0,slow:0,over:false,tTurn:0};
   G.lines=botLines(ops,cfg.sty);G.all=botLines(ops,'mix');if(G.lines.length)G.tl=G.lines[Math.floor(Math.random()*G.lines.length)];
   Engine.init();anOff();cur.answered=false;$('trBody').classList.remove('answered');$('why').hidden=true;$('choices').hidden=true;$('guide').hidden=true;$('fb').className='feedback';$('fb').textContent='';
   setBoard(G.fen0,me==='b');B.locked=true;B.onMove=onBotMove;$('prompt').innerHTML=botHead(G);
@@ -3552,13 +3554,13 @@ function botMove(G){var t0=now(),prev=G.c.fen();
       oppMoveIn(prev,m.san,G.c.fen(),G.me==='b',function(){if(cur.bot!==G||G.over)return;var o=botOver(G);if(o){botEnd(o[0],o[1]);return}botMyTurn(G);
         var q=document.querySelector('#prompt .botq');if(q){q.classList.add('pulse')}})},wait)})}
 function botEnd(res,why){var G=cur.bot;if(!G||G.over)return;G.over=true;clearInterval(G.sw);dclkStop();B.locked=true;B.onMove=null;var st=botSt(),old=st.elo;
-  if(why!=='stop'){st.runs++;if(res>0){st.w++;st.elo=Math.min(2300,st.elo+50)}else if(res<0){st.l++;st.elo=Math.max(800,st.elo-50)}else st.d++;
+  if(why!=='stop'){st.runs++;if(res>0){st.w++;if(G.auto)st.elo=Math.min(2300,st.elo+50)}else if(res<0){st.l++;if(G.auto)st.elo=Math.max(800,st.elo-50)}else st.d++;
     st.h=(st.h||[]).concat([[today(),old,res,G.mine,Math.round(G.mySec),G.sty,G.me]]).slice(-60);try{dlog('bot',G.c.fen(),res>0,Math.round(G.mySec),why==='time'?1:0,G.sty+':'+G.me)}catch(e){}save()}
   cur.answered=true;cur.stopped=why==='stop';$('trBody').classList.add('answered');cur.expH={fen0:G.fen0,moves:G.hist.slice()};
   var head=why==='stop'?t('botStop'):(res>0?'✓ '+t('botWin'):res<0?'✗ '+t('botLoss'):'= '+t('botDraw'))+' '+t('bw_'+why);
   var avg=G.mine?(G.mySec/G.mine):0;
-  $('fb').className='feedback '+(res>0?'good':res<0?'bad':'');$('fb').innerHTML='<b>'+head+'</b><br><span class="sfwhy">'+t('botStats',G.mine,avg.toFixed(1).replace('.',','),G.slow)+(why!=='stop'&&st.elo!==old?' · '+t('botNew',st.elo):'')+'</span>';
-  $('prompt').innerHTML=botHead(G);gameAgain({t:'bot',side:G.cfg.side,sty:G.cfg.sty,_g:1});var a=$('bGmAgain');if(a)a.textContent='↺ '+t('botAgain')}
+  $('fb').className='feedback '+(res>0?'good':res<0?'bad':'');$('fb').innerHTML='<b>'+head+'</b><br><span class="sfwhy">'+t('botStats',G.mine,avg.toFixed(1).replace('.',','),G.slow)+(why!=='stop'&&G.auto&&st.elo!==old?' · '+t('botNew',st.elo):'')+'</span>';
+  $('prompt').innerHTML=botHead(G);gameAgain({t:'bot',side:G.cfg.side,sty:G.cfg.sty,lvl:G.cfg.lvl,_g:1});var a=$('bGmAgain');if(a)a.textContent='↺ '+t('botAgain')}
 /* Dec 4 ("I don't even notice the time going: I think a few seconds have passed and the minutes are gone"): in the game exercises, after
    30 s on one move the clock turns amber and knocks once; after 60 s it turns red and knocks again — so the feeling of time is trained */
 function slowWatch(A){if(A.sw)return;A.sw=setInterval(function(){if(cur.alarm!==A||A.over){clearInterval(A.sw);var c0=$('dclk');if(c0)c0.classList.remove('slow','vslow');return}

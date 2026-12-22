@@ -117,6 +117,14 @@
     #s-train.exploring .expbar{padding-bottom:76px}
   }
 #s-weak .mkmore{display:none!important}#matchip{margin-right:auto;align-self:center;font-weight:700;font-size:.95rem;color:#5b5f66}#matchip.up{color:#2E7D4F}#matchip.down{color:#C0392B}#matchip[hidden]{display:none}#guide .sdver{color:#B8612F}#fb .thnext{font-weight:500;font-size:.92rem;margin-top:4px;color:#3a3f47}#prompt .thv,#fb .thv{font-weight:700;font-size:.95rem;margin:2px 0 4px}#prompt .thv.ok{color:#2E7D4F}#prompt .thv.no{color:#C0392B}
+  /* Dec 21, later (his screenshot: the ✓ covered «Mejor jugada»; today's dot sat on the «L»): in the compact tiles a done mark sits in the
+     row (the icon steps aside for it), and the streak dots get room above their letters */
+  #s-home .hgrid2 .hm{position:static!important;transform:none!important;margin-left:auto;flex:none}
+  #s-home .hgrid2 .hm.done{width:22px;height:22px;font-size:.8rem}
+  #s-home .hgrid2 .weakbtn.rdone .wi{display:none!important}
+  #s-home .hgrid2 .weakbtn .wt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #s-home .hgrid2 #tBotN{font-size:.85rem;font-weight:600;opacity:.7;white-space:nowrap;flex:none}
+  .hst .wd{gap:5px!important}
   /* Dec 21: bot game */
   .botset{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:6px}
   .botset .bsl{margin:6px 0 0;font-size:.85rem;color:var(--muted)}
@@ -1341,7 +1349,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=245"></script>
+<script src="textos.js?v=247"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=47"></script>
 <script src="planes_aperturas.js?v=33"></script>
@@ -1381,6 +1389,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="ganar.js?v=1"></script>
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
-<script src="app.js?v=453"></script>
+<script src="app.js?v=455"></script>
 </body>
 </html>
