@@ -117,6 +117,16 @@
     #s-train.exploring .expbar{padding-bottom:76px}
   }
 #s-weak .mkmore{display:none!important}#matchip{margin-right:auto;align-self:center;font-weight:700;font-size:.95rem;color:#5b5f66}#matchip.up{color:#2E7D4F}#matchip.down{color:#C0392B}#matchip[hidden]{display:none}#guide .sdver{color:#B8612F}#fb .thnext{font-weight:500;font-size:.92rem;margin-top:4px;color:#3a3f47}#prompt .thv,#fb .thv{font-weight:700;font-size:.95rem;margin:2px 0 4px}#prompt .thv.ok{color:#2E7D4F}#prompt .thv.no{color:#C0392B}
+  /* Dec 21: bot game */
+  .botset{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:6px}
+  .botset .bsl{margin:6px 0 0;font-size:.85rem;color:var(--muted)}
+  .bseg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+  .bseg button{padding:8px 12px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:#fff;color:var(--ink,#1E201D);font:600 .9rem var(--f-body,system-ui)}
+  .bseg button.on{background:var(--accent,#B8612F);border-color:var(--accent,#B8612F);color:#fff}
+  .botrule{margin:10px 0 0;font-weight:700}
+  .bothead{display:flex;justify-content:space-between;gap:8px;font-size:.85rem;color:var(--muted)}
+  .botq{font-weight:700}.botq.pulse{animation:botpulse 1.2s ease 1}
+  @keyframes botpulse{0%{color:var(--accent,#B8612F);transform:scale(1.06)}100%{transform:scale(1)}}
 </style>
 <title>ChessOUT</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23B8612F'/%3E%3Crect x='5' y='5' width='90' height='90' rx='20' fill='none' stroke='%23EFCBA2' stroke-width='3'/%3E%3Ctext x='50' y='74' font-family='serif' font-size='66' fill='%23FFFFFF' text-anchor='middle'%3E%E2%99%9F%3C/text%3E%3C/svg%3E">
@@ -1117,7 +1127,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #s-home .hgrid2 .weakbtn{margin:0!important;height:52px!important;border-radius:16px!important;background:#FBFAF7!important;border:1px solid rgba(0,0,0,.06)!important;box-shadow:0 2px 10px rgba(0,0,0,.05)!important;gap:8px!important}
   #s-home .hgrid .weakbtn{min-height:110px!important;padding:12px 10px 10px!important;gap:6px!important}#s-home .hgrid2{margin-top:10px!important;gap:10px!important}
   #s-home .hgrid2 .weakbtn{height:50px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important}
-  #s-home .hgrid2 #bBest{grid-column:1/-1}#s-home .hgrid2 #bBest small{display:none!important}#s-home .hgrid2 #bBest .go{display:none!important}
+  #s-home .hgrid2 #bBest{grid-column:auto}#s-home .hgrid2 #bBot{background:#FBFAF7!important}#s-home .hgrid2 #bBest small{display:none!important}#s-home .hgrid2 #bBest .go{display:none!important}
   #s-home .hgrid2 #bMineR:not([hidden]):has(+ #bPunR[hidden]){grid-column:1/-1}
   #s-home .hgrid2 .weakbtn:only-child,#s-home .hgrid2 .weakbtn:not([hidden]):first-child:has(+ [hidden]),#s-home .hgrid2 [hidden] + .weakbtn{grid-column:1/-1}
   #s-home .hgrid2 .weakbtn .wi{width:30px!important;height:30px!important;min-width:30px!important;border-radius:9px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
@@ -1193,7 +1203,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     <button class="weakbtn" id="bWeak" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span><span class="wt"><b data-t="weakBtn"></b><small id="weakSub"></small><small class="hsub" id="hsWeak"></small><span class="bar2"><span id="weakBar"></span></span></span><span class="go">›</span></button>
     <button class="weakbtn" id="bPat" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 12h17M12 3.5v17"/><rect x="3.5" y="3.5" width="8.5" height="8.5" fill="currentColor" stroke="none" opacity=".35"/><rect x="12" y="12" width="8.5" height="8.5" fill="currentColor" stroke="none" opacity=".35"/></svg></span><span class="wt"><b data-t="patT"></b><small class="hsub" id="hsPat"></small></span></button>
     </div>
-    <button class="hchip" id="bAlarm" type="button" hidden><span data-t="alShort"></span></button><div class="hgrid2"><button class="weakbtn" id="bBest" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M9.5 2.5h5M12 2.5V5"/></svg></span><span class="wt"><b data-t="bestT"></b><small id="bestSub"></small><small class="hsub" id="hsBest"></small></span><span class="go">›</span></button><button class="weakbtn" id="bMineR" data-go="mine" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></span><span class="wt"><b data-t="chMine"></b></span><em class="hn" id="tMineN"></em></button><button class="weakbtn" id="bPunR" data-go="punish" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12 7l5 5"/></svg></span><span class="wt"><b data-t="chPun"></b></span><em class="hn" id="tPunN"></em></button></div>
+    <button class="hchip" id="bAlarm" type="button" hidden><span data-t="alShort"></span></button><div class="hgrid2"><button class="weakbtn" id="bBest" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M9.5 2.5h5M12 2.5V5"/></svg></span><span class="wt"><b data-t="bestT"></b><small id="bestSub"></small><small class="hsub" id="hsBest"></small></span><span class="go">›</span></button><button class="weakbtn" id="bBot" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.5l5.5 3.5-5.5 3.5z" fill="currentColor"/></svg></span><span class="wt"><b data-t="botHome"></b></span><em class="hn" id="tBotN"></em></button><button class="weakbtn" id="bMineR" data-go="mine" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></span><span class="wt"><b data-t="chMine"></b></span><em class="hn" id="tMineN"></em></button><button class="weakbtn" id="bPunR" data-go="punish" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12 7l5 5"/></svg></span><span class="wt"><b data-t="chPun"></b></span><em class="hn" id="tPunN"></em></button></div>
   </section>
 
   <!-- TRAINER (shared by every exercise type) -->
@@ -1331,7 +1341,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=243"></script>
+<script src="textos.js?v=245"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=47"></script>
 <script src="planes_aperturas.js?v=33"></script>
@@ -1371,6 +1381,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="ganar.js?v=1"></script>
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
-<script src="app.js?v=448"></script>
+<script src="app.js?v=453"></script>
 </body>
 </html>
