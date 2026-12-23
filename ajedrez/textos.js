@@ -573,3 +573,4 @@ Object.assign(TXT.es,{thNoSave:'Aquí ya no había salvación: todas las jugadas
 Object.assign(TXT.en,{thNoSave:'Nothing saved it here: every move loses. This position does not count.'});
 Object.assign(TXT.es,{hsBestNow:'🏆 ¡Tu mejor Elo!',hsToBest:'A {0} de tu mejor ({1})'});
 Object.assign(TXT.en,{hsBestNow:'🏆 Your best Elo!',hsToBest:'{0} from your best ({1})'});
+Object.assign(TXT.es,{bst_rnd:'Al azar'});Object.assign(TXT.en,{bst_rnd:'Random'});

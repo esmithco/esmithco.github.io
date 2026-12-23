@@ -192,7 +192,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=465;
+var APP_VER=466;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3577,7 +3577,7 @@ function alarmStart(){
 var BOT_GRP={gam:{london:['englund'],caro:['gam'],slav:['gam']},
   agg:{london:['englund','rare','qb6','c5'],caro:['adv','fantasy','gam','other'],slav:['gam','other']},
   closed:{london:['classic','kid','bf5'],caro:['adv','nf3'],slav:['qg','london']},
-  solid:{london:['classic','bf5','nc6'],caro:['classical','exch','panov'],slav:['qg','exch','london']}},BOT_STY=['mix','agg','gam','closed','solid'];
+  solid:{london:['classic','bf5','nc6'],caro:['classical','exch','panov'],slav:['qg','exch','london']}},BOT_STY=['rnd','mix','agg','gam','closed','solid'];
 /* Dec 21, later ("can we make the rating of the bot editable?"): Auto = adapts (±50), or a fixed level that never changes */
 var BOT_LV=[1000,1200,1400,1600,1800,2000];
 function botLvlOf(cfg){return cfg&&cfg.lvl&&cfg.lvl!=='auto'?+cfg.lvl:botSt().elo}
@@ -3626,10 +3626,12 @@ function loadBot(){var it=cur.it||{},cfg=botCfg(),st=botSt();if(it.side)cfg.side
   readyGate(t('botT'),html,null,function(){botStart(cfg)});
   $('prompt').onclick=function(e){var b=e.target.closest('.bseg button');if(!b)return;var k=b.parentNode.dataset.k;cfg[k]=b.dataset.v;
     b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});try{localStorage.setItem('taller-aperturas.bot',JSON.stringify(cfg))}catch(_){}}}
-function botHead(G){var b=Math.max(0,G.bsec);return '<div class="bothead"><span>'+t('botLvl',G.elo,t('bst_'+G.sty))+'</span><span class="botclk">⏱ '+mmss(Math.ceil(b))+'</span></div><div class="bigq botq'+(G.pulse?' pulse':'')+'">'+t('botQ')+'</div>'}
+function botHead(G){var b=Math.max(0,G.bsec);return '<div class="bothead"><span>'+t('botLvl',G.elo,t('bst_'+(G.cfg&&G.cfg.sty==='rnd'&&!G.over?'rnd':G.sty)))+'</span><span class="botclk">⏱ '+mmss(Math.ceil(b))+'</span></div><div class="bigq botq'+(G.pulse?' pulse':'')+'">'+t('botQ')+'</div>'}
 function botStart(cfg){$('prompt').onclick=null;var me=cfg.side==='r'?(Math.random()<.5?'w':'b'):cfg.side,st=botSt();
-  var ops=me==='w'?['london']:['caro','slav'],G=cur.bot={me:me,sty:cfg.sty,cfg:cfg,elo:botLvlOf(cfg),auto:!(cfg.lvl&&cfg.lvl!=='auto'),c:new Chess(),hist:[],fen0:new Chess().fen(),bsec:300,mine:0,mySec:0,slow:0,over:false,tTurn:0,clk:[]};
-  G.lines=botLines(ops,cfg.sty);G.all=botLines(ops,'mix');if(G.lines.length)G.tl=G.lines[Math.floor(Math.random()*G.lines.length)];
+  /* Dec 22 ('Al azar': he doesn't want to choose; like a real opponent, the style is a surprise, named at the end) */
+  var sty=cfg.sty==='rnd'?['mix','agg','gam','closed','solid'][Math.floor(Math.random()*5)]:cfg.sty;
+  var ops=me==='w'?['london']:['caro','slav'],G=cur.bot={me:me,sty:sty,cfg:cfg,elo:botLvlOf(cfg),auto:!(cfg.lvl&&cfg.lvl!=='auto'),c:new Chess(),hist:[],fen0:new Chess().fen(),bsec:300,mine:0,mySec:0,slow:0,over:false,tTurn:0,clk:[]};
+  G.lines=botLines(ops,sty);G.all=botLines(ops,'mix');if(G.lines.length)G.tl=G.lines[Math.floor(Math.random()*G.lines.length)];
   Engine.init();anOff();cur.answered=false;$('trBody').classList.remove('answered');$('why').hidden=true;$('choices').hidden=true;$('guide').hidden=true;$('fb').className='feedback';$('fb').textContent='';
   setBoard(G.fen0,me==='b');B.locked=true;B.onMove=onBotMove;$('prompt').innerHTML=botHead(G);
   G.sw=setInterval(function(){if(cur.bot!==G||G.over){clearInterval(G.sw);var c0=$('dclk');if(c0)c0.classList.remove('slow','vslow');return}
