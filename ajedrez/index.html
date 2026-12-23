@@ -1190,6 +1190,23 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 </style>
 <style>/* Dec 22: the home ended 5 px below the screen at 390×667 (wrap padding for the tab bar); home content ends 12 px above the bar */
 .wrap:has(#s-home:not([hidden])){padding-bottom:72px}</style>
+<style>
+  /* Dec 22: Chess.com-like player bars + resign flag in bot games (own drawings) */
+  .pbar{display:flex;align-items:center;gap:8px;min-width:0;width:100%}
+  .pbar .pav{width:30px;height:30px;flex:none;border-radius:7px;background:#6A5244;color:#F6EEE4;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem}
+  .pbar .pav svg{width:20px;height:20px}.pbar .pav.me{background:#B8612F;color:#fff}
+  .pbar .pnm{font-weight:700;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+  .pbar .pcaps{display:inline-flex;align-items:center;flex:1 1 auto;min-width:0;overflow:hidden}
+  .pbar .pcaps .cp{width:17px;height:17px;margin-left:-7px;flex:none}.pbar .pcaps .cp:first-child{margin-left:0}.pbar .pcaps .cp.gap{margin-left:-2px}
+  .pbar .pcaps b{margin-left:5px;font-size:.85rem;color:#5b5f66;font-weight:700}
+  .pbar .pclk{margin-left:auto;flex:none;background:#3D2E26;color:#fff;font-weight:800;font-variant-numeric:tabular-nums;font-size:1.05rem;padding:4px 10px;border-radius:8px}
+  .botq{font-size:.82rem!important;margin-bottom:4px}
+  #pbarMe{margin-right:auto;flex:1 1 auto;width:auto;padding-right:8px}#pbarMe[hidden]{display:none}
+  #botFlag{display:none}
+  #s-train:has(#trBody.botlive) #botFlag{display:inline-flex;align-items:center;justify-content:center;gap:8px;position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));height:54px;z-index:40;font-weight:700;border-radius:14px;background:#FFFBF6;border:1px solid rgba(120,80,50,.18)}
+  #botFlag.sure{background:#C62828!important;border-color:#C62828!important;color:#fff!important}
+  @media (min-width:980px){#s-train:has(#trBody.botlive) #botFlag{left:auto;right:24px;width:220px}}
+</style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><img src="icon-180.png?v=7" alt=""><i></i></div>
@@ -1357,7 +1374,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=253"></script>
+<script src="textos.js?v=255"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=48"></script>
 <script src="planes_aperturas.js?v=34"></script>
@@ -1398,6 +1415,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="ganar.js?v=1"></script>
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
-<script src="app.js?v=471"></script>
+<script src="app.js?v=473"></script>
 </body>
 </html>
