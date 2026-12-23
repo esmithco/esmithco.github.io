@@ -124,6 +124,8 @@
   #s-home .hgrid2 .weakbtn.rdone .wi{display:none!important}
   #s-home .hgrid2 .weakbtn .wt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #s-home .hgrid2 #tBotN{font-size:.85rem;font-weight:600;opacity:.7;white-space:nowrap;flex:none}
+  /* Dec 22 (his iPhone screenshot: 'Jugar · bot 1484' ran past the right edge): columns may shrink below their text; the title ellipsizes */
+  #s-home .hgrid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}#s-home .hgrid2 .weakbtn{min-width:0!important;max-width:100%!important;overflow:hidden!important}#s-home .hgrid2 #tBotN{font-size:.78rem!important}
   .hst .wd{gap:5px!important}
   /* Dec 21: bot game */
   .botset{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:6px}
@@ -1396,6 +1398,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="ganar.js?v=1"></script>
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
-<script src="app.js?v=469"></script>
+<script src="app.js?v=470"></script>
 </body>
 </html>
