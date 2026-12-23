@@ -192,7 +192,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=470;
+var APP_VER=471;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -2172,7 +2172,7 @@ function sdPlan(r){return r[2]==='now'?r[3][0]:r[5]}
 function sdGood(fen,san){var D=cur&&cur.sd;if(!D||!D.r||fen.split(' ').slice(0,4).join(' ')!==D.r[0].split(' ').slice(0,4).join(' '))return false;return (D.r[2]==='now'?D.r[3]:D.r[3]).map(sdSan).indexOf(sdSan(san))>=0}
 /* Dec 18 ("in a trade question I have no time to count whether I'm 2 points ahead — in a game I'd know"): plans positions show the
    material balance next to the clock before he answers (like the captured-pieces count of a game app), so the clock measures the decision */
-function matChip(fen){var el=$('matchip');if(!el)return;if(!fen){el.hidden=true;return}var V={p:1,n:3,b:3,r:5,q:9,k:0},c=new Chess(fen),me=c.turn(),d=0;
+function matChip(fen,me0){var el=$('matchip');if(!el)return;if(!fen){el.hidden=true;return}var V={p:1,n:3,b:3,r:5,q:9,k:0},c=new Chess(fen),me=me0||c.turn(),d=0;
   c.board().forEach(function(row){row.forEach(function(x){if(x)d+=(x.color===me?1:-1)*V[x.type]})});
   el.textContent='⚖ '+(d>0?t('matUp',d):d<0?t('matDown',-d):t('matEq'));el.className=d>0?'up':d<0?'down':'';el.hidden=false}
 function loadSDec(id,k,L,r){matChip(r[0]);var key=sKey(id,k),fen=r[0],me=new Chess(fen).turn(),flip=me==='b';cur.sd={L:L,r:r,key:key,me:me,flip:flip};cur.fen=fen;
@@ -3647,14 +3647,14 @@ function botStart(cfg){$('prompt').onclick=null;B.pre=null;B.preSel=null;var me=
     if(G.rq&&now()-G.rq<3000){botEnd(-1,'res');return}G.rq=now();$('prompt').innerHTML=botHead(G);setTimeout(function(){if(cur.bot===G&&!G.over){G.rq=0;$('prompt').innerHTML=botHead(G)}},3000)};
   G.sw=setInterval(function(){if(cur.bot!==G||G.over){clearInterval(G.sw);var c0=$('dclk');if(c0)c0.classList.remove('slow','vslow');return}
     var el=$('dclk');if(!el||B.locked||!G.tTurn)return;var e=(now()-G.tTurn)/1000;el.classList.toggle('slow',e>=20&&e<40);el.classList.toggle('vslow',e>=40)},300);
-  dclkStart(300,function(){if(cur.bot===G&&!G.over)botEnd(-1,'time')});dclkPause();
+  dclkStart(300,function(){if(cur.bot===G&&!G.over)botEnd(-1,'time')});dclkPause();matChip(G.c.fen(),G.me);
   if(me==='b')botMove(G);else botMyTurn(G)}
-function botMyTurn(G){if(G.over)return;B.locked=false;B.onMove=onBotMove;G.tTurn=now();dclkResume();$('prompt').innerHTML=botHead(G);G.pulse=false;
+function botMyTurn(G){if(G.over)return;B.locked=false;B.onMove=onBotMove;G.tTurn=now();dclkResume();$('prompt').innerHTML=botHead(G);G.pulse=false;matChip(G.c.fen(),G.me);   /* Dec 22 ("I'd like to see who is ahead in material") */
   var pm=B.pre;B.pre=null;B.preSel=null;if(pm){var ok=B.chess.moves({verbose:true}).some(function(m){return m.from===pm.from&&m.to===pm.to});if(ok)setTimeout(function(){if(cur.bot===G&&!G.over&&!B.locked)tryMove(pm.from,pm.to)},60);else drawBoard()}}
 function botOver(G){var c=G.c;if(c.in_checkmate())return [c.turn()===G.me?-1:1,'mate'];if(c.in_stalemate())return [0,'stale'];if(c.in_threefold_repetition())return [0,'rep'];
   if(c.insufficient_material())return [0,'mat'];if(c.in_draw())return [0,'d50'];return null}
 function onBotMove(mv){var G=cur.bot;if(!G||G.over)return;B.locked=true;dclkPause();var e=(now()-G.tTurn)/1000;G.mine++;G.mySec+=e;if(e>30)G.slow++;
-  var dk=$('dclk');if(dk)dk.classList.remove('slow','vslow');G.c.move(mv.san,{sloppy:true});G.hist.push(mv.san);G.clk.push(Math.round(DCLK.left/1000));
+  var dk=$('dclk');if(dk)dk.classList.remove('slow','vslow');G.c.move(mv.san,{sloppy:true});G.hist.push(mv.san);G.clk.push(Math.round(DCLK.left/1000));matChip(G.c.fen(),G.me);
   var o=botOver(G);if(o){botEnd(o[0],o[1]);return}botMove(G)}
 function botMove(G){var t0=now(),prev=G.c.fen();
   botPick(G).then(function(p){if(cur.bot!==G||G.over)return;var ply=G.hist.length,base=p.book?400+Math.random()*700:ply<20?900+Math.random()*1800:1200+Math.random()*3500;
