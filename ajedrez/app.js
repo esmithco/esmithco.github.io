@@ -192,7 +192,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=467;
+var APP_VER=469;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -270,7 +270,7 @@ function drawBoard(){
   var h='';
   for(var vr=0;vr<8;vr++)for(var vf=0;vf<8;vf++){
     var f=B.flip?7-vf:vf,r=B.flip?vr:7-vr,n='abcdefgh'[f]+(r+1);var pc=B.chess?B.chess.get(n):null;
-    var cls='sq '+((f+r)%2?'l':'d')+(B.marks[n]?' '+B.marks[n]:'')+(B.sel===n?' sel':'')+(B.drag&&B.drag.from===n?' drag-from':'');
+    var cls='sq '+((f+r)%2?'l':'d')+(B.marks[n]?' '+B.marks[n]:'')+(B.sel===n?' sel':'')+(B.drag&&B.drag.from===n?' drag-from':'')+((B.pre&&(B.pre.from===n||B.pre.to===n))||B.preSel===n?' premv':'');
     var inner=pc?piece(pc):'';if(B.q&&B.q.sq===n)inner+='<span class="qbadge q-'+B.q.c+'">'+QSYM[B.q.c]+'</span>';if(B.rings&&B.rings[n])cls+=' gring-'+B.rings[n];if(B.badges&&B.badges[n]&&!(B.q&&B.q.sq===n))inner+='<span class="gbadge">'+B.badges[n]+'</span>';   /* Nov 30 ("two icons on one pawn"): the move's ✓/?! badge wins */
     if(HINTS&&B.targets.indexOf(n)>=0)inner+=pc?'<span class="ring"></span>':'<span class="dot"></span>';
     if(vr===7)inner+='<span class="cf">'+'abcdefgh'[f]+'</span>';if(vf===0)inner+='<span class="cr">'+(r+1)+'</span>';
@@ -308,6 +308,12 @@ boardEl.addEventListener('pointerdown',function(e){
   /* Nov 30 (his screenshot: "I wanted to move the pieces, but the board is blocked; it only moves with the arrows"): once an exercise is
      answered, touching a piece on a locked board opens the free analysis right there, and the touch goes on as a normal move */
   if(B.locked&&B.chess&&!EXP&&cur&&cur.answered&&!$('boardwrap').hidden&&!(cur.alarm&&!cur.alarm.over)&&!(cur.bot&&!cur.bot.over)){var n0=sqAt(e.clientX,e.clientY),p0=n0&&B.chess.get(n0);if(p0){try{expOpen()}catch(_){}}}
+  /* Dec 22 (his words: "I'd also like to make pre-moves"): in a bot game, while the bot is thinking, tap (or drag) one of your pieces and
+     then a square: the pre-move is marked red and played the instant the bot's move lands, if it is legal then; tap again to cancel */
+  if(B.locked&&B.chess&&cur&&cur.bot&&!cur.bot.over&&!EXP&&cur.bot.c.turn()!==cur.bot.me){var n1=sqAt(e.clientX,e.clientY);if(n1){e.preventDefault();
+      if(B.pre){B.pre=null;B.preSel=null;drawBoard();return}
+      if(B.preSel){if(n1!==B.preSel)B.pre={from:B.preSel,to:n1};B.preSel=null;drawBoard();return}
+      var p1=B.chess.get(n1);if(p1&&p1.color===cur.bot.me){B.preSel=n1;B.preDrag=true;drawBoard()}}return}
   if(B.locked||!B.chess)return;var n=sqAt(e.clientX,e.clientY);if(!n)return;e.preventDefault();
   if(B.sel&&B.targets.indexOf(n)>=0){tryMove(B.sel,n);return}
   var pc=B.chess.get(n);
@@ -322,7 +328,8 @@ boardEl.addEventListener('pointermove',function(e){if(!B.drag)return;var r=board
 function endDrag(e){if(!B.drag)return;var d=B.drag;B.drag=null;var to=e&&e.type==='pointerup'?sqAt(e.clientX,e.clientY):null;
   if(to&&to!==d.from&&B.targets.indexOf(to)>=0){tryMove(d.from,to);return}
   if(to===d.from&&d.wasSel&&!d.moved){B.sel=null;B.targets=[]}drawBoard()}
-boardEl.addEventListener('pointerup',endDrag);boardEl.addEventListener('pointercancel',endDrag);
+boardEl.addEventListener('pointerup',endDrag);
+boardEl.addEventListener('pointerup',function(e){if(!B.preDrag)return;B.preDrag=false;var to=sqAt(e.clientX,e.clientY);if(B.preSel&&to&&to!==B.preSel&&cur&&cur.bot&&!cur.bot.over){B.pre={from:B.preSel,to:to};B.preSel=null;drawBoard()}});boardEl.addEventListener('pointercancel',endDrag);
 function setBoard(fen,flip,lastSan,prevFen){
   B.animTok=(B.animTok||0)+1;   /* a new board cancels any slide still running */
   B.chess=new Chess(fen);B.flip=flip;B.sel=null;B.targets=[];B.marks={};B.flash=null;B.arrows=[];B.drag=null;B.onTap=null;B.badges={};B.rings={};B.q=null;
@@ -1038,7 +1045,7 @@ function fitIntro(){var db=$('demoBar'),demo=db&&!db.hidden,intro=cur&&cur.lintr
   /* Nov 27: also on the line demo ("I can't see the board": the fixed ◀ ▶ bar covered it) — the board shrinks to end above that bar */
   var top=bw.getBoundingClientRect().top+scrollY,avail=demo?Math.floor(barTop()-22-96-bw.getBoundingClientRect().top):innerHeight-top-150,w=bw.getBoundingClientRect().width;
   if(avail<w)bw.style.setProperty('max-width',Math.max(200,Math.round(avail))+'px','important')}
-function renderItem(){try{$('guide').classList.remove('dvs');matChip(null)}catch(e){}expDrop();var sdc=document.querySelector('.sdcard');if(sdc)sdc.remove();$('s-train').classList.remove('exploring');$('trBody').classList.remove('indemo');
+function renderItem(){B.pre=null;B.preSel=null;try{$('guide').classList.remove('dvs');matChip(null)}catch(e){}expDrop();var sdc=document.querySelector('.sdcard');if(sdc)sdc.remove();$('s-train').classList.remove('exploring');$('trBody').classList.remove('indemo');
   if(PEEK)peekOff();var ns0=$('noteSheet');if(ns0)ns0.remove();closeItemTime();stopTimers();dclkStop();window.scrollTo(0,0);anOff();$('trBody').classList.remove('drillrev','alwatch','canexp','sfwatch','gating');if($('slotNav'))$('slotNav').innerHTML='';$('prompt').style.minHeight='';$('choices').classList.remove('fixbar');var pin=$('bPlanIn');if(pin)pin.remove();$('choices').classList.remove('four');$('demoBar').hidden=true;boardEl.classList.remove('nopieces');
   if(X.i>=X.items.length){endSession();return}
   $('boardwrap').style.removeProperty('max-width');setTimeout(fitIntro,80);$('s-train').classList.remove('msgonly');
@@ -3620,14 +3627,14 @@ function botPick(G){var fen=G.c.fen(),bk=botBook(G);
     for(var i=0;i<cs.length;i++){r-=ws[i];if(r<=0)return {san:cs[i].san}}return {san:cs[0].san}})}
 function loadBot(){var it=cur.it||{},cfg=botCfg(),st=botSt();if(it.side)cfg.side=it.side;if(it.sty)cfg.sty=it.sty;if(it.lvl)cfg.lvl=it.lvl;
   var seg=function(k,vals){return '<div class="bseg" data-k="'+k+'">'+vals.map(function(v){return '<button type="button" data-v="'+v[0]+'"'+(cfg[k]===v[0]?' class="on"':'')+'>'+esc(v[1])+'</button>'}).join('')+'</div>'};
-  var html='<div class="botset"><p class="bsl">'+t('botColor')+'</p>'+seg('side',[['w',t('botW')],['b',t('botB')],['r',t('botR')]])+
+  var html='<div class="botset"><p class="bsl">'+t('botColor')+'</p>'+seg('side',[['r',t('botR')],['w',t('botW')],['b',t('botB')]])+
     '<p class="bsl">'+t('botSty')+'</p>'+seg('sty',BOT_STY.map(function(k){return [k,t('bst_'+k)]}))+
     '<p class="bsl">'+t('botLvlL')+'</p>'+seg('lvl',[['auto',t('botAuto',st.elo)]].concat(BOT_LV.map(function(v){return [String(v),String(v)]})))+'<p class="botrule">'+t('botQ')+'</p></div>';
   readyGate(t('botT'),html,null,function(){botStart(cfg)});
   $('prompt').onclick=function(e){var b=e.target.closest('.bseg button');if(!b)return;var k=b.parentNode.dataset.k;cfg[k]=b.dataset.v;
     b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});try{localStorage.setItem('taller-aperturas.bot',JSON.stringify(cfg))}catch(_){}}}
 function botHead(G){var b=Math.max(0,G.bsec);return '<div class="bothead"><span>'+t('botLvl',G.elo,t('bst_'+(G.cfg&&G.cfg.sty==='rnd'&&!G.over?'rnd':G.sty)))+'</span>'+(G.over?'':'<button type="button" id="botResign" class="botres'+(G.rq&&now()-G.rq<3000?' sure':'')+'">'+t(G.rq&&now()-G.rq<3000?'botResSure':'botRes')+'</button>')+'<span class="botclk">⏱ '+mmss(Math.ceil(b))+'</span></div><div class="bigq botq'+(G.pulse?' pulse':'')+'">'+t('botQ')+'</div>'}
-function botStart(cfg){$('prompt').onclick=null;var me=cfg.side==='r'?(Math.random()<.5?'w':'b'):cfg.side,st=botSt();
+function botStart(cfg){$('prompt').onclick=null;B.pre=null;B.preSel=null;var me=cfg.side==='r'?(Math.random()<.5?'w':'b'):cfg.side,st=botSt();
   /* Dec 22 ('Al azar': he doesn't want to choose; like a real opponent, the style is a surprise, named at the end) */
   var sty=cfg.sty==='rnd'?['mix','agg','gam','closed','solid'][Math.floor(Math.random()*5)]:cfg.sty;
   var ops=me==='w'?['london']:['caro','slav'],G=cur.bot={me:me,sty:sty,cfg:cfg,elo:botLvlOf(cfg),auto:!(cfg.lvl&&cfg.lvl!=='auto'),c:new Chess(),hist:[],fen0:new Chess().fen(),bsec:300,mine:0,mySec:0,slow:0,over:false,tTurn:0,clk:[]};
@@ -3642,7 +3649,8 @@ function botStart(cfg){$('prompt').onclick=null;var me=cfg.side==='r'?(Math.rand
     var el=$('dclk');if(!el||B.locked||!G.tTurn)return;var e=(now()-G.tTurn)/1000;el.classList.toggle('slow',e>=20&&e<40);el.classList.toggle('vslow',e>=40)},300);
   dclkStart(300,function(){if(cur.bot===G&&!G.over)botEnd(-1,'time')});dclkPause();
   if(me==='b')botMove(G);else botMyTurn(G)}
-function botMyTurn(G){if(G.over)return;B.locked=false;B.onMove=onBotMove;G.tTurn=now();dclkResume();$('prompt').innerHTML=botHead(G);G.pulse=false}
+function botMyTurn(G){if(G.over)return;B.locked=false;B.onMove=onBotMove;G.tTurn=now();dclkResume();$('prompt').innerHTML=botHead(G);G.pulse=false;
+  var pm=B.pre;B.pre=null;B.preSel=null;if(pm){var ok=B.chess.moves({verbose:true}).some(function(m){return m.from===pm.from&&m.to===pm.to});if(ok)setTimeout(function(){if(cur.bot===G&&!G.over&&!B.locked)tryMove(pm.from,pm.to)},60);else drawBoard()}}
 function botOver(G){var c=G.c;if(c.in_checkmate())return [c.turn()===G.me?-1:1,'mate'];if(c.in_stalemate())return [0,'stale'];if(c.in_threefold_repetition())return [0,'rep'];
   if(c.insufficient_material())return [0,'mat'];if(c.in_draw())return [0,'d50'];return null}
 function onBotMove(mv){var G=cur.bot;if(!G||G.over)return;B.locked=true;dclkPause();var e=(now()-G.tTurn)/1000;G.mine++;G.mySec+=e;if(e>30)G.slow++;
@@ -3655,7 +3663,7 @@ function botMove(G){var t0=now(),prev=G.c.fen();
       if(G.bsec<=0){botEnd(1,'btime');return}G.pulse=true;$('prompt').innerHTML=botHead(G);
       oppMoveIn(prev,m.san,G.c.fen(),G.me==='b',function(){if(cur.bot!==G||G.over)return;var o=botOver(G);if(o){botEnd(o[0],o[1]);return}botMyTurn(G);
         var q=document.querySelector('#prompt .botq');if(q){q.classList.add('pulse')}})},wait)})}
-function botEnd(res,why){var G=cur.bot;if(!G||G.over)return;G.over=true;clearInterval(G.sw);dclkStop();B.locked=true;B.onMove=null;var st=botSt(),old=st.elo;
+function botEnd(res,why){var G=cur.bot;if(!G||G.over)return;G.over=true;B.pre=null;B.preSel=null;clearInterval(G.sw);dclkStop();B.locked=true;B.onMove=null;var st=botSt(),old=st.elo;
   if(why!=='stop'){st.runs++;if(res>0){st.w++;if(G.auto)st.elo=Math.min(2300,st.elo+8)}else if(res<0){st.l++;if(G.auto)st.elo=Math.max(800,st.elo-8)}else st.d++;
     st.h=(st.h||[]).concat([[today(),old,res,G.mine,Math.round(G.mySec),G.sty,G.me]]).slice(-60);
     /* Dec 21, later ("are you saving my games with the bot? that can help to analyse me"): every finished game is kept whole — moves, both
@@ -4149,7 +4157,7 @@ function loadThreat(){var KG=!!(cur.it&&cur.it.king),N=(cur.it&&cur.it.n)||10,ke
      ✓ Segura / ✗ Me castiga → his move slides in and he plays THEIR punishment. A bad row is right only with a punishing reply. */
   var nb=Math.ceil(N/2),bad=rows.slice(0,nb).map(function(r){return {bad:1,r:r,fenA:r[0],my:r[1],fenB:r[2],prev:r[10]||null}});
   var sk=function(r){return 'ths:'+r[0]+'|'+r[2]},safe=[];
-  if(KG)freshFirst((window.KSAFE&&KSAFE.safe)||[],function(r){return 'kss:'+r[0]}).some(function(r){if(!realChoice(r[2]))return false;safe.push({bad:0,r:r,fenA:r[2],my:r[1],fenB:r[0],key:'kss:'+r[0]});return safe.length>=N-bad.length});
+  if(KG)freshFirst((window.KSAFE&&KSAFE.safe)||[],function(r){return 'kss:'+r[0]}).some(function(r){if(!realChoice(r[2]))return false;safe.push({bad:0,r:r,fenA:r[2],my:r[1],fenB:r[0],key:'kss:'+r[0],prev:r[3]||null});return safe.length>=N-bad.length});
   else freshFirst((window.SAFE||[]).filter(function(r){return r[3]==='s'}),sk).some(function(r){try{var c=new Chess(r[0]),m=c.move(r[2],{sloppy:true});if(!m||m.san.indexOf('+')>=0||!realChoice(c.fen()))return false;safe.push({bad:0,r:r,fenA:c.fen(),my:m.san,fenB:r[0],prev:r[1],key:sk(r)})}catch(e){}return safe.length>=N-bad.length});
   /* Dec 20 (his words: "I don't want a lot of exercises… if two are the same with another name, only one"): the king positions
      (kingsafe.js, Lichess mate puzzles, CC0) are not a new drill: about 4 of every 10 positions here are about his KING — his move lets
@@ -4158,8 +4166,8 @@ function loadThreat(){var KG=!!(cur.it&&cur.it.king),N=(cur.it&&cur.it.n)||10,ke
       ksn=function(r){return !!(seenAny(kk(r))||seenView()['pos:'+r[2].split(' ').slice(0,4).join(' ')])},kf=kAll.filter(function(r){return !ksn(r)}),ko=kAll.filter(ksn),
       kRows=kf.filter(function(r){return lvOf(r)===lv}).concat(kf.filter(function(r){return lvOf(r)<lv}).reverse(),ko.filter(function(r){return lvOf(r)<=lv}),kf.filter(function(r){return lvOf(r)>lv})),
       nkb=Math.min(kRows.length,Math.round(bad.length*.4)),nks=Math.round(safe.length*.4),kSafe=[];
-    freshFirst(KSAFE.safe||[],function(r){return 'kss:'+r[0]}).some(function(r){if(!realChoice(r[2]))return false;kSafe.push({bad:0,kg:1,r:r,fenA:r[2],my:r[1],fenB:r[0],key:'kss:'+r[0]});return kSafe.length>=nks});
-    bad=bad.slice(0,bad.length-nkb).concat(kRows.slice(0,nkb).map(function(r){return {bad:1,kg:1,r:r,fenA:r[0],my:r[1],fenB:r[2]}}));
+    freshFirst(KSAFE.safe||[],function(r){return 'kss:'+r[0]}).some(function(r){if(!realChoice(r[2]))return false;kSafe.push({bad:0,kg:1,r:r,fenA:r[2],my:r[1],fenB:r[0],key:'kss:'+r[0],prev:r[3]||null});return kSafe.length>=nks});
+    bad=bad.slice(0,bad.length-nkb).concat(kRows.slice(0,nkb).map(function(r){return {bad:1,kg:1,r:r,fenA:r[0],my:r[1],fenB:r[2],prev:r[10]||null}}));
     safe=safe.slice(0,safe.length-kSafe.length).concat(kSafe)}
   if(KG){bad.forEach(function(P){P.kg=1});safe.forEach(function(P){P.kg=1})}
   rows=bad.concat(safe);for(var i=rows.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=rows[i];rows[i]=rows[j];rows[j]=x}
