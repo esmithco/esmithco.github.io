@@ -574,3 +574,5 @@ Object.assign(TXT.en,{thNoSave:'Nothing saved it here: every move loses. This po
 Object.assign(TXT.es,{hsBestNow:'🏆 ¡Tu mejor Elo!',hsToBest:'A {0} de tu mejor ({1})'});
 Object.assign(TXT.en,{hsBestNow:'🏆 Your best Elo!',hsToBest:'{0} from your best ({1})'});
 Object.assign(TXT.es,{bst_rnd:'Al azar'});Object.assign(TXT.en,{bst_rnd:'Random'});
+Object.assign(TXT.es,{botRes:'🏳 Rendirse',botResSure:'¿Seguro? Toca otra vez',bw_res:'por rendición.'});
+Object.assign(TXT.en,{botRes:'🏳 Resign',botResSure:'Sure? Tap again',bw_res:'by resignation.'});

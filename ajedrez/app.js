@@ -192,7 +192,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=466;
+var APP_VER=467;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 var boardEl=$('board'),arrowEl=$('arrows');
@@ -3626,7 +3626,7 @@ function loadBot(){var it=cur.it||{},cfg=botCfg(),st=botSt();if(it.side)cfg.side
   readyGate(t('botT'),html,null,function(){botStart(cfg)});
   $('prompt').onclick=function(e){var b=e.target.closest('.bseg button');if(!b)return;var k=b.parentNode.dataset.k;cfg[k]=b.dataset.v;
     b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});try{localStorage.setItem('taller-aperturas.bot',JSON.stringify(cfg))}catch(_){}}}
-function botHead(G){var b=Math.max(0,G.bsec);return '<div class="bothead"><span>'+t('botLvl',G.elo,t('bst_'+(G.cfg&&G.cfg.sty==='rnd'&&!G.over?'rnd':G.sty)))+'</span><span class="botclk">⏱ '+mmss(Math.ceil(b))+'</span></div><div class="bigq botq'+(G.pulse?' pulse':'')+'">'+t('botQ')+'</div>'}
+function botHead(G){var b=Math.max(0,G.bsec);return '<div class="bothead"><span>'+t('botLvl',G.elo,t('bst_'+(G.cfg&&G.cfg.sty==='rnd'&&!G.over?'rnd':G.sty)))+'</span>'+(G.over?'':'<button type="button" id="botResign" class="botres'+(G.rq&&now()-G.rq<3000?' sure':'')+'">'+t(G.rq&&now()-G.rq<3000?'botResSure':'botRes')+'</button>')+'<span class="botclk">⏱ '+mmss(Math.ceil(b))+'</span></div><div class="bigq botq'+(G.pulse?' pulse':'')+'">'+t('botQ')+'</div>'}
 function botStart(cfg){$('prompt').onclick=null;var me=cfg.side==='r'?(Math.random()<.5?'w':'b'):cfg.side,st=botSt();
   /* Dec 22 ('Al azar': he doesn't want to choose; like a real opponent, the style is a surprise, named at the end) */
   var sty=cfg.sty==='rnd'?['mix','agg','gam','closed','solid'][Math.floor(Math.random()*5)]:cfg.sty;
@@ -3634,6 +3634,10 @@ function botStart(cfg){$('prompt').onclick=null;var me=cfg.side==='r'?(Math.rand
   G.lines=botLines(ops,sty);G.all=botLines(ops,'mix');if(G.lines.length)G.tl=G.lines[Math.floor(Math.random()*G.lines.length)];
   Engine.init();anOff();cur.answered=false;$('trBody').classList.remove('answered');$('why').hidden=true;$('choices').hidden=true;$('guide').hidden=true;$('fb').className='feedback';$('fb').textContent='';
   setBoard(G.fen0,me==='b');B.locked=true;B.onMove=onBotMove;$('prompt').innerHTML=botHead(G);
+  /* Dec 22 ("a button to resign, not Terminar: if I resign it's because I made a mistake, and that must be saved"): Rendirse = a real loss
+     (rating −8 on Auto, the game saved in bgames with why 'res' for the review); two taps within 3 s so a slip can't end the game */
+  $('prompt').onclick=function(e){var b=e.target.closest('#botResign');if(!b||cur.bot!==G||G.over)return;
+    if(G.rq&&now()-G.rq<3000){botEnd(-1,'res');return}G.rq=now();$('prompt').innerHTML=botHead(G);setTimeout(function(){if(cur.bot===G&&!G.over){G.rq=0;$('prompt').innerHTML=botHead(G)}},3000)};
   G.sw=setInterval(function(){if(cur.bot!==G||G.over){clearInterval(G.sw);var c0=$('dclk');if(c0)c0.classList.remove('slow','vslow');return}
     var el=$('dclk');if(!el||B.locked||!G.tTurn)return;var e=(now()-G.tTurn)/1000;el.classList.toggle('slow',e>=20&&e<40);el.classList.toggle('vslow',e>=40)},300);
   dclkStart(300,function(){if(cur.bot===G&&!G.over)botEnd(-1,'time')});dclkPause();
