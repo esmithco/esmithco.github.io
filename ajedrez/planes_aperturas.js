@@ -146,7 +146,7 @@ O.slav.sys={goal:{es:'El mismo esquema que tu Caro-Kann: c6–d5 sólido, alfil 
   englund:['Un gambito: desarrolla sin miedo. Quédate el peón si es gratis; si para sujetarlo pierdes jugadas, devuélvelo y sigue sacando piezas.','A gambit: develop without fear. Keep the pawn if it is free; if holding it costs moves, give it back and keep developing.'],
   c5:['Te atacan el centro pronto: avanzas tu peón y ganas espacio.','They hit your centre early: push your pawn and gain space.']},
  caro:{adv:['Cierran el centro: sacas tu alfil primero, luego …e6 y, con todo listo, …c5 contra su cadena.','They close the centre: bishop out first, then …e6 and, with everything ready, …c5 against their chain.'],
-  exch:['Cambian peones: posición tranquila; juegas por el lado de la dama.','They trade pawns: a calm position; you play on the queenside.'],
+  exch:['Cambian peones: posición tranquila; juegas por el lado de la dama. Si empujan g4 y h4, no enroques corto delante de sus peones.','They trade pawns: a calm position; you play on the queenside. If they push g4 and h4, don’t castle short in front of their pawns.'],
   panov:['Juegan rápido por el centro: desarrollas pronto y bloqueas su peón.','They rush the centre: develop quickly and block their pawn.'],
   classical:['Cambias en el centro y tu alfil sale antes de cerrar el camino.','Trade in the centre and get your bishop out before closing its path.'],
   fantasy:['Quieren un centro grande: juegas sólido y lo atacas después.','They want a big centre: play solid and attack it later.'],
@@ -202,4 +202,9 @@ O.slav.groups.push({k:'gam',g:[34,35,36,37],t:{es:'Contra gambitos con e4',en:'A
  G.watch={es:['Su Ng5 contra f7: responde …e6 (no …h6). Si sacrifican en f7, Kxf7 y tienes una pieza de más.','Después de …e6, no …Nf6? si su caballo puede ir a e5: primero …Be7.','Su peón h si avanza mucho (h4–h5) puede quedar débil.'],en:['Their Ng5 against f7: answer …e6 (not …h6). If they sacrifice on f7, Kxf7 and you are a piece up.','After …e6, not …Nf6? if their knight can reach e5: …Be7 first.','Their h-pawn, if it goes too far (h4–h5), can become weak.']};
  G.avoid={es:'Contra Ng5, no juegues …h6: es lo que permite el sacrificio en f7.',en:'Against Ng5, do not play …h6: that is what allows the f7 sacrifice.'}}
  var c=O.caro.core;if(c&&c.indexOf(45)<0){var i=c.indexOf(6);c.splice(i<0?c.length:i+1,0,45)}})();
+/* Dec 24 (his losses of Dec 23-24: the Caro Exchange with Bd3 and a g4-h4-h5 storm, the Advance with c4 after his early …c5):
+   three lines in the Caro core, right after the lines they branch from */
+(function(){var G=function(k){return O.caro.groups.filter(function(g){return g.k===k})[0]},e=G('exch'),a=G('adv');
+ if(e&&e.g.indexOf(51)<0)e.g.splice(0,0,51,52);if(a&&a.g.indexOf(53)<0)a.g.splice(1,0,53);
+ var c=O.caro.core;if(c&&c.indexOf(51)<0){var i=c.indexOf(27);c.splice(i<0?0:i+1,0,51,52);i=c.indexOf(32);c.splice(i<0?c.length:i+1,0,53)}})();
 })();

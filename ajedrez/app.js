@@ -213,7 +213,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=474;
+var APP_VER=475;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -1833,19 +1833,39 @@ function extraPath(op){var L=REP[op].lines,core=linePath(op),seq=[],o=window.OPL
       Sp=[];sg.forEach(function(k){seq.forEach(function(i){if(gs[i]===k&&!trap(i))Sp.push(i)})});
   var rest=seq.filter(function(i){return T.indexOf(i)<0&&Sp.indexOf(i)<0}).map(function(i,k){return [i,gm(i),k]}).sort(function(a,b){return b[1]-a[1]||a[2]-b[2]}).map(function(x){return x[0]});
   var out=[];for(var k=0;k<Math.max(T.length,Sp.length);k++){if(Sp[k]!=null)out.push(Sp[k]);if(T[k]!=null)out.push(T[k])}
-  return out.concat(rest)}
-function pathNow(op,ex,n){var seq=linePath(op);if(ex&&ex.length){var s0=seq;seq=seq.filter(function(i){return ex.indexOf(i)<0});if(!seq.length)seq=s0}for(var k=0;k<seq.length;k++)if(!pathDone(op,seq[k]))return seq[k];
+  return agrFirst(op,out.concat(rest))}
+/* Dec 24 ("from today the openings you show me should be the ones where the opponent is most aggressive — gambits or whatever"; that
+   day he lost a Caro to a g4-h4-h5 storm, a Slav to the Queen's Gambit and a London where …Nb4 came in): agrS = how aggressive the
+   OPPONENT is in a line, from its first 24 plies — a gambit section or name (+3), each check (+2), giving material (+2), an early
+   queen sortie (+1), flank pawns marching f/g/h (+1 each, max 3); a hand flag `agr` = +3. Score ≥ 3 = aggressive. New lines, reviews
+   and the weak-line exercise all take aggressive lines first. */
+var AGRS={},AGRG=['gam','englund','panov'],AGRV={p:1,n:3,b:3,r:5,q:9,k:0};
+function agrS(op,i){var id=op+':'+i;if(AGRS[id]!=null)return AGRS[id];var R=REP[op],l=R.lines[i];if(!l)return 0;
+  var th=R.side==='w'?'b':'w',s=l.agr?3:0,fl=0,dn=0,gk=null,o=window.OPLAN&&OPLAN[op];
+  (o?o.groups:[]).forEach(function(g){if(!gk&&g.g.indexOf(i)>=0)gk=g.k});if(AGRG.indexOf(gk)>=0)s+=3;
+  if(/gambit/i.test(l.name?(l.name.es||'')+' '+(l.name.en||''):''))s+=3;
+  try{var c=new Chess();for(var k=0;k<Math.min(24,l.moves.length);k++){var t=c.turn(),mv=c.move(l.moves[k],{sloppy:true});if(!mv)break;if(t!==th)continue;
+    if(c.in_check())s+=2;if(mv.piece==='q'&&k<12)s+=1;
+    if(mv.piece==='p'&&'fgh'.indexOf(mv.to[0])>=0&&(th==='w'?+mv.to[1]>=4:+mv.to[1]<=5)&&fl<3){fl++;s++}
+    if(!dn){var b=0;c.board().forEach(function(r){r.forEach(function(x){if(x)b+=(x.color===th?1:-1)*AGRV[x.type]})});if(b<=-1){dn=1;s+=2}}}}catch(e){}
+  return AGRS[id]=s}
+function isAgr(op,i){return agrS(op,i)>=3}
+function agrFirst(op,a){return a.filter(function(i){return isAgr(op,i)}).concat(a.filter(function(i){return !isAgr(op,i)}))}
+function pathNow(op,ex,n){var seq=linePath(op);if(ex&&ex.length){var s0=seq;seq=seq.filter(function(i){return ex.indexOf(i)<0});if(!seq.length)seq=s0}var sa=agrFirst(op,seq);for(var k=0;k<sa.length;k++)if(!pathDone(op,sa[k]))return sa[k];
   var day=Math.floor((now()-new Date().getTimezoneOffset()*6e4)/864e5),old=function(a,b){return lineLast(op,a)-lineLast(op,b)},
-      due=seq.filter(function(i){return (S.rep[lineId(op,i)].due||0)<=now()}).sort(old),
+      ag=function(a,b){return (isAgr(op,b)?1:0)-(isAgr(op,a)?1:0)||old(a,b)},
+      due=seq.filter(function(i){return (S.rep[lineId(op,i)].due||0)<=now()}).sort(ag),
       fresh=due.filter(function(i){return now()-lineLast(op,i)>=2*864e5}),
-      extra=extraPath(op).filter(function(i){return !pathDone(op,i)&&!(ex&&ex.indexOf(i)>=0)});
-  if(extra.length&&(!fresh.length||(day+(n||1)-1)%2===0))return extra[0];   /* a 2nd session the same day gets the other kind */
+      extra=extraPath(op).filter(function(i){return !pathDone(op,i)&&!(ex&&ex.indexOf(i)>=0)}),
+      par=(day+(n||1)-1)%2===0,eA=extra.length&&isAgr(op,extra[0]),fA=fresh.length&&isAgr(op,fresh[0]);
+  if(eA&&(!fA||par))return extra[0];if(fA)return fresh[0];   /* Dec 24: an aggressive line (new or due) beats a quiet one */
+  if(extra.length&&(!fresh.length||par))return extra[0];   /* a 2nd session the same day gets the other kind */
   if(fresh.length)return fresh[0];if(due.length)return due[0];
   return extra.length?extra[0]:seq.slice().sort(old)[0]}
 /* the learned lines he knows least (misses capped at 3, low box, days since last played) — the daily's position exercise comes from one of
    the top 3, rotating by day (Dec 15: the same weak line used to give the position exercise several days in a row) */
 function weakLine(op,skip){var C=[];linePath(op).forEach(function(i){if(i===skip||(skip&&skip.indexOf&&skip.indexOf(i)>=0))return;var st=S.rep[lineId(op,i)];if(!st||!st.reps||!pathDone(op,i))return;   /* Dec 10: only lines learned since the last start-over */
-  C.push([i,Math.min(3,st.lapses||0)*2+Math.max(0,4-(st.box||0))+(now()-lineLast(op,i))/864e5])});if(!C.length)return null;
+  C.push([i,Math.min(3,st.lapses||0)*2+Math.max(0,4-(st.box||0))+(now()-lineLast(op,i))/864e5+(isAgr(op,i)?3:0)])});if(!C.length)return null;
   C.sort(function(a,b){return b[1]-a[1]});var day=Math.floor((now()-new Date().getTimezoneOffset()*6e4)/864e5);return C[day%Math.min(3,C.length)][0]}   /* Dec 15: misses capped at 3 + days since it was last played, so one weak line can't win every day */
 function pathNext(op,i){var seq=linePath(op),k=seq.indexOf(i);return k>=0&&k<seq.length-1?seq[k+1]:null}
 /* Nov 24 (his idea, like Lotus Chess): POSITION EXERCISES — a position from the middle of one of his lines, right after the
@@ -2549,7 +2569,7 @@ var OPSIG={london:['d4','d5','Bf4','Nf6','e3','e6','Nf3','c5','c3','Nc6','Nbd2',
 function opSig(op){var c=new Chess(),last=null;(OPSIG[op]||[]).forEach(function(m){var x=c.move(m);if(x)last=x});return {fen:c.fen(),last:last}}
 function opSideOf(op){return REP[op].side==='b'?'b':'w'}
 function opProg(op){var seq=linePath(op),d=seq.filter(function(i){return pathDone(op,i)}).length;return {d:d,n:seq.length}}
-function opNextLearn(op){var seq=linePath(op),i=seq.filter(function(x){return !pathDone(op,x)})[0];if(i==null)return null;if(corePath(op))return seq.filter(function(x){return !pathDone(op,x)});
+function opNextLearn(op){var seq=linePath(op),i=seq.filter(function(x){return !pathDone(op,x)})[0];if(i==null)return null;if(corePath(op))return agrFirst(op,seq.filter(function(x){return !pathDone(op,x)}));
   var g=planOf(op,i),grp=g?g.g.filter(function(x){return seq.indexOf(x)>=0}):seq.filter(function(x){return !planOf(op,x)});
   return grp.filter(function(x){return !pathDone(op,x)})}
 function renderRepHub(){
@@ -5312,5 +5332,5 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
     if(location.hash==='#train'){$('syncStatus').textContent=t('newVer');window.addEventListener('hashchange',function h(){if(location.hash!=='#train'){window.removeEventListener('hashchange',h);location.reload()}})}else location.reload()});
 }
 /* local testing only: start any session from the console (never on the real site) */
-if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={lvm:function(){return {M:LVM,P:Object.keys(LVMP)}},xp:function(op){return extraPath(op)},pn:function(op,ex,n){return pathNow(op,ex||[],n)},botEnd:function(r,w){botEnd(r,w)},snd:function(k){snd(k)},def:function(p){var x=defMake({p:p});if(!x)return null;cur.def={list:[x],n:0,ok:0,total:1,t0:now()};$('trBody').classList.remove('gating');$('boardwrap').hidden=false;defNext();return {fix:x.fix,delay:x.delay}},lv:function(f){return lv(f)},why:function(f,m){return whyTxt(f,m)},mixed:function(){var m=sMixed();return m&&m.items},expOpen:function(){expOpen()},merge:function(R){mergeProgress(R);save()},prog:function(k){var cs=cardsOf(k);return {total:cs.length,solved:cs.filter(function(c){return c.last===1}).length,done:cs.filter(isDone).length,queue:cardQueue(k).length,missed:cs.filter(function(c){return c.last===0}).length,notDone:cs.filter(function(c){return !isDone(c)}).map(function(c){return c.id.slice(-30)+'|'+(c.last)+'|'+(c.reps||0)})}},go:function(items,src){startSession(items,src||'weak')},sdh:function(r){return sdHand(r)},sl:function(L){return sLive(L)},rv:function(){return rvItems()},wk:function(){return weakItems().items},S:function(){return S},today:function(n){return buildToday(n)},mid:function(g,n){return midItems(g,n)},wl:function(op){return weakLine(op)},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},scn:function(){var o={};SPLAN.forEach(function(L){var c={};(L.ex||[]).forEach(function(r){var n=sdScenes({r:r}).length;c[r[2]+':'+n]=(c[r[2]+':'+n]||0)+1});o[L.id]=c});return o},sd:function(id,k){var L=window.SPLAN.filter(function(x){return x.id===id})[0];startSession([{t:'sex',id:id,k:k}],'plans')},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
+if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={agr:function(op){var L=REP[op].lines,a=[];L.forEach(function(l,i){if(!l.off&&isAgr(op,i))a.push(i+':'+agrS(op,i))});return {agr:a,now:pathNow(op),xp:extraPath(op).slice(0,6),weak:weakLine(op),learn:(opNextLearn(op)||[]).slice(0,6)}},lvm:function(){return {M:LVM,P:Object.keys(LVMP)}},xp:function(op){return extraPath(op)},pn:function(op,ex,n){return pathNow(op,ex||[],n)},botEnd:function(r,w){botEnd(r,w)},snd:function(k){snd(k)},def:function(p){var x=defMake({p:p});if(!x)return null;cur.def={list:[x],n:0,ok:0,total:1,t0:now()};$('trBody').classList.remove('gating');$('boardwrap').hidden=false;defNext();return {fix:x.fix,delay:x.delay}},lv:function(f){return lv(f)},why:function(f,m){return whyTxt(f,m)},mixed:function(){var m=sMixed();return m&&m.items},expOpen:function(){expOpen()},merge:function(R){mergeProgress(R);save()},prog:function(k){var cs=cardsOf(k);return {total:cs.length,solved:cs.filter(function(c){return c.last===1}).length,done:cs.filter(isDone).length,queue:cardQueue(k).length,missed:cs.filter(function(c){return c.last===0}).length,notDone:cs.filter(function(c){return !isDone(c)}).map(function(c){return c.id.slice(-30)+'|'+(c.last)+'|'+(c.reps||0)})}},go:function(items,src){startSession(items,src||'weak')},sdh:function(r){return sdHand(r)},sl:function(L){return sLive(L)},rv:function(){return rvItems()},wk:function(){return weakItems().items},S:function(){return S},today:function(n){return buildToday(n)},mid:function(g,n){return midItems(g,n)},wl:function(op){return weakLine(op)},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},scn:function(){var o={};SPLAN.forEach(function(L){var c={};(L.ex||[]).forEach(function(r){var n=sdScenes({r:r}).length;c[r[2]+':'+n]=(c[r[2]+':'+n]||0)+1});o[L.id]=c});return o},sd:function(id,k){var L=window.SPLAN.filter(function(x){return x.id===id})[0];startSession([{t:'sex',id:id,k:k}],'plans')},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
 })();
