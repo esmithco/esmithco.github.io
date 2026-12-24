@@ -47,16 +47,16 @@
 .uhead{appearance:none;width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;padding:6px 2px;cursor:pointer;font:600 .8rem var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--uc,var(--muted));text-align:left}
 .uhead>span:first-child{display:flex;align-items:center;gap:8px}.uhead>span:first-child::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--uc,var(--muted));flex:none}
 .uhead .small{font:600 .8rem var(--f-body);letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap}.uhead .chev{color:var(--uc,var(--muted))}
-  .sftap{text-align:center;margin:6px 0 0;color:#5b6475}
-  .sfhelp{margin:4px 0 0;font-size:.82rem;line-height:1.3;color:#5b6475}
+  .sftap{text-align:center;margin:6px 0 0;color:#75665A}
+  .sfhelp{margin:4px 0 0;font-size:.82rem;line-height:1.3;color:#75665A}
   /* Nov 28: two habit buttons side by side on home (warm-up before playing, play with the alarm) */
   .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .duo .weakbtn{margin:0;flex-direction:column;align-items:flex-start;gap:6px;padding:12px!important}
   .duo .weakbtn .wi{font-size:1.4rem!important}
   .duo .weakbtn b{font-size:1rem!important;line-height:1.15}
   .duo .weakbtn small{white-space:normal!important;font-size:.78rem!important}
-  .weakbtn.warm{background:linear-gradient(135deg,rgba(232,115,12,.16),rgba(220,38,38,.08))}
-  .weakbtn.alarm{background:linear-gradient(135deg,rgba(220,38,38,.12),rgba(var(--accent-rgb),.10))}
+  .weakbtn.warm{background:linear-gradient(135deg,rgba(232,115,12,.16),rgba(180,32,47,.08))}
+  .weakbtn.alarm{background:linear-gradient(135deg,rgba(180,32,47,.12),rgba(var(--accent-rgb),.10))}
   .warmgo{margin-top:8px;font-weight:600}
   #s-home .tiles{min-height:0!important}
   #s-home .tile .ti{display:none!important}
@@ -66,33 +66,33 @@
   .mkh{margin:6px 0 2px;font-size:1.1rem}
   .mkrow .ct b{font-size:1rem}
   .mkrule{display:block;font-weight:600;color:#7C2D12;margin:6px 0}
-  .mkmore{margin-top:12px}.mkmore>summary{cursor:pointer;font-weight:600;color:#5b6475;padding:8px 2px}
+  .mkmore{margin-top:12px}.mkmore>summary{cursor:pointer;font-weight:600;color:#75665A;padding:8px 2px}
   /* weekly trend on each repeated-mistake row: 6 weekly bars (per-game rate, this week darker) + this week vs the 4 before */
   .mktr{display:flex;align-items:flex-end;gap:8px;margin-top:6px}
   .spk{display:inline-flex;align-items:flex-end;gap:2px;height:22px;flex:none}
-  .spk i{display:block;width:6px;background:#c4b5fd;border-radius:2px 2px 0 0}
+  .spk i{display:block;width:6px;background:#E7C9AC;border-radius:2px 2px 0 0}
   .spk i.now{background:var(--accent)}
-  .mktr small{font-size:.76rem;line-height:1.25;color:#5b6475}
+  .mktr small{font-size:.76rem;line-height:1.25;color:#75665A}
   /* Nov 28 ("a lot of cards on home… if I do all of that I'm tired when I play"): home = training (Práctica de hoy) → the 2-min warm-up,
      the only thing to do right before playing → repeated mistakes → small optional buttons */
   #s-home .weakbtn.big1{padding:16px 16px!important}
   #s-home .weakbtn.big1 b{font-size:1.15rem}
   .hchips{display:flex;gap:6px;margin-top:2px}
-  .hchip{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;border:1px solid rgba(23,32,51,.10);background:#fff;border-radius:999px;padding:9px 6px;font:inherit;font-size:.8rem;color:#1e2631;cursor:pointer;white-space:nowrap}
+  .hchip{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;border:1px solid rgba(23,32,51,.10);background:#fff;border-radius:999px;padding:9px 6px;font:inherit;font-size:.8rem;color:#2B211A;cursor:pointer;white-space:nowrap}
   .hchip em{font-style:normal}.hchip em small{display:none}.hchip em strong{font-size:.86rem!important;font-weight:700}
   .albtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.albtns .btn{flex:1 1 0}
   .almat{font-weight:700;margin-left:4px}
   .sfwhich{margin:4px 0;font-weight:600;text-align:center}
-  .sfwhy{display:block;margin-top:6px;color:#1e2631;font-weight:500}
+  .sfwhy{display:block;margin-top:6px;color:#2B211A;font-weight:500}
   /* free analysis mode (🔍): hide the exercise UI, show the analysis bar */
   #s-train.exploring #prompt,#s-train.exploring #fb,#s-train.exploring #choices,#s-train.exploring #guide,#s-train.exploring #anBar,#s-train.exploring #why,#s-train.exploring #demoBar,#s-train.exploring #bNext,#s-train.exploring #sideBadge{display:none!important}
-  #s-train.exploring #bExplore{background:#0E9488;color:#fff}
+  #s-train.exploring #bExplore{background:#2C8A57;color:#fff}
   .expbar{order:5;margin-top:8px;display:flex;flex-direction:column;gap:8px}
-  .exhead{font-weight:600;font-size:.9rem;color:#0f766e}
+  .exhead{font-weight:600;font-size:.9rem;color:#2C6E48}
   .exrow{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
   .exeval{font:700 1.25rem var(--f-body);min-width:3.5em}
   .exbtns{display:grid;grid-template-columns:auto 1fr auto;gap:8px}
-  .expos{color:#5b6475}
+  .expos{color:#75665A}
   .exclose{width:100%}
   /* move label on the moved piece (one scale everywhere): ✓ best/good, ?! inaccuracy, ? mistake, ?? blunder */
   .qbadge{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 3px;border-radius:9px;font:700 11px/18px system-ui,sans-serif;color:#fff;text-align:center;z-index:3;box-shadow:0 1px 3px rgba(0,0,0,.3)}
@@ -116,7 +116,7 @@
     #s-train.exploring .exbtns .btn{padding:14px 10px;font-size:1.05rem}
     #s-train.exploring .expbar{padding-bottom:76px}
   }
-#s-weak .mkmore{display:none!important}#matchip{margin-right:auto;align-self:center;font-weight:700;font-size:.95rem;color:#5b5f66}#matchip.up{color:#2E7D4F}#matchip.down{color:#C0392B}#matchip[hidden]{display:none}#guide .sdver{color:#B8612F}#fb .thnext{font-weight:500;font-size:.92rem;margin-top:4px;color:#3a3f47}#prompt .thv,#fb .thv{font-weight:700;font-size:.95rem;margin:2px 0 4px}#prompt .thv.ok{color:#2E7D4F}#prompt .thv.no{color:#C0392B}
+#s-weak .mkmore{display:none!important}#matchip{margin-right:auto;align-self:center;font-weight:700;font-size:.95rem;color:#75665A}#matchip.up{color:#3E8A57}#matchip.down{color:#B4202F}#matchip[hidden]{display:none}#guide .sdver{color:#B8612F}#fb .thnext{font-weight:500;font-size:.92rem;margin-top:4px;color:#4A3D33}#prompt .thv,#fb .thv{font-weight:700;font-size:.95rem;margin:2px 0 4px}#prompt .thv.ok{color:#3E8A57}#prompt .thv.no{color:#B4202F}
   /* Dec 21, later (his screenshot: the ✓ covered «Mejor jugada»; today's dot sat on the «L»): in the compact tiles a done mark sits in the
      row (the icon steps aside for it), and the streak dots get room above their letters */
   #s-home .hgrid2 .hm{position:static!important;transform:none!important;margin-left:auto;flex:none}
@@ -131,9 +131,9 @@
   .botset{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:6px}
   .botset .bsl{margin:6px 0 0;font-size:.85rem;color:var(--muted)}
   .bseg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-  .bseg button{padding:8px 12px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:#fff;color:var(--ink,#1E201D);font:600 .9rem var(--f-body,system-ui)}
+  .bseg button{padding:8px 12px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:#fff;color:var(--ink,#2B211A);font:600 .9rem var(--f-body,system-ui)}
   .bseg button.on{background:var(--accent,#B8612F);border-color:var(--accent,#B8612F);color:#fff}
-  .botset .bsd{margin:2px 0 0;font-size:.85rem;line-height:1.3;min-height:2.6em;max-width:320px;color:var(--ink,#1E201D)}
+  .botset .bsd{margin:2px 0 0;font-size:.85rem;line-height:1.3;min-height:2.6em;max-width:320px;color:var(--ink,#2B211A)}
   .botrule{margin:10px 0 0;font-weight:700}
   .bothead{display:flex;justify-content:space-between;gap:8px;font-size:.85rem;color:var(--muted)}
   .bothead{align-items:center}.botres{border:1px solid var(--line,#ddd);background:transparent;color:inherit;border-radius:999px;padding:3px 11px;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}.botres.sure{background:#C62828;border-color:#C62828;color:#fff}
@@ -145,7 +145,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23B8612F'/%3E%3Crect x='5' y='5' width='90' height='90' rx='20' fill='none' stroke='%23EFCBA2' stroke-width='3'/%3E%3Ctext x='50' y='74' font-family='serif' font-size='66' fill='%23FFFFFF' text-anchor='middle'%3E%E2%99%9F%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-180.png?v=7">
 <link rel="manifest" href="manifest.webmanifest?v=8">
-<meta name="theme-color" content="#F6EEE4">
+<meta name="theme-color" content="#F5ECE0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -153,11 +153,11 @@
 <style>
 /* One narrow column. Hub screen (home) + one screen per section, switched by #hash. Light palette shared with the site, violet accent. */
 :root{
-  --bg:#F5F7FB; --surface:#FFFFFF; --ink:#172033; --muted:#55606F; --faint:#8A94A3; --line:#E3E7EF;
-  --accent:var(--accent); --accent-soft:#F1EAFE; --accent-ink:#FFFFFF;
+  --bg:#F5F7FB; --surface:#FFFFFF; --ink:#2B211A; --muted:#6B5C50; --faint:#A3968A; --line:#EADFD2;
+  --accent:var(--accent); --accent-soft:#F9ECDD; --accent-ink:#FFFFFF;
   --sq-light:#EBECD0; --sq-dark:#739552;
-  --good:#0E9488; --bad:#C2410C; --warn:#E8730C; --blue:#2563EB;
-  --c-best:#16A34A; --c-good:#0E9488; --c-inacc:#CA8A04; --c-mist:#E8730C; --c-blun:#DC2626;
+  --good:#2C8A57; --bad:#C2410C; --warn:#CF9440; --blue:#2B6CA3;
+  --c-best:#16A34A; --c-good:#2C8A57; --c-inacc:#CA8A04; --c-mist:#CF9440; --c-blun:#B4202F;
   --f-display:Georgia, "Times New Roman", serif;
   --f-body:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono:ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -188,14 +188,14 @@ h3{margin:0;font-size:1rem}
 .hero .btn{background:#fff;color:var(--accent);border-color:#fff;font-size:1rem;padding:12px 18px;align-self:flex-start}
 .hero .streak{font-size:.88rem;opacity:.95;min-height:1.2em}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.crit{background:linear-gradient(165deg,#FFECEC 0%,#fff 62%)!important;border-color:#F5C2C2!important}.crit .ci{background:#FFE1E1!important;font-weight:800;color:#C0392B}.crit .bar2{display:block;height:4px;background:#F3DADA;border-radius:2px;margin-top:5px;overflow:hidden}.crit .bar2 span{display:block;height:100%;background:#16A34A}
+.crit{background:linear-gradient(165deg,#FFECEC 0%,#fff 62%)!important;border-color:#F5C2C2!important}.crit .ci{background:#FFE1E1!important;font-weight:800;color:#B4202F}.crit .bar2{display:block;height:4px;background:#F3DADA;border-radius:2px;margin-top:5px;overflow:hidden}.crit .bar2 span{display:block;height:100%;background:#16A34A}
 .coach{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
 .chead{display:flex;justify-content:space-between;align-items:baseline}.chead b{font-family:var(--f-display);font-size:1.05rem}
 .week{display:flex;justify-content:space-between;margin:10px 0 6px}.wd{display:flex;flex-direction:column;align-items:center;gap:4px;font:600 .68rem var(--f-mono);color:var(--muted)}
 .wd i{width:22px;height:22px;border-radius:50%;background:var(--line);display:block}.wd.on i{background:var(--accent)}.wd.today{color:var(--ink)}.wd.today i{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
 .crow{appearance:none;width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;font:inherit;color:inherit;cursor:pointer}
 .crow{text-decoration:none}
-.crow .ci{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:var(--accent-soft,#F3EEFF);display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.crow .ci{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:var(--accent-soft,#F6E4D2);display:flex;align-items:center;justify-content:center;font-size:1.05rem}
 .crow .ct{flex:1;display:flex;flex-direction:column;gap:2px}.crow .ct small{color:var(--muted);font-size:.8rem}.crow .go{color:var(--accent);font-size:1.4rem;line-height:1}
 .ctip{border-top:1px solid var(--line);padding-top:8px;font-size:.82rem;color:var(--muted)}
 .tile{appearance:none;text-align:left;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--tc,var(--accent));border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;cursor:pointer;font:inherit;color:inherit}
@@ -219,18 +219,18 @@ h3{margin:0;font-size:1rem}
 .evalbar .fill{background:#f4f4f4;height:50%;transition:height .5s ease}
 .evalbar .txt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);font:700 10px/1 var(--f-mono);color:#fff;background:var(--accent);padding:3px 5px;border-radius:5px;white-space:nowrap}
 .evalbar.pulse{animation:pulse .9s ease}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.7)}100%{box-shadow:0 0 0 12px rgba(220,38,38,0)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(180,32,47,.7)}100%{box-shadow:0 0 0 12px rgba(180,32,47,0)}}
 .bwrap{position:relative;flex:1;min-width:0}
 .board{position:relative;width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));border-radius:6px;overflow:hidden;box-shadow:0 10px 26px rgba(23,32,51,.14);user-select:none;-webkit-user-select:none;touch-action:none}
 .arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .sq{position:relative;min-width:0;min-height:0}
-.sq.hflash::after{content:'';position:absolute;inset:0;background:rgba(37,99,235,.30);pointer-events:none;transition:opacity .5s;z-index:1}.sq.hflash.hfade::after{opacity:0}
+.sq.hflash::after{content:'';position:absolute;inset:0;background:rgba(43,108,163,.30);pointer-events:none;transition:opacity .5s;z-index:1}.sq.hflash.hfade::after{opacity:0}
 .sq.l{background:var(--sq-light)} .sq.d{background:var(--sq-dark)}
 .sq .pc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .sq.last{box-shadow:inset 0 0 0 999px rgba(246,246,105,.5)}
 .sq.sel{box-shadow:inset 0 0 0 999px rgba(var(--accent-rgb),.35)}
 .sq.hint{box-shadow:inset 0 0 0 4px var(--warn)}
-.sq.ok{box-shadow:inset 0 0 0 999px rgba(14,148,136,.5)}
+.sq.ok{box-shadow:inset 0 0 0 999px rgba(44,138,87,.5)}
 .sq.bad{box-shadow:inset 0 0 0 999px rgba(194,65,12,.5)}
 .sq.drag-from .pc{opacity:.25}
 .sq .dot{position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:rgba(0,0,0,.18);pointer-events:none}
@@ -244,8 +244,8 @@ h3{margin:0;font-size:1rem}
 .files{position:absolute;left:0;right:0;top:100%;height:16px;display:flex}
 .ranks span,.files span{flex:1;display:flex;align-items:center;justify-content:center;font:600 11px/1 var(--f-mono);color:var(--muted)}
 .board.nocoords~.ranks,.board.nocoords~.files{visibility:hidden}
-.sidebadge{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font:700 .9rem var(--f-body);padding:6px 14px;border-radius:99px;margin:2px 0 8px;border:1px solid #1e2631}
-.sidebadge.w{background:#fff;color:#1e2631}.sidebadge.b{background:#1e2631;color:#fff}
+.sidebadge{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font:700 .9rem var(--f-body);padding:6px 14px;border-radius:99px;margin:2px 0 8px;border:1px solid #2B211A}
+.sidebadge.w{background:#fff;color:#2B211A}.sidebadge.b{background:#2B211A;color:#fff}
 .sidebadge:empty,#sideBadge:has(+ #boardwrap[hidden]){display:none}
 .sq.l .cf,.sq.l .cr{color:var(--sq-dark)} .sq.d .cf,.sq.d .cr{color:var(--sq-light)}
 .ghost{position:absolute;pointer-events:none;z-index:5;width:12.5%;height:12.5%;transform:translate(-50%,-50%) scale(1.12);filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
@@ -267,7 +267,7 @@ h3{margin:0;font-size:1rem}
 .btn.opt{text-align:left}
 .btn.okb{background:var(--good);border-color:var(--good);color:#fff} .btn.badb{background:var(--bad);border-color:var(--bad);color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-.exbar{background:#EEF3FF;border:1px solid #CFDCFB;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:.9rem}
+.exbar{background:#F8EDE0;border:1px solid #EBD6BF;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:.9rem}
 .progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
 .progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
 .end{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
@@ -300,7 +300,6 @@ details summary{cursor:pointer;font-weight:600}
 .wrap{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 .tabbar button{appearance:none;background:none;border:0;flex:1;max-width:140px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font:600 .72rem var(--f-body);color:var(--faint);cursor:pointer}
-.tabbar button svg{width:24px;height:24px}
 .tabbar button[aria-current="page"]{color:var(--accent)}
 .close{text-decoration:none}a.close{color:var(--ink)}
 .close{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:36px;height:36px;border-radius:50%;font:600 1.1rem var(--f-body);cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -333,11 +332,11 @@ details summary{cursor:pointer;font-weight:600}
 .trhead .small-btn{padding:5px 10px;font-size:.8rem;white-space:nowrap}
 .odot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px}
 .board.nopieces .pc{visibility:hidden}
-.clockrow{display:flex;align-items:center;gap:10px}.clockrow .timer{flex:1}.clock{font:700 1.3rem var(--f-body);background:#1e2631;color:#fff;border-radius:8px;padding:4px 10px;min-width:78px;text-align:center}.clock.low{background:#C0392B}.trhead .clock{font-size:1.05rem;padding:3px 9px;min-width:64px}
+.clockrow{display:flex;align-items:center;gap:10px}.clockrow .timer{flex:1}.clock{font:700 1.3rem var(--f-body);background:#2B211A;color:#fff;border-radius:8px;padding:4px 10px;min-width:78px;text-align:center}.clock.low{background:#B4202F}.trhead .clock{font-size:1.05rem;padding:3px 9px;min-width:64px}
 .why li:has(.teach){list-style:none;margin-left:-1.1em}
 .fold{margin:4px 0}.fold summary{cursor:pointer;font-weight:600;color:var(--accent);padding:4px 0}.fold summary::marker{color:var(--accent)}
 .feedback.exm{font-weight:500;color:var(--ink)}.exl{font:700 .72rem var(--f-mono);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
-.teach{background:var(--accent-soft,#F3EEFF);border-left:4px solid var(--accent);border-radius:10px;padding:10px 12px;margin:4px 0 8px}.teach p{margin:6px 0}.teachT{font-weight:700;font-size:1.02rem}
+.teach{background:var(--accent-soft,#F6E4D2);border-left:4px solid var(--accent);border-radius:10px;padding:10px 12px;margin:4px 0 8px}.teach p{margin:6px 0}.teachT{font-weight:700;font-size:1.02rem}
 .story{margin:4px 0 2px;padding-left:4px;list-style:none}.story li{margin:3px 0;line-height:1.4}.story li.op{color:var(--muted)}.feedback:empty{visibility:hidden}
 .timer{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0}.timer span{display:block;height:100%;width:100%;background:var(--good);transition:width .1s linear}.timer span.low{background:var(--c-blun)}
 .counter{font:600 .85rem var(--f-mono);color:var(--muted)}
@@ -345,21 +344,21 @@ details summary{cursor:pointer;font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ---- color layer (Nov 10): soft tinted background and colored sections, same violet/teal/amber family as the site ---- */
-body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16),transparent 62%),radial-gradient(520px 380px at 108% 18%,rgba(14,148,136,.13),transparent 62%),radial-gradient(560px 440px at 40% 108%,rgba(232,115,12,.11),transparent 62%),var(--bg);background-attachment:fixed}
-.hero{background:linear-gradient(135deg,var(--accent) 0%,#7A5A28 45%,#4338CA 100%)}
+body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16),transparent 62%),radial-gradient(520px 380px at 108% 18%,rgba(44,138,87,.13),transparent 62%),radial-gradient(560px 440px at 40% 108%,rgba(232,115,12,.11),transparent 62%),var(--bg);background-attachment:fixed}
+.hero{background:linear-gradient(135deg,var(--accent) 0%,#7A5A28 45%,#8E4A22 100%)}
 .tile{background:linear-gradient(165deg,color-mix(in srgb,var(--tc) 15%,#fff) 0%,#fff 72%);border-color:color-mix(in srgb,var(--tc) 28%,var(--line))}
 .tile .ti{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--tc) 18%,#fff)}
-.coach{background:linear-gradient(165deg,#F2EBFF 0%,#fff 60%);border-color:#E2D6FC}
-.sync{background:linear-gradient(165deg,#EAF2FF 0%,#fff 70%);border-color:#D8E4FB}
+.coach{background:linear-gradient(165deg,#F9ECDD 0%,#fff 60%);border-color:#EBD6BF}
+.sync{background:linear-gradient(165deg,#F8EDE0 0%,#fff 70%);border-color:#EBD6BF}
 .unit{--uc:var(--accent);background:linear-gradient(165deg,color-mix(in srgb,var(--uc) 10%,#fff) 0%,rgba(255,255,255,.6) 60%);border:1px solid color-mix(in srgb,var(--uc) 22%,var(--line));border-radius:16px;padding:10px 10px 12px}
 .unit h3{color:var(--uc);display:flex;align-items:center;gap:8px}.unit h3::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--uc)}
-.unit:nth-of-type(6n+1){--uc:#2563EB}.unit:nth-of-type(6n+2){--uc:#0E9488}.unit:nth-of-type(6n+3){--uc:#E8730C}.unit:nth-of-type(6n+4){--uc:#DB2777}.unit:nth-of-type(6n+5){--uc:var(--accent)}.unit:nth-of-type(6n){--uc:#CA8A04}
+.unit:nth-of-type(6n+1){--uc:#2B6CA3}.unit:nth-of-type(6n+2){--uc:#2C8A57}.unit:nth-of-type(6n+3){--uc:#CF9440}.unit:nth-of-type(6n+4){--uc:#DB2777}.unit:nth-of-type(6n+5){--uc:var(--accent)}.unit:nth-of-type(6n){--uc:#CA8A04}
 .unit .lrow{border-color:color-mix(in srgb,var(--uc) 16%,var(--line))}.unit .bar2 span{background:var(--uc)!important}
 .rgroup{font:600 .78rem var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin:8px 0 0;display:flex;align-items:center;gap:8px}.rgroup::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent)}
-.rgroup:first-child{color:#E8730C}.rgroup:first-child::before{background:#E8730C}
+.rgroup:first-child{color:#CF9440}.rgroup:first-child::before{background:#CF9440}
 .card,.chart,.kpi{box-shadow:0 1px 0 rgba(23,32,51,.03),0 8px 22px rgba(23,32,51,.05)}
-.kpi:nth-child(1){background:linear-gradient(165deg,#F2EBFF,#fff 70%)}.kpi:nth-child(2){background:linear-gradient(165deg,#FFF1E6,#fff 70%)}.kpi:nth-child(3){background:linear-gradient(165deg,#E6F6F4,#fff 70%)}
-.tabbar button[aria-current="page"] svg{background:var(--accent-soft);border-radius:10px;padding:2px 10px;width:44px;box-sizing:content-box}
+.kpi:nth-child(1){background:linear-gradient(165deg,#F9ECDD,#fff 70%)}.kpi:nth-child(2){background:linear-gradient(165deg,#FFF1E6,#fff 70%)}.kpi:nth-child(3){background:linear-gradient(165deg,#EAF3E8,#fff 70%)}
+
 .tab[aria-selected="true"]{color:var(--accent)}
 .bwrap .board{box-shadow:0 10px 26px rgba(23,32,51,.16)}
 
@@ -411,28 +410,28 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 .tabs{gap:6px;border:0!important;background:rgba(255,255,255,.7);padding:4px;border-radius:99px;display:flex;overflow-x:auto}
 .tab{border:0!important;border-radius:99px}
 .tab[aria-selected="true"]{background:var(--accent);color:#fff!important}
-#s-rep>h2{display:flex;align-items:center;gap:10px}#s-rep>h2::before{content:"📖";width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#2563EB,var(--accent));display:flex;align-items:center;justify-content:center;font-size:1.2rem}
-#s-rep>.small{background:linear-gradient(165deg,#EAF0FF,#fff 80%);border:1px solid #D8E2FB;border-radius:14px;padding:10px 12px;color:var(--ink)}
+#s-rep>h2{display:flex;align-items:center;gap:10px}#s-rep>h2::before{content:"📖";width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#2B6CA3,var(--accent));display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+#s-rep>.small{background:linear-gradient(165deg,#F8EDE0,#fff 80%);border:1px solid #EBD6BF;border-radius:14px;padding:10px 12px;color:var(--ink)}
 #repList .lrow:has(.pill.mist){background:linear-gradient(90deg,#FFF3E8,#fff 60%)}
-#s-learn>.small{background:linear-gradient(165deg,#E6F6F4,#fff 80%);border:1px solid #CDEBE7;border-radius:14px;padding:10px 12px;color:var(--ink)}
+#s-learn>.small{background:linear-gradient(165deg,#EAF3E8,#fff 80%);border:1px solid #CFE3CC;border-radius:14px;padding:10px 12px;color:var(--ink)}
 .chart{position:relative;overflow:hidden;border-top:5px solid var(--cc,var(--accent));background:linear-gradient(170deg,color-mix(in srgb,var(--cc,var(--accent)) 9%,#fff) 0%,#fff 55%)}
 .chart h3{color:color-mix(in srgb,var(--cc,var(--accent)) 75%,#000)}
-#s-progress .chart:nth-of-type(2){--cc:#2563EB}#s-progress .chart:nth-of-type(3){--cc:#E8730C}#s-progress .chart:nth-of-type(4){--cc:#0E9488}#s-progress .chart:nth-of-type(5){--cc:var(--accent)}
-.kpi{border-top:4px solid var(--kc,var(--accent))}.kpi:nth-child(1){--kc:var(--accent)}.kpi:nth-child(2){--kc:#E8730C}.kpi:nth-child(3){--kc:#0E9488}
+#s-progress .chart:nth-of-type(2){--cc:#2B6CA3}#s-progress .chart:nth-of-type(3){--cc:#CF9440}#s-progress .chart:nth-of-type(4){--cc:#2C8A57}#s-progress .chart:nth-of-type(5){--cc:var(--accent)}
+.kpi{border-top:4px solid var(--kc,var(--accent))}.kpi:nth-child(1){--kc:var(--accent)}.kpi:nth-child(2){--kc:#CF9440}.kpi:nth-child(3){--kc:#2C8A57}
 .kpi b{color:var(--kc)}
-#s-data .card{border-top:5px solid #2563EB;background:linear-gradient(170deg,#EEF3FF,#fff 55%)}
-.trhead .progress span,#trProg{background:linear-gradient(90deg,var(--accent),#2563EB)}
-.why{background:linear-gradient(170deg,#F6F1FF,#fff 60%)!important;border:1px solid #E6DCFB}
+#s-data .card{border-top:5px solid #2B6CA3;background:linear-gradient(170deg,#F8EDE0,#fff 55%)}
+.trhead .progress span,#trProg{background:linear-gradient(90deg,var(--accent),#2B6CA3)}
+.why{background:linear-gradient(170deg,#F9ECDD,#fff 60%)!important;border:1px solid #EBD6BF}
 .cseq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:.5em 0 .2em;font-size:1.02em}.cmv{background:rgba(var(--accent-rgb),.08);border-radius:10px;padding:4px 9px}.cmv small{opacity:.65;font-size:.78em}.cq{background:rgba(232,115,12,.14)}
-.weakbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:18px;padding:14px 16px;margin:12px 0;background:linear-gradient(135deg,rgba(232,115,12,.14),rgba(var(--accent-rgb),.10));color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}.weakbtn .wi{font-size:1.6em}.weakbtn .wt{flex:1;display:flex;flex-direction:column;gap:3px}.weakbtn b{font-size:1.08em}.weakbtn small{opacity:.75}.weakbtn .go{font-size:1.5em;opacity:.5}.weakbtn .bar2{display:block;height:6px;border-radius:4px;background:rgba(0,0,0,.08);overflow:hidden;margin-top:4px}.weakbtn .bar2 span{display:block;height:100%;background:#E8730C;border-radius:4px}
+.weakbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:18px;padding:14px 16px;margin:12px 0;background:linear-gradient(135deg,rgba(232,115,12,.14),rgba(var(--accent-rgb),.10));color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}.weakbtn .wi{font-size:1.6em}.weakbtn .wt{flex:1;display:flex;flex-direction:column;gap:3px}.weakbtn b{font-size:1.08em}.weakbtn small{opacity:.75}.weakbtn .go{font-size:1.5em;opacity:.5}.weakbtn .bar2{display:block;height:6px;border-radius:4px;background:rgba(0,0,0,.08);overflow:hidden;margin-top:4px}.weakbtn .bar2 span{display:block;height:100%;background:#CF9440;border-radius:4px}
 #bWeakGo{width:100%;margin:10px 0 14px;padding:14px;font-size:1.05em}
 .oplan{background:rgba(var(--accent-rgb),.06);border-left:3px solid var(--accent);border-radius:10px;padding:10px 12px;margin:10px 0;text-align:left}.oplan .og,.og{margin:.3em 0;font-weight:600}.oplan ul{margin:.2em 0 .5em 1.1em;padding:0}.oplan li{margin:.2em 0}.oplan .ol{margin:.5em 0 .1em;font-size:.85em;opacity:.7;text-transform:uppercase;letter-spacing:.03em}.oplan summary,.oplanall>summary{cursor:pointer;color:var(--accent);font-weight:600}.oplanall{background:#fff;border-radius:14px;padding:12px 14px;margin:8px 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}.oplanall>p{margin:.5em 0}
 .guide{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(23,32,51,.10);padding:10px 12px;margin:6px 0 8px;border-left:4px solid var(--accent)}
-.guide .gtxt{display:flex;gap:10px;align-items:flex-start;font-size:1.08em;line-height:1.35}.guide .gtxt.me{border-color:#0E9488}.guide .gtxt small{display:block;font-size:.72em;opacity:.6;text-transform:uppercase;letter-spacing:.04em}
+.guide .gtxt{display:flex;gap:10px;align-items:flex-start;font-size:1.08em;line-height:1.35}.guide .gtxt.me{border-color:#2C8A57}.guide .gtxt small{display:block;font-size:.72em;opacity:.6;text-transform:uppercase;letter-spacing:.04em}
 .guide .gic{font-size:1.6em;line-height:1}.guide .gres{display:block;margin-top:4px;font-size:.95em}
 .guide .gnav{display:flex;gap:8px;align-items:center;margin-top:8px}.guide .gnav .btn{min-width:56px;padding:10px 14px;font-size:1.1em}.guide .gnav .small{flex:0 0 auto;min-width:40px;text-align:center}
-.sq.gring-r{box-shadow:inset 0 0 0 4px rgba(220,38,38,.85)}.sq.gring-g{box-shadow:inset 0 0 0 4px rgba(14,148,136,.9)}
-.sq{position:relative}.gbadge{position:absolute;top:2px;right:2px;font-size:clamp(10px,2.6vw,16px);line-height:1;background:#fff;border-radius:999px;padding:2px 3px;box-shadow:0 1px 3px rgba(0,0,0,.3);z-index:3;font-weight:700;color:#C0392B}
+.sq.gring-r{box-shadow:inset 0 0 0 4px #C22A3A,inset 0 0 0 5.5px rgba(255,248,238,.75)}.sq.gring-g{box-shadow:inset 0 0 0 4px #2C8A57,inset 0 0 0 5.5px rgba(255,248,238,.75)}
+.sq{position:relative}.gbadge{position:absolute;top:2px;right:2px;font-size:clamp(10px,2.6vw,16px);line-height:1;background:#fff;border-radius:999px;padding:2px 3px;box-shadow:0 1px 3px rgba(0,0,0,.3);z-index:3;font-weight:700;color:#B4202F}
 #guide{order:4}
 .guide .gtxt small.gsub{text-transform:none;letter-spacing:0;font-size:.8em;margin-top:4px}
 @media (max-width:979px){#trBody.answered #prompt{display:none}#trBody.answered #fb{min-height:0}
@@ -463,7 +462,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .wrap:has(#s-train:not([hidden])) .topbar .close{width:34px;height:34px}
   #s-train .trhead{padding-left:44px;min-height:36px}
 }
-.weakbtn.course{background:linear-gradient(135deg,rgba(14,148,136,.14),rgba(37,99,235,.10))}.weakbtn.course .bar2 span{background:#0E9488}
+.weakbtn.course{background:linear-gradient(135deg,rgba(44,138,87,.14),rgba(43,108,163,.10))}.weakbtn.course .bar2 span{background:#2C8A57}
 #s-home .weakbtn{margin:0}
 .idea1{font-size:1.15rem;font-weight:600;line-height:1.4;margin:.3em 0 .5em}
 .cheer{display:inline-block;margin-top:4px;background:#FEF3C7;color:#92400E;border-radius:8px;padding:3px 8px;font-weight:700}
@@ -472,7 +471,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 /* Nov 19: calmer, smaller "today" card (he found it too colorful) */
 #s-home .hero{background:var(--surface)!important;color:var(--ink);border:1px solid var(--line);border-left:5px solid var(--accent);box-shadow:0 2px 8px rgba(23,32,51,.06);padding:14px 16px;gap:6px;border-radius:16px}
 #s-home .hero h2{color:var(--ink);font-size:1.25rem}
-#s-home .hero p{color:#4b5563;opacity:1;font-size:.9rem}#s-home .hero p.small{color:#6b7280!important}
+#s-home .hero p{color:#5B4D42;opacity:1;font-size:.9rem}#s-home .hero p.small{color:#75665A!important}
 #s-home .hero .progress{background:rgba(var(--accent-rgb),.12)}#s-home .hero .progress span{background:var(--accent)}
 #s-home .hero .btn{background:var(--accent);color:#fff;border-color:var(--accent);padding:10px 16px;font-size:.95rem}
 #s-home .hero .streak{color:#92400E}
@@ -492,22 +491,22 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 /* Nov 19: no "Juegas con…" pill on phones (the board already shows it); thicker, clearer eval line with a bigger number */
 @media (max-width:979px){
   #sideBadge{display:none!important}
-  .evalbar{flex:0 0 16px!important;height:16px;border-radius:8px;background:#334155;border:1px solid #94a3b8;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-  .evalbar .fill{background:linear-gradient(180deg,#ffffff,#e2e8f0);border-right:2px solid var(--accent)}
+  .evalbar{flex:0 0 16px!important;height:16px;border-radius:8px;background:#4A3D33;border:1px solid #A3968A;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  .evalbar .fill{background:linear-gradient(180deg,#ffffff,#EADFD2);border-right:2px solid var(--accent)}
   .evalbar.flip .fill{border-right:0;border-left:2px solid var(--accent)}
   .evalbar .txt{font-size:12px;padding:2px 7px;border-radius:7px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
   .boardwrap{gap:22px!important}
 }
 /* Nov 20: on phones the side pill is hidden, except when the board can't show it (empty board / no coordinates) */
 @media (max-width:979px){#sideBadge.must{display:inline-flex!important}}
-.guide .gmat{display:inline-block;margin-left:6px;font:700 .95em var(--f-mono);text-transform:none;letter-spacing:0;opacity:1;padding:1px 7px;border-radius:6px;background:#EEF2F7;color:#334155}.guide .gmat.up{background:#DCFCE7;color:#166534}.guide .gmat.down{background:#FEE2E2;color:#991B1B}
-.trtbl{display:flex;flex-wrap:wrap;gap:6px}.trtbl span{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 8px}.trtbl span.best{border-color:#0E9488;background:#ECFDF5;font-weight:700}
+.guide .gmat{display:inline-block;margin-left:6px;font:700 .95em var(--f-mono);text-transform:none;letter-spacing:0;opacity:1;padding:1px 7px;border-radius:6px;background:#F5ECE0;color:#4A3D33}.guide .gmat.up{background:#DCFCE7;color:#166534}.guide .gmat.down{background:#FEE2E2;color:#991B1B}
+.trtbl{display:flex;flex-wrap:wrap;gap:6px}.trtbl span{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 8px}.trtbl span.best{border-color:#2C8A57;background:#ECFDF5;font-weight:700}
 .pth{font-size:.9rem;color:var(--accent);margin-left:4px}
 .gsecs{font-weight:600;color:var(--accent);margin:.4em 0}.gatego{width:100%;padding:16px;font-size:1.15rem}
 /* Nov 23: line intro + Repertorio grouped by plan */
-.lfam{background:#F7F0E1;border-left:4px solid var(--accent);border-radius:10px;padding:8px 12px;margin:.5em 0}.lfam p{margin:.25em 0}.lsame{color:#0E9488;font-weight:600}.lsib{font-size:.9rem;color:#5b5675}.cvhow{font-size:.9rem;color:#5b5675;margin:.4em 0}#line{display:none!important}/* Nov 24: the growing move list under the board is not read — the board and the bubble show each move */.gnav{justify-content:center!important}.guide .gnav{margin:0 0 8px!important}.btn:disabled{opacity:.55}.rrow{width:100%;box-sizing:border-box}.repmap{background:#fff;border:2px solid var(--accent);border-radius:14px;padding:10px 12px;margin:0 0 12px}.repmap summary{font-weight:700;cursor:pointer}.mapg p{margin:.45em 0}.wdl{font-size:.85rem;font-weight:600;color:#475569}.wdl.good{color:#0E9488}.wdl.bad{color:#C0392B}.ostat{background:#fff;border-radius:12px;padding:8px 12px;margin:0 0 12px;border:1px solid #E6E1F7}.cl{color:#7A5A28;font-weight:700;border-bottom:2px dotted #C9A15C;cursor:pointer;padding:0 1px}.cl:active{background:#F1E6CC}.clg{background:#F7F0E1;border-radius:4px;padding:0 3px}.boardwrap{position:relative}.peekbar{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:5;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.2)}.pathc{background:#fff;border:2px solid var(--accent);border-radius:16px;padding:12px;margin:0 0 14px}.patht{font-weight:700;margin-bottom:8px}.pathdots{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:6px 0 8px}.pathdots .small{margin-left:6px}.sgo{width:100%;margin:2px 0 6px}.sreset{width:100%;margin:0 0 8px;font-size:.9rem}.pd{width:14px;height:14px;border-radius:50%;background:#E5E7EB}.pd.ok{background:#0E9488}.pd.now{background:#fff;border:3px solid var(--accent);transform:scale(1.25)}#bPathGo,.pathnext{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px}#bPathGo small,.pathnext small{font-weight:500;opacity:.9}.revp{background:#F1E6CC;color:#6A4A1E}.lend{font-size:.85rem;color:#6b7280;margin:.2em 0}.vidb{display:inline-block;background:#FEF2F2;border-color:#FCA5A5;color:#B91C1C;text-decoration:none;font-weight:600;margin:.2em 0}
+.lfam{background:#F7F0E1;border-left:4px solid var(--accent);border-radius:10px;padding:8px 12px;margin:.5em 0}.lfam p{margin:.25em 0}.lsame{color:#2C8A57;font-weight:600}.lsib{font-size:.9rem;color:#75665A}.cvhow{font-size:.9rem;color:#75665A;margin:.4em 0}#line{display:none!important}/* Nov 24: the growing move list under the board is not read — the board and the bubble show each move */.gnav{justify-content:center!important}.guide .gnav{margin:0 0 8px!important}.btn:disabled{opacity:.55}.rrow{width:100%;box-sizing:border-box}.repmap{background:#fff;border:2px solid var(--accent);border-radius:14px;padding:10px 12px;margin:0 0 12px}.repmap summary{font-weight:700;cursor:pointer}.mapg p{margin:.45em 0}.wdl{font-size:.85rem;font-weight:600;color:#5B4D42}.wdl.good{color:#2C8A57}.wdl.bad{color:#B4202F}.ostat{background:#fff;border-radius:12px;padding:8px 12px;margin:0 0 12px;border:1px solid #EADFD2}.cl{color:#7A5A28;font-weight:700;border-bottom:2px dotted #C9A15C;cursor:pointer;padding:0 1px}.cl:active{background:#F1E6CC}.clg{background:#F7F0E1;border-radius:4px;padding:0 3px}.boardwrap{position:relative}.peekbar{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:5;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.2)}.pathc{background:#fff;border:2px solid var(--accent);border-radius:16px;padding:12px;margin:0 0 14px}.patht{font-weight:700;margin-bottom:8px}.pathdots{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:6px 0 8px}.pathdots .small{margin-left:6px}.sgo{width:100%;margin:2px 0 6px}.sreset{width:100%;margin:0 0 8px;font-size:.9rem}.pd{width:14px;height:14px;border-radius:50%;background:#E5E7EB}.pd.ok{background:#2C8A57}.pd.now{background:#fff;border:3px solid var(--accent);transform:scale(1.25)}#bPathGo,.pathnext{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px}#bPathGo small,.pathnext small{font-weight:500;opacity:.9}.revp{background:#F1E6CC;color:#6A4A1E}.lend{font-size:.85rem;color:#75665A;margin:.2em 0}.vidb{display:inline-block;background:#FEF2F2;border-color:#FCA5A5;color:#B91C1C;text-decoration:none;font-weight:600;margin:.2em 0}
 .lseq summary{cursor:pointer;color:var(--accent);font-weight:600;margin:.3em 0}.lseq .mono{font-size:.95rem;line-height:1.6}
-.pfam{background:#fff;border:1px solid #E6E1F7;border-radius:14px;padding:10px 12px;margin:0 0 14px}.pfam .rgroup{margin:.1em 0 .2em}.pfh .og{margin:.2em 0}.pfh .btn{margin:.3em 0 .5em}
+.pfam{background:#fff;border:1px solid #EADFD2;border-radius:14px;padding:10px 12px;margin:0 0 14px}.pfam .rgroup{margin:.1em 0 .2em}.pfh .og{margin:.2em 0}.pfh .btn{margin:.3em 0 .5em}
 /* Nov 20: the a–h letters sit under the board (absolute): always keep room for them, with or without the eval bar */
 @media (max-width:979px){.bwrap{margin-bottom:20px}.boardwrap{gap:4px!important}.evalbar{margin-top:0!important}}
   /* ===== Chess.com-on-wood theme (Nov 29, his recording of the Chess.com app: "I like how it looks") =====
@@ -624,21 +623,21 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
      maybe a green / black-and-white / grey board"; he showed a dark minimal app mock-up with one cyan accent) =====
      smooth graphite page, solid dark-grey cards with a hairline border, white text, ONE accent (turquoise) for what matters, lighter
      titles, a stone-grey board with a sage tint. Overrides the wood blocks above (kept for history). */
-  :root{--bg:#0F1113;--surface:#1A1D21;--ink:#F2F3F5;--muted:#8D939C;--faint:#5E646D;--line:rgba(255,255,255,.07);
-    --accent:#2DD4BF;--accent-rgb:45,212,191;--accent-soft:rgba(45,212,191,.12);--accent-ink:#04201C;
-    --green:#2DD4BF;--green-hi:#3EE0CB;--green-dk:#1A9E8E;--card:#1A1D21;--card-bd:rgba(255,255,255,.07);
-    --sq-light:#DCDFD9;--sq-dark:#7D8981;--good:#2DD4BF;--bad:#F87171;--blue:#60A5FA}
-  body{background:radial-gradient(900px 520px at 50% -12%,rgba(45,212,191,.07),transparent 60%),linear-gradient(180deg,#14171A,#0D0F11)!important;background-attachment:fixed!important}
+  :root{--bg:#0F1113;--surface:#1A1D21;--ink:#F2F3F5;--muted:#A3968A;--faint:#75665A;--line:rgba(255,255,255,.07);
+    --accent:#B8612F;--accent-rgb:184,97,47;--accent-soft:rgba(184,97,47,.12);--accent-ink:#04201C;
+    --green:#B8612F;--green-hi:#3EE0CB;--green-dk:#1A9E8E;--card:#1A1D21;--card-bd:rgba(255,255,255,.07);
+    --sq-light:#DCDFD9;--sq-dark:#7D8981;--good:#B8612F;--bad:#F87171;--blue:#60A5FA}
+  body{background:radial-gradient(900px 520px at 50% -12%,rgba(184,97,47,.07),transparent 60%),linear-gradient(180deg,#14171A,#0D0F11)!important;background-attachment:fixed!important}
   .card,.coach,.end,.kpi,.chart,.sync,.tile,.lrow,.anbar,.guide,.hchip,.pfam,.rprev,.repmap,.ostat,.oplanall,.pathc,.weakbtn,.crow,.unit,.pguard,.expbar,.lfam,.hero,#s-home .hero{
     background:var(--card)!important;border:1px solid var(--card-bd)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:16px!important}
-  .coach .crow,.coach .card{background:#21252A!important;border-color:rgba(255,255,255,.05)!important}
+  .coach .crow,.coach .card{background:#2B211A!important;border-color:rgba(255,255,255,.05)!important}
   #prompt,#fb,#why{background:#1A1D21!important;border:1px solid var(--card-bd)!important;border-radius:16px!important}
   #prompt:empty,#fb:empty{background:none!important;border:0!important}
   h1,h2,h3,.bigq,.toptitle,.mkh,.weakbtn b,.unit h3,.ideaT,.uhead,.end h2,.chart h3,.tile b,.gtitle{font-weight:700!important;letter-spacing:-.02em!important}
   /* one accent: turquoise primary, quiet secondary */
   .btn{background:#24282D!important;border:1px solid rgba(255,255,255,.06)!important;color:#F2F3F5!important;box-shadow:none!important}
-  .btn.primary,#bNext,.gatego,.pathnext,#s-home .hero #bToday,#s-home .hero .btn{background:var(--accent)!important;border:0!important;color:var(--accent-ink)!important;text-shadow:none!important;box-shadow:0 6px 18px rgba(45,212,191,.22)!important;font-weight:700!important;border-radius:14px!important}
-  .btn.primary:active,#bNext:active{transform:translateY(1px);box-shadow:0 3px 10px rgba(45,212,191,.2)!important}
+  .btn.primary,#bNext,.gatego,.pathnext,#s-home .hero #bToday,#s-home .hero .btn{background:var(--accent)!important;border:0!important;color:var(--accent-ink)!important;text-shadow:none!important;box-shadow:0 6px 18px rgba(184,97,47,.22)!important;font-weight:700!important;border-radius:14px!important}
+  .btn.primary:active,#bNext:active{transform:translateY(1px);box-shadow:0 3px 10px rgba(184,97,47,.2)!important}
   .bar2,.progress{background:rgba(255,255,255,.07)!important}
   .bar2 span,.progress span,#weakBar,#hTodayBar{background:var(--accent)!important}
   .pill{background:var(--accent-soft)!important;color:var(--accent)!important}
@@ -648,7 +647,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   a{color:var(--accent)}
   /* frame */
   .tabbar{background:rgba(13,15,17,.96)!important;border-top:1px solid rgba(255,255,255,.06)!important}
-  .tabbar button{color:#6E747D!important}.tabbar button[aria-current="page"]{color:var(--accent)!important;background:none!important}
+  .tabbar button{color:#A3968A!important}.tabbar button[aria-current="page"]{color:var(--accent)!important;background:none!important}
   .lang,.close{background:#1A1D21!important;border:1px solid rgba(255,255,255,.08)!important;color:#F2F3F5!important}
   .clock{background:#1A1D21!important;color:#F2F3F5!important;border:1px solid rgba(255,255,255,.08)}
   .evalbar{background:#0D0F11!important;border-color:rgba(255,255,255,.08)!important}
@@ -657,7 +656,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   /* stone-grey board with a sage tint */
   .board{box-shadow:0 10px 30px rgba(0,0,0,.5)!important}
   .sq.l .cf,.sq.l .cr{color:#7D8981!important}.sq.d .cf,.sq.d .cr{color:#E6E8E3!important}
-  .sq.last{box-shadow:inset 0 0 0 999px rgba(45,212,191,.32)!important}
+  .sq.last{box-shadow:inset 0 0 0 999px rgba(184,97,47,.32)!important}
   .crow .ci{background:#24282D!important}
   /* Nov 29 ("delete text when there's too much, more centered"; "change the muscle icon"): home cards are centred tiles with a
      thin line icon (no emojis, no chevrons); repertoire sections: normal-case white titles, plain numbers in words, no emojis */
@@ -673,15 +672,14 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .rgroup::before,.pfh::before{display:none!important}
   .wdl,.wdl.good,.wdl.bad{color:var(--muted)!important;font-weight:500}
   .pfh .pill{background:none!important;color:var(--muted)!important;padding:0!important;font-weight:600;text-transform:none!important;letter-spacing:0!important;font-size:.78rem!important}
-  #s-weak .mkrow .ci{display:none!important}
   /* ===== Stone & forest theme (Nov 29, he liked option 3 (forest green board) and 4 (light): "instead of black, something lighter but
      not entirely white; the green board is okay; I definitely don't like the turquoise") — the LAST block, it overrides the dark ones:
      warm stone page, light cards with a hairline, dark ink, ONE accent = deep forest green (white text on it), a green board, a soft
      gold for the last move. Light text colours from the dark themes are set back to dark here. */
-  :root{--bg:#E6E3DC;--surface:#F7F6F2;--ink:#1E201D;--muted:#6B6E68;--faint:#9C9E98;--line:rgba(0,0,0,.08);
-    --accent:#2F5D46;--accent-rgb:47,93,70;--accent-soft:rgba(47,93,70,.10);--accent-ink:#FFFFFF;
-    --green:#2F5D46;--green-hi:#386B52;--green-dk:#24493A;--card:#F7F6F2;--card-bd:rgba(0,0,0,.07);
-    --sq-light:#E7EBDD;--sq-dark:#6E8C6F;--good:#2F7D4F;--bad:#B3261E;--blue:#2563EB;--gold:#B8995A}
+  :root{--bg:#F5ECE0;--surface:#FFFCF7;--ink:#2B211A;--muted:#75665A;--faint:#A3968A;--line:rgba(0,0,0,.08);
+    --accent:#B8612F;--accent-rgb:184,97,47;--accent-soft:rgba(94,62,36,.10);--accent-ink:#FFFFFF;
+    --green:#3B7550;--green-hi:#386B52;--green-dk:#24493A;--card:#FFFCF7;--card-bd:rgba(0,0,0,.07);
+    --sq-light:#E7EBDD;--sq-dark:#6E8C6F;--good:#3E8A57;--bad:#B3261E;--blue:#2B6CA3;--gold:#B8995A}
   body{color:var(--ink)!important;background:linear-gradient(180deg,#ECE9E3,#E2DED6)!important;background-attachment:fixed!important}
   h1,h2,h3,.bigq,.toptitle,.mkh,.weakbtn b,.unit h3,.ideaT,.uhead,.end h2,.chart h3,.tile b,.gtitle,.rgroup{color:var(--ink)!important}
   .small,.sub,.cap,.uhead .small,.sfhelp,.expos,.mktr small,.sftap,.sfwhich,.counter,.gline,.wdl,.wdl.good,.wdl.bad,.screen>p,.screen>.small,#trCount{color:var(--muted)!important}
@@ -691,25 +689,25 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #prompt,#fb,#why{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--card-bd)!important}
   #prompt:empty,#fb:empty{background:none!important;border:0!important;box-shadow:none!important}
   #s-home .hero *{color:var(--ink)!important}#s-home .hero p,#s-home .hero span#hTodaySub{color:var(--muted)!important}
-  .btn{background:#EDEBE5!important;border:1px solid rgba(0,0,0,.07)!important;color:var(--ink)!important;box-shadow:none!important}
-  .btn.primary,#bNext,.gatego,.pathnext,#s-home .hero #bToday,#s-home .hero .btn{background:var(--accent)!important;color:#fff!important;border:0!important;box-shadow:0 4px 12px rgba(47,93,70,.22)!important;text-shadow:none!important}
+  .btn{background:#FFFCF7!important;border:1px solid rgba(0,0,0,.07)!important;color:var(--ink)!important;box-shadow:none!important}
+  .btn.primary,#bNext,.gatego,.pathnext,#s-home .hero #bToday,#s-home .hero .btn{background:var(--accent)!important;color:#fff!important;border:0!important;box-shadow:0 4px 12px rgba(94,62,36,.22)!important;text-shadow:none!important}
   .bar2,.progress{background:rgba(0,0,0,.07)!important}
   .bar2 span,.progress span,#weakBar,#hTodayBar{background:var(--accent)!important}
   .pill{background:var(--accent-soft)!important;color:var(--accent)!important}
   .pfh .pill{background:none!important;color:var(--muted)!important}
   .feedback.good{color:var(--good)!important}.feedback.bad{color:var(--bad)!important}
   .sfopp{color:#8A5A1A!important}.mkrule{color:#6F4515!important}.exhead{color:var(--accent)!important}.sfwhy{color:var(--ink)!important}
-  .stog{color:var(--accent)!important;border-color:rgba(47,93,70,.35)!important}
+  .stog{color:var(--accent)!important;border-color:rgba(94,62,36,.35)!important}
   .spk i{background:rgba(0,0,0,.12)!important}.spk i.now{background:var(--accent)!important}
-  .crow .ci{background:#EAE7E0!important}
+  .crow .ci{background:#F3E3CF!important}
   a{color:var(--accent)}
   #s-home .weakbtn .wi,.weakbtn.course .wi{color:var(--accent)!important}
   .tabbar{background:rgba(247,246,242,.97)!important;border-top:1px solid rgba(0,0,0,.08)!important}
-  .tabbar button{color:#8A8D87!important}.tabbar button[aria-current="page"]{color:var(--accent)!important;background:none!important}
+  .tabbar button{color:#A3968A!important}.tabbar button[aria-current="page"]{color:var(--accent)!important;background:none!important}
   .lang,.close{background:var(--card)!important;border:1px solid rgba(0,0,0,.08)!important;color:var(--ink)!important}
-  .clock{background:#1E201D!important;color:#F7F6F2!important;border:0!important}
+  .clock{background:#2B211A!important;color:#FFFCF7!important;border:0!important}
   .evalbar{background:#D8D5CE!important;border-color:rgba(0,0,0,.08)!important}
-  .tabs,#repTabs{background:#EDEBE5!important;border-color:rgba(0,0,0,.06)!important}
+  .tabs,#repTabs{background:#FFFCF7!important;border-color:rgba(0,0,0,.06)!important}
   .tabs button{color:var(--muted)!important}.tabs button[aria-selected="true"],.tabs button.on{color:#fff!important}
   input,select,textarea{background:#fff!important;color:var(--ink)!important;border-color:rgba(0,0,0,.12)!important}
   #s-train.exploring .exbtns{background:rgba(247,246,242,.97)!important;border:1px solid rgba(0,0,0,.08)!important}
@@ -717,8 +715,8 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .board{box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 22px rgba(0,0,0,.12)!important}
   .sq.l .cf,.sq.l .cr{color:#6E8C6F!important}.sq.d .cf,.sq.d .cr{color:#E7EBDD!important}
   .sq.last{box-shadow:inset 0 0 0 999px rgba(214,186,110,.48)!important}
-  .gbadge{color:#1E201D!important}
-  .pd{background:#DAD7D0!important}.pd.ok,.dotst.ok{background:var(--accent)!important}.pd.now{background:#fff!important;border-color:var(--accent)!important}
+  .gbadge{color:#2B211A!important}
+  .pd{background:#E6D9CA!important}.pd.ok,.dotst.ok{background:var(--accent)!important}.pd.now{background:#fff!important;border-color:var(--accent)!important}
   /* Nov 29: board in Chess.com's green ("a little bit green, like the green Chess.com uses"); clocks turn red with a soft pulse
      under 10 seconds ("I want to see the time pressuring me") */
   :root{--sq-light:#EBECD0;--sq-dark:#779556}
@@ -737,7 +735,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #s-home .hchip::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
   #s-home #bAlarm.hchip{background:rgba(169,71,47,.10)!important;border-color:rgba(169,71,47,.28)!important;color:#9A3F29!important}
   #s-home .hchip[data-go=mine]{background:rgba(196,146,40,.15)!important;border-color:rgba(176,128,30,.35)!important;color:#7E5A0E!important}
-  #s-home .hchip[data-go=punish]{background:rgba(47,93,70,.11)!important;border-color:rgba(47,93,70,.30)!important;color:#2F5D46!important}
+  #s-home .hchip[data-go=punish]{background:rgba(94,62,36,.11)!important;border-color:rgba(94,62,36,.30)!important;color:#3B7550!important}
   #s-home .hchip em,#s-home .hchip em strong{color:inherit!important}
   /* Nov 29: nothing cut off on Repertorio — three equal tabs and three equal buttons, no sideways scrolling */
   #repTabs{overflow:visible!important}
@@ -751,7 +749,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #repTabs .tab[aria-selected=true]{background:#FFFFFF!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.05)!important}
   #s-rep>.row{grid-template-columns:1fr 1fr!important;gap:8px!important;margin:12px 0 14px}
   #s-rep>.row #bRepGo{grid-column:1/-1;padding:14px 8px!important;font-size:1.05rem!important;border-radius:14px!important}
-  #s-rep>.row #bRepEx,#s-rep>.row #bRepQuiz{padding:11px 6px!important;font-size:.92rem!important;border-radius:12px!important;background:#F7F6F2!important;border:0!important;color:var(--accent)!important;font-weight:600!important;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04)!important}
+  #s-rep>.row #bRepEx,#s-rep>.row #bRepQuiz{padding:11px 6px!important;font-size:.92rem!important;border-radius:12px!important;background:#FFFCF7!important;border:0!important;color:var(--accent)!important;font-weight:600!important;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04)!important}
   .repmap>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
   .repmap>summary::-webkit-details-marker{display:none}
   .repmap>summary::after{content:'›';font-size:1.5rem;line-height:1;color:var(--muted);transition:transform .2s;margin-left:8px}
@@ -792,7 +790,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #s-rep #bRepLearn{margin:0 0 8px;padding:12px 8px;font-size:1rem}
   #s-rep>.row{grid-template-columns:repeat(3,1fr)!important;margin:0 0 6px!important}
   #s-rep>.row:has(#bRepGo[hidden]){grid-template-columns:1fr 1fr!important}
-  #s-rep>.row .btn{padding:11px 4px!important;font-size:clamp(.78rem,3.5vw,.9rem)!important;border-radius:12px!important;background:#F7F6F2!important;border:0!important;color:var(--accent)!important;font-weight:600!important;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04)!important;grid-column:auto!important}
+  #s-rep>.row .btn{padding:11px 4px!important;font-size:clamp(.78rem,3.5vw,.9rem)!important;border-radius:12px!important;background:#FFFCF7!important;border:0!important;color:var(--accent)!important;font-weight:600!important;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04)!important;grid-column:auto!important}
   .sect{font-size:.9rem;font-weight:650;color:var(--muted);text-align:center;margin:20px 0 8px}
   @media (min-width:980px){#repTabs,#repCards,#repHead,#s-rep>#bRepLearn,#s-rep>.row{max-width:600px;margin-left:auto!important;margin-right:auto!important}#s-rep>#bRepLearn{display:block}}
   #s-rep>.row #bRepGo,#s-rep>.row #bRepEx,#s-rep>.row #bRepQuiz{grid-column:auto!important;padding:11px 4px!important;font-size:clamp(.76rem,3.7vw,.92rem)!important;border-radius:12px!important}
@@ -821,7 +819,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .gchips{flex-wrap:nowrap}
   @media (max-width:979px){.guide .gtxt{font-size:.92rem!important;line-height:1.35}}
   .gchips{display:flex;gap:6px;flex:1 1 auto;min-width:0;justify-content:flex-end}
-  .gchip{border:1px solid rgba(47,93,70,.35);background:transparent;color:var(--accent);border-radius:99px;padding:7px 11px;font:inherit;font-size:.86rem;font-weight:600;white-space:nowrap;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .gchip{border:1px solid rgba(94,62,36,.35);background:transparent;color:var(--accent);border-radius:99px;padding:7px 11px;font:inherit;font-size:.86rem;font-weight:600;white-space:nowrap;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .gchip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
   .guide .gnav .ginfo{width:36px;height:36px;min-width:36px!important;padding:0!important;border-radius:50%!important;font-family:Georgia,serif!important;font-style:italic;font-weight:700;font-size:1rem!important;flex:none;margin-left:auto}
   .gchips+.ginfo{margin-left:0}
@@ -881,7 +879,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #s-train:has(.tright>.row.rowfix) #trBody{padding-bottom:calc(62px + env(safe-area-inset-bottom))!important}
     #s-train.exploring .tright>.row.rowfix,#s-train.msgonly .tright>.row.rowfix{display:none!important}
   }
-  #choices.grid.four{grid-template-columns:repeat(4,1fr)!important}
+  #choices.grid.four{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
   .linkbtn{appearance:none;background:none;border:0;padding:8px 0 0;margin:0;color:var(--accent);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;text-align:left}
   #prompt .lfam .lsib{display:none}
   /* Nov 30 (his screenshot: the written explanation slid under the bottom bar in a drill review): drill reviews show no written block on phones */
@@ -935,7 +933,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .ophero .opbig{width:clamp(180px,calc(100svh - 480px),340px)!important;max-width:100%}
   /* Dec 1 audit ("geometrically perfect, remove what is not needed"): the tab bar keeps the same height on every screen; home chips and
      Aprender units lose their colours (one accent); the data screen's checkboxes sit inline with their text */
-  .tabbar button svg{padding:2px 10px;width:44px;box-sizing:content-box;border-radius:10px}
   #s-home #bAlarm.hchip,#s-home .hchip[data-go]{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--card-bd)!important}
   #s-home .hchip::before{display:none}
   .uhead>span:first-child::before{display:none}.uhead .chev{color:var(--muted)!important}
@@ -944,7 +941,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #choices.grid>.btn{min-height:48px}
   #choices.grid.four .btn{min-height:54px}
   .cseq{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
-  .trv{font-size:.92rem;margin-bottom:6px}.trv.good{color:var(--good,#2F5D46)}.trv.bad{color:#A9472F}
+  .trv{font-size:.92rem;margin-bottom:6px}.trv.good{color:var(--good,#3B7550)}.trv.bad{color:#A9472F}
   /* Dec 1 ("in Progreso I don't need 'partida 1 de 2'; the update card can go to the bottom; progress cards on top; days in a row and days trained are the same; the version at the bottom") */
   #s-progress #syncStatus{display:none}
   #s-progress .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -953,7 +950,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #weakList .mkrow.wdone .ci{color:var(--accent);font-weight:700}#weakList .mkrow.wdone b{color:var(--muted)}
   /* Dec 1: Terminar asks, in the centre of the screen */
   .finsheet{position:fixed;inset:0;z-index:200;background:rgba(20,22,20,.42);display:flex;align-items:center;justify-content:center;padding:16px}
-  .fincard{background:var(--card,#F7F6F2);border-radius:18px;padding:20px 16px 12px;width:min(340px,100%);display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 40px rgba(0,0,0,.25);text-align:center}
+  .fincard{background:var(--card,#FFFCF7);border-radius:18px;padding:20px 16px 12px;width:min(340px,100%);display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 40px rgba(0,0,0,.25);text-align:center}
   .fincard b{font-size:1.05rem;margin-bottom:4px;color:var(--ink)}
   .fincard .btn{width:100%;min-height:54px;margin:0}
   .fincard .btn.link{min-height:44px;text-align:center!important;justify-content:center;width:100%;display:flex;align-items:center;background:none!important;border:0!important;box-shadow:none!important;color:var(--muted)!important}
@@ -1002,10 +999,10 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #s-train #trBody.gating .gline{font-size:1.1rem!important;line-height:1.4;font-weight:500!important;color:var(--ink)!important;opacity:.82}
   #s-train #trBody.gating .gsecs{font-size:1rem;margin-top:14px}
   /* the explanation card under the board: plain, full width, no shadow / border, text shrinks instead of scrolling */
-  .notesheet .fincard{border-radius:0!important;box-shadow:none!important;border:0!important;width:100%!important;max-width:none!important;background:var(--bg,#E6E3DC)!important;padding:6px 16px 8px!important;overflow:hidden!important}
+  .notesheet .fincard{border-radius:0!important;box-shadow:none!important;border:0!important;width:100%!important;max-width:none!important;background:var(--bg,#F5ECE0)!important;padding:6px 16px 8px!important;overflow:hidden!important}
   .notesheet{padding-left:0!important;padding-right:0!important}
   .nsphone{position:fixed;inset:0;z-index:200;background:rgba(255,255,255,.3)}
-  .nsphone .ntxtbox{position:absolute;left:0;right:0;background:var(--bg,#E6E3DC);padding:4px 16px;overflow:hidden;box-sizing:border-box}
+  .nsphone .ntxtbox{position:absolute;left:0;right:0;background:var(--bg,#F5ECE0);padding:4px 16px;overflow:hidden;box-sizing:border-box}
   .nsphone .ntxt{margin:0;font-size:1.02rem;line-height:1.4;color:var(--ink);text-align:center}
   .nsphone .ntxt .nvs{display:block;margin-top:6px;font-size:.92rem;line-height:1.38;color:var(--muted)}.nsphone .ntxt>.nvs:first-child{margin-top:0}
   .nsphone .nsok{position:absolute;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));height:54px;border-radius:14px!important;font-size:1.05rem}
@@ -1014,10 +1011,10 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   /* Dec 3 ("the bar must be much clearer, white and pale white don't show; like Chess.com"): White's share white, Black's share dark;
      the number is White's view and sits on a chip of the side that is better */
   #s-train .evalbar{background:#3A3A38!important;border:1px solid #2A2A28!important}
-  #s-train .evalbar .fill{background:#F7F7F4!important;border:0!important}
-  #s-train .evalbar .txt{background:#F7F7F4!important;color:#1E201D!important;font-weight:700}
-  #s-train .evalbar.bwin .txt{background:#2A2A28!important;color:#F7F7F4!important}
-  #dclk.slow{background:#F5B342!important;color:#1E201D!important}#dclk.vslow{background:#C62828!important;color:#fff!important;animation:pulse .9s ease infinite}
+  #s-train .evalbar .fill{background:#FFFCF7!important;border:0!important}
+  #s-train .evalbar .txt{background:#FFFCF7!important;color:#2B211A!important;font-weight:700}
+  #s-train .evalbar.bwin .txt{background:#2A2A28!important;color:#FFFCF7!important}
+  #dclk.slow{background:#F5B342!important;color:#2B211A!important}#dclk.vslow{background:#C62828!important;color:#fff!important;animation:pulse .9s ease infinite}
   .notesheet .ntxt:empty{display:none}.notesheet .ntxt>.nvs:first-child{border-top:0!important;margin-top:0!important;padding-top:0!important}
   #s-train #guide .gsub{display:none!important}
   /* the intro card already said what the exercise is: the question keeps only the counter and the question itself */
@@ -1032,10 +1029,10 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     .lsbody.tdtx{font-size:.9rem;line-height:1.3}
 .sdbtns .btn{padding:6px 10px;font-size:.86rem;white-space:nowrap;min-width:0}
 .sdcard .sdwait{margin-top:.6em;padding-top:.6em;border-top:1px solid rgba(0,0,0,.1);font-weight:600}
-.sdcard{position:absolute;left:5%;right:5%;top:50%;transform:translateY(-50%);z-index:6;background:var(--card,#fff);color:var(--ink,#1E201D);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:14px 14px 12px;max-height:94%;overflow:auto;text-align:left}
+.sdcard{position:absolute;left:5%;right:5%;top:50%;transform:translateY(-50%);z-index:6;background:var(--card,#fff);color:var(--ink,#2B211A);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:14px 14px 12px;max-height:94%;overflow:auto;text-align:left}
 .sdcard .sdctxt{font-size:.95rem;line-height:1.42}
 .sdcard .btn{width:100%;margin-top:12px;min-height:48px}
-.sfdots .gh{opacity:.62}#prompt .gsv{font-size:.82rem;color:#6E6A64;margin:0 0 3px;font-weight:600}.sfdots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:0 0 4px}.sfdots span{font:600 .72rem/1 var(--f-body,system-ui);padding:3px 4px;border-radius:5px}.sfdots .ok{background:#DDEBDD;color:#2F5D46}.sfdots .no{background:#F6DCD8;color:#A33A2C}
+.sfdots .gh{opacity:.62}#prompt .gsv{font-size:.82rem;color:#6E6A64;margin:0 0 3px;font-weight:600}.sfdots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:0 0 4px}.sfdots span{font:600 .72rem/1 var(--f-body,system-ui);padding:3px 4px;border-radius:5px}.sfdots .ok{background:#DDEBDD;color:#3B7550}.sfdots .no{background:#F6DCD8;color:#A33A2C}
 #guide .arrow{display:flex;gap:6px;justify-content:center;margin:0 0 4px}#guide .arrow .btn{flex:1 1 0;width:auto;min-height:30px;padding:3px 6px;font-size:.8rem;white-space:nowrap}
   /* Dec 14: a 4th home button (Mejor jugada) — on phones the home cards become compact rows (icon left) so the home still fits 390×667 */
   @media (max-width:979px){
@@ -1055,7 +1052,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #s-home .weakbtn{justify-content:center!important}
   #s-home .weakbtn .wt{width:auto!important;flex:0 0 auto}
   /* Dec 17 ("put the Elo in a little box, it all looks too plain"): one forest-green card with both numbers */
-  .hstats{display:flex;align-items:stretch;margin:0 0 10px;border-radius:20px;background:linear-gradient(135deg,#3D6A54,#55876D);box-shadow:0 6px 18px rgba(47,93,70,.16);color:#fff;overflow:hidden}
+  .hstats{display:flex;align-items:stretch;margin:0 0 10px;border-radius:20px;background:linear-gradient(135deg,#3D6A54,#55876D);box-shadow:0 6px 18px rgba(94,62,36,.16);color:#fff;overflow:hidden}
   .hst{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:11px 8px 10px}
   .hst+.hst{border-left:1px solid rgba(255,255,255,.18)}
   .hst b{font-size:2rem;font-weight:800;line-height:1.1;color:#fff;letter-spacing:-.01em}
@@ -1082,13 +1079,13 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   /* Dec 14: done / half-done marks on the home rows */
   #s-home .weakbtn{position:relative}
   #s-home .hm{position:absolute;right:14px;top:50%;transform:translateY(-50%)}
-  #s-home .hm.done{width:26px;height:26px;border-radius:50%;background:#3E9B6A;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem}
+  #s-home .hm.done{width:26px;height:26px;border-radius:50%;background:#4E9A63;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem}
   #s-home .hm.part{padding:3px 10px;border-radius:999px;background:#E0A21B;color:#fff;font-weight:700;font-size:.78rem}
   #s-home .weakbtn.rdone{opacity:.72}
   /* Dec 14: game review (Progreso list + summary + stepping) */
   .rvlist{display:flex;flex-direction:column;gap:6px;margin-top:6px}
   .rvrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;border:1px solid rgba(0,0,0,.06);background:rgba(255,255,255,.55);font:inherit;color:var(--ink);text-align:left;cursor:pointer}
-  .rvr{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;color:#fff;background:#9AA0A6}.rvr.rW{background:#81B64C}.rvr.rL{background:#D93A2B}
+  .rvr{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;color:#fff;background:#A3968A}.rvr.rW{background:#81B64C}.rvr.rL{background:#D93A2B}
   .rvn{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rvd{font-size:.8rem;color:var(--muted)}.rva{min-width:26px;text-align:right;font-weight:800}
   .rvsum{width:100%;max-width:340px;margin:0 auto;font-size:.95rem}.rvres{font-weight:700;margin-bottom:8px}
   .rvacc{display:flex;justify-content:center;gap:40px}.rvacc div{display:flex;flex-direction:column;align-items:center}.rvacc b{font-size:2.4rem!important;line-height:1.1;font-weight:800}.rvacc span{font-size:.8rem;opacity:.7;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1097,14 +1094,8 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .rvbar{width:70%;height:6px;border-radius:3px;background:rgba(0,0,0,.1);overflow:hidden;margin-top:10px}.rvbar span{display:block;height:100%;background:var(--accent)}
   .rvh{display:flex;align-items:center;justify-content:center;gap:8px;font-size:1.05rem}.rvbest{font-size:.9rem;margin-top:4px;opacity:.85}
   #s-train #choices .rvnav{flex:0 0 54px!important}
-  #s-home #bOpen{background:#EAF1EA!important}#s-home #bOpen .wi{color:#3F7A52!important}
-  #s-home #bPlans{background:#EAEEF6!important}#s-home #bPlans .wi{color:#3F5F94!important}
-  #s-home #bWeak{background:#F5EEE4!important}#s-home #bWeak .wi{color:#9A6A2C!important}
-  #s-home #bBest{background:#F0EAF5!important}#s-home #bBest .wi{color:#6E4F94!important}
-  #s-home #bMineR{background:#F6EBEA!important}#s-home #bMineR .wi{color:#A0504A!important}
-  #s-home #bPunR{background:#E7F2F1!important}#s-home #bPunR .wi{color:#2F7A72!important}
 /* Dec 14: the reason of the last move in free analysis (porque.js) */
-#expBar .exwhy{margin-top:2px;line-height:1.22;font-size:.8rem;color:var(--ink,#1E201D)}#expBar.haswhy #expBest{display:none}#expBar.haswhy .exrow{min-height:0}
+#expBar .exwhy{margin-top:2px;line-height:1.22;font-size:.8rem;color:var(--ink,#2B211A)}#expBar.haswhy #expBest{display:none}#expBar.haswhy .exrow{min-height:0}
 .pmap .pmg{margin:8px 2px 0;font:700 .72rem var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.pmap .pmg:first-of-type{margin-top:2px}.dotst.soon{background:none;border:1.5px dashed var(--muted)}.lrow.pmsoon{opacity:.6;cursor:default}.pmap .lrow{padding:7px 12px;gap:10px;min-height:0}.pmap .lname{font-size:.93rem;line-height:1.2}.pmap .lname .small{font-size:.8rem;margin-top:1px}.lrow:has(.dotst.soon){border-left-color:var(--line)}
 .rvt{font-size:.82em;color:var(--muted);margin-left:4px;white-space:nowrap}.rvt.long{color:#B7791F}.rvt.vlong{color:#C62828;font-weight:700}.rvclk{font-size:.84rem;margin:0 0 6px;color:var(--muted);line-height:1.3}
 @media (max-width:979px){.rvsum:has(.rvclk) .rvcap{display:none}.rvsum:has(.rvclk) .rvtab td{padding:1px 4px}.rvsum:has(.rvclk) .rvtab .rvi,.rvsum:has(.rvclk) .rvtab td:first-child>*{transform:scale(.85)}.rvsum:has(.rvclk) .rvacc b{font-size:2rem!important}}
@@ -1115,7 +1106,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #choices .qagain{margin:2px 0 6px;font-weight:600;text-align:center;color:var(--muted)}
 #s-train #trBody.gating .ideaB.gl{text-align:left;margin:10px auto 0;max-width:34em;padding-left:1.2em;font-size:1.05rem;line-height:1.45}#s-train #trBody.gating .ideaB.gl li{margin:0 0 10px}
 /* Dec 17 ("the start loads slowly, things appear and disappear, the Elo") : one loading screen until the home is final */
-#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#F6EEE4;transition:opacity .25s ease}
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#F5ECE0;transition:opacity .25s ease}
 #splash.off{opacity:0;pointer-events:none}
 #splash img{width:84px;height:84px;border-radius:20px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
 #splash i{width:28px;height:28px;border-radius:50%;border:3px solid rgba(184,97,47,.2);border-top-color:#B8612F;animation:splspin .8s linear infinite}
@@ -1123,30 +1114,27 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 @media (prefers-reduced-motion:reduce){#splash i{animation-duration:2.4s}}
   /* Dec 17 ("I like the 2x2, everything well centred, even the names"): the 4 main sections as centred tiles; Errores / Castiga as a compact pair below */
   #s-home .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  #s-home .hgrid .weakbtn{flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:8px!important;height:auto!important;min-height:122px!important;padding:16px 10px 14px!important;margin:0!important;border-radius:20px!important;background:#FBFAF7!important;border:1px solid rgba(0,0,0,.06)!important;box-shadow:0 2px 10px rgba(0,0,0,.05)!important;text-align:center!important}
+  #s-home .hgrid .weakbtn{flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:8px!important;height:auto!important;min-height:122px!important;padding:16px 10px 14px!important;margin:0!important;border-radius:20px!important;background:#FFFCF7!important;border:1px solid rgba(0,0,0,.06)!important;box-shadow:0 2px 10px rgba(0,0,0,.05)!important;text-align:center!important}
   #s-home .hgrid .weakbtn .wi{width:52px!important;height:52px!important;min-width:52px!important;border-radius:16px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;margin:0!important;opacity:1!important}
   #s-home .hgrid .weakbtn .wi svg{width:24px!important;height:24px!important}
   #s-home .hgrid .weakbtn .wt{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;width:100%!important;flex:none!important}
   #s-home .hgrid .weakbtn .wt b{font-size:1.02rem;line-height:1.2}
   #s-home .weakbtn .wt small.hsub{display:block!important;margin-top:3px;font-size:.74rem;font-weight:500;color:#7A8079;line-height:1.2}
-  #s-home .weakbtn .wt small.hsub.ok{color:#3E9B6A;font-weight:700}
+  #s-home .weakbtn .wt small.hsub.ok{color:#4E9A63;font-weight:700}
   #s-home .hgrid .weakbtn .bar2,#s-home .hgrid .weakbtn .go{display:none!important}
   #s-home .hgrid .weakbtn .hm{top:10px!important;right:10px!important;transform:none!important}
   #s-home .hgrid .weakbtn.rdone{opacity:1}
-  #s-home .hgrid .weakbtn#bOpen,#s-home .hgrid .weakbtn#bPlans,#s-home .hgrid .weakbtn#bWeak,#s-home .hgrid .weakbtn#bBest,#s-home .hgrid .weakbtn#bPat,#s-home .hgrid2 .weakbtn#bBest,#s-home .hgrid2 .weakbtn#bMineR,#s-home .hgrid2 .weakbtn#bPunR{background:#FBFAF7!important}
-  #bOpen .wi{background:#E3EEE6!important;color:#2F5D46!important}#bPlans .wi{background:#E4EAF7!important;color:#3F5FA8!important}
-  #bWeak .wi{background:#F6EBD7!important;color:#A8731A!important}#bBest .wi{background:#ECE6F7!important;color:#6B4FB0!important}
+  #s-home .hgrid .weakbtn#bOpen,#s-home .hgrid .weakbtn#bPlans,#s-home .hgrid .weakbtn#bWeak,#s-home .hgrid .weakbtn#bBest,#s-home .hgrid .weakbtn#bPat,#s-home .hgrid2 .weakbtn#bBest,#s-home .hgrid2 .weakbtn#bMineR,#s-home .hgrid2 .weakbtn#bPunR{background:#FFFCF7!important}
   #s-home .hgrid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
   #s-home .hgrid2:not(:has(.weakbtn:not([hidden]))){display:none}
-  #s-home .hgrid2 .weakbtn{margin:0!important;height:52px!important;border-radius:16px!important;background:#FBFAF7!important;border:1px solid rgba(0,0,0,.06)!important;box-shadow:0 2px 10px rgba(0,0,0,.05)!important;gap:8px!important}
+  #s-home .hgrid2 .weakbtn{margin:0!important;height:52px!important;border-radius:16px!important;background:#FFFCF7!important;border:1px solid rgba(0,0,0,.06)!important;box-shadow:0 2px 10px rgba(0,0,0,.05)!important;gap:8px!important}
   #s-home .hgrid .weakbtn{min-height:110px!important;padding:12px 10px 10px!important;gap:6px!important}#s-home .hgrid2{margin-top:10px!important;gap:10px!important}
   #s-home .hgrid2 .weakbtn{height:50px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important}
-  #s-home .hgrid2 #bBest{grid-column:auto}#s-home .hgrid2 #bBot{background:#FBFAF7!important}#s-home .hgrid2 #bBest small{display:none!important}#s-home .hgrid2 #bBest .go{display:none!important}
+  #s-home .hgrid2 #bBest{grid-column:auto}#s-home .hgrid2 #bBot{background:#FFFCF7!important}#s-home .hgrid2 #bBest small{display:none!important}#s-home .hgrid2 #bBest .go{display:none!important}
   #s-home .hgrid2 #bMineR:not([hidden]):has(+ #bPunR[hidden]){grid-column:1/-1}
   #s-home .hgrid2 .weakbtn:only-child,#s-home .hgrid2 .weakbtn:not([hidden]):first-child:has(+ [hidden]),#s-home .hgrid2 [hidden] + .weakbtn{grid-column:1/-1}
   #s-home .hgrid2 .weakbtn .wi{width:30px!important;height:30px!important;min-width:30px!important;border-radius:9px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
   #s-home .hgrid2 .weakbtn .wi svg{width:18px!important;height:18px!important}
-  #bMineR .wi{background:#F7E3E1!important;color:#A8433A!important}#bPunR .wi{background:#DFF0EC!important;color:#2C7A6B!important}
   /* Dec 17 ("put the top ones a bit higher"; "a faint board in the background and some pieces, very light") */
   #s-home:not([hidden]){justify-content:flex-start!important;padding-top:2px}
   /* Dec 17 ("use the board I use on Chess.com, a faithful copy of its colours; the app takes tones of it; simpler"):
@@ -1157,20 +1145,18 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #bk[fill="#000000"],#bq[fill="#000000"],#bb[fill="#000000"],#bn[fill="#000000"],#br[fill="#000000"],#bp[fill="#000000"]{fill:url(#pgb)}
   #bk [stroke="#000000"],#bq [stroke="#000000"],#bb [stroke="#000000"],#bn [stroke="#000000"],#br [stroke="#000000"],#bp [stroke="#000000"],
   #bk[stroke="#000000"],#bq[stroke="#000000"],#bb[stroke="#000000"],#bn[stroke="#000000"],#br[stroke="#000000"],#bp[stroke="#000000"]{stroke:#151413}
-  html,body{background:#F6EEE4!important}
+  html,body{background:#F5ECE0!important}
   .hstats{background:linear-gradient(135deg,#5E493C,#7B6353)!important;box-shadow:0 6px 18px rgba(94,73,60,.18)!important}
   .hst em.hdl.up{background:rgba(239,203,162,.18)!important;color:#F4D9B8!important}
   #s-home .hgrid .weakbtn#bOpen,#s-home .hgrid .weakbtn#bPlans,#s-home .hgrid .weakbtn#bWeak,#s-home .hgrid .weakbtn#bPat,#s-home .hgrid2 .weakbtn#bBest,
-  #s-home .hgrid2 .weakbtn#bMineR,#s-home .hgrid2 .weakbtn#bPunR{background:#FFFBF6!important;border:1px solid rgba(120,80,50,.10)!important}
-  #s-home .weakbtn .wi{background:#F6E3CC!important;color:#A65428!important}
-  #s-home .weakbtn .wi svg,#s-home .weakbtn .wi svg *{color:#A65428!important;stroke:#A65428!important}
+  #s-home .hgrid2 .weakbtn#bMineR,#s-home .hgrid2 .weakbtn#bPunR{background:#FFFCF7!important;border:1px solid rgba(120,80,50,.10)!important}
   .tabbar{background:#6A5244!important;border-top:none!important}
   .tabbar button{color:#E2D2C3!important}.tabbar button[aria-current="page"]{color:#fff!important}
-  .tabbar button[aria-current="page"] svg{background:#B8612F!important}
+  
   /* eval bar on phones: a thin line as wide as the board, the number beside it (it used to sit on the bar and stretch it) */
   @media (max-width:979px){
     #s-train .evalbar{height:6px!important;flex:0 0 6px!important;margin:8px 46px 0 0!important;width:calc(100% - 46px)!important;overflow:visible!important;border:0!important;border-radius:3px!important;background:#4F4D4B!important}
-    #s-train .evalbar .fill{background:#FFFBF6!important;border:0!important;border-radius:3px}
+    #s-train .evalbar .fill{background:#FFFCF7!important;border:0!important;border-radius:3px}
     #s-train .evalbar .txt,#s-train .evalbar.bwin .txt{left:auto!important;right:-46px!important;top:50%!important;transform:translateY(-50%)!important;width:42px;text-align:right;background:none!important;box-shadow:none!important;color:#3D2E26!important;font:700 11px/1 var(--f-mono)!important;padding:0!important}
   }
   /* Dec 17 ("fewer lines in the pieces — the black rook has five lines; the queen too"): one-outline rooks (sprite), and the inner
@@ -1192,10 +1178,11 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   @property --sq-light{syntax:'<color>';inherits:true;initial-value:#EFCBA2}
   @property --sq-dark{syntax:'<color>';inherits:true;initial-value:#C06937}
   #board{transition:--sq-light .3s ease,--sq-dark .3s ease}
-  #board.replay{--sq-light:#DDD8D2;--sq-dark:#9C938B}
-  #board.replay .sq.last{box-shadow:inset 0 0 0 999px rgba(190,78,55,.30)!important}
+  #board.replay{--sq-light:#EBECD0;--sq-dark:#779556}   /* Dec 24 (night), his screenshot: "this board is the one I like most, the green too: green instead of the grey for the alternative" */
+  #board.replay .sq.l.last{box-shadow:inset 0 0 0 999px #EDB09B!important}#board.replay .sq.d.last{box-shadow:inset 0 0 0 999px #CE7F62!important}
+  #board.replay .sq.l .cf,#board.replay .sq.l .cr{color:#779556!important}#board.replay .sq.d .cf,#board.replay .sq.d .cr{color:#EBECD0!important}
   .nsphone.run{background:transparent}
-  .nsphone .ntxtbox{background:#F6EEE4}
+  .nsphone .ntxtbox{background:#F5ECE0}
   body:has(>.nsphone) #guide{visibility:hidden}
   #guide{scrollbar-width:none}#guide::-webkit-scrollbar{display:none}
 
@@ -1250,7 +1237,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #s-train #trBody.page:has(#choices:not([hidden]) .opt) #slotbox{min-height:calc(100svh - 440px)}
     #s-train .end{min-height:calc(100svh - 190px);justify-content:center}
     #s-train .end .btn{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));margin:0;font-size:1rem}
-    #s-train #choices:has(.yn,.sf1,#thSafe):not([hidden]){position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;margin:0}
+    #s-train #choices:has(.yn,.sf1,#thSafe,#thAlt):not([hidden]){position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;margin:0}
   }
 </style>
 <style>/* Dec 22: the home ended 5 px below the screen at 390×667 (wrap padding for the tab bar); home content ends 12 px above the bar */
@@ -1258,17 +1245,17 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <style>
   /* Dec 22: Chess.com-like player bars + resign flag in bot games (own drawings) */
   .pbar{display:flex;align-items:center;gap:8px;min-width:0;width:100%}
-  .pbar .pav{width:30px;height:30px;flex:none;border-radius:7px;background:#6A5244;color:#F6EEE4;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem}
+  .pbar .pav{width:30px;height:30px;flex:none;border-radius:7px;background:#6A5244;color:#F5ECE0;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem}
   .pbar .pav svg{width:20px;height:20px}.pbar .pav.me{background:#B8612F;color:#fff}
   .pbar .pnm{font-weight:700;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
   .pbar .pcaps{display:inline-flex;align-items:center;flex:1 1 auto;min-width:0;overflow:hidden}
   .pbar .pcaps .cp{width:17px;height:17px;margin-left:-7px;flex:none}.pbar .pcaps .cp:first-child{margin-left:0}.pbar .pcaps .cp.gap{margin-left:-2px}
-  .pbar .pcaps b{margin-left:5px;font-size:.85rem;color:#5b5f66;font-weight:700}
+  .pbar .pcaps b{margin-left:5px;font-size:.85rem;color:#75665A;font-weight:700}
   .pbar .pclk{margin-left:auto;flex:none;background:#3D2E26;color:#fff;font-weight:800;font-variant-numeric:tabular-nums;font-size:1.05rem;padding:4px 10px;border-radius:8px}
   .botq{font-size:.82rem!important;margin-bottom:4px}
   #pbarMe{margin-right:auto;flex:1 1 auto;width:auto;padding-right:8px}#pbarMe[hidden]{display:none}
   #botFlag{display:none}
-  #s-train:has(#trBody.botlive) #botFlag{display:inline-flex;align-items:center;justify-content:center;gap:8px;position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));height:54px;z-index:40;font-weight:700;border-radius:14px;background:#FFFBF6;border:1px solid rgba(120,80,50,.18)}
+  #s-train:has(#trBody.botlive) #botFlag{display:inline-flex;align-items:center;justify-content:center;gap:8px;position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));height:54px;z-index:40;font-weight:700;border-radius:14px;background:#FFFCF7;border:1px solid rgba(120,80,50,.18)}
   #botFlag.sure{background:#C62828!important;border-color:#C62828!important;color:#fff!important}
   @media (min-width:980px){#s-train:has(#trBody.botlive) #botFlag{left:auto;right:24px;width:220px}}
 
@@ -1278,13 +1265,132 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 @keyframes gpulse{0%{filter:brightness(1.35)}55%{filter:brightness(.92)}100%{filter:none}}.sq.gpulse{animation:gpulse .5s ease-out}
 @keyframes gwhy{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}   /* from above: a text that starts lower counts as overflow and fitGuide shrank every new sentence to 82 % */
 #guide .gtxt.fresh{animation:gwhy .26s ease-out}
-#guide .gtxt{justify-content:center;text-align:center}#guide .gwhy{display:block}#s-weak .mkrow.wdone .go{font-size:0}#s-weak .mkrow.wdone .go::after{content:'✓';font-size:1.05rem;color:#2E7D4F;font-weight:700}.take{margin-top:14px;padding:12px 6px 4px;border-top:1px solid rgba(120,80,50,.14)}.take b{color:#4d453f}.take>b{font-size:.95rem}.take p{margin:6px 0 0;font-size:.9rem;color:#5f564f}#guide .gsum .bad{color:#B3372A}.mgr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid rgba(120,80,50,.12)}.mgr .mgt{font-weight:600;font-size:.95rem}.mgr small{display:block;font-weight:400;font-size:.8rem;color:#7a716a;margin-top:2px}.mgr b{font-size:1.05rem;white-space:nowrap}.mgr b.up{color:#2E7D4F}.mgr b.dn{color:#B3372A}.mgn{font-size:.86rem;margin:8px 0 6px;padding-top:9px;border-top:1px solid rgba(120,80,50,.12);color:#4d453f}#guide .gsm{color:#6b6460;font-size:.94em}#s-home .hgrid #bWeak{order:-1}#guide .ghab{display:block;margin-top:4px;color:#B8612F;font-weight:600}
+#guide .gtxt{justify-content:center;text-align:center}#guide .gwhy{display:block}#s-weak .mkrow.wdone .go{font-size:0}#s-weak .mkrow.wdone .go::after{content:'✓';font-size:1.05rem;color:#3E8A57;font-weight:700}.take{margin-top:14px;padding:12px 6px 4px;border-top:1px solid rgba(120,80,50,.14)}.take b{color:#4d453f}.take>b{font-size:.95rem}.take p{margin:6px 0 0;font-size:.9rem;color:#5f564f}#guide .gsum .bad{color:#B3372A}.mgr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid rgba(120,80,50,.12)}.mgr .mgt{font-weight:600;font-size:.95rem}.mgr small{display:block;font-weight:400;font-size:.8rem;color:#7a716a;margin-top:2px}.mgr b{font-size:1.05rem;white-space:nowrap}.mgr b.up{color:#3E8A57}.mgr b.dn{color:#B3372A}.mgn{font-size:.86rem;margin:8px 0 6px;padding-top:9px;border-top:1px solid rgba(120,80,50,.12);color:#4d453f}#guide .gsm{color:#6b6460;font-size:.94em}#s-home .hgrid #bWeak{order:-1}#guide .ghab{display:block;margin-top:4px;color:#B8612F;font-weight:600}
 #guide .gres{display:inline;font-weight:700}#guide .gtxt.me>span>.gres,#guide .gtxt.op>span>.gres{display:block}
 #s-train .gchip.ok{border-color:#2F7D5B!important;color:#2F7D5B!important}#s-train .gchip.ok.on{background:#2F7D5B!important;color:#fff!important}
-#s-train .gchip.bad{border-color:#C0392B!important;color:#C0392B!important}#s-train .gchip.bad.on{background:#C0392B!important;color:#fff!important}
+#s-train .gchip.bad{border-color:#B4202F!important;color:#B4202F!important}#s-train .gchip.bad.on{background:#B4202F!important;color:#fff!important}
 @keyframes nudge{0%,100%{transform:none}50%{transform:translateX(3px)}}
 #navfix .btn.nudge:not(:disabled){animation:nudge .7s ease-in-out 2 1.6s;border-color:var(--accent)!important}
 @media (prefers-reduced-motion:reduce){#arrows .arw,#arrows .arh,.sq.gpulse,#guide .gtxt,#navfix .btn{animation:none!important}}
+</style>
+<style>
+/* ================= Dec 24 (night): one design =================
+   His words over a month: elegant, minimal, centred, "everything must be congruent", "the coffee is too strong", "it all looks too pale",
+   "a soft tint of a colour for each one", "flat, no outlines", "a small light from the right", "the icons look a bit crude".
+   1. One warm palette (no more greenish greys); one dark element on the home (the Elo card), the tab bar is light.
+   2. Own icons: white pieces on a coloured square, one colour per place (iconos.js).
+   3. Own symbol font for ▶ ✓ ✗ ↺ ⏱ ⚖ 🔥 … (the iPhone drew each of them in its own way).
+   4. Lists are one card with rows, not cards inside cards. */
+@font-face{font-family:'COut';src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMocvUIIAAACsAAAAYGNtYXDsP3cWAAABDAAAAuhnbHlm33BtvgAAA/QAAIUQaGVhZGLFQ6gAAIkEAAAANmhoZWEHZgMhAACJPAAAACRobXR4hGwRfgAAiWAAAACgbG9jYQAK/kgAAIoAAAAApG1heHAATgPBAACKpAAAACBuYW1lDbsldAAAisQAAADUcG9zdP+4ADIAAIuYAAAAIAAEArwCWAAFAAACigJYAAAASwKKAlgAAAFeADIBLAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABDT1VUAEAgOf//A7b/EAAAA+gBLAAAAAEAAAAAAfQCvAAAACAAAQAAAAMAAAADAAAAHAADAAEAAAAcAAMACgAAAQQABADoAAAANgAgAAQAFiA5IDohqSG6Ibsj8SWyJbQltiW8Jb4lwCYBJgUmWiaUJpYmoCcFJxMnFScXJxonZCe2J/L//wAAIDkgOiGpIbohuyPxJbIltCW2JbwlviXAJgEmBSZaJpQmliagJwUnEycVJxcnGidkJ7Yn8v//38jfyN5a3kreStwV2lXaVNpT2k7aTdpM2gzaCdm12XzZe9ly2Q7ZAdkA2P/Y/di02GPYKAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAeQAAAAAAAAAJwAAIDkAACA5AAAAAQAAIDoAACA6AAAAAgAAIakAACGpAAAAAwAAIboAACG6AAAABAAAIbsAACG7AAAABQAAI/EAACPxAAAABgAAJbIAACWyAAAABwAAJbQAACW0AAAACAAAJbYAACW2AAAACQAAJbwAACW8AAAACgAAJb4AACW+AAAACwAAJcAAACXAAAAADAAAJgEAACYBAAAADQAAJgUAACYFAAAADgAAJloAACZaAAAADwAAJpQAACaUAAAAEAAAJpYAACaWAAAAEQAAJqAAACagAAAAEgAAJwUAACcFAAAAEwAAJxMAACcTAAAAFAAAJxUAACcVAAAAFQAAJxcAACcXAAAAFgAAJxoAACcaAAAAFwAAJ2QAACdkAAAAGAAAJ7YAACe2AAAAGQAAJ/IAACfyAAAAGgAB84kAAfOJAAAAGwAB88EAAfPBAAAAHAAB88YAAfPGAAAAHQAB9EAAAfRAAAAAHgAB9KEAAfShAAAAHwAB9LAAAfSwAAAAIAAB9MwAAfTMAAAAIQAB9QEAAfUBAAAAIgAB9SUAAfUlAAAAIwAB9qgAAfaoAAAAJAAB+Q0AAfkNAAAAJQAB+RYAAfkWAAAAJgAB+e0AAfntAAAAJwACAEUAOwFVAoEAGQAzAABBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAPkACAAMAAwADgANAAsACwAFAAb///////j/Vv/4//T/9P/y//P/9f/1//v/+gABAAEACAAA//j/////AAYABQALAAsADQAOAAwADAAIAKoACAABAAH/+v/7//X/9f/z//L/9P/0//gCawALAAUABv//////+P/4//T/9P/y//P/9f8Q//X/+//6AAEAAQAIAAgADAAMAA4ADQAL/8YACwANAA4ADAAMAAgACAABAAH/+v/7//X/EP/1//P/8v/0//T/+P/4/////wAGAAUACwACAE8AOwFfAoEAGQAzAABBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAFn/+P////8ABgAFAAsACwANAA4ADAAMAAgAqgAIAAEAAf/6//v/9f/1//P/8v/0//T/+AAAAAgADAAMAA4ADQALAAsABQAG///////4/1b/+P/0//T/8v/z//X/9f/7//oAAQABAAgCMQALAA0ADgAMAAwACAAIAAEAAf/6//v/9f8Q//X/8//y//T/9P/4//j/////AAYABQALADoACwAFAAb///////j/+P/0//T/8v/z//X/EP/1//v/+gABAAEACAAIAAwADAAOAA0ACwAYADoAMQMDApYAGQAzAE0AZwCBAJsAtQDPAOkBAwEdATcBUQFrAYUBnwG5AdMB7QIHAiECOwJVAm8AAEEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQB4//P/9P/0//r/+QAAAAAABwAGAAwADAANAbgADQAMAAwABgAHAAAAAP/5//r/9P/0//P//P/z//X/9f/6//oAAQABAAgABwAMAA0ADQAZAA0ACwALAAYABv//////+P/5//T/8//z//j/8//3//b//P/8AAMABAAJAAkADQANAA0AGAANAAoACgADAAT//f/9//f/9v/0//P/8//4//T/+P/4//7//gAFAAUACwALAA0ADQANABcADAAIAAgAAgAC//v/+//1//X/8//z//T/+f/0//r/+QABAAAABwAHAAwADAANAA0ADAAVAAwABgAGAAAAAP/5//n/9P/0//P/8v/1//r/9f/8//sAAwACAAkACQAMAA0ADQANAAsAEwAKAAQABf/9//7/9//3//T/8//z//P/9v/6//f//v/+AAQABAALAAoADQANAA0ADAAJABAACQADAAL//P/7//b/9v/z//L/9P/z//f//P/5//8AAAAHAAYACwAMAA0ADgALAAwABwANAAcAAQAA//r/+f/1//T/8//y//X/9P/5//z/+wACAAIACAAIAAwADQANAA0ACwALAAUACQAF/////v/4//j/8//0//P/8v/2//X/+//+//wABAAEAAoACQANAA4ADAANAAkACgADAAYAA//8//z/9v/3//P/8//z//P/9//3//z/////AAYABgALAAsADQANAA0ADAAHAAgAAQACAAH/+v/6//X/9f/z//P/8//0//n/+P//AAAAAQAIAAcADAANAA0ADQALAAsABgAG/////v////j/+f/0//P/8//z//X/9f/6//oAAQABAAQACQAJAA0ADQANAA0ACQAKAAQABP/9//r//f/2//f/8//0//L/8//3//b//P/8AAQAAgAFAAsACgAOAA0ADAANAAgACAACAAH/+//3//v/9f/1//P/8//z//T/+P/4//7//gAFAAQABwAMAAsADgANAAwACwAHAAYAAP////n/8//5//T/9f/y//P/9P/1//r/+QAAAAEABwAEAAkADQAMAA4ADQAKAAoABQAE//7//f/3//D/9//0//P/8//z//b/9f/8//wAAgACAAkABgAKAA0ADQANAAwACQAJAAIAA//7//z/9v/t//X/8//z//P/9P/3//f//v/9AAUABAALAAYACwAOAA0ADAAMAAcABwAAAAD/+v/6//T/6//0//P/8//0//T/+f/5AAD//wAHAAYADAAHAAwADQANAAsACwAFAAX//v/+//j/+P/0/+n/8//z//P/9f/1//v/+wACAAIACAAIAAwACAANAA0ADAAKAAkAAwAD//z//f/2//b/8//o//P/8//z//f/9//8//0ABAAEAAoACQANAAgADQANAAwABwAIAAEAAf/6//r/9f/1//P/5//z//P/9P/5//j/////AAYABgALAAsADQAEAA0ADAAMAAYABwAAAAD/+f/6//T/9P/z/0z/8//0//T/+v/5AAAAAAAHAAYADAAMAA3/jQAJAA0ADQANAA0ACQAKAAMABP/8//3/9v9C//f/8//z//P/8//3//b//f/8AAQAAwAKAAD/9v/9//wABAADAAoACQANAA0ADQANAAkAvgAKAAMABP/8//3/9v/3//P/8//z//P/9wFyAAAABwAGAAwADAANAA0ADAAMAAYABwAAAAAAAP/5//r/9P/0//P/8//0//T/+v/5AAAAAAABAAgABwAMAA0ADQANAAsACwAGAAb////+////+P/5//T/8//z//P/9f/1//r/+gABAAEABAAJAAkADQANAA0ADQAJAAoABAAE//3/+v/9//b/9//z//T/8v/z//f/9v/8//wABAACAAUACwAKAA4ADQAMAA0ACAAIAAIAAf/7//f/+//1//X/8//z//P/9P/4//j//v/+AAUABAAHAAwACwAOAA0ADAALAAcABgAA////+f/z//n/9P/1//L/8//0//X/+v/5AAAAAQAHAAQACQANAAwADgANAAoACgAFAAT//v/9//f/8P/3//T/8//z//P/9v/1//z//AACAAIACQAGAAoADQANAA0ADAAJAAkAAgAD//v//P/2/+3/9f/z//P/8//0//f/9//+//0ABQAEAAsABgALAA4ADQAMAAwABwAHAAAAAP/6//r/9P/r//T/8//z//T/9P/5//kAAP//AAcABgAMAAcADAANAA0ACwALAAUABf/+//7/+P/4//T/6f/z//P/8//1//X/+//7AAIAAgAIAAgADAAIAA0ADQAMAAoACQADAAP//P/9//b/9v/z/+j/8//z//P/9//3//z//QAEAAQACgAJAA0ACAANAA0ADAAHAAgAAQAB//r/+v/1//X/8//n//P/8//0//n/+P////8ABgAGAAsACwANAAgADQALAAsABgAG///////4//n/9P/z//P/5//z//X/9f/6//oAAQABAAgABwAMAA0ADQAIAA0ACQAKAAQABP/9//z/9//3//P/8//z/+j/8//2//b//f/8AAMAAwAJAAoADAANAA0ACAAMAAgACAACAAL/+//7//X/9f/z//P/8//p//T/+P/4//7//gAFAAUACwALAA0ADQAMAAcADAAGAAf//wAA//n/+f/0//T/8//z//T/6//0//r/+gAAAAAABwAHAAwADAANAA4ACwAGAAsABAAF//3//v/3//f/9P/z//P/8//1/+3/9v/8//sAAwACAAkACQAMAA0ADQANAAoABgAJAAIAAv/8//z/9f/2//P/8//z//T/9//w//f//f/+AAQABQAKAAoADQAOAAwADQAJAAQABwABAAD/+f/6//X/9P/z//L/9f/0//n/8//5//8AAAAGAAcACwAMAA0ADgALAAwABwAEAAX//v/+//j/+P/0//P/8//z//X/9f/7//f/+wABAAIACAAIAA0ADAANAA4ACgALAAUAAgAE//z//P/2//f/8//y//T/8//3//b//f/6//0ABAAEAAoACQANAA0ADQANAAkACQAEAAEAAf/6//r/9f/1//P/8//z//T/+f/4/////v//AAYABgALAAsADQANAA0ADAAHAAgAAQAAAAD/+f/6//T/9P/z//P/9P/0//r/+QAAAAAAAAAHAAYADAAMAA0ADQAMAAwABgAHAAAB7wAKAAMABP/8//3/9v/3//P/8//z//P/9/9C//b//f/8AAQAAwAKAAkADQANAA0ADQAJ/7oACQANAA0ADQANAAkACgADAAT//P/9//b/Qv/3//P/8//z//P/9//2//3//AAEAAMACgAWAIAAEwMDAtUAGQAzAE0AZwCBAJsAtQDPAOkBAwEdATcBUQFrAYUBnwG5AdMB7QIHAiECOwAAQQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEA7f/4//T/8//z//P/9f/1//v/+wACAAIACAAsAAgADQAMAA4ADQAKAAsABQAF/////v/4//b/9v/z//L/9P/z//j/+P/+//8ABQAFAAsAOgAKAA0ADgAMAA0ACAAIAAIAAf/7//v/9f/1//T/8v/z//b/9f/7//sAAQACAAgACAANAEMADQANAA0ACwALAAUABf/+//7/+P/4//T/8//z//P/9P/4//j//v/+AAUABQALAAsADQBIAA4ADAANAAgACAACAAH/+//7//X/9v/z//L/8//2//X/+//7AAEAAgAIAAgADQAMAA4ASAANAAsACwAFAAX//v/+//j/+P/0//P/8//z//T/+P/4//7//gAFAAUACwALAA0ADQANAEMADQAIAAgAAgAB//v/+//1//b/8//y//T/9f/1//v/+wABAAIACAAIAA0ADAAOAA0ACgA6AAsABQAF/////v/4//j/8//0//L/8//2//b/+P/+//8ABQAFAAsACgANAA4ADAANAAgALAAIAAIAAv/7//v/9f/1//P/8//z//T/+P/5//sAAgACAAgACAAMAA0ADQANAAsACwAFABwABf/+//7/+P/4//T/8//z//P/9f/1//v//f/+AAUABQALAAsADQANAA0ADAAIAAgAAgAKAAH/+//7//X/9v/z//L/9P/z//j/+P/+AAAAAgAIAAgADQAMAA4ADQAKAAsABQAF////9v/+//j/+P/0//P/8//z//X/9f/7//sAAgADAAUACwALAA0ADQANAAwACAAIAAIAAv/7/+T/+//1//X/8//z//P/9P/4//j//v/+AAUABwAIAAwADQANAA0ACwALAAUABf/+//7/+P/U//j/8//0//L/8//2//X/+//7AAEAAgAIAAoACgANAA4ADAANAAgACAACAAH/+//7//X/xv/2//P/8v/0//P/+P/4//7//wAFAAUACwALAAwADgANAAoACwAFAAX////+//j/+P/z/73/8//z//P/9f/1//v/+wACAAIACAAIAAwADQANAA0ADAAIAAgAAgAC//v/+//1//X/8/+4//L/9P/z//j/+P/+//8ABQAFAAsACgANAA4ADQAKAAsABQAF/////v/4//j/8//0//L/uP/z//X/9f/7//sAAgACAAgACAAMAA0ADQANAAwACAAIAAIAAv/7//v/9f/1//P/8//z/73/8//4//j//v//AAUABQALAAoADQAOAAwACwALAAUABf////7/+P/4//P/9P/y//P/9v/G//X/+//7AAEAAgAIAAgADQAMAA4ADQAKAAoACAACAAH/+//7//X/9v/z//L/9P/z//j/1P/4//7//gAFAAUACwALAA0ADQANAAwACP+TAAAABgAHAAwACwAOAA0ADAALAAcABwAAAAAAAP/5//n/9f/0//P/8v/1//T/+f/6AAAAMv/y//X/9P/5//oAAAAAAAYABwAMAAsADgC+AA0ADAALAAcABwAAAAD/+f/5//X/9P/zAcz/9f/7//sAAQACAAgACAANAAwADgANAAoAOgALAAUABf////7/+P/4//P/9P/y//P/9v/2//j//v//AAUABQALAAoADQAOAAwADQAIACwACAACAAL/+//7//X/9f/z//P/8//0//j/+f/7AAIAAgAIAAgADAANAA0ADQALAAsABQAcAAX//v/+//j/+P/0//P/8//z//X/9f/7//3//gAFAAUACwALAA0ADQANAAwACAAIAAIACgAB//v/+//1//b/8//y//T/8//4//j//gAAAAIACAAIAA0ADAAOAA0ACgALAAUABf////b//v/4//j/9P/z//P/8//1//X/+//7AAIAAwAFAAsACwANAA0ADQAMAAgACAACAAL/+//k//v/9f/1//P/8//z//T/+P/4//7//gAFAAcACAAMAA0ADQANAAsACwAFAAX//v/+//j/1P/4//P/9P/y//P/9v/1//v/+wABAAIACAAKAAoADQAOAAwADQAIAAgAAgAB//v/+//1/8b/9v/z//L/9P/z//j/+P/+//8ABQAFAAsACwAMAA4ADQAKAAsABQAF/////v/4//j/8/+9//P/8//z//X/9f/7//sAAgACAAgACAAMAA0ADQANAAwACAAIAAIAAv/7//v/9f/1//P/uP/y//T/8//4//j//v//AAUABQALAAoADQAOAA0ACgALAAUABf////7/+P/4//P/9P/y/7j/8//1//X/+//7AAIAAgAIAAgADAANAA0ADQAMAAgACAACAAL/+//7//X/9f/z//P/8/+9//P/+P/4//7//wAFAAUACwAKAA0ADgAMAAsACwAFAAX////+//j/+P/z//T/8v/z//b/xv/1//v/+wABAAIACAAIAA0ADAAOAA0ACgAKAAgAAgAB//v/+//1//b/8//y//T/8//4/9T/+P/+//4ABQAFAAsACwANAA0ADQAMAAgABwAF//7//v/4//j/9P/z//P/8//1//X/+//k//sAAgACAAgACAAMAA0ADQANAAsACwAFAAMAAv/7//v/9f/1//P/8//z//T/+P/4//7/9v//AAUABQALAAoADQAOAAwADQAIAAgAAgAA//7/+P/4//P/9P/y//P/9v/1//v/+wABAAoAAgAIAAgADAANAA0ADQALAAsABQAF//7//f/7//X/9f/z//P/8//0//j/+P/+//4ABQAcAAUACwALAA0ADQANAAwACAAIAAIAAv/7//n/+P/0//P/8//z//X/9f/7//sAAgACAAgALAAIAA0ADAAOAA0ACgALAAUABf////7/+P/2//b/8//y//T/8//4//j//v//AAUABQALADoACgANAA4ADAANAAgACAACAAH/+//7//UBswANAAwADAAGAAcAAAAA//n/+v/0//T/8/9C//P/9P/0//r/+QAAAAAABwAGAAwADAAN/84AAAAHAAYADAAMAA0ADQAMAAwABgAHAAAAAAAA//n/+v/0//T/8//z//T/9P/6//kAAAAWAG0AEwLwAtUAGQAzAE0AZwCBAJsAtQDPAOkBAwEdATcBUQFrAYUBnwG5AdMB7QIHAiECOwAAQQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAECVv/4//7//wAFAAUACwAKAA0ADgAMAA0ACAAsAAgAAgAC//v/+//1//X/8//z//P/9P/4/6P/9f/7//sAAQACAAgACAANAAwADgANAAoAOgALAAUABf////7/+P/4//P/9P/y//P/9v+N//T/+P/4//7//gAFAAUACwALAA0ADQANAEMADQAIAAgAAgAB//v/+//1//b/8//y//T/gP/z//b/9f/7//sAAQACAAgACAANAAwADgBIAA0ACwALAAUABf/+//7/+P/4//T/8//z/3z/8//z//T/+P/4//7//gAFAAUACwALAA0ASAAOAAwADQAIAAgAAgAB//v/+//1//b/8/+A//T/8v/z//b/9f/7//sAAQACAAgACAANAEMADQANAA0ACwALAAUABf/+//7/+P/4//T/jf/2//P/8v/0//P/+P/4//7//wAFAAUACwA6AAoADQAOAAwADQAIAAgAAgAB//v/+//1/6P/+P/0//P/8//z//X/9f/7//sAAgACAAgALAAIAA0ADAAOAA0ACgALAAUABf////7/+P++//v/9f/1//P/8//z//T/+P/4//7//gAFABwABQALAAsADQANAA0ADAAIAAgAAgAC//v/3v/+//j/+P/z//T/8v/z//b/9f/7//sAAQAKAAIACAAIAAwADQANAA0ACwALAAUABf/+AAAAAv/7//v/9f/1//P/8//z//T/+P/4//7/9v//AAUABQALAAoADQAOAAwADQAIAAgAAgAiAAX//v/+//j/+P/0//P/8//z//X/9f/7/+T/+wACAAIACAAIAAwADQANAA0ACwALAAUAQgAIAAIAAf/7//v/9f/2//P/8v/0//P/+P/U//j//v/+AAUABQALAAsADQANAA0ADAAIAF0ACwAFAAX////+//j/+P/z//T/8v/z//b/xv/1//v/+wABAAIACAAIAA0ADAAOAA0ACgBzAAwACAAIAAIAAv/7//v/9f/1//P/8//z/73/8//4//j//v//AAUABQALAAoADQAOAAwAgAANAAoACwAFAAX////+//j/+P/z//T/8v+4//P/9f/1//v/+wACAAIACAAIAAwADQANAIQADQANAAwACAAIAAIAAv/7//v/9f/1//P/uP/y//T/8//4//j//v//AAUABQALAAoADQCAAAwADgANAAoACwAFAAX////+//j/+P/z/73/8//z//P/9f/1//v/+wACAAIACAAIAAwAcwAKAA0ADgAMAA0ACAAIAAIAAf/7//v/9f/G//b/8//y//T/8//4//j//v//AAUABQALAF0ACAAMAA0ADQANAAsACwAFAAX//v/+//j/1P/4//P/9P/y//P/9v/1//v/+wABAAIACACaAAD/+v/5//T/9f/y//P/9P/1//n/+QAAAAAAAAAHAAcACwAMAA0ADgALAAwABwAGAAD/EP/z//T/9f/5//kAAAAAAAcABwALAAwADQC+AA4ACwAMAAcABgAAAAD/+v/5//T/9f/yAgYACgANAA4ADAANAAgACAACAAH/+//7//X/xv/2//P/8v/0//P/+P/4//7//wAFAAUACwBdAAgADAANAA0ADQALAAsABQAF//7//v/4/9T/+P/z//T/8v/z//b/9f/7//sAAQACAAgAQgAFAAsACwANAA0ADQAMAAgACAACAAL/+//k//v/9f/1//P/8//z//T/+P/4//7//gAFACIAAgAIAAgADQAMAA4ADQAKAAsABQAF////9v/+//j/+P/0//P/8//z//X/9f/7//sAAgAA//4ABQAFAAsACwANAA0ADQAMAAgACAACAAoAAf/7//v/9f/2//P/8v/0//P/+P/4//7/3v/7AAIAAgAIAAgADAANAA0ADQALAAsABQAcAAX//v/+//j/+P/0//P/8//z//X/9f/7/77/+P/+//8ABQAFAAsACgANAA4ADAANAAgALAAIAAIAAv/7//v/9f/1//P/8//z//T/+P+j//X/+//7AAEAAgAIAAgADQAMAA4ADQAKADoACwAFAAX////+//j/+P/z//T/8v/z//b/jf/0//j/+P/+//4ABQAFAAsACwANAA0ADQBDAA0ACAAIAAIAAf/7//v/9f/2//P/8v/0/4D/8//2//X/+//7AAEAAgAIAAgADQAMAA4ASAANAAsACwAFAAX//v/+//j/+P/0//P/8/98//P/8//0//j/+P/+//4ABQAFAAsACwANAEgADgAMAA0ACAAIAAIAAf/7//v/9f/2//P/gP/0//L/8//2//X/+//7AAEAAgAIAAgADQBDAA0ADQANAAsACwAFAAX//v/+//j/+P/0/43/9v/z//L/9P/z//j/+P/+//8ABQAFAAsAOgAKAA0ADgAMAA0ACAAIAAIAAf/7//v/9f+j//j/9P/z//P/8//1//X/+//7AAIAAgAIACwACAANAAwADgANAAoACwAFAAX////+//j/vv/7//X/9f/z//P/8//0//j/+P/+//4ABQAcAAUACwALAA0ADQANAAwACAAIAAIAAv/7/97//v/4//j/8//0//L/8//2//X/+//7AAEACgACAAgACAAMAA0ADQANAAsACwAFAAX//gAAAAL/+//7//X/9f/z//P/8//0//j/+P/+//b//wAFAAUACwAKAA0ADgAMAA0ACAAIAAIAIgAF//7//v/4//j/9P/z//P/8//1//X/+//k//sAAgACAAgACAAMAA0ADQANAAsACwAFAEIACAACAAH/+//7//X/9v/z//L/9P/z//j/1P/4//7//gAFAAUACwALAA0ADQANAAwACABdAAsABQAF/////v/4//j/8//0//L/8//2/8b/9f/7//sAAQACAAgACAANAAwADgANAAoBL//z//T/9P/6//kAAAAAAAcABgAMAAwADQC+AA0ADAAMAAYABwAAAAD/+f/6//T/9P/z/xAAAAAHAAYADAAMAA0ADQAMAAwABgAHAAAAAAAA//n/+v/0//T/8//z//T/9P/6//kAAAAfAFH/2QMLAw8AGQAzAE0AZwCBAJsAtQDPAOkBAwEdATcBUQFrAYUBnwG5AdMB7QIHAiECOwJVAm8CiQKjAr0C1wLxAwsDJQAAQQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEDCgAB//v/+//2//X/8//0//T/9P/4//n//v/5//4ABQAGAAoACgANAA0ADAALAAgACAAB//4ABP/+//3/+P/3//T/9P/0//P/9v/2//z/6v/8AAIAAwAIAAgADAANAAwADQAKAAkABf/7AAcAAAAB//r/+v/1//X/8//z//X/9P/6/9z/+QAA//8ABgAGAAsACwANAA0ACwALAAf/+QAKAAMAA//9//3/9v/3//T/9P/z//T/9//Q//f//f/8AAQAAwAJAAkADQAMAAwADQAJ//gACgAGAAYAAAAA//n/+f/0//X/8//z//b/x//1//r/+gAAAAEABwAGAAwACwANAA0AC//2AAwACQAIAAIAA//7//z/9v/3//P/8//0/8H/9P/3//j//v/9AAQABQAJAAoADQAMAA3/9QANAAoACwAFAAX//v////j/+f/0//T/8/++//P/9f/2//v/+wABAAIABwAIAAwADAAM//YADAAMAAwACAAHAAIAAf/7//v/9v/1//P/vv/z//T/9P/5//j////+AAUABQALAAoADf/1AA0ADAANAAoACQAFAAT//f/+//j/9//0/8H/9P/z//P/9//2//z/+wADAAIACAAJAAz/9gALAA0ADQALAAwABgAHAAEAAP/6//r/9f/H//b/8//z//X/9P/5//kAAAAAAAYABgAK//gACQANAAwADAANAAkACQADAAT//P/9//f/0P/3//T/8//0//T/9//2//3//QADAAMACv/5AAcACwALAA0ADQALAAsABgAG//8AAP/5/9z/+v/0//X/8//z//X/9f/6//oAAQAAAAf/+wAFAAkACgANAAwADQAMAAgACAADAAL//P/q//z/9v/2//P/9P/0//T/9//4//3//gAE//4AAQAIAAgACwAMAA0ADQAKAAoABgAF//7/+f/+//n/+P/0//T/9P/z//X/9v/7//sAAQAA//8ABQAFAAoACwANAAwADAAMAAgABwACAAcAAv/7//r/9v/2//P/8//0//X/+P/4//8AAv/8AAIAAwAIAAkADAAMAAwADQAKAAoABAAWAAT//v/9//j/+P/0//P/9P/z//b/9//7AAX/+QAA//8ABgAGAAsACwANAA0ACwAMAAYAJAAHAAAAAf/6//r/9f/1//P/8//1//X/+QAH//b//f/9AAMAAwAKAAkADAAMAA0ADAAJADAACQADAAT//P/9//f/9//z//T/9P/z//cACP/2//r/+gAAAAAABwAHAAwACwANAA0ACgA5AAsABgAGAAD////5//r/9P/1//P/8//1AAr/9P/3//j//v/9AAUABAAKAAkADQANAAwAPwAMAAkACAACAAP//P/7//f/9v/z//T/8wAL//P/9v/1//v/+wACAAEACAAHAAwADAANAEIADQALAAoABQAF/////v/5//j/9P/0//QACv/0//T/9P/4//n//v//AAUABQAKAAsADQBCAA0ADAAMAAcACAABAAL/+//7//X/9v/zAAv/8//0//P/9v/3//v//AADAAIACAAJAAwAPwAMAA0ADQAJAAoABAAF//3//v/4//f/9AAK//X/8//z//X/9P/6//n//wAAAAYABgALADkACgANAA0ACwAMAAcABwAAAAD/+v/6//YACP/3//P/9P/0//P/9//3//3//AAEAAMACQAwAAkADAANAAwADAAJAAoAAwAD//3//f/2AAf/+f/1//X/8//z//X/9f/6//oAAQAAAAcAJAAGAAwACwANAA0ACwALAAYABv//AAD/+QAF//v/9//2//P/9P/z//T/+P/4//3//gAEABYABAAKAAoADQAMAAwADAAJAAgAAwAC//wAAv////j/+P/1//T/8//z//b/9v/6//sAAgAHAAIABwAIAAwADAAMAA0ACwAKAAUABf///tEAAP/6//r/9f/2//T/9P/2//X/+v/6AAAAAAAAAAYABgALAAoADAAMAAoACwAGAAYAAP+7//b/+v/7AAAAAQAGAAcACgALAAwADAAKAG4ACgAGAAUAAP////r/+f/2//X/9P/0//b/Rv/z//X/9f/5//oAAAAAAAYABwALAAsADQDIAA0ACwALAAcABgAAAAD/+v/5//X/9f/zATv/9P/0//T/+P/5//7//wAFAAUACgALAA0AQgANAAwADAAHAAgAAQAC//v/+//1//b/8wAL//P/9P/z//b/9//7//wAAwACAAgACQAMAD8ADAANAA0ACQAKAAQABf/9//7/+P/3//QACv/1//P/8//1//T/+v/5//8AAAAGAAYACwA5AAoADQANAAsADAAHAAcAAAAA//r/+v/2AAj/9//z//T/9P/z//f/9//9//wABAADAAkAMAAJAAwADQAMAAwACQAKAAMAA//9//3/9gAH//n/9f/1//P/8//1//X/+v/6AAEAAAAHACQABgAMAAsADQANAAsACwAGAAb//wAA//kABf/7//f/9v/z//T/8//0//j/+P/9//4ABAAWAAQACgAKAA0ADAAMAAwACQAIAAMAAv/8AAL////4//j/9f/0//P/8//2//b/+v/7AAIABwACAAcACAAMAAwADAANAAsACgAFAAX//wAAAAH/+//7//b/9f/z//T/9P/0//j/+f/+//n//gAFAAYACgAKAA0ADQAMAAsACAAIAAH//gAE//7//f/4//f/9P/0//T/8//2//b//P/q//wAAgADAAgACAAMAA0ADAANAAoACQAF//sABwAAAAH/+v/6//X/9f/z//P/9f/0//r/3P/5AAD//wAGAAYACwALAA0ADQALAAsAB//5AAoAAwAD//3//f/2//f/9P/0//P/9P/3/9D/9//9//wABAADAAkACQANAAwADAANAAn/+AAKAAYABgAAAAD/+f/5//T/9f/z//P/9v/H//X/+v/6AAAAAQAHAAYADAALAA0ADQAL//YADAAJAAgAAgAD//v//P/2//f/8//z//T/wf/0//f/+P/+//0ABAAFAAkACgANAAwADf/1AA0ACgALAAUABf/+////+P/5//T/9P/z/77/8//1//b/+//7AAEAAgAHAAgADAAMAAz/9gAMAAwADAAIAAcAAgAB//v/+//2//X/8/++//P/9P/0//n/+P////4ABQAFAAsACgAN//UADQAMAA0ACgAJAAUABP/9//7/+P/3//T/wf/0//P/8//3//b//P/7AAMAAgAIAAkADP/2AAsADQANAAsADAAGAAcAAQAA//r/+v/1/8f/9v/z//P/9f/0//n/+QAAAAAABgAGAAr/+AAJAA0ADAAMAA0ACQAJAAMABP/8//3/9//Q//f/9P/z//T/9P/3//b//f/9AAMAAwAK//kABwALAAsADQANAAsACwAGAAb//wAA//n/3P/6//T/9f/z//P/9f/1//r/+gABAAAAB//7AAUACQAKAA0ADAANAAwACAAIAAMAAv/8/+r//P/2//b/8//0//T/9P/3//j//f/+AAT//gABAAgACAALAAwADQANAAoACgAGAAX//v/5//7/+f/4//T/9P/0//P/9f/2//v/+wABAAD//wAFAAUACgALAA0ADAAMAAwACAAHAAIABwAC//v/+v/2//b/8//z//T/9f/4//j//wAC//wAAgADAAgACQAMAAwADAANAAoACgAEABYABP/+//3/+P/4//T/8//0//P/9v/3//sABf/5AAD//wAGAAYACwALAA0ADQALAAwABgAkAAcAAAAB//r/+v/1//X/8//z//X/9f/5AAf/9v/9//0AAwADAAoACQAMAAwADQAMAAkAMAAJAAMABP/8//3/9//3//P/9P/0//P/9wAI//b/+v/6AAAAAAAHAAcADAALAA0ADQAKADkACwAGAAYAAP////n/+v/0//X/8//z//UACv/0//f/+P/+//0ABQAEAAoACQANAA0ADAA/AAwACQAIAAIAA//8//v/9//2//P/9P/zAAv/8//2//X/+//7AAIAAQAIAAcADAAMAA0AQgANAAsACgAFAAX////+//n/+P/0//T/9AAP//T/9v/1//r/+gAAAAAABgAGAAsACgAMAKAADAAKAAsABgAGAAAAAP/6//r/9f/2//T/OgAHAAoACwAMAAwACgAKAAYABQAA////+v+6//n/9v/1//T/9P/2//b/+v/7AAAAAQAGAdsAAAAGAAcACwALAA0ADQALAAsABwAGAAAAAAAA//r/+f/1//X/8//z//X/9f/5//oAAAABAEYAhwJ2AjUACAAAQQABAQABAQABAKD/pgAxALYAMQAxALYAMf+mAIcAAABLARgAS/+1/uj/tQAAAAABAFAAyAHgAfQACAAAQQABAQABAQABAKr/pgAyAGQAMgAyAGQAMv+mAMgAAABLAJYAS/+1/2r/tQAAAAABAGkAHgJxAp4ACAAAQQABAQABAQABAGkAAABRAWYAUf+v/pr/rwAAAj8AX//O/yT/zv/O/yT/zgBfAAABAEYAhwJ2AjUACAAAQQABAQABAQABAhwAWv/P/0r/z//P/0r/zwBaAjUAAP+1/uj/tQBLARgASwAAAAABAFAAyAHgAfQACAAAQQABAQABAQABAYYAWv/O/5z/zv/O/5z/zgBaAfQAAP+1/2r/tQBLAJYASwAAAAABAEsAHgJTAp4ACAAAQQABAQABAQABAlMAAP+v/pr/rwBRAWYAUQAAAH3/oQAyANwAMgAyANwAMv+hAAABAFIAKgOaAoYAJAAAQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEp/8f/zf/U/97/6//4AAYAEQAbACMAKgAvABUAIAApADAANwA7AEMAOwA0ACkAHwARACcAIwAdABYADgAE//n/7P/h/9j/0P/KACoABwAUAB8AKAAwADYAMgAsACYAHwAWAAwAOwAyACoAHgAUAAb/+f/p/97/0//J/8P/8v/r/+T/3v/Y/9T/y//R/9f/4f/t//kAAAEAZgA4AvYCqAAdAABBAAEBAAEBAAEBAAEBAAEBAAEBAAEBAAEBAAEBAAEBlwAXABcAMwAXADcAeQA3/9j/pf/YAAsAGAAL/9D/lf/Q/9D/lf/QAAsAGAAL/9j/pf/YADcAeQA3ABcCdgAy/87/kP/O//r/8v/6/9r/rf/b/8r/iP/KABsAPAAb/+X/xP/lADYAeAA2ACUAUwAmAAYADgAGADIAAwDV/9gDAwLtAAsAJAA2AABBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAckARgAAAEMAAP+9AAD/ugAA/70AAABDACMAKQA6AD8AOgAqABH/+f/t/+j/5//s//T+qP/0/+z/5//o/+3/+QARACoAOgA/ADr/WgGeABcAEwANAAT//P/z/+3/6f5i/+n/7f/z//wABAANABMC7QAA/7wAAP+8AAD/mgAAAGYAAABEAAD/PwAhABD//v/p/9L/uv/M/9P/1v/Z/9f/1QAAACsAKQAnACoALQA0AEYALgAXAAL/8P5FAAD//P/z/+3/6f/p/+3/8//8AAAABAANABMAFwAXABMADQAAAAAPAH//zQNZAsQAEwAtAEcAYQB7AJUArwDJAOMA/QEXATEBSwFaAWkAAEEBAQEBAQEBAQEBAQEBAQEBAQEBAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAlL/+//y/+n/5P/g/+D/5P/p//L/+wAFAA4AFwAcACAAIAAcABcADv/GAAL//f/9//j/+P/2//X/9v/2//j/+f/+/+///gADAAMACAAIAAsACgAKAAsABwAHAAL/+AAHAAIAAf/9//z/9//4//X/9v/2//b/+f/W//r//v/+AAQABAAIAAkACgALAAoACgAH//kACAAEAAX//v////n/+v/2//b/9f/2//f/yv/3//z//AACAAEABgAHAAoACgAKAAsACQABAAgABAAD/////v/5//n/9v/2//b/9f/4/8n/+P/8//0AAgABAAcABwAKAAoACwAKAAgACAAGAAEAAf/7//v/9//3//b/9f/2//f/+v/W//r//wAAAAQABQAJAAkACgALAAoACQAGAAcAAf/9//z/+P/4//X/9v/2//b/+f/5//7/7//+AAQAAwAJAAgACgALAAoACgAHAAcAAgDh//7/+f/4//b/9v/1//b/+P/4//3//QACABEAAgAHAAcACwAKAAoACwAIAAgAAwAD//7/+P/5//b/9v/2//X/+P/3//z//QABAAIABwApAAcACgAKAAsACgAJAAgABAAE//7//v/6//n/9//2//X/9v/2//r/+f////4ABQAEAAgANgAJAAsACgAKAAoABwAGAAEAAv/8//z/9wAB//j/9f/2//b/9v/5//n//v//AAMABAAIADcACAAKAAsACgAKAAcABwABAAL//f/8//gAB//6//f/9v/1//b/9//3//v/+wABAAEABgAqAAYACQAKAAsACgAJAAkABQAEAAD////6AAb//v/5//n/9v/2//b/9f/4//j//P/9AAEAEQACAAcABwAKAAoACwAKAAgACQADAAT//v4VAIgAAwAB//3//P/5//f/F//3//n//P/9AAEAAwJLAIcAAwAB//3//P/5//f/F//3//n//P/9AAEAAwA0/+D/5P/p//H/+wAFAA8AFwAcACAAHwAdABcADgAF//v/8v/p/+MARv/1//b/9v/4//n//v/+AAMAAwAIAAgACgBMAAsACgAKAAcABwADAAL//f/9//j/+P/1ABH/9//2//X/9v/2//r/+f/+//8AAwAEAAkAMwAJAAoACwAKAAoABwAGAAIAAv/8//z/+AAG//r/9v/2//X/9v/3//j//P/8AAEAAQAHACkABwAKAAoACgALAAgACQAEAAT////+//r////5//b/9v/1//b/+P/3//3//AACAAEABwAtAAcACgAKAAsACgAJAAgABAAD/////v/5//f/+P/1//X/9//2//r/+v////8ABQAFAAkAPgAJAAoACwAKAAkABgAGAAEAAf/7//v/+P/w//b/9v/2//n/+f/+//4ABAADAAgACQAKAF0ACgALAAoABwAGAAIAAv/9//z/+P/4//X+f//2//j/+P/9//0AAgACAAcACAAKAAoACwBLAAsACAAIAAMAA//+//3/+f/5//b/9v/1//D/9//8//0AAQACAAcABgAKAAoACwAKAAkANAAIAAQABP/+//7/+v/5//b/9v/1//b/9//6//n/////AAQABAAIAAkACgALAAoACgAGACoABgACAAH//P/8//f/+P/1//b/9v/2//kAAf/5/////gAEAAMACQAIAAoACwAKAAoABwAtAAcAAgAB//3//P/4//f/9v/1//b/9v/5AAn/9//7//sAAQABAAYABgAKAAkACwALAAgAPwAIAAUABf//////+v/6//f/9v/1//b/9wAP//b/9//4//3//AACAAIABwAHAAoACgAKAF0ACwAIAAgABAAD//7//v/6//n/9v/1//YAyv8t//f/+P/5//r//P//AAAAAQAEAAYABwAIAAkA0/8t//f/+P/5//r//P//AAAAAQAEAAYABwAIAAkACQAUAAADcAK4ABkAMwBNAFkAZQB/AJkAswDNAABBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEBAAEBAAEBAAEBAAEBAAEBAAEBAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQHmAAD/+//7//j/+P/2//b/+P/4//v/+wAAAAAAAAAFAAUACAAIAAoACgAIAAgABQAFAAD+pv/2//j/+P/7//sAAAAAAAUABQAIAAgACgJsAAoACAAIAAUABQAAAAD/+//7//j/+P/2/jT/9f/3//f/+v/7AAAAAAAFAAYACQAJAAsBLAALAAkACQAGAAUAAAAA//v/+v/3//f/9f3X/+UAPACMADz/5f/1/+X/xf/0/8X/5QJN/+UAPACMADz/5f/1/+X/xf/0/8X/5f30AAIABAADAAUABAAFAAQAAwACAAEAAP///5z//v/8//3/+//8//v//P/9//7//wAAAAEAZP//AAAAAQACAAMABAAFAAQABQADAAQAAgBkAAEAAP////7//f/8//v//P/7//3//P/+AfQAAgAEAAMABQAEAAUABAADAAIAAQAA////nP/+//z//f/7//z/+//8//3//v//AAAAAQBk//8AAAABAAIAAwAEAAUABAAFAAMABAACAGQAAQAA/////v/9//z/+//8//v//f/8//4AKP/2//j/+P/7//sAAAAAAAUABQAIAAgACgJsAAoACAAIAAUABQAAAAD/+//7//j/+P/2/3gAAAAFAAUACAAIAAoACgAIAAgABQAFAAAAAAAA//v/+//4//j/9v/2//j/+P/7//sAAP30AAAABQAGAAkACQALAAsACQAJAAYABQAAAAAAAP/7//r/9//3//X/9f/3//f/+v/7AAAA9gA2AAAAAAAA/8r/6v/KAAAAAAAAADYAFgA2AAAAAAAA/8r/6v/KAAAAAAAAADYBQwAEAAMAAgABAAD////+//z//f/7//z/+/8Q//z//f/+//8AAAABAAIABAADAAUABAAFAOIABQAEAAUAAwAEAAIAAQAA/////v/9//z/EP/7//z/+//9//z//v//AAAAAQACAAMABAD+AAQAAwACAAEAAP////7//P/9//v//P/7/xD//P/9//7//wAAAAEAAgAEAAMABQAEAAUA4gAFAAQABQADAAQAAgABAAD////+//3//P8Q//v//P/7//3//P/+//8AAAABAAIAAwAEAAMAVv/sA4ICvQAUABgALAAAQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAagAEwAXABoAGgAXABMBSAAK////9//w/+n/4/1w/+P/6f/w//f//wAKAWkARgAQ/5oAaP/4//T/8P/v/+//8P/0//j//gACAAgADAAQABEAEQAQAAwACAACApcAFQANAAT//P/z/+v9zP/l/+X/5//r//L/+wAAAAUADgAVABkAGwAbAIkAAADiAAD+vwAPAAwACAAD//3/+P/0//H/7//u//H/9P/4//0AAwAIAAwADwASAAACAFwAYQLOAmUAGQAzAABBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAG3/9v/9//wABAAFAAsACgAPAA8ADgAOAAsArwAKAAMABP/8//v/9f/2//H/8f/y//L/9QBU//b/8v/y//H/8v/0//X/+v/7AAMAAgAKAU8ACgAOAA4ADwAOAAwACwAGAAX//f/+//YBLgAKAA8ADwAOAA4ACwAKAAMABP/8//v/9f9H//b/8f/x//L/8v/1//b//f/8AAQABQALAAL/9f/6//sAAwACAAoACgAOAA4ADwAOAAwBkAALAAYABf/9//7/9v/2//L/8v/x//L/9AACAFwAYQLOAmUAGQAzAABBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAG3/9v/9//wABAAFAAsACgAPAA8ADgAOAAsArwAKAAMABP/8//v/9f/2//H/8f/y//L/9QBU//b/8v/y//H/8v/0//X/+v/7AAMAAgAKAU8ACgAOAA4ADwAOAAwACwAGAAX//f/+//YBLgAKAA8ADwAOAA4ACwAKAAMABP/8//v/9f9H//b/8f/x//L/8v/1//b//f/8AAQABQALAAL/9f/6//sAAwACAAoACgAOAA4ADwAOAAwBkAALAAYABf/9//7/9v/2//L/8v/x//L/9AACAGIATgKCAm4AGQAzAABBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABALn/9//z//P/8//z//f/9v/9//wABAADAAoBuAAJAA0ADQANAA0ACQAKAAMABP/8//3/9v4C//b//f/8AAQAAwAKAAkADQANAA0ADQAJAbgACgADAAT//P/9//b/9//z//P/8//z//cAX//2//3//AAEAAMACgAJAA0ADQANAA0ACQG4AAoAAwAE//z//f/2//f/8//z//P/8//3AAAACQANAA0ADQANAAkACgADAAT//P/9//b+SP/3//P/8//z//P/9//2//3//AAEAAMACgACAFwASAKIAnQAGQAzAABBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAL7/9f/x//L/8v/x//X/9v/8//wABAAEAAoBuAALAA8ADgAOAA8ACwAKAAQABP/8//z/9v34//b//P/8AAQABAAKAAsADwAOAA4ADwALAbgACgAEAAT//P/8//b/9f/x//L/8v/x//UAWv/2//z//AAEAAQACgALAA8ADgAOAA8ACwG4AAoABAAE//z//P/2//X/8f/y//L/8f/1AAAACwAPAA4ADgAPAAsACgAEAAT//P/8//b+SP/1//H/8v/y//H/9f/2//z//AAEAAQACgACADcAGQLBAqMAGQAzAABBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAb0AAP/3//j/8P/x/+//7//x//D/+P/3AAAAAAAAAAkACAAQAA8AEQARAA8AEAAIAAkAAP67/+//8f/w//j/9wAAAAAACQAIABAADwARAggAEQAPABAACAAJAAAAAP/3//j/8P/x/+8AWv/v//H/8P/4//cAAAAAAAkACAAQAA8AEQIIABEADwAQAAgACQAAAAD/9//4//D/8f/v/rsAAAAJAAgAEAAPABEAEQAPABAACAAJAAAAAAAA//f/+P/w//H/7//v//H/8P/4//cAAAABAHH/4gNnApAAIwAAQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAez/lv+j/7X/x//c//QABwAVACAAKQAxADcAJAAiAB8AHAAYABUAFQAYABwAHwAiACQANwAxACkAIAAVAAf/9P/c/8f/tf+j/+IASABJAEsATwBTAFkAOwA0ACsAIQAVAAf//f/3//H/7P/n/+IAHgAZABQADwAJAAP/+f/r/9//1f/M/8X/p/+t/7H/tf+3AAAAAwBiADoCqAKAABkAMwBNAABBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEAuf/3//P/8//z//P/9//2//3//AAEAAMACgHWAAkADQANAA0ADQAJAAoAAwAE//z//f/2/p3/8//0//T/+v/5AAAAAAAHAAYADAAMAA0BSgANAAwADAAGAAcAAAAA//n/+v/0//T/8//OAAAABwAGAAwADAANAA0ADAAMAAYABwAAAAAAAP/5//r/9P/0//P/8//0//T/+v/5AAAAS//2//3//AAEAAMACgAJAA0ADQANAA0ACQHWAAoAAwAE//z//f/2//f/8//z//P/8//3//sAAAAHAAYADAAMAA0ADQAMAAwABgAHAAAAAAAA//n/+v/0//T/8//z//T/9P/6//kAAAAyAA0ADAAMAAYABwAAAAD/+f/6//T/9P/z/rb/8//0//T/+v/5AAAAAAAHAAYADAAMAA0AFgCAABMDAwLVABkAMwBNAGcAgQCbALUAzwDpAQMBHQE3AVEBawGFAZ8BuQHTAe0CBwIhAjsAAEEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAO3/+P/0//P/8//z//X/9f/7//sAAgACAAgALAAIAA0ADAAOAA0ACgALAAUABf////7/+P/2//b/8//y//T/8//4//j//v//AAUABQALADoACgANAA4ADAANAAgACAACAAH/+//7//X/9f/0//L/8//2//X/+//7AAEAAgAIAAgADQBDAA0ADQANAAsACwAFAAX//v/+//j/+P/0//P/8//z//T/+P/4//7//gAFAAUACwALAA0ASAAOAAwADQAIAAgAAgAB//v/+//1//b/8//y//P/9v/1//v/+wABAAIACAAIAA0ADAAOAEgADQALAAsABQAF//7//v/4//j/9P/z//P/8//0//j/+P/+//4ABQAFAAsACwANAA0ADQBDAA0ACAAIAAIAAf/7//v/9f/2//P/8v/0//X/9f/7//sAAQACAAgACAANAAwADgANAAoAOgALAAUABf////7/+P/4//P/9P/y//P/9v/2//j//v//AAUABQALAAoADQAOAAwADQAIACwACAACAAL/+//7//X/9f/z//P/8//0//j/+f/7AAIAAgAIAAgADAANAA0ADQALAAsABQAcAAX//v/+//j/+P/0//P/8//z//X/9f/7//3//gAFAAUACwALAA0ADQANAAwACAAIAAIACgAB//v/+//1//b/8//y//T/8//4//j//gAAAAIACAAIAA0ADAAOAA0ACgALAAUABf////b//v/4//j/9P/z//P/8//1//X/+//7AAIAAwAFAAsACwANAA0ADQAMAAgACAACAAL/+//k//v/9f/1//P/8//z//T/+P/4//7//gAFAAcACAAMAA0ADQANAAsACwAFAAX//v/+//j/1P/4//P/9P/y//P/9v/1//v/+wABAAIACAAKAAoADQAOAAwADQAIAAgAAgAB//v/+//1/8b/9v/z//L/9P/z//j/+P/+//8ABQAFAAsACwAMAA4ADQAKAAsABQAF/////v/4//j/8/+9//P/8//z//X/9f/7//sAAgACAAgACAAMAA0ADQANAAwACAAIAAIAAv/7//v/9f/1//P/uP/y//T/8//4//j//v//AAUABQALAAoADQAOAA0ACgALAAUABf////7/+P/4//P/9P/y/7j/8//1//X/+//7AAIAAgAIAAgADAANAA0ADQAMAAgACAACAAL/+//7//X/9f/z//P/8/+9//P/+P/4//7//wAFAAUACwAKAA0ADgAMAAsACwAFAAX////+//j/+P/z//T/8v/z//b/xv/1//v/+wABAAIACAAIAA0ADAAOAA0ACgAKAAgAAgAB//v/+//1//b/8//y//T/8//4/9T/+P/+//4ABQAFAAsACwANAA0ADQAMAAj/kwAAAAYABwAMAAsADgANAAwACwAHAAcAAAAAAAD/+f/5//X/9P/z//L/9f/0//n/+gAAADL/8v/1//T/+f/6AAAAAAAGAAcADAALAA4AvgANAAwACwAHAAcAAAAA//n/+f/1//T/8wHM//X/+//7AAEAAgAIAAgADQAMAA4ADQAKADoACwAFAAX////+//j/+P/z//T/8v/z//b/9v/4//7//wAFAAUACwAKAA0ADgAMAA0ACAAsAAgAAgAC//v/+//1//X/8//z//P/9P/4//n/+wACAAIACAAIAAwADQANAA0ACwALAAUAHAAF//7//v/4//j/9P/z//P/8//1//X/+//9//4ABQAFAAsACwANAA0ADQAMAAgACAACAAoAAf/7//v/9f/2//P/8v/0//P/+P/4//4AAAACAAgACAANAAwADgANAAoACwAFAAX////2//7/+P/4//T/8//z//P/9f/1//v/+wACAAMABQALAAsADQANAA0ADAAIAAgAAgAC//v/5P/7//X/9f/z//P/8//0//j/+P/+//4ABQAHAAgADAANAA0ADQALAAsABQAF//7//v/4/9T/+P/z//T/8v/z//b/9f/7//sAAQACAAgACgAKAA0ADgAMAA0ACAAIAAIAAf/7//v/9f/G//b/8//y//T/8//4//j//v//AAUABQALAAsADAAOAA0ACgALAAUABf////7/+P/4//P/vf/z//P/8//1//X/+//7AAIAAgAIAAgADAANAA0ADQAMAAgACAACAAL/+//7//X/9f/z/7j/8v/0//P/+P/4//7//wAFAAUACwAKAA0ADgANAAoACwAFAAX////+//j/+P/z//T/8v+4//P/9f/1//v/+wACAAIACAAIAAwADQANAA0ADAAIAAgAAgAC//v/+//1//X/8//z//P/vf/z//j/+P/+//8ABQAFAAsACgANAA4ADAALAAsABQAF/////v/4//j/8//0//L/8//2/8b/9f/7//sAAQACAAgACAANAAwADgANAAoACgAIAAIAAf/7//v/9f/2//P/8v/0//P/+P/U//j//v/+AAUABQALAAsADQANAA0ADAAIAAcABf/+//7/+P/4//T/8//z//P/9f/1//v/5P/7AAIAAgAIAAgADAANAA0ADQALAAsABQADAAL/+//7//X/9f/z//P/8//0//j/+P/+//b//wAFAAUACwAKAA0ADgAMAA0ACAAIAAIAAP/+//j/+P/z//T/8v/z//b/9f/7//sAAQAKAAIACAAIAAwADQANAA0ACwALAAUABf/+//3/+//1//X/8//z//P/9P/4//j//v/+AAUAHAAFAAsACwANAA0ADQAMAAgACAACAAL/+//5//j/9P/z//P/8//1//X/+//7AAIAAgAIACwACAANAAwADgANAAoACwAFAAX////+//j/9v/2//P/8v/0//P/+P/4//7//wAFAAUACwA6AAoADQAOAAwADQAIAAgAAgAB//v/+//1AbMADQAMAAwABgAHAAAAAP/5//r/9P/0//P/Qv/z//T/9P/6//kAAAAAAAcABgAMAAwADf/OAAAABwAGAAwADAANAA0ADAAMAAYABwAAAAAAAP/5//r/9P/0//P/8//0//T/+v/5AAAAAQCHAAADUQKvAC0AAEEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB7AAJAAgABwAHAAUABQBSAMMAEQANAAcAAv/8//X/cQAlAAD/+v/0//L/7//v/1b/Vv/v/+//8v/0//oAAAAl/3H/9f/8AAIABwANABEAwwBSAAUABQAHAAcACAKv/////v/8//v/+f/5/03/6P/6//b/8f/w/+//8v96/0D/7f/x//T/+f//AAcAXv+i//kAAQAHAAwADwATAMAAhgAOABEAEAAPAAoABgAYALMABwAHAAUABAACAAIAuP/DAxMCzgARACIAAEEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAOYAEQAOAAoABAAA//z/9v/y/+//7v/y//b//AAAAAQACgAOAD8B1wAQAA0ACAAE//7/+P+FAHsACAAC//z/+P/z//D+KQLO//3/9v/x/+/9T//v//H/9v/9AAMACgAPABECsQARAA8ACv/QAAD//f/3//T/8f/x//L/bf9s//L/8f/x//T/9//9AAAAAAMBAP/iAtgCrwAOABIAJgAAQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAB2AAA//j/6f/c/9H/x/+//7//x//R/9z/6f/4AL8AWgAA/6b/kwE0ABMAEQALAAQAAP/8//X/7//t/sz/7f/v//X//AAAAAQACwARAq8AAP8K/73/xv/S/93/6v/5AAcAFgAjAC4AOgBD/x8AAP9wAAAACgAA//3/9P/w/+z/9v/s//D/9f/8AAAABAALABAAFAAKABQAEAAMAAAAAAQAXQBIA3sCSQAjADcASwBfAABBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB7ABbAFIASAA8ADEAJAAFAAMAAf////3/+//c/8//xP+4/67/pf+l/67/uP/E/8//3P/7//3//wABAAMABQAkADEAPABIAFIBA//n/9n/zv/K/8r/zv/Z/+f/+AAIABkAJwAyADYANgAyACcAGQAI/7v/+v/x/+n/4v/f/9//4v/p//H/+gAGAA8AFwAeACEAIQAeABcAD//r//v/+f/2//X/9f/3//j/+//+AAIABQAIAAkACwALAAoABwAFAAICSf/2/+X/2P/R/8z/zv/2//b/9f/2//b/9v/O/8z/0f/Y/+X/9gAKABsAKAAvADQAMgAKAAoACgALAAoACgAyADQALwAoABv/QAAxACcAGQAJ//f/5//Z/8//yf/K/8//2f/n//cACQAZACcAMQA2AAD/4P/i/+j/8f/7AAUADwAYAB4AIAAhAB4AGAAPAAX/+//x/+j/4gAXAAoACAAFAAH////7//j/9v/2//X/9v/4//v//wABAAUACAAKAAsAAwDX/7MDAQLOACQANgBKAABBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB7ABNAEQANwApABsACf/7//X/7v/q/+f/5v/3//j/+f/7//3///7u/////f/7//n/+P/3/+b/5//q/+7/9f/7AAkAGwApADcARP/tAMAAEAANAAkAA//9//f/8//w/0D/8P/z//f//QADAAkADQA3AHIADgALAAgAAgAA//7/+P/1//L/jv/y//X/+P/+AAAAAgAIAAsCzv/3/+X/1//K/8D/uf/P/9X/2f/e/+H/5P/1//T/8//z//H/8gAAAA4ADwANAA0ADAALABwAHwAiACcAKwAxAEcAQAA2ACkAG/2iAAD//f/3//P/8P/w//P/9//9AAAAAwAJAA0AEAAQAA0ACf+WAAD//v/4//X/8//9//P/9f/4//4AAAACAAgACwANAAMADQALAAgAAAAAAgB7/9gDXQK6ABMAHQAAQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBA13/7v/M/67/mf+O/47/mf+u/8z/7gASADQAUgBnAHIAcgBnAFIANP5f/2cAcP/kAIcAh//kAHD/Z/++AUj/jv+a/67/zP/uABIANABSAGYAcgBzAGYAUgA0ABP/7f/M/67/mv/X/+7/lf9pAEv/tQCXAGsAEgCOAAAAAgDN/8MDCwK6ACkAPAAAQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQFIAUgAEAAMAAgAAv/+//f/xgAVACYAIQAaABQADAAE//7//P/5//f/9f/0/hz/9P/1//f/+f/8//4ABAAMABQAGgAhACYAFf/G//f//gACAAgADAC0ABEADwAKAAMAAP/9//b/8f/v/+//8f/2//0AAAADAAoADwARAroAAP/8//j/9P/y//H/8//G/z7/7v/r/+j/5v/l/+T/9P/2//j/+v/8//8AAAABAAQABgAIAAoADAAcABsAGgAYABUAEgDCADoADQAPAA4ADAAI/hj//P/2//L/7v9Q/+//8f/2//0AAwAKAA8AEQCwABIADgAKAAMAAAAAFgBtABMC8ALVABkAMwBNAGcAgQCbALUAzwDpAQMBHQE3AVEBawGFAZ8BuQHTAe0CBwIhAjsAAEEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAlb/+P/+//8ABQAFAAsACgANAA4ADAANAAgALAAIAAIAAv/7//v/9f/1//P/8//z//T/+P+j//X/+//7AAEAAgAIAAgADQAMAA4ADQAKADoACwAFAAX////+//j/+P/z//T/8v/z//b/jf/0//j/+P/+//4ABQAFAAsACwANAA0ADQBDAA0ACAAIAAIAAf/7//v/9f/2//P/8v/0/4D/8//2//X/+//7AAEAAgAIAAgADQAMAA4ASAANAAsACwAFAAX//v/+//j/+P/0//P/8/98//P/8//0//j/+P/+//4ABQAFAAsACwANAEgADgAMAA0ACAAIAAIAAf/7//v/9f/2//P/gP/0//L/8//2//X/+//7AAEAAgAIAAgADQBDAA0ADQANAAsACwAFAAX//v/+//j/+P/0/43/9v/z//L/9P/z//j/+P/+//8ABQAFAAsAOgAKAA0ADgAMAA0ACAAIAAIAAf/7//v/9f+j//j/9P/z//P/8//1//X/+//7AAIAAgAIACwACAANAAwADgANAAoACwAFAAX////+//j/vv/7//X/9f/z//P/8//0//j/+P/+//4ABQAcAAUACwALAA0ADQANAAwACAAIAAIAAv/7/97//v/4//j/8//0//L/8//2//X/+//7AAEACgACAAgACAAMAA0ADQANAAsACwAFAAX//gAAAAL/+//7//X/9f/z//P/8//0//j/+P/+//b//wAFAAUACwAKAA0ADgAMAA0ACAAIAAIAIgAF//7//v/4//j/9P/z//P/8//1//X/+//k//sAAgACAAgACAAMAA0ADQANAAsACwAFAEIACAACAAH/+//7//X/9v/z//L/9P/z//j/1P/4//7//gAFAAUACwALAA0ADQANAAwACABdAAsABQAF/////v/4//j/8//0//L/8//2/8b/9f/7//sAAQACAAgACAANAAwADgANAAoAcwAMAAgACAACAAL/+//7//X/9f/z//P/8/+9//P/+P/4//7//wAFAAUACwAKAA0ADgAMAIAADQAKAAsABQAF/////v/4//j/8//0//L/uP/z//X/9f/7//sAAgACAAgACAAMAA0ADQCEAA0ADQAMAAgACAACAAL/+//7//X/9f/z/7j/8v/0//P/+P/4//7//wAFAAUACwAKAA0AgAAMAA4ADQAKAAsABQAF/////v/4//j/8/+9//P/8//z//X/9f/7//sAAgACAAgACAAMAHMACgANAA4ADAANAAgACAACAAH/+//7//X/xv/2//P/8v/0//P/+P/4//7//wAFAAUACwBdAAgADAANAA0ADQALAAsABQAF//7//v/4/9T/+P/z//T/8v/z//b/9f/7//sAAQACAAgAmgAA//r/+f/0//X/8v/z//T/9f/5//kAAAAAAAAABwAHAAsADAANAA4ACwAMAAcABgAA/xD/8//0//X/+f/5AAAAAAAHAAcACwAMAA0AvgAOAAsADAAHAAYAAAAA//r/+f/0//X/8gIGAAoADQAOAAwADQAIAAgAAgAB//v/+//1/8b/9v/z//L/9P/z//j/+P/+//8ABQAFAAsAXQAIAAwADQANAA0ACwALAAUABf/+//7/+P/U//j/8//0//L/8//2//X/+//7AAEAAgAIAEIABQALAAsADQANAA0ADAAIAAgAAgAC//v/5P/7//X/9f/z//P/8//0//j/+P/+//4ABQAiAAIACAAIAA0ADAAOAA0ACgALAAUABf////b//v/4//j/9P/z//P/8//1//X/+//7AAIAAP/+AAUABQALAAsADQANAA0ADAAIAAgAAgAKAAH/+//7//X/9v/z//L/9P/z//j/+P/+/97/+wACAAIACAAIAAwADQANAA0ACwALAAUAHAAF//7//v/4//j/9P/z//P/8//1//X/+/++//j//v//AAUABQALAAoADQAOAAwADQAIACwACAACAAL/+//7//X/9f/z//P/8//0//j/o//1//v/+wABAAIACAAIAA0ADAAOAA0ACgA6AAsABQAF/////v/4//j/8//0//L/8//2/43/9P/4//j//v/+AAUABQALAAsADQANAA0AQwANAAgACAACAAH/+//7//X/9v/z//L/9P+A//P/9v/1//v/+wABAAIACAAIAA0ADAAOAEgADQALAAsABQAF//7//v/4//j/9P/z//P/fP/z//P/9P/4//j//v/+AAUABQALAAsADQBIAA4ADAANAAgACAACAAH/+//7//X/9v/z/4D/9P/y//P/9v/1//v/+wABAAIACAAIAA0AQwANAA0ADQALAAsABQAF//7//v/4//j/9P+N//b/8//y//T/8//4//j//v//AAUABQALADoACgANAA4ADAANAAgACAACAAH/+//7//X/o//4//T/8//z//P/9f/1//v/+wACAAIACAAsAAgADQAMAA4ADQAKAAsABQAF/////v/4/77/+//1//X/8//z//P/9P/4//j//v/+AAUAHAAFAAsACwANAA0ADQAMAAgACAACAAL/+//e//7/+P/4//P/9P/y//P/9v/1//v/+wABAAoAAgAIAAgADAANAA0ADQALAAsABQAF//4AAAAC//v/+//1//X/8//z//P/9P/4//j//v/2//8ABQAFAAsACgANAA4ADAANAAgACAACACIABf/+//7/+P/4//T/8//z//P/9f/1//v/5P/7AAIAAgAIAAgADAANAA0ADQALAAsABQBCAAgAAgAB//v/+//1//b/8//y//T/8//4/9T/+P/+//4ABQAFAAsACwANAA0ADQAMAAgAXQALAAUABf////7/+P/4//P/9P/y//P/9v/G//X/+//7AAEAAgAIAAgADQAMAA4ADQAKAS//8//0//T/+v/5AAAAAAAHAAYADAAMAA0AvgANAAwADAAGAAcAAAAA//n/+v/0//T/8/8QAAAABwAGAAwADAANAA0ADAAMAAYABwAAAAAAAP/5//r/9P/0//P/8//0//T/+v/5AAAAAgDX/+IDAQLtACMAQwAAQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQECCwAbADAAOgA3ACkAEf/2/+T/1f/I/77/tv+2/77/yP/V/+T/9gAFAAwAEwAYABsAHAAHAAoADgARABQAGP/6AAIACwAWAB8AFv/x//T/+P/8//8AAf/2//f/+P/5//v//P/z//X/9v/4//v//gAJABoAJgAuAC4AJgAaAAn/+f/v/+r/5//rAu3/u/+8/7r/s/+m/5T/r/+4/8X/0v/j//YACgAcACwAOQBGAE4ANQAwACsAJgAiAB7/3f/h/+X/6v/u//EARgBGAEYAQwA+/rH/6f/o/+b/5v/l/+UABQAIAAkACwANAA//8v/w/+//7f/r/+j/0//Z/+b/9wAJABoAJwAtACsAJQAgAB4AHQACAKP/wwM1AroAHAAlAABBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQHsAEgAPwAzACYAGAAIAAAARAAFAAD//P/3//T/8f2+//H/9P/3//wAAAAFAEQAAAAIABgAJgAzAD//zQD2//f/5f/Y/9H/0f/Y/+UCuv/3/+b/2P/K/8D/tv9m/5T/8v/y//P/9f/5//0AAAADAAcACwANAA4ADgBsAJoASgBAADYAKAAa/Y0AAP/R/9j/5f/3AAkAGwAoAAAAJQBR/8IDhwKwABkAMwBNAGcAgQCbALUAzwDpAQMBHQE3AVEBawGFAZ8BuQHTAe0CBwIhAjsCVQJvAokCowK9AtcC8QMLAyUDPwNZA3MDjQOnA78AAEEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEBAAEAAQABAAEAAQABAQABAAEAAQABAAEAAQEAAQABAAEAAQABAAEAAQABAAEAAQABAAH9AAcABAAE///////8//v/+P/5//j/9//6/5b/+f/8//wAAQABAAQABQAIAAcACAAJAAYAAgAHAAMAA///////+v/7//n/+P/4//f/+v+j//n//f/9AAEAAQAGAAUABwAIAAgACQAGAAMABgACAAL//v/+//r/+v/4//j/+P/4//r/tf/6//7//gACAAIABgAGAAgACAAIAAgABgADAAUAAQAB//z//f/5//n/+P/4//j/+f/7/8f/+/////8ABAADAAcABwAIAAgACAAHAAUAAwAE///////7//v/+P/5//f/+P/6//n//f/c//wAAQABAAUABQAIAAcACQAIAAYABwADAAMAAf/9//3/+f/5//j/+P/4//n/+v/7////9P//AAMAAwAHAAcACAAIAAgABwAGAAUAAQAA////+//7//j/+f/3//j/+f/6//3//AABAAcAAQAFAAUACAAHAAkACAAHAAYAAwAE/////v/9//n/+v/3//j/+P/5//v/+v////8AAwAVAAMABwAGAAkACAAIAAcABQAGAAEAAf/9//z/+//4//n/9//4//n/+v/9//wAAQABAAUAIAAFAAgABwAJAAgABwAGAAMABP//////+//6//r/+P/4//j/+P/7//v//v//AAMAAwAHACkABgAIAAgACAAIAAUABQACAAH//f/9//n/+f/5//f/+P/5//r//f/8AAEAAQAFAAUACAAxAAcACQAIAAcABgADAAT///////v/+//4//j/+P/4//j/+//7/////wADAAQABgAHAAgANwAIAAgACAAFAAUAAQAB//3//P/6//n/+P/5//j/+f/6//z//AABAAEABQAEAAgABwAJACQACAAHAAYABAAE///////7//z/+P/5//f/+//4//r/+v/+//4AAgACAAYABgAIAAgACAAiAAgABgAGAAIAAv/+//7/+v/6//j/+P/4//r/+f/7//z/////AAQABAAHAAYACQAIAAgAHwAHAAUABAABAAH//P/8//n/+v/3//j/+P/8//n//f/8AAEAAQAFAAUABwAIAAgACAAHABwABwADAAT///////v/+//5//j/+P/4//n//P/6//7//gACAAMABgAGAAgACAAIAAgABQAYAAYAAgAC//7//f/6//r/+P/4//j/+P/7//3/+/////8ABAADAAcABwAIAAkABwAIAAQAFQAFAAEAAf/8//3/+f/5//j/9//5//j//AAy//z/+P/5//f/+P/5//n//f/8AAEAAQAFABUABAAIAAcACQAIAAcABwADAAT///////v//f/7//j/+P/4//j/+v/6//3//gACAAIABgAYAAUACAAIAAgACAAGAAYAAwAC//7//v/6//z/+f/4//j/+P/5//v/+/////8ABAADAAcAHAAHAAgACAAIAAcABQAFAAEAAf/8//3/+f/8//j/+P/3//r/+f/8//wAAQABAAQABQAHAB8ACAAIAAkABgAHAAQABP///////P/7//n/+v/4//j/+P/6//r//v/+AAIAAgAGAAYACAAiAAgACAAIAAYABgACAAL//v/+//r/+v/4//v/9//5//j//P/7/////wAEAAQABgAHAAgAJAAJAAcACAAEAAUAAQAB//z//P/6//n/+P/5//j/+f/6//z//QABAAEABQAFAAgACAAIADcACAAHAAYABAAD///////7//v/+P/4//j/+P/4//v/+/////8ABAADAAYABwAIAAkABwAxAAgABQAFAAEAAf/8//3/+v/5//j/9//5//n/+f/9//0AAQACAAUABQAIAAgACAAIAAYAKQAHAAMAA/////7/+//7//j/+P/4//j/+v/6//v/////AAQAAwAGAAcACAAJAAcACAAFACAABQABAAH//P/9//r/+f/4//f/+f/4//v//P/9AAEAAQAGAAUABwAIAAgACQAGAAcAAwAVAAP///////r/+//5//j/+P/3//r/+f/9//7//wAEAAMABgAHAAgACQAHAAgABQAFAAEABwAB//z//f/6//n/+P/3//n/+P/7//v//wAAAAEABQAGAAcACAAIAAgABwAHAAMAA/////T////7//r/+f/4//j/+P/5//n//f/9AAEAAwADAAcABgAIAAkABwAIAAUABQABAAH//P/c//3/+f/6//j/9//5//j/+//7/////wAEAAMABQAHAAgACAAIAAcABwADAAT///////v/x//7//n/+P/4//j/+f/5//3//AABAAEABQADAAYACAAIAAgACAAGAAYAAgAC//7//v/6/7X/+v/4//j/+P/4//r/+v/+//4AAgACAAYAAwAGAAkACAAIAAcABQAGAAEAAf/9//3/+f+j//r/9//4//j/+f/7//r/////AAMAAwAHAAIABgAJAAgABwAIAAUABAABAAH//P/8//n/lv/6//f/+P/5//j/+//8/////wAEAAQABwAR//j/+P/5//z//AAAAAAABAAEAAcACAAIAAgACAAHAAQABAAAAAD//P/8//n/+P/8//v/+P/5//j/9//6//n//P/8AAEAAQAEAEgABQAIAAcACAAJAAYABwAEAAT///////z//v/7//n/+P/4//f/+v/5//3//QABAAEABgBJAAUABwAIAAgACQAGAAcAAwAD///////6//7/+v/4//j/+P/4//r/+v/+//4AAgACAAYASwAGAAgACAAIAAgABgAGAAIAAv/+//7/+v/8//n/+P/4//j/+f/7//v/////AAQAAwAHAE8ABwAIAAgACAAHAAUABQABAAH//P/9//n/+v/5//f/+P/6//n//f/8AAEAAQAFAAUACABTAAcACQAIAAYABwADAAT///////v/+//4//j/+P/4//n/+v/7/////wADAAMABwAHAAgAWQAIAAgABwAGAAUAAQAB//3//f/5//n/+P/4//j/+f/6//3//AABAAEABQAFAAgABwAJADsACAAHAAYAAwAE///////7//v/+P/5//f/+P/5//v/+v////8AAwADAAcABgAJAAgACAA0AAcABQAGAAEAAf/9//3/+f/6//f/+P/4//n/+v/9//wAAQABAAUABQAIAAcACQAIAAcAKwAGAAMABP//////+//7//j/+f/3//j/+f/7//v//v//AAMAAwAHAAYACAAIAAgACAAFACEABQACAAH//f/9//n/+v/4//j/+P/4//v//P/8AAEAAQAFAAUACAAHAAkACAAHAAYAAwAVAAT///////v/+//4//n/9//4//n/+v/9//3//wADAAQABgAHAAgACAAIAAgABQAFAAEABwAB//3//P/6//n/+P/4//j/+P/7//v//wAAAAEABQAEAAgABwAJAAgABwAGAAQABP////3////7//z/+P/5//f/+P/5//r//P/8AAEAAQACAAYABgAIAAgACAAIAAYABgACAAL//v/3//7/+v/6//j/+P/4//j/+v/6//7//gACAAIABAAHAAYACQAIAAgABwAFAAQAAQAB//z/8f/8//n/+v/3//j/+P/5//v//P////8ABAADAAUABwAIAAgACAAHAAcAAwAE///////7/+z/+//5//j/+P/4//n/+f/9//wAAQABAAUABAAGAAgACAAIAAgABQAGAAIAAv/+//3/+v/n//r/+P/4//j/+P/7//r//v/+AAIAAwAGAAMABwAIAAkABwAIAAQABQABAAH//P/9//n/4v/5//j/9//5//j//P/7/////wAEAAMABwAA//n//f/8AAEAAQAFAAQACAAHAAkACAAHAB4ABwADAAT///////v//P/4//n/9//4//n//f/6//3//gACAAIABgAFAAgACAAIAAgABgAZAAYAAwAC//7//v/6//v/+P/4//j/+P/6//z/+/////8ABAADAAcABwAIAAgACAAHAAUAFAAFAAEAAf/8//3/+f/5//j/+P/4//n/+//9//wAAQABAAQABQAHAAgACAAJAAYABwAEAA8ABP///////P/7//n/+P/4//f/+v/5//z//v/+AAIAAgAGAAYACAAIAAgACAAGAAYAAgAJAAL//v/+//r/+v/4//j/+P/4//r/+v/+/////wAEAAQABgAHAAgACQAHAAgABAAFAAEAAwAB//z//P/6//n/+P/3//n/+P/8//v//wAAAAEABQAFAAgACAAIAAgABwAGAAQAA/////n////7//v/+P/4//j/+P/5//r//P/9AAEAAwADAAYABwAIAAkABwAIAAUABQABAAH//P/r//3/+v/5//j/9//5//j/+//7/////wAEAAQABQAIAAgACAAIAAYABwADAAP////+//v/3//7//j/+P/4//j/+v/5//3//QABAAIABQAFAAcACAAJAAcACAAFAAUAAQAB//z//f/6/9X/+f/4//f/+f/4//v/+/////8ABAADAAYABwAIAAgACQAGAAcAAwAD///////6//v/+f/M//j/+P/3//r/+f/9//0AAQABAAYABQAHAAgACQAHAAgABQAFAAEAAf/8//3/+v/5//j/xf/3//n/+P/7//v/////AAQAAwAGAAcACAAIAAgABwAHAAMAA///////+//6//n/+P/4/6f/+P/5//n//f/9AAEAAQAFAAYABwAIAAgACAAIAAUABQABAAH//P/9//n/+v/4//f/+f+t//j/+//7/////wAEAAMABwAGAAgACQAHAAYABwADAAT///////v/+//5//j/+P/4//n/sf/5//3//AABAAEABQAFAAcACAAIAAgABwAEAAYAAgAC//7//v/6//r/+P/4//j/+P/6/7X/+v/+//4AAgACAAYABgAIAAgACAAIAAYAAgAGAAEAAf/9//3/+f/6//f/+P/4//n/+/+3//r/////AAMAAwAHAAYACQAIAAgABwAFAAIABAABAAH//P/8//n/+v/3//j/+f/4//v/uP/8/////wAEAAQABwAGAAkACAAHAAgABf/HAAAABAAEAAgABwAIAAgACAAHAAQABAAAAAD//P/8//j/+f/4//j/+P/5//z//AAAAAgAcQAVA2cC1gADABcAKQA7AE8AYwB3AIkAAEEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQHLAEIAAP++AF///P/4//L/7//t/+3/7//y//j//AAEAAgADgARABMAEwARAA4ACP5+ABQAEAALAAQAAP/8//X/8P/s/+z/8P/1//wAAAAEAAsAEAKkABQAEAALAAQAAP/8//X/8P/s/+z/8P/1//wAAAAEAAsAEP5HAQoAPwA1ACQADAAA//T/3P/L/8H+9v/B/8v/3P/0AAAADAAkADUAiv/3//L/7//t/+3/7//y//j//QADAAgADgARABMAEwARAA4ACQADAOb/+P/y/+//7f/t/+//8v/3//0AAwAJAA4AEQATABMAEQAOAAgAA/7x//T/9//5//4AAgAHAAkADAC6AAwACQAHAAL//v/5//f/9AKQAAD/cQAAAJj/7f/v//L/9//9AAMACQAOABEAEwATABEADQAJAAP//f/3//P/7/7G//z/9P/w/+z/rv/t/+//9f/8AAQACwARABMAUgAUABAADAAE//z/9P/w/+z/rv/t/+//9f/8AAQACwARABMAUgAUABAADACoAAD/8//c/8v/wv9H/8H/y//c//QAAAAMACQANQA/ALkAPgA1ACT/TAARAA4ACQAD//3/9//y/+//7f/t/+//8//3//0AAwAJAA0AEQATABMAEQAOAAkAA//9//f/8v/v/+3/7f/v//P/9//9AAMACQANABEAE/93//7/+f/3//T/9f/2//r//gAAAAIABgAKAAsADAAJAAcAAgAAAAIAuP/DAxMCzgARACIAAEEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAOYAEQAOAAoABAAA//z/9v/y/+//7v/y//b//AAAAAQACgAOAD8B1wAQAA0ACAAE//7/+P+FAHsACAAC//z/+P/z//D+KQLO//3/9v/x/+/9T//v//H/9v/9AAMACgAPABECsQARAA8ACv/QAAD//f/3//T/8f/x//L/bf9s//L/8f/x//T/9//9AAAAAAEAAAABAAAHDus9Xw889QADA+gAAAAAAAAAAAAAAAAAAAAAABT/swOaAw8AAAAIAAIAAQAAAAAAAQAAA7b/EAAAA+gAFAAAA5oAAQAAAAAAAAAAAAAAAAAAACgB9AAAAaQARQGkAE8DXAA6A3AAgANwAG0DXABRArwARgIwAFACvABpArwARgIwAFACvABLA+gAUgNcAGYD6ADVA+gAfwOEABQD6ABWAyAAXAMgAFwC5ABiAuQAXAL4ADcD6ABxAyAAYgNwAIAD6ACHA+gAuAPoAQAD6ABdA+gA1wPoAHsD6ADNA3AAbQPoANcD6ACjA+gAUQPoAHED6AC4AAAAAAAAAAAAAAEUAAACKAAADpQAABn4AAAlXAAANWQAADWgAAA13AAANhgAADZUAAA2kAAANswAADeUAAA4OAAAOWAAAECcAABEwAAARbQAAEbIAABH3AAASPAAAEoEAABLGAAAS9wAAE10AABY2AAAWcwAAFqMAABbZAAAXVgAAF7kAABfjAAAYNAAAGw0AABtmAAAbmgAAIGAAACEUAAAhRAAAQAAACgDwAAlAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAYATgADAAEECQABABgAAAADAAEECQACAA4AGAADAAEECQADABwAJgADAAEECQAEABgAQgADAAEECQAFABYAWgADAAEECQAGABYAcABDAE8AdQB0ACAAUwB5AG0AYgBvAGwAcwBSAGUAZwB1AGwAYQByAEMATwB1AHQAIABTAHkAbQBiAG8AbABzACAAMQBDAE8AdQB0ACAAUwB5AG0AYgBvAGwAcwBWAGUAcgBzAGkAbwBuACAAMQAuADAAQwBPAHUAdABTAHkAbQBiAG8AbABzAAMAAAAAAAD/tQAyAAAAAAAAAAAAAAAAAAAAAAAAAAA=) format('truetype');font-weight:100 900;unicode-range:U+2039,U+203A,U+21A9,U+21BA,U+21BB,U+23F1,U+25B2,U+25B4,U+25B6,U+25BC,U+25BE,U+25C0,U+2601,U+2605,U+265A,U+2694,U+2696,U+26A0,U+2705,U+2713,U+2715,U+2717,U+271A,U+2764,U+27B6,U+27F2,U+1F389,U+1F3C1,U+1F3C6,U+1F440,U+1F4A1,U+1F4B0,U+1F4CC,U+1F501,U+1F525,U+1F6A8,U+1F90D,U+1F916,U+1F9ED}
+:root{--bg:#F5ECE0;--surface:#FFFCF7;--card:#FFFCF7;--card-bd:rgba(94,62,36,.09);--line:rgba(94,62,36,.12);--ink:#2B211A;--muted:#75665A;--faint:#A3968A;--accent:#B8612F;--accent-rgb:184,97,47;--accent-soft:#F6E4D2;--good:#3E8A57;--bad:#B23A2E;--warn:#CF9440;
+  --f-display:'COut',-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"Segoe UI",Roboto,sans-serif;
+  --f-body:'COut',-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;--f-mono:var(--f-body);
+  --sh:0 1px 1px rgba(94,62,36,.04),0 8px 22px rgba(94,62,36,.07)}
+html,body{background:var(--bg)!important;color:var(--ink);font-family:var(--f-body);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:var(--f-body)}
+/* icons */
+.ic{fill:currentColor;display:block;width:100%;height:100%}.ic .d{opacity:.5}.ic .d2{fill:#3A1F0C;opacity:.17}.ic .k,.ic .fi{fill:var(--c)}.ic .s{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;opacity:.5}.ic .s2{fill:none;stroke:currentColor;stroke-width:1.8;opacity:.5}
+.icq{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--c);color:#FFF8EE;flex:none}.icq .ic{width:29px;height:29px}
+.icq.big{width:88px;height:88px;border-radius:27px;box-shadow:0 10px 24px rgba(94,62,36,.16)}.icq.big .ic{width:64px;height:64px}
+/* top bar: the title in the middle */
+.topbar{position:relative;justify-content:center!important;min-height:40px}
+.topbar .toptitle{flex:1;text-align:center!important;padding:0 52px;font-size:1.35rem!important;font-weight:750;letter-spacing:-.03em;line-height:1.15}
+.topbar .close,.topbar .lang{position:absolute;top:50%;transform:translateY(-50%)}.topbar .close{left:0}.topbar .lang{right:0}
+.lang{background:none!important;border:0!important;box-shadow:none!important;color:var(--faint)!important;font-weight:650!important;font-size:.82rem!important;padding:11px 4px 11px 12px!important}
+.close,.opback{background:var(--card)!important;border:0!important;box-shadow:var(--sh)!important;color:var(--ink)!important}
+#topTitle .tout{color:var(--accent)}
+/* cards, lists */
+.card,.coach,.kpi,.chart,.opcard,.pfam,.repmap,.unit,.sync,.weakbtn.course{background:var(--card)!important;border:0!important;box-shadow:var(--sh)!important;border-radius:20px!important}
+.unit,.coach.crit,.pfam{padding:14px 16px!important}
+.unit .lrow,.pfam .lrow,.rvrow,#s-weak .mkrow,.plines .lrow{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-top:1px solid var(--line)!important;padding:12px 2px!important;margin:0!important}
+.unit .plines{gap:0!important}.unit .plines>.lrow:first-child,.pmap .pmg+.lrow,.rvlist .rvrow:first-child{border-top:0!important}
+.rvlist{gap:0!important}
+.pmap .pmg{text-transform:none!important;letter-spacing:-.005em!important;font-size:.9rem!important;color:var(--accent)!important;margin:16px 2px 2px!important}.pmap .pmg:first-of-type{margin-top:0!important}.unit{gap:4px!important}
+.uhead{color:var(--ink)!important;font-weight:700!important;letter-spacing:-.01em!important}.uhead .small{color:var(--faint)!important;font-weight:600;white-space:nowrap}
+.dotst{width:9px!important;height:9px!important;flex:0 0 9px!important}.dotst.new{background:none!important;box-shadow:inset 0 0 0 1.5px var(--faint)}.dotst.due{background:var(--warn)!important}.dotst.ok{background:var(--good)!important}
+.pd{background:#E6D9CA!important}.pd.ok{background:var(--accent)!important}
+.progress,.bar2,.trhead .progress{background:rgba(94,62,36,.10)!important}.bar2{height:4px!important;border-radius:9px!important}.bar2 span{background:var(--accent)!important;border-radius:9px}
+.kpis{gap:12px!important}.kpi{text-align:center;padding:16px 10px!important}.kpi b{color:var(--ink)!important;font-size:1.9rem!important;letter-spacing:-.03em;line-height:1.05}.kpi span{font-size:.85rem!important}
+.chart{padding:16px 16px 12px!important}.chart h3{font-size:1.05rem!important;letter-spacing:-.015em}
+.mgr .mgt,.lname{letter-spacing:-.008em}
+.rvr{width:22px;height:22px}.rvr.rW{background:var(--good)!important}.rvr.rL{background:var(--bad)!important}
+/* buttons */
+.btn{background:var(--card)!important;border:1px solid var(--card-bd)!important;color:var(--ink)!important;border-radius:14px;box-shadow:0 1px 2px rgba(94,62,36,.05)!important}
+.btn.primary,#bNext,.gatego,.pathnext{background:var(--accent)!important;color:#FFF8F0!important;border:0!important;box-shadow:0 6px 16px rgba(184,97,47,.24)!important}
+.trhead .small-btn{background:none!important;border:0!important;box-shadow:none!important;color:var(--muted)!important;font-weight:650!important}
+#repTabs{background:rgba(94,62,36,.09)!important;border-radius:14px!important;padding:4px!important}#repTabs .tab{border-radius:11px!important}#repTabs .tab[aria-selected=true]{background:var(--card)!important;box-shadow:0 2px 8px rgba(94,62,36,.13)!important}
+.go,.chev{color:var(--faint)!important}
+.tpS li::before{background:#F3E0CB;color:var(--accent)}ul.tpS li::before{background:var(--accent)}
+/* tab bar: light, the active one in the accent colour */
+.tabbar{background:rgba(255,252,247,.94)!important;border-top:1px solid var(--line)!important;padding-top:7px!important}
+.tabbar button,.tabbar button[aria-current="page"]{background:none!important;color:#A08F80!important;font-weight:650!important;font-size:.7rem!important;gap:2px!important}
+.tabbar button[aria-current="page"]{color:var(--accent)!important}
+.tabbar .ti{width:28px;height:28px;display:block;--c:#FFFCF7}.tabbar button svg{width:100%;height:100%;padding:0!important;background:none!important}
+@media (min-width:980px){.tabbar{border:1px solid var(--line)!important}}
+/* home */
+.hstats{background:#54402F!important;border-radius:22px!important;box-shadow:0 10px 26px rgba(94,62,36,.17)!important;margin-bottom:12px!important}
+.hst{background:linear-gradient(150deg,#4A382D,#6B5141)}.hst+.hst{border-left:0!important}
+.hst.cold{background:linear-gradient(150deg,#587A8D,#84A3B2)!important;--c:#7596A7}.hst.lit{background:linear-gradient(150deg,#C75B34,#E7994F)!important;--c:#EFA760}
+.hst b{letter-spacing:-.035em;gap:7px!important;font-size:2.15rem!important}.hst b .ic{width:27px;height:27px}
+.hst span{font-weight:500;color:rgba(255,255,255,.88)!important}
+.hst em.hdl{background:rgba(255,255,255,.14)!important;color:#FFF3E4!important;padding:4px 11px!important;margin-top:7px!important}.hst em.hdl.up{color:#D9F2C9!important}.hst em.hdl.dn{background:rgba(190,60,40,.45)!important;color:#FFE1D9!important}
+.hst .wd i{border:0!important;background:rgba(255,255,255,.28);width:9px!important;height:9px!important}.hst .wd.full i{background:#fff!important}.hst .wd.half i{background:linear-gradient(90deg,#fff 50%,rgba(255,255,255,.28) 50%)!important}.hst .wd.tod i{box-shadow:0 0 0 2px rgba(255,255,255,.4)!important}
+#bWeak{--c:#C06937}#bOpen{--c:#7F8F57}#bPlans{--c:#5E8191}#bPat{--c:#C4933A}#bBest{--c:#5F9A62}#bBot{--c:#6B5141}#bMineR{--c:#A8584B}#bPunR{--c:#CF9440}#bCourse{--c:#5E8191}
+.weakbtn.course .wi{background:var(--c)!important;color:#FFF8EE!important;width:44px!important;height:44px!important;border-radius:13px!important;display:inline-flex!important;align-items:center;justify-content:center;flex:none}.weakbtn.course .wi svg{width:32px!important;height:32px!important}
+#s-home .hgrid .weakbtn[id],#s-home .hgrid2 .weakbtn[id]{background:var(--card)!important;border:0!important;box-shadow:var(--sh)!important}
+#s-home .hgrid .weakbtn[id]{border-radius:22px!important;gap:0!important;min-height:clamp(106px,calc((100svh - var(--hr,406px) - env(safe-area-inset-top) - env(safe-area-inset-bottom))/2),196px)!important;padding:8px 8px 9px!important}
+#s-home .weakbtn[id] .wi{background:var(--c)!important;color:#FFF8EE!important;position:relative;overflow:visible!important}
+#s-home .weakbtn[id] .wi svg.ic,#s-home .weakbtn[id] .wi svg.ic path:not(.s):not(.s2),#s-home .weakbtn[id] .wi svg.ic rect,#s-home .weakbtn[id] .wi svg.ic circle{stroke:none!important}
+#s-home .weakbtn[id] .wi svg.ic .s,#s-home .weakbtn[id] .wi svg.ic .s2{stroke:currentColor!important}
+#s-home .hgrid .weakbtn[id] .wi{width:clamp(50px,calc(11.5svh - 23px),70px)!important;height:clamp(50px,calc(11.5svh - 23px),70px)!important;min-width:0!important;border-radius:clamp(15px,3svh - 4px,20px)!important;margin-bottom:clamp(6px,2svh - 6px,11px)!important}
+#s-home .hgrid .weakbtn[id] .wi svg{width:74%!important;height:74%!important}
+#s-home .hgrid .weakbtn .wt b{font-size:1.06rem!important;letter-spacing:-.018em}
+#s-home .weakbtn .wt small.hsub{font-size:.78rem!important;color:var(--muted)!important;margin-top:2px!important;opacity:1!important}#s-home #bBot small{color:var(--muted);opacity:1!important}
+#s-home .weakbtn .wt small.hsub.go{color:var(--accent)!important;font-weight:700!important}#s-home .weakbtn .wt small.hsub.ok{color:var(--good)!important}
+#s-home:has(#bMineR:not([hidden]),#bPunR:not([hidden])){--hr:470px}
+@media (display-mode:standalone){#s-home{--hr:434px}#s-home:has(#bMineR:not([hidden]),#bPunR:not([hidden])){--hr:498px}}
+#s-home .hgrid2{gap:12px!important;margin-top:12px!important}#s-home .hgrid2 .weakbtn[id]{height:52px!important;border-radius:18px!important;gap:10px!important;padding:0 10px!important}
+#s-home .hgrid2 .weakbtn[id] .wi{display:inline-flex!important;width:34px!important;height:34px!important;min-width:34px!important;border-radius:11px!important}#s-home .hgrid2 .weakbtn[id] .wi svg{width:26px!important;height:26px!important}
+#s-home .hgrid2 .weakbtn b{font-size:1rem!important;letter-spacing:-.018em}
+#s-home .hst span{text-align:center!important}
+@media (max-height:700px){#s-home:has(#bMineR:not([hidden]),#bPunR:not([hidden])) .hgrid .weakbtn[id]{min-height:101px!important;padding:6px 8px 7px!important}#s-home:has(#bMineR:not([hidden]),#bPunR:not([hidden])) .hgrid2{gap:10px!important;margin-top:10px!important}#s-home:has(#bMineR:not([hidden]),#bPunR:not([hidden])) .hgrid2 .weakbtn[id]{height:47px!important}}
+/* done today: a ✓ on the corner of the icon, like the move badges on the board */
+#s-home .weakbtn .wi .hm.done{position:absolute!important;right:-7px!important;bottom:-7px!important;top:auto!important;left:auto!important;transform:none!important;width:24px!important;height:24px!important;background:#4E9A63!important;border:2.5px solid var(--card);box-sizing:border-box;font-size:.68rem!important;display:flex!important;align-items:center;justify-content:center;margin:0!important}
+#s-home .hgrid2 .weakbtn .wi .hm.done{width:19px!important;height:19px!important;right:-6px!important;bottom:-5px!important;border-width:2px;font-size:.55rem!important}
+#s-home .weakbtn .hm:not(.done){display:none!important}#s-home .weakbtn.rdone{opacity:1!important}
+/* computer: the same home as on the phone, one centred column */
+@media (min-width:980px){#s-home#s-home:not([hidden]){display:flex!important;flex-direction:column;align-items:stretch!important;width:100%;max-width:600px;margin:12px auto 0!important;gap:0!important}#s-home#s-home>*{width:100%;max-width:none!important;align-self:stretch!important}
+  #s-home .hgrid2 .weakbtn[id]:not([hidden]){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important}#s-home .hgrid2 .weakbtn[id] .wi{margin:0!important}#s-home .hgrid2 .weakbtn[id] .wt{display:flex;align-items:center;gap:12px;text-align:left;margin:0!important;flex:0 1 auto!important}
+  #s-rep#s-rep.isop,#s-weak#s-weak{width:100%;max-width:640px;margin-left:auto!important;margin-right:auto!important}#s-rep#s-rep.isop #repList{display:block!important;columns:1!important}#s-rep#s-rep.isop #repHead{width:100%;max-width:none}}
+/* intro cards */
+.gicon{display:flex;justify-content:center;margin:0 0 20px}
+@media (max-height:760px){.gicon{margin-bottom:14px}.gicon .icq.big{width:72px;height:72px;border-radius:22px}.gicon .icq.big .ic{width:52px;height:52px}}
+@media (max-height:760px){.gicon.tall{display:none}}
+#s-train #trBody.gating .ideaB.gl li{font-weight:450}#s-train.msgonly #prompt p,#s-train #trBody.page #prompt .bigq~p{font-weight:450}
+@media (max-width:979px){#s-train:has(>#bExplore:not([hidden])) #choices:has(#thAlt):not([hidden]){left:78px}#choices #thAlt{min-height:54px!important;margin:0}}
+/* habits */
+#s-weak .mkrow{gap:13px!important;padding:13px 0!important}#s-weak .mkrow .ci{display:block!important;width:auto!important;height:auto!important;flex:none!important;background:none!important}#s-weak #weakList>.mkrow:first-of-type{border-top:0!important}
+#s-weak .mkrow .ct b{font-size:1.02rem;letter-spacing:-.012em}#s-weak .mkrow .ct small{line-height:1.3;white-space:normal!important;overflow:visible!important}#s-weak .mkrow .go{align-self:center}#s-weak .mkrow.wdone{opacity:1!important}#s-weak .mkrow.wdone .ct b{color:var(--muted)}
+.take{border-top:1px solid var(--line)!important;margin-top:6px!important}
+/* openings */
+.opback{border-radius:50%!important}.opbig,.opb{border-radius:16px!important}
+.opcard{padding:14px!important}
+#s-rep.isop{gap:10px!important}#s-rep.isop .btn{margin:0!important}
+#s-rep.isop:has(#bRepGam:not([hidden])){display:grid!important;grid-template-columns:1fr 1fr}#s-rep.isop:has(#bRepGam:not([hidden]))>*{grid-column:1/-1}#s-rep.isop #bRepGam,#s-rep.isop:has(#bRepGam:not([hidden])) #bRepLearn{grid-column:auto!important}
+#s-rep.isop #bRepGam,#s-rep.isop #bRepLearn{font-size:.95rem!important;padding-left:8px;padding-right:8px;white-space:nowrap}
+#s-rep.isop>.row{gap:10px!important}#s-rep.isop #repList{margin-top:6px}
+/* a game: both player bars exactly as wide as the board, his above it, mine under it; the clock that waits is dimmed */
+.pbar .pav{width:34px!important;height:34px!important;border-radius:11px!important;background:#6B5141!important;color:#FFF8EE!important;--c:#6B5141}.pbar .pav.me{background:var(--accent)!important}.pbar .pav svg{width:27px!important;height:27px!important}
+.pbar .pclk{background:#3E2F25!important;border-radius:10px!important;padding:5px 11px!important}
+@media (max-width:979px){#slotbox{position:relative}
+  #trBody.botlive #prompt .botq{font-size:.95rem!important;font-weight:600!important;color:var(--muted);white-space:nowrap;line-height:1.2!important;padding-bottom:42px;margin:0!important}
+  #trBody.botlive #prompt .pbar.bot{position:absolute;left:0;bottom:7px;width:100%}
+  /* the clock row starts where the board starts (it was 8 px to the right, almost on the edge of the screen) */
+  #s-train #clkrow{margin-left:0!important;margin-right:0!important;align-items:center}
+  #trBody.botlive #clkrow{padding:0 8px!important}#trBody.botlive #clkrow #pbarMe{padding-left:0!important}}
+@media (max-width:979px) and (max-height:760px){#trBody.botlive #prompt .botq{font-size:.86rem!important;padding-bottom:37px}#trBody.botlive #prompt .pbar.bot{bottom:4px}}
+/* the clock and the eval bar in the same browns */
+#dclk,.clock{background:#3E2F25!important}#dclk.slow{background:#F0B44A!important;color:#2B211A!important}#dclk.vslow,#dclk.low,.clock.low{background:#C2362B!important;color:#fff!important}
 </style>
 </head>
 <body>
@@ -1309,17 +1415,17 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     </div>
     <div class="hstats" id="hStats"></div>
     <div class="hgrid">
-    <button class="weakbtn" id="bOpen" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v11a2 2 0 0 1 2-2h7z"/></svg></span><span class="wt"><b data-t="today"></b><small class="hsub" id="hsOpen"></small></span></button>
-    <button class="weakbtn big1" id="bPlans" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/><path d="M9 8h7M9 12h5"/></svg></span><span class="wt"><b data-t="sBtn"></b><small id="plansSub"></small><small class="hsub" id="hsPlans"></small></span></button><button id="bWarm" type="button" hidden></button>
-    <button class="weakbtn" id="bWeak" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span><span class="wt"><b data-t="weakBtn"></b><small id="weakSub"></small><small class="hsub" id="hsWeak"></small><span class="bar2"><span id="weakBar"></span></span></span><span class="go">›</span></button>
-    <button class="weakbtn" id="bPat" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 12h17M12 3.5v17"/><rect x="3.5" y="3.5" width="8.5" height="8.5" fill="currentColor" stroke="none" opacity=".35"/><rect x="12" y="12" width="8.5" height="8.5" fill="currentColor" stroke="none" opacity=".35"/></svg></span><span class="wt"><b data-t="patT"></b><small class="hsub" id="hsPat"></small></span></button>
+    <button class="weakbtn" id="bOpen" type="button"><span class="wi" data-ic="knight"></span><span class="wt"><b data-t="today"></b><small class="hsub" id="hsOpen"></small></span></button>
+    <button class="weakbtn big1" id="bPlans" type="button"><span class="wi" data-ic="king"></span><span class="wt"><b data-t="sBtn"></b><small id="plansSub"></small><small class="hsub" id="hsPlans"></small></span></button><button id="bWarm" type="button" hidden></button>
+    <button class="weakbtn" id="bWeak" type="button"><span class="wi" data-ic="pawn"></span><span class="wt"><b data-t="weakBtn"></b><small id="weakSub"></small><small class="hsub" id="hsWeak"></small><span class="bar2"><span id="weakBar"></span></span></span><span class="go">›</span></button>
+    <button class="weakbtn" id="bPat" type="button"><span class="wi" data-ic="queen"></span><span class="wt"><b data-t="patT"></b><small class="hsub" id="hsPat"></small></span></button>
     </div>
-    <button class="hchip" id="bAlarm" type="button" hidden><span data-t="alShort"></span></button><div class="hgrid2"><button class="weakbtn" id="bBest" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M9.5 2.5h5M12 2.5V5"/></svg></span><span class="wt"><b data-t="bestT"></b><small id="bestSub"></small><small class="hsub" id="hsBest"></small></span><span class="go">›</span></button><button class="weakbtn" id="bBot" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.5l5.5 3.5-5.5 3.5z" fill="currentColor"/></svg></span><span class="wt"><b data-t="botHome"></b></span><em class="hn" id="tBotN"></em></button><button class="weakbtn" id="bMineR" data-go="mine" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></span><span class="wt"><b data-t="chMine"></b></span><em class="hn" id="tMineN"></em></button><button class="weakbtn" id="bPunR" data-go="punish" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12 7l5 5"/></svg></span><span class="wt"><b data-t="chPun"></b></span><em class="hn" id="tPunN"></em></button></div>
+    <button class="hchip" id="bAlarm" type="button" hidden><span data-t="alShort"></span></button><div class="hgrid2"><button class="weakbtn" id="bBest" type="button"><span class="wi" data-ic="star"></span><span class="wt"><b data-t="bestT"></b><small id="bestSub"></small><small class="hsub" id="hsBest"></small></span><span class="go">›</span></button><button class="weakbtn" id="bBot" type="button"><span class="wi" data-ic="robot"></span><span class="wt"><b data-t="botHome"></b></span><em class="hn" id="tBotN"></em></button><button class="weakbtn" id="bMineR" data-go="mine" type="button"><span class="wi" data-ic="blun"></span><span class="wt"><b data-t="chMine"></b></span><em class="hn" id="tMineN"></em></button><button class="weakbtn" id="bPunR" data-go="punish" type="button"><span class="wi" data-ic="bolt"></span><span class="wt"><b data-t="chPun"></b></span><em class="hn" id="tPunN"></em></button></div>
   </section>
 
   <!-- TRAINER (shared by every exercise type) -->
   <section class="screen" id="s-train" hidden>
-    <div class="trhead"><button class="btn small-btn" id="bPrevEx" type="button" data-t="bPrevEx"></button><div class="progress"><span id="trProg"></span></div><span class="small" id="trCount"></span><span class="clock" id="dclk" hidden></span><button class="btn small-btn" id="bExplore" type="button" aria-label="Analizar">🔍</button><button class="btn small-btn" id="bFinish" type="button" data-t="bFinish"></button></div>
+    <div class="trhead"><button class="btn small-btn" id="bPrevEx" type="button" data-t="bPrevEx"></button><div class="progress"><span id="trProg"></span></div><span class="small" id="trCount"></span><span class="clock" id="dclk" hidden></span><button class="btn small-btn" id="bExplore" type="button" aria-label="Analizar"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.300"/><path d="M15.300 15.300L20.500 20.500"/></svg></button><button class="btn small-btn" id="bFinish" type="button" data-t="bFinish"></button></div>
     <div id="trBody" class="screen">
       <div class="tcol tleft">
       <div class="sidebadge" id="sideBadge"></div>
@@ -1381,7 +1487,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <!-- LEARN -->
   <section class="screen" id="s-learn" hidden>
     <p class="small" data-t="learnIntro"></p>
-    <button class="weakbtn course" id="bCourse" type="button"><span class="wi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg></span><span class="wt"><b data-t="courseBtn"></b><small id="courseSub"></small><span class="bar2"><span id="courseBar"></span></span></span><span class="go">›</span></button>
+    <button class="weakbtn course" id="bCourse" type="button"><span class="wi" data-ic="cap"></span><span class="wt"><b data-t="courseBtn"></b><small id="courseSub"></small><span class="bar2"><span id="courseBar"></span></span></span><span class="go">›</span></button>
     <div id="learnList" class="screen"></div>
   </section>
 
@@ -1448,13 +1554,14 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   </section>
 </div>
 <nav class="tabbar" id="tabbar">
-  <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-t="navToday"></span></button>
-  <button data-tab="rep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg><span data-t="navRep"></span></button>
-  <button data-tab="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M7 10.5V16c0 1.5 2.5 3 5 3s5-1.5 5-3v-5.5"/></svg><span data-t="navLearn"></span></button>
-  <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
+  <button data-tab="home"><i class="ti" data-ic="home"></i><span data-t="navToday"></span></button>
+  <button data-tab="rep"><i class="ti" data-ic="knight"></i><span data-t="navRep"></span></button>
+  <button data-tab="learn"><i class="ti" data-ic="cap"></i><span data-t="navLearn"></span></button>
+  <button data-tab="progress"><i class="ti" data-ic="chart"></i><span data-t="navProg"></span></button>
 </nav>
+<script src="iconos.js?v=1"></script>
 <script src="chess.js"></script>
-<script src="textos.js?v=258"></script>
+<script src="textos.js?v=259"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=49"></script>
 <script src="planes_aperturas.js?v=35"></script>
@@ -1495,6 +1602,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="ganar.js?v=1"></script>
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
-<script src="app.js?v=478"></script>
+<script src="app.js?v=479"></script>
 </body>
 </html>
