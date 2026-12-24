@@ -213,7 +213,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=480;
+var APP_VER=481;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -2125,7 +2125,7 @@ function ideaResult(ok,san){
    steps (one sentence each, arrows/rings) and exercises taken from HIS games where the plan move was (one of) the engine's best. */
 function sLesson(id){return (window.SPLAN||[]).filter(function(l){return l.id===id})[0]||null}
 function sKey(id,k){return 's6:'+id+':'+k}   /* s6 (Dec 7, later): only CLEAR positions — waiting / breaking early costs >= 1.5 pawns or material */   /* Dec 7: s5 = the yes/not-yet positions incl. Lichess Elite games (s3, s4 lived a few hours); every lesson starts over (he asked) */
-function sSeen(id){return (id==='tn'?'p6_':'p5_')+id}   /* Dec 12: 'Alfil o caballo' rebuilt — its new theory shows again */
+function sSeen(id){return (id==='tn'?'p6_':id==='castle'?'p7_':'p5_')+id}   /* Dec 12: 'Alfil o caballo' rebuilt — its new theory shows again */
 /* Dec 10 (his screenshot of the pyramid lesson: "e4 was right because they lose castling and my knight gets good squares — but I found
    that out after moving; I could also take back with the queen and nothing happens; I could also want to castle first. That subtlety is
    what the explanations need. Everything must be well calculated, well explained, or well chosen"): every 'now' position was re-checked
@@ -2281,7 +2281,7 @@ function loadPTheory(id){var L=sLesson(id);if(!L){skip();return}S.seenLesson[sSe
   cur.splan={L:L,i:0};setBar(null,false);B.locked=true;
   $('prompt').innerHTML='<div class="op">'+kindPill('idea',esc(t('sBtn')))+'</div><div class="bigq">'+esc(tt(L.t))+'</div>';
   $('trBody').classList.add('answered');$('fb').className='feedback';$('fb').innerHTML='<b class="slotT">'+esc(tt(L.t))+'</b>';setBtns({next:true});splanDraw()}
-function splanDraw(){var P=cur.splan,L=P.L,st=L.steps[P.i],es=LANG==='es';setBoard(st[4]||L.fen,!!L.flip,st[4]?null:(L.last||null),st[4]?null:(L.prev||null));B.locked=true;
+function splanDraw(){var P=cur.splan,L=P.L,st=L.steps[P.i],es=LANG==='es';setBoard(st[4]||L.fen,st[5]!=null?!!st[5]:!!L.flip,st[4]?null:(L.last||null),st[4]?null:(L.prev||null));B.locked=true;tone(!!st[6]);   /* st[5] = this step's side at the bottom, st[6] = green board (what goes wrong) */
   B.arrows=(st[2]?st[2].split(','):[]).map(function(a){var x=a.trim().split(' ');return {from:x[0],to:x[1],c:x[2]==='r'?'#B4202F':'#2C8A57'}});
   B.rings={};(st[3]?st[3].split(','):[]).forEach(function(r){var x=r.trim().split(' ');if(x[0])B.rings[x[0]]=x[1]==='r'?'r':'g'});drawBoard();
   var el=$('guide'),last=P.i>=L.steps.length-1;

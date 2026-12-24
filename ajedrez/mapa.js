@@ -14,7 +14,7 @@ window.PMAP = [
   {es: 'Torres a la columna abierta', en: 'Rooks to the open file', q: {es: '¿Hay una columna sin peones? Mi torre, ahí.', en: 'Is there a file with no pawns? My rook goes there.'}, r: ['sp:file', 'st:rook']},
   {es: 'Casillas fuertes', en: 'Strong squares', q: {es: '¿Una casilla que sus peones ya no pueden atacar? Un caballo, ahí.', en: 'A square their pawns can no longer attack? A knight goes there.'}, r: ['st:outpost']},
   {es: 'Poco espacio', en: 'Short of space', q: {es: '¿Su caballo se metió en mi campo, con un peón detrás? No le des tu alfil: casi nunca sirve.', en: 'Their knight sits in my half, backed by a pawn? Don\'t give your bishop for it: it almost never works.'}, r: ['sp:tn']},
-  {es: 'El enroque', en: 'Castling', q: {es: '¿Mi rey está seguro? ¿Enroco ya? ¿A qué lado?', en: 'Is my king safe? Castle now? Which side?'}, r: ['sp:castle']},
+  {es: 'El enroque', en: 'Castling', q: {es: '¿Enroco ya? ¿Qué jaque o captura tienen en cada lado?', en: 'Castle now? Which check or capture do they have on each side?'}, r: ['sp:castle']},
   {es: 'Atacar al rey', en: 'Attacking the king', q: {es: '¿Enroques opuestos? Mis peones van contra su rey.', en: 'Opposite castling? My pawns go at their king.'}, n: 3},
   {es: 'Debilidades', en: 'Weaknesses', q: {es: '¿Un peón aislado o doblado? Ataca lo que no se puede defender con peones.', en: 'An isolated or doubled pawn? Attack what pawns cannot defend.'}, n: 5}]},
  {g: {es: 'Cambiar o no', en: 'Trade or not'}, it: [
