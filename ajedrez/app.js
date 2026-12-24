@@ -213,7 +213,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=477;
+var APP_VER=478;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -980,7 +980,7 @@ function homeSubs(){var m=main4(),put=function(id,done,txt){var e=$(id);if(!e)re
   try{var P=sPath(),p=P.filter(function(x){return !x.done})[0]||P[0];put('hsPlans',m.plans==='done',p?t('hsLesson',P.indexOf(p)+1,P.length):'')}catch(e){}
   try{var wd=wDone(),wk=wKinds();put('hsWeak',m.weak==='done',t('hsParts',wk.filter(function(k){return wd[k]}).length,wk.length))}catch(e){}
   try{var st=bestSt();put('hsBest',m.best==='done',t('hsLvl',st.lvl,BEST_SEC[st.lvl]))}catch(e){}
-  try{var pl=patCur();put('hsPat',m.pat==='done',pl?t('hsPatS',tt(pl.t),patProg(pl).ok,patProg(pl).goal):t('patAll'))}catch(e){}}
+  try{var pl=patCur();put('hsPat',m.pat==='done',pl?t('hsPatS',patList().indexOf(pl)+1,patList().length,patProg(pl).ok,patProg(pl).goal):t('patAll'))}catch(e){}}
 function homeMarks(){var td=today(),mk=function(id,st){var b=$(id);if(!b)return;var m=b.querySelector('.hm');if(!m){m=document.createElement('span');m.className='hm';b.appendChild(m)}
     b.classList.toggle('rdone',st==='done');m.className='hm'+(st?' '+st:'');m.innerHTML=st==='done'?'✓':st==='part'?t('hmCont'):''};
   var m=main4();mk('bOpen',m.open);mk('bPlans',m.plans);mk('bWeak',m.weak);mk('bBest',m.best);mk('bPat',m.pat)}
@@ -2827,7 +2827,7 @@ function thinkStart(k,moves){if(!TCLK[k]||!cur||cur.answered)return;var st=tclkS
 function thinkDone(ok){var T=cur&&cur.tk;if(!T||T.done)return;T.done=true;var st=tclkSt(T.k),d=TCLK[T.k],used=T.sec-DCLK.left/1000;
   if(T.out)st.sec=Math.min(d[2],st.sec+3);else if(ok&&cur.first)st.sec=Math.max(d[1],st.sec-(used<=T.sec/3?4:used<=T.sec*.6?2:1));st.n=(st.n||0)+1;dclkStop();
   if(T.out)later(function(){var fb=$('fb');if(fb&&cur&&cur.tk===T&&fb.innerHTML.indexOf('⏱')<0)fb.innerHTML='<b class="tout">⏱ '+t('tclkOut')+'</b> '+fb.innerHTML},80)}
-function dclkStart(sec,onOut){DCLK.run=false;DCLK.tok++;DCLK.left=sec*1000;DCLK.onOut=onOut;$('dclk').hidden=false;dclkResume()}
+function dclkStart(sec,onOut){DCLK.run=false;DCLK.tok++;DCLK.left=sec*1000;DCLK.onOut=onOut;var h0=$('dclk').hidden;$('dclk').hidden=false;dclkResume();if(h0)try{fitGuide()}catch(e){}}   /* the clock's row pushes the coach text down: fit it again */
 function dclkResume(){if(DCLK.run||!DCLK.onOut)return;DCLK.run=true;var my=++DCLK.tok,t0=now(),l0=DCLK.left,el=$('dclk');
   (function tick(){if(my!==DCLK.tok)return;var left=Math.max(0,(l0-(now()-t0))/1000);DCLK.left=left*1000;
     el.textContent=left>=10?mmss(Math.ceil(left)):'0:0'+left.toFixed(1);el.classList.toggle('low',left<10);
@@ -5053,19 +5053,19 @@ function onPuzMove(mv){
   if(ok){B.marks[mv.to]='ok';drawBoard();P.ply++;$('fb').className='feedback good';$('fb').innerHTML=t('puzGood');
     if(P.ply>=P.p.m.length){puzSolved();return}later(puzOpp,500);return}
   cur.first=false;cur.miss=(cur.miss||0)+1;B.marks[mv.to]='bad';drawBoard();$('fb').className='feedback bad';
-  var fBad=B.chess.fen(),me=P.me,miss=cur.miss;$('fb').innerHTML=t(miss>=2?'puzWrong2':'puzWrong1','<span class="mono">'+esc(mv.san)+'</span>');
+  var fBad=B.chess.fen(),me=P.me,miss=cur.miss;$('guide').hidden=true;$('fb').innerHTML='✗ '+t(miss>=2?'puzWrong2':'puzWrong1','<span class="mono">'+esc(mv.san)+'</span>');
   /* teacher: why that move does not work (quick engine look) */
   /* Dec 2 (his screenshot: after a wrong try the board went back to BEFORE the opponent's move and he could only move Black's pieces): this
      callback used to undo/redo on the live board; when the engine answered after the 0.9 s take-back below, it undid the opponent's move.
      The position before the wrong move is read now, and the board is never touched here. */
   B.chess.undo();var f0b=B.chess.fen();B.chess.move(mv.san,{sloppy:true});
   analyse(fBad,600).then(function(r){if(!r||!cur.puz||cur.puz!==P||cur.answered)return;
-    var tb=teachBad(f0b,mv.san,r.pv,me);if(tb){var x=esFix(tb.txt.charAt(0).toUpperCase()+tb.txt.slice(1));$('fb').innerHTML+=' <span class="small">'+t('puzWhyNot')+' '+x+'</span>'}});
+    var tb=teachBad(f0b,mv.san,r.pv,me);if(tb){var x=esFix(tb.txt.charAt(0).toUpperCase()+tb.txt.slice(1));guideNote(x);try{fitGuide()}catch(e){}}});   /* Dec 24: the verdict above the board, the why under it (it was one long text in tiny letters) */
   later(function(){if(cur.puz!==P||B.chess.fen()!==fBad)return;B.chess.undo();var f0=B.chess.fen();B.marks={};if(miss>=2){var a=arrowFor(f0,want,'#E8730C');if(a)B.marks[a.from]='hint'}drawBoard();B.locked=false},900);
 }
 function puzSolved(){
   var P=cur.puz,s=S.puz[P.p.id]||(S.puz[P.p.id]={box:0,due:0});gradeObj(s,cur.first);if(cur.first)s.first1=1;try{patAfter(cur.first)}catch(e){}
-  $('fb').className='feedback '+(cur.first?'good':'bad');$('fb').innerHTML=cur.first?t('puzDone'):t('puzDoneLate');if(cur.puzHidden)$('fb').innerHTML+=' <span class="small">'+t('puzWas',esc(tt(P.l.t)))+'</span>';
+  $('fb').className='feedback '+(cur.first?'good':'bad');$('fb').innerHTML=cur.first?'✓ '+t('puzDone'):t('puzDoneLate');if(cur.puzHidden)$('fb').innerHTML+=' <span class="small">'+t('puzWas',esc(tt(P.l.t)))+'</span>';
   var c=new Chess(P.p.fen);c.move(P.p.m[0],{sloppy:true});var f1=c.fen(),sol=P.p.m.slice(1);
   var r=outcome(f1,sol,P.me,sol.length);
   var w=['<b>'+esc(tt(P.l.t))+':</b> '+esc(tt(P.l.body)[0]),fold(t('stStep'),story(f1,sol,P.me,8))];
