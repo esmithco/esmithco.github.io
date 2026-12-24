@@ -4,6 +4,22 @@ Datos reales: tus partidas rápidas de octubre a diciembre en Chess.com (501 par
 
 ---
 
+## 0. Actualización del 24 de diciembre (569 partidas, 1 oct – 24 dic)
+
+**Lo que te hace perder, medido:**
+
+| Hallazgo | Números |
+|---|---|
+| **No miras qué quiere él** | En 138 de tus 161 errores decisivos, la jugada que te castigó ya se podía jugar **antes** de tu jugada (en diciembre, 36 de 39). |
+| **Las igualadas se te van por reloj** | Igualado en la jugada 25: sacas **39 %** de los puntos. Pero el primer error grave es del rival 62 veces y tuyo 57: juegas igual que él. Vas 100 s por detrás en la 25 y 140 s en la 40; 32 de esas 70 derrotas fueron por tiempo. |
+| **Partidas largas** | Menos de 35 jugadas: 63 %. Más de 45: 34 %. |
+| **Ganas porque renuncian** | 58 % de tus victorias son por abandono (con +8,4 de media, en la jugada 29); por mate, 25 %. |
+| **¿Suerte o mejora?** | Subir y bajar 100 puntos dentro de un mes es azar puro. Pero tu promedio subió 1351 → 1378 → 1425 (oct, nov, dic); solo con suerte eso pasa 1 vez de cada 100. |
+
+**Tus tres metas en la partida (se miden solas en Progreso → En tus partidas):** reloj a menos de 45 s del rival en la jugada 25 · 50 % en las igualadas · 1 error grave por partida.
+
+---
+
 ## 1. Quién eres
 
 - **Esmithco**, solo juegas **10|0** (rápidas). No quieres partidas más largas.

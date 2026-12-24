@@ -133,6 +133,7 @@
   .bseg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
   .bseg button{padding:8px 12px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:#fff;color:var(--ink,#1E201D);font:600 .9rem var(--f-body,system-ui)}
   .bseg button.on{background:var(--accent,#B8612F);border-color:var(--accent,#B8612F);color:#fff}
+  .botset .bsd{margin:2px 0 0;font-size:.85rem;line-height:1.3;min-height:2.6em;max-width:320px;color:var(--ink,#1E201D)}
   .botrule{margin:10px 0 0;font-weight:700}
   .bothead{display:flex;justify-content:space-between;gap:8px;font-size:.85rem;color:var(--muted)}
   .bothead{align-items:center}.botres{border:1px solid var(--line,#ddd);background:transparent;color:inherit;border-radius:999px;padding:3px 11px;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}.botres.sure{background:#C62828;border-color:#C62828;color:#fff}
@@ -931,7 +932,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
      pictures were small — the hub cards' boards 104 → 140 px, the opening page's board 250 → up to 340 px when the screen is tall enough */
   .opcard{grid-template-columns:140px 1fr 14px}
   .opcard .opb{width:140px;height:140px}
-  .ophero .opbig{width:clamp(250px,calc(100svh - 500px),340px)!important;max-width:100%}
+  .ophero .opbig{width:clamp(180px,calc(100svh - 480px),340px)!important;max-width:100%}
   /* Dec 1 audit ("geometrically perfect, remove what is not needed"): the tab bar keeps the same height on every screen; home chips and
      Aprender units lose their colours (one accent); the data screen's checkboxes sit inline with their text */
   .tabbar button svg{padding:2px 10px;width:44px;box-sizing:content-box;border-radius:10px}
@@ -1005,7 +1006,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .notesheet{padding-left:0!important;padding-right:0!important}
   .nsphone{position:fixed;inset:0;z-index:200;background:rgba(255,255,255,.3)}
   .nsphone .ntxtbox{position:absolute;left:0;right:0;background:var(--bg,#E6E3DC);padding:4px 16px;overflow:hidden;box-sizing:border-box}
-  .nsphone .ntxt{margin:0;font-size:1.02rem;line-height:1.4;color:var(--ink);text-align:left}
+  .nsphone .ntxt{margin:0;font-size:1.02rem;line-height:1.4;color:var(--ink);text-align:center}
   .nsphone .ntxt .nvs{display:block;margin-top:6px;font-size:.92rem;line-height:1.38;color:var(--muted)}.nsphone .ntxt>.nvs:first-child{margin-top:0}
   .nsphone .nsok{position:absolute;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));height:54px;border-radius:14px!important;font-size:1.05rem}
   #trBody.gating .tright>.row,#trBody.gating #guide,#s-train:has(#trBody.gating) #navfix,#s-train:has(#trBody.gating)>#bExplore{display:none!important}
@@ -1187,6 +1188,16 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .sq .pc{inset:6%;width:88%;height:88%;filter:drop-shadow(-1px 1.2px .8px rgba(40,20,10,.28))}
   /* Dec 17: the app is ChessOUT (chess + workout); OUT in the accent colour */
   #topTitle .tout{color:#B8612F}
+  /* Dec 24: the board turns grey while it plays what goes wrong (tone() in app.js) */
+  @property --sq-light{syntax:'<color>';inherits:true;initial-value:#EFCBA2}
+  @property --sq-dark{syntax:'<color>';inherits:true;initial-value:#C06937}
+  #board{transition:--sq-light .3s ease,--sq-dark .3s ease}
+  #board.replay{--sq-light:#DDD8D2;--sq-dark:#9C938B}
+  #board.replay .sq.last{box-shadow:inset 0 0 0 999px rgba(190,78,55,.30)!important}
+  .nsphone.run{background:transparent}
+  .nsphone .ntxtbox{background:#F6EEE4}
+  body:has(>.nsphone) #guide{visibility:hidden}
+  #guide{scrollbar-width:none}#guide::-webkit-scrollbar{display:none}
 </style>
 <style>/* Dec 22: the home ended 5 px below the screen at 390×667 (wrap padding for the tab bar); home content ends 12 px above the bar */
 .wrap:has(#s-home:not([hidden])){padding-bottom:72px}</style>
@@ -1206,6 +1217,20 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   #s-train:has(#trBody.botlive) #botFlag{display:inline-flex;align-items:center;justify-content:center;gap:8px;position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));height:54px;z-index:40;font-weight:700;border-radius:14px;background:#FFFBF6;border:1px solid rgba(120,80,50,.18)}
   #botFlag.sure{background:#C62828!important;border-color:#C62828!important;color:#fff!important}
   @media (min-width:980px){#s-train:has(#trBody.botlive) #botFlag{left:auto;right:24px;width:220px}}
+
+/* ---------- Dec 24: one animated explanation everywhere ---------- */
+@keyframes arw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes arh{0%,70%{opacity:0}100%{opacity:.78}}
+#arrows .arw{stroke-dasharray:1;animation:arw .34s ease-out both}#arrows .arh{animation:arh .4s linear both}
+@keyframes gpulse{0%{filter:brightness(1.35)}55%{filter:brightness(.92)}100%{filter:none}}.sq.gpulse{animation:gpulse .5s ease-out}
+@keyframes gwhy{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}   /* from above: a text that starts lower counts as overflow and fitGuide shrank every new sentence to 82 % */
+#guide .gtxt.fresh{animation:gwhy .26s ease-out}
+#guide .gtxt{justify-content:center;text-align:center}#guide .gwhy{display:block}#s-weak .mkrow.wdone .go{font-size:0}#s-weak .mkrow.wdone .go::after{content:'✓';font-size:1.05rem;color:#2E7D4F;font-weight:700}.take{margin-top:14px;padding:12px 6px 4px;border-top:1px solid rgba(120,80,50,.14)}.take b{color:#4d453f}.take>b{font-size:.95rem}.take p{margin:6px 0 0;font-size:.9rem;color:#5f564f}#guide .gsum .bad{color:#B3372A}.mgr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid rgba(120,80,50,.12)}.mgr .mgt{font-weight:600;font-size:.95rem}.mgr small{display:block;font-weight:400;font-size:.8rem;color:#7a716a;margin-top:2px}.mgr b{font-size:1.05rem;white-space:nowrap}.mgr b.up{color:#2E7D4F}.mgr b.dn{color:#B3372A}.mgn{font-size:.86rem;margin:8px 0 6px;padding-top:9px;border-top:1px solid rgba(120,80,50,.12);color:#4d453f}#guide .gsm{color:#6b6460;font-size:.94em}#s-home .hgrid #bWeak{order:-1}#guide .ghab{display:block;margin-top:4px;color:#B8612F;font-weight:600}
+#guide .gres{display:inline;font-weight:700}#guide .gtxt.me>span>.gres,#guide .gtxt.op>span>.gres{display:block}
+#s-train .gchip.ok{border-color:#2F7D5B!important;color:#2F7D5B!important}#s-train .gchip.ok.on{background:#2F7D5B!important;color:#fff!important}
+#s-train .gchip.bad{border-color:#C0392B!important;color:#C0392B!important}#s-train .gchip.bad.on{background:#C0392B!important;color:#fff!important}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateX(3px)}}
+#navfix .btn.nudge:not(:disabled){animation:nudge .7s ease-in-out 2 1.6s;border-color:var(--accent)!important}
+@media (prefers-reduced-motion:reduce){#arrows .arw,#arrows .arh,.sq.gpulse,#guide .gtxt,#navfix .btn{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1316,6 +1341,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <!-- PROGRESS -->
   <section class="screen" id="s-progress" hidden>
     <div class="kpis" id="kpis"></div>
+    <div class="chart mgcard"><h3 data-t="mgT"></h3><p class="cap" data-t="mgCap"></p><div id="myG"></div></div>
     <div class="chart"><h3 data-t="prRating"></h3><p class="cap" id="capRating"></p><div id="chRating"></div></div>
     <div class="chart rvcard"><h3 data-t="rvList"></h3><div id="rvList" class="rvlist"></div></div>
     <div class="chart"><h3 data-t="prCourse"></h3><div id="chCourse" class="list"></div></div>
@@ -1374,7 +1400,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=255"></script>
+<script src="textos.js?v=256"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=49"></script>
 <script src="planes_aperturas.js?v=35"></script>
@@ -1382,7 +1408,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="preguntas_aperturas.js?v=5"></script>
 <script src="estadisticas.js?v=2"></script>
 <script src="curso.js?v=1"></script>
-<script src="fundamentos.js?v=18"></script>
+<script src="fundamentos.js?v=19"></script>
 <script src="planes.js?v=3"></script>
 <script src="debiles.js?v=2"></script>
 <script src="clavados.js?v=1"></script>
@@ -1399,10 +1425,10 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="buenas.js?v=2"></script>
 <script src="seguras.js?v=8"></script>
 <script src="tenedores.js?v=2"></script>
-<script src="alarmas.js?v=2"></script>
+<script src="alarmas.js?v=2"></script><script src="mispartidas.js?v=1"></script><script src="revancha.js?v=1"></script>
 <script src="amenazas.js?v=8"></script>
 <script src="kingsafe.js?v=3"></script>
-<script src="gratis.js?v=4"></script>
+<script src="gratis.js?v=4"></script><script src="quiere.js?v=1"></script>
 <script src="comoganas.js?v=1"></script>
 <script src="conv.js?v=5"></script>
 <script src="trades.js?v=5"></script>
@@ -1415,6 +1441,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="ganar.js?v=1"></script>
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
-<script src="app.js?v=475"></script>
+<script src="app.js?v=476"></script>
 </body>
 </html>
