@@ -90,7 +90,7 @@
   .expbar{order:5;margin-top:8px;display:flex;flex-direction:column;gap:8px}
   .exhead{font-weight:600;font-size:.9rem;color:#0f766e}
   .exrow{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-  .exeval{font:700 1.25rem ui-monospace,Menlo,monospace;min-width:3.5em}
+  .exeval{font:700 1.25rem var(--f-body);min-width:3.5em}
   .exbtns{display:grid;grid-template-columns:auto 1fr auto;gap:8px}
   .expos{color:#5b6475}
   .exclose{width:100%}
@@ -333,7 +333,7 @@ details summary{cursor:pointer;font-weight:600}
 .trhead .small-btn{padding:5px 10px;font-size:.8rem;white-space:nowrap}
 .odot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px}
 .board.nopieces .pc{visibility:hidden}
-.clockrow{display:flex;align-items:center;gap:10px}.clockrow .timer{flex:1}.clock{font:700 1.3rem ui-monospace,Menlo,monospace;background:#1e2631;color:#fff;border-radius:8px;padding:4px 10px;min-width:78px;text-align:center}.clock.low{background:#C0392B}.trhead .clock{font-size:1.05rem;padding:3px 9px;min-width:64px}
+.clockrow{display:flex;align-items:center;gap:10px}.clockrow .timer{flex:1}.clock{font:700 1.3rem var(--f-body);background:#1e2631;color:#fff;border-radius:8px;padding:4px 10px;min-width:78px;text-align:center}.clock.low{background:#C0392B}.trhead .clock{font-size:1.05rem;padding:3px 9px;min-width:64px}
 .why li:has(.teach){list-style:none;margin-left:-1.1em}
 .fold{margin:4px 0}.fold summary{cursor:pointer;font-weight:600;color:var(--accent);padding:4px 0}.fold summary::marker{color:var(--accent)}
 .feedback.exm{font-weight:500;color:var(--ink)}.exl{font:700 .72rem var(--f-mono);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
@@ -1198,6 +1198,59 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .nsphone .ntxtbox{background:#F6EEE4}
   body:has(>.nsphone) #guide{visibility:hidden}
   #guide{scrollbar-width:none}#guide::-webkit-scrollbar{display:none}
+
+  /* ---------- One typography for every text (Dec 24): one typeface (no typewriter letters inside sentences), one design for screens without a board ---------- */
+  :root{--f-mono:var(--f-body)}
+  .mono,.cl,.counter,.clock,.exeval,#dclk,#clk{font-family:var(--f-body)!important;font-variant-numeric:tabular-nums}
+  .mono{font-size:1em;letter-spacing:0}b.mono,.mono b{font-weight:700}
+  .counter{font-size:.9rem;font-weight:600}
+  .tp{max-width:21.5rem;margin:0 auto;text-align:center;width:100%}
+  .tpT{font-size:1.75rem!important;line-height:1.15;margin:0 0 .4rem!important;letter-spacing:-.025em!important;color:var(--ink)!important;text-wrap:balance}
+  .tpM{font-size:1.02rem;line-height:1.35;color:var(--muted)!important;margin:0 0 1.6rem!important;font-weight:500}
+  .tpL{font-size:1.22rem;line-height:1.42;color:var(--ink);font-weight:400;margin:0 0 .9rem!important;letter-spacing:-.01em;text-wrap:balance}
+  .tpL.sub{font-size:1.05rem;color:var(--muted)}
+  .tpT+.tpL{margin-top:1rem!important}.tpT+.tpS{margin-top:1.3rem}
+  .tpS{list-style:none;counter-reset:s;text-align:left;display:flex;flex-direction:column;gap:18px;padding:0;margin:0}
+  .tpS li{counter-increment:s;position:relative;padding-left:46px;font-size:1.18rem;line-height:1.36;letter-spacing:-.01em;color:var(--ink);font-weight:400;min-height:32px;padding-top:3px}
+  .tpS li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:#F6E3CC;color:#B8612F;font-weight:700;font-size:1.02rem;display:flex;align-items:center;justify-content:center;letter-spacing:0}
+  ul.tpS li{padding:0 0 0 24px;min-height:0}ul.tpS li::before{content:"";width:8px;height:8px;top:.52em;left:4px;background:#C98A5C}
+  .enum{line-height:1;margin:0 0 .5rem;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.enum b{font-size:4.6rem;font-weight:700;color:var(--ink)}.enum i{font-size:2rem;font-style:normal;font-weight:600;color:var(--muted);letter-spacing:-.02em}
+  .endp .sfdots{gap:6px;margin:0 0 1.6rem;justify-content:center}.endp .sfdots span{font-size:.9rem;padding:6px 8px;border-radius:9px;min-width:38px;text-align:center}
+  .feedback.endfb{background:none!important;border:0!important;color:var(--ink)!important;box-shadow:none!important}
+  .slotT{font-size:1.35rem;line-height:1.2;letter-spacing:-.02em;font-weight:700;color:var(--ink)}
+  #s-train .guide .gtxt,#s-train .guide .lsbody{font-size:1.04rem!important;line-height:1.38;letter-spacing:-.005em}
+  #s-train .guide .gth,#s-train .guide .gth .lsbody{font-weight:400;text-wrap:pretty}#s-train .guide .gth .cl{font-weight:600}
+  .yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.yn .btn{min-height:56px;font-size:1.15rem;font-weight:700;margin:0}
+  /* the last screen of a session */
+  .end{background:none!important;border:0!important;box-shadow:none!important;padding:0 20px!important;gap:0!important}
+  .end h2{font-size:1.75rem!important;margin:0 0 .4rem!important;line-height:1.15}
+  #trEndS{font-size:1.02rem!important;color:var(--muted)!important;margin:0 0 1.5rem!important;font-weight:500}
+  #trEndA{font-size:1.18rem!important;color:var(--ink)!important;line-height:1.4;margin:0!important}#trEndA .eln{display:block;margin:0 0 .7rem;text-wrap:balance}
+  .end .btn{min-height:54px;min-width:12rem;margin-top:1.4rem}
+  @media (max-width:979px){
+    #s-train #trBody.page #slotbox,#s-train #trBody.gating #slotbox{height:auto!important;min-height:calc(100svh - 210px);justify-content:center;overflow:visible}
+    #s-train #trBody.page #prompt,#s-train #trBody.page #fb,#s-train #trBody.gating #prompt{height:auto!important;max-height:none!important;min-height:0!important;flex:none!important;padding:0 20px!important;width:100%}
+    #s-train #trBody.page #prompt .bigq{font-size:1.6rem!important;line-height:1.2;margin:0 0 .7rem;letter-spacing:-.02em}
+    #s-train #trBody.page #prompt .ideaT{font-size:1.6rem!important;line-height:1.25;text-align:center;margin:0;text-wrap:balance}
+    #s-train #trBody.page #choices .btn.opt{font-size:1.05rem;min-height:52px}
+    #s-train #choices .sf1,#s-train #choices #thSafe,#s-train #choices #thHurt{min-height:56px!important;font-size:1.1rem;font-weight:700;margin:0}#s-train #choices .sfwhich{font-size:1.05rem;margin:0 0 10px;text-align:center}
+    /* a short screen: a hint that would be cut in half is not shown (the Plan button has it) */
+    #s-train #trBody:not(.answered) #guide.nofit .gtxt:not(.gth){display:none}
+    @media (max-height:760px){#s-train #trBody:not(.page) #choices:has(.opt):not([hidden]){display:grid!important;grid-template-columns:1fr 1fr;gap:8px}#s-train #trBody:not(.page) #choices .btn.opt{font-size:.86rem;padding:6px 8px;min-height:46px;margin:0;line-height:1.2;text-align:center}#s-train #trBody:not(.page) #choices>:not(.opt){grid-column:1/-1}}
+    #s-train #prompt .cseq{justify-content:center;margin:4px 0 0;font-size:1rem}@media (max-height:760px){#s-train #slotbox #prompt:has(.cseq) .op{display:none}#s-train #slotbox #prompt .cseq{margin:0;font-size:.95rem}.cmv{padding:2px 8px}}
+    #s-train #trBody.page #prompt .lend{font-size:1.15rem!important;line-height:1.42;color:var(--ink);display:block!important}
+    #s-train #slotbox #prompt .bigq,#s-train #slotbox #fb,#s-train #slotbox #prompt{font-size:1.2rem!important;line-height:1.28!important;font-weight:650!important;letter-spacing:-.012em;text-wrap:balance}
+    #s-train #slotbox .slotT{font-size:1.35rem;font-weight:700}#s-train #slotbox #prompt .counter{font-size:.92rem!important;font-weight:500!important}
+    #s-train #slotbox #prompt .op .pill{display:none}#s-train #slotbox #fb .small,#s-train #slotbox #fb small{font-size:1rem!important;font-weight:400}
+    #s-train #trBody.page #slotbox #fb,#s-train #trBody.gating #slotbox #prompt{font-size:1rem!important;font-weight:400!important}
+    #s-train .guide .gic{display:none}#s-train .guide .gtxt small{text-transform:none;letter-spacing:0;font-size:.88em;opacity:.7}
+    @media (max-height:700px){.lsbody .linkbtn{display:none}}@media (max-height:760px){#s-train .jrs{grid-template-columns:repeat(6,1fr)}#s-train .jrs .btn{grid-column:span 2;font-size:.84rem;min-height:44px;padding:4px}#s-train .jrs .btn:nth-child(n+4){grid-column:span 3}}.jrs{gap:7px}.jrs .btn{font-size:.95rem;min-height:46px;padding:6px 8px;font-weight:600;line-height:1.2}
+    .lmeta{display:block;margin-top:.4rem;color:var(--muted);font-size:.95em}.lsbody .linkbtn{display:block;margin:.35rem auto 0;font-size:.95em}
+    #s-train #trBody.page:has(#choices:not([hidden]) .opt) #slotbox{min-height:calc(100svh - 440px)}
+    #s-train .end{min-height:calc(100svh - 190px);justify-content:center}
+    #s-train .end .btn{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));margin:0;font-size:1rem}
+    #s-train #choices:has(.yn,.sf1,#thSafe):not([hidden]){position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;margin:0}
+  }
 </style>
 <style>/* Dec 22: the home ended 5 px below the screen at 390×667 (wrap padding for the tab bar); home content ends 12 px above the bar */
 .wrap:has(#s-home:not([hidden])){padding-bottom:72px}</style>
@@ -1400,7 +1453,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg><span data-t="navProg"></span></button>
 </nav>
 <script src="chess.js"></script>
-<script src="textos.js?v=256"></script>
+<script src="textos.js?v=257"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=49"></script>
 <script src="planes_aperturas.js?v=35"></script>
@@ -1408,7 +1461,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="preguntas_aperturas.js?v=5"></script>
 <script src="estadisticas.js?v=2"></script>
 <script src="curso.js?v=1"></script>
-<script src="fundamentos.js?v=19"></script>
+<script src="fundamentos.js?v=20"></script>
 <script src="planes.js?v=3"></script>
 <script src="debiles.js?v=2"></script>
 <script src="clavados.js?v=1"></script>
@@ -1428,7 +1481,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="alarmas.js?v=2"></script><script src="mispartidas.js?v=1"></script><script src="revancha.js?v=1"></script>
 <script src="amenazas.js?v=8"></script>
 <script src="kingsafe.js?v=3"></script>
-<script src="gratis.js?v=4"></script><script src="quiere.js?v=1"></script>
+<script src="gratis.js?v=4"></script><script src="quiere.js?v=2"></script>
 <script src="comoganas.js?v=1"></script>
 <script src="conv.js?v=5"></script>
 <script src="trades.js?v=5"></script>
@@ -1441,6 +1494,6 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 <script src="ganar.js?v=1"></script>
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
-<script src="app.js?v=476"></script>
+<script src="app.js?v=477"></script>
 </body>
 </html>
