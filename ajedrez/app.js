@@ -108,7 +108,8 @@ function settleBal(fen,pv,col){var c=new Chess(fen),i=0,last=null;pv=pv||[];
    phone engine's line sometimes stops right after a capture; finish the obvious recaptures (cheapest piece first, up to 4 plies) */
 function padPv(fen,pv){pv=(pv||[]).slice();var c=new Chess(fen),last=null;
   for(var i=0;i<pv.length;i++){var m=c.move(pv[i],{sloppy:true});if(!m){pv=pv.slice(0,i);break}last=m}
-  for(var k=0;k<4&&last&&last.captured;k++){var to=last.to,best=null;c.moves({verbose:true}).forEach(function(m){if(m.to===to&&m.captured&&(!best||VAL[m.piece]<VAL[best.piece]))best=m});if(!best)break;last=c.move(best);pv.push(last.san)}
+  for(var k=0;k<4&&last&&last.captured;k++){var to=last.to,best=null;c.moves({verbose:true}).forEach(function(m){if(m.to===to&&m.captured&&(!best||VAL[m.piece]<VAL[best.piece]))best=m});if(!best||seeJ(c,to)<=0)break;   /* Dec 25: a queen never 'recaptures' a guarded bishop (it said "you win a piece" 5 points down) */
+    last=c.move(best);pv.push(last.san)}
   return pv}
 /* Dec 7 ("my pawn goes first in the race, so I don't get it"): in a pawn ending, say which passed pawns queen and which get caught — the rule of the square.
    A king catches a passed pawn when its distance to the queening square, minus one if the king's side is to move, is not more than the pawn's moves to queen. */
@@ -178,7 +179,9 @@ function analyse(fen,ms,stale){var c=new Chess(fen);
    quick look, so the bar dropped even after good moves). One label scale on the moved piece's square and next to the bar number:
    ✓ Mejor / ✓ Buena (< 5 win-% points lost) · ?! Imprecisión (5-10) · ? Error (10-20) · ?? Error grave (>= 20). */
 var LIVEMS=1500,LV={},LVN=[];
-function lv(fen,stale){if(LV[fen])return Promise.resolve(LV[fen]);if(typeof LVMP!=='undefined'&&LVMP[fen])return LVMP[fen].then(function(){return LV[fen]||lv(fen,stale)});return analyse(fen,LIVEMS,stale).then(function(r){if(r){LV[fen]=r;LVN.push(fen);if(LVN.length>400)delete LV[LVN.shift()]}return r})}
+function lv(fen,stale){if(LV[fen])return Promise.resolve(LV[fen]);if(typeof LVMP!=='undefined'&&LVMP[fen])return LVMP[fen].then(function(){return LV[fen]||lv(fen,stale)});if(LVQ[fen])return LVQ[fen].then(function(r){return r||(stale&&stale()?null:lv(fen,stale))});   /* Dec 25: the same position is never looked at twice in a row */
+  var pr=LVQ[fen]=analyse(fen,LIVEMS,stale).then(function(r){if(LVQ[fen]===pr)delete LVQ[fen];if(r){LV[fen]=r;LVN.push(fen);if(LVN.length>400)delete LV[LVN.shift()]}return r});return pr}
+var LVQ={};
 /* before and after a move, same look: {b: before (mover's view), a: after (mover's view), pv: their best line after} */
 /* Dec 23 (his words: "at the last move it stays loading, thinking, and then it says good or bad — that part is a bit slow"): judging a
    move took two 1.5 s looks in a row AFTER he moved (before + after). Now an exercise asks for lvm(fen) as soon as the position is on the
@@ -205,7 +208,7 @@ function liveBA(fenB,fenA){
 function qOf(d,best){return best||d<2?'best':d<5?'good':d<10?'inac':d<20?'mist':'blun'}
 /* Dec 14 ("I like Chess.com's icons more"): round coloured badges in the usual game-review style (generic annotation symbols, own drawing) */
 var QSV=function(p){return '<svg viewBox="0 0 24 24" width="12" height="12" fill="#fff" aria-hidden="true">'+p+'</svg>'};
-var QSYM={brill:'!!',best:'★',exc:QSV('<path d="M2 10h4v11H2zM8 21h9.2a2 2 0 0 0 2-1.6l1.6-7.4A2 2 0 0 0 18.8 9.6H14l.8-4.1A2 2 0 0 0 12.8 3L8 9.5z"/>'),good:'✓',inac:'?!',mist:'?',miss:'✕',blun:'??',book:QSV('<path d="M3 5.5C5.5 4 8.5 4 11 5.8V20c-2.5-1.6-5.5-1.6-8 0zM13 5.8C15.5 4 18.5 4 21 5.5V20c-2.5-1.6-5.5-1.6-8 0z"/>')};
+var QSYM={brill:'!!',best:QSV('<path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.100L12 17.900l-6.400 3.500L7 14.300 1.700 9.300l7.200-.900z"/>'),exc:QSV('<path d="M2 10h4v11H2zM8 21h9.2a2 2 0 0 0 2-1.6l1.6-7.4A2 2 0 0 0 18.8 9.6H14l.8-4.1A2 2 0 0 0 12.8 3L8 9.5z"/>'),good:QSV('<path d="M4.500 12.800l5 5L19.800 6.800" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'),inac:'?!',mist:'?',miss:'✕',blun:'??',book:QSV('<path d="M3 5.5C5.5 4 8.5 4 11 5.8V20c-2.5-1.6-5.5-1.6-8 0zM13 5.8C15.5 4 18.5 4 21 5.5V20c-2.5-1.6-5.5-1.6-8 0z"/>')};
 /* Dec 1 ("I'm doing the first London line and Stockfish says the castling is an inaccuracy — the lines must be approved by Stockfish"):
    every move of his repertoire was checked at depth 20; the phone's 1.5 s look is noisier, so a move that IS his repertoire move for that
    position is labelled "Libro" (book), never by the quick look */
@@ -213,7 +216,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=482;
+var APP_VER=483;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -290,21 +293,30 @@ function sndFor(m){return !m?'move':/[+#]/.test(m.san||'')?'check':m.captured?'c
 function tone(bad){if(boardEl)boardEl.classList.toggle('replay',!!bad)}
 function isTone(){return !!(boardEl&&boardEl.classList.contains('replay'))}
 function lineBad(fen,moves,me,ev){if(ev&&ev.before!=null&&ev.after!=null&&ev.before-ev.after>=150)return true;try{var c=new Chess(fen),b0=bal(c,me);for(var i=0;i<moves.length;i++)if(!c.move(moves[i],{sloppy:true}))break;return c.in_checkmate()?c.turn()===me:bal(c,me)-b0<=-1}catch(e){return false}}
-function animSq(from,to,ms,cb){
+/* Dec 25 (his words: "when the opponent or the machine moves, don't make it so fast: my piece moves at a certain speed, I'd like to see theirs
+   animated at that speed"; "I noticed it in the openings"): one speed for every piece that moves by itself — like a hand, a bit longer for a
+   long move. In the openings, Contrarreloj, the endgames and the shown solution of a puzzle their piece JUMPED (no slide, no sound): oppGo().
+   His own piece also glides when he taps piece + square (B.glide, drawn by drawBoard) instead of jumping. ms = 0 → this speed */
+function opMs(a,b){return 330+45*Math.max(Math.abs(a.charCodeAt(0)-b.charCodeAt(0)),Math.abs(a[1]-b[1]))}
+function oppGo(san,alive,cb){var ch=B.chess,mm=null;try{mm=new Chess(ch.fen()).move(san,{sloppy:true})}catch(e){}if(!mm){cb(null);return}
+  B.arrows=[];if(B.sel){B.sel=null;B.targets=[]}drawBoard();
+  animSq(mm.from,mm.to,0,function go(){if(!alive())return;if(EXP||B.chess!==ch){setTimeout(go,300);return}   /* he is looking at the analysis: the move waits */
+    var m=ch.move(san,{sloppy:true});B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';B.arrows=[];drawBoard();snd(sndFor(m));cb(m)})}
+function animSq(from,to,ms,cb){ms=ms||opMs(from,to);
   var a=boardEl.querySelector('[data-sq="'+from+'"]'),b=boardEl.querySelector('[data-sq="'+to+'"]'),pc=a&&a.querySelector('svg.pc:not(.prepc)');
   if(!a||!b||!pc||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){cb();return}
   var ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect(),g=pc.cloneNode(true);
-  g.style.cssText='position:fixed;left:'+ra.left+'px;top:'+ra.top+'px;width:'+ra.width+'px;height:'+ra.height+'px;z-index:60;pointer-events:none;transition:transform '+ms+'ms ease-out;';
-  g.classList.remove('undp');document.body.appendChild(g);pc.style.visibility='hidden';
+  g.style.cssText='position:fixed;left:'+ra.left+'px;top:'+ra.top+'px;width:'+ra.width+'px;height:'+ra.height+'px;z-index:60;pointer-events:none;transition:transform '+ms+'ms cubic-bezier(.35,.05,.25,1);';
+  g.classList.remove('undp');document.body.appendChild(g);pc.style.visibility='hidden';var hd=B.hid={sq:from,t:Date.now()+ms+20};
   requestAnimationFrame(function(){requestAnimationFrame(function(){g.style.transform='translate('+(rb.left-ra.left)+'px,'+(rb.top-ra.top)+'px)'})});
-  setTimeout(function(){if(g.parentNode)g.parentNode.removeChild(g);cb()},ms+20);
+  setTimeout(function(){if(g.parentNode)g.parentNode.removeChild(g);if(B.hid===hd)B.hid=null;cb()},ms+20);
 }
 /* show the position BEFORE the opponent's move, then play it in (slide + sound) and land on `fen` with the last move marked */
 function oppMoveIn(prevFen,san,fen,flip,done){
   var m=prevFen&&san?new Chess(prevFen).move(san,{sloppy:true}):null;
   if(!m){B.preKeep=1;setBoard(fen,flip,san,prevFen);B.preKeep=0;done();return}
   B.preKeep=1;setBoard(prevFen,flip);B.preKeep=0;B.locked=true;B.sliding=!!(cur&&cur.it&&(cur.it.t==='gam'||cur.it.t==='sys'||(cur.it.t==='drill'&&cur.it.f==='how')));var tok=(B.animTok=(B.animTok||0)+1);
-  setTimeout(function(){if(B.animTok!==tok)return;animSq(m.from,m.to,260,function(){if(B.animTok!==tok)return;B.preKeep=1;setBoard(fen,flip,san,prevFen);B.preKeep=0;B.sliding=false;snd(sndFor(m));done()})},380);
+  setTimeout(function(){if(B.animTok!==tok)return;animSq(m.from,m.to,0,function(){if(B.animTok!==tok)return;B.preKeep=1;setBoard(fen,flip,san,prevFen);B.preKeep=0;B.sliding=false;snd(sndFor(m));done()})},380);
 }
 /* Dec 21 (his words: "'what does their move attack' should not be a lonely exercise of 10 positions in one section — it should be
    everywhere"): every exercise that starts right after the opponent's move shows that move SLIDING IN with its sound, like a real game
@@ -315,7 +327,7 @@ function slideIn(){var pf=B.prevFen,ps=B.prevSan;if(!pf||!ps)return;var tok0=B.a
   setTimeout(function(){if(B.animTok!==tok0||B.prevFen!==pf)return;var m=new Chess(pf).move(ps,{sloppy:true});if(!m)return;
     var orig=B.chess,marks=B.marks,arrows=B.arrows,wasLocked=B.locked,tok=(B.animTok=B.animTok+1);
     B.chess=new Chess(pf);B.marks={};B.arrows=[];B.locked=true;B.sliding=!wasLocked;drawBoard();
-    setTimeout(function(){if(B.animTok!==tok){return}animSq(m.from,m.to,260,function(){if(B.animTok!==tok)return;B.chess=orig;B.marks=marks;B.arrows=arrows;B.sliding=false;B.locked=wasLocked;drawBoard();snd(sndFor(m))})},300)},0)}
+    setTimeout(function(){if(B.animTok!==tok){return}animSq(m.from,m.to,0,function(){if(B.animTok!==tok)return;B.chess=orig;B.marks=marks;B.arrows=arrows;B.sliding=false;B.locked=wasLocked;drawBoard();snd(sndFor(m))})},300)},0)}
 function hintFlash(sqs,ms){ms=ms||1000;var t0=Date.now(),F={sqs:sqs.filter(Boolean),fade:t0+ms,end:t0+ms+600};B.flash=F;
   var cls=function(){if(B.flash!==F)return;var n=Date.now();F.sqs.forEach(function(q){var e=boardEl.querySelector('[data-sq="'+q+'"]');if(!e)return;
     e.classList.toggle('hflash',n<F.end);e.classList.toggle('hfade',n>=F.fade)});if(n>=F.end)B.flash=null};
@@ -325,13 +337,13 @@ function drawBoard(){
   for(var vr=0;vr<8;vr++)for(var vf=0;vf<8;vf++){
     var f=B.flip?7-vf:vf,r=B.flip?vr:7-vr,n='abcdefgh'[f]+(r+1);var pc=B.chess?B.chess.get(n):null;if(pvp&&n===pv.from)pc=null;
     var cls='sq '+((f+r)%2?'l':'d')+(B.marks[n]?' '+B.marks[n]:'')+(B.sel===n?' sel':'')+(B.drag&&B.drag.from===n?' drag-from':'')+((B.pre&&(B.pre.from===n||B.pre.to===n))||B.preSel===n?' premv':'');
-    var inner=pc?piece(pc):'';if(pvp&&n===pv.to)inner=inner.replace('class="pc"','class="pc undp"')+piece(pvp).replace('class="pc"','class="pc prepc"');if(B.q&&B.q.sq===n)inner+='<span class="qbadge q-'+B.q.c+'">'+QSYM[B.q.c]+'</span>';if(B.rings&&B.rings[n]){cls+=' gring-'+B.rings[n];if(!(B.rgK&&B.rgK[n]===B.rings[n]))cls+=' gpulse'}if(B.badges&&B.badges[n]&&!(B.q&&B.q.sq===n))inner+='<span class="gbadge">'+B.badges[n]+'</span>';   /* Nov 30 ("two icons on one pawn"): the move's ✓/?! badge wins */
+    var inner=pc?piece(pc):'';if(pc&&B.hid&&B.hid.sq===n&&Date.now()<B.hid.t)inner=inner.replace('class="pc"','class="pc" style="visibility:hidden"');if(pvp&&n===pv.to)inner=inner.replace('class="pc"','class="pc undp"')+piece(pvp).replace('class="pc"','class="pc prepc"');if(B.q&&B.q.sq===n)inner+='<span class="qbadge q-'+B.q.c+'">'+QSYM[B.q.c]+'</span>';if(B.rings&&B.rings[n]){cls+=' gring-'+B.rings[n];if(!(B.rgK&&B.rgK[n]===B.rings[n]))cls+=' gpulse'}if(B.badges&&B.badges[n]&&!(B.q&&B.q.sq===n))inner+='<span class="gbadge">'+B.badges[n]+'</span>';   /* Nov 30 ("two icons on one pawn"): the move's ✓/?! badge wins */
     if(HINTS&&B.targets.indexOf(n)>=0)inner+=pc?'<span class="ring"></span>':'<span class="dot"></span>';
     if(vr===7)inner+='<span class="cf">'+'abcdefgh'[f]+'</span>';if(vf===0)inner+='<span class="cr">'+(r+1)+'</span>';
     h+='<div class="'+cls+'" data-sq="'+n+'">'+inner+'</div>';
   }
   if(B.flash){var fn=Date.now();if(fn<B.flash.end)h=h.replace(/data-sq="(\w\d)"/g,function(m0,q){return B.flash.sqs.indexOf(q)>=0?m0+' data-hf':m0});else B.flash=null}
-  B.rgK=Object.assign({},B.rings||{});boardEl.innerHTML=h;if(B.flash)boardEl.querySelectorAll('[data-hf]').forEach(function(e){e.classList.add('hflash');if(Date.now()>=B.flash.fade)e.classList.add('hfade')});if(B.drag&&B.drag.ghost)boardEl.appendChild(B.drag.ghost);drawArrows();
+  B.rgK=Object.assign({},B.rings||{});boardEl.innerHTML=h;if(B.flash)boardEl.querySelectorAll('[data-hf]').forEach(function(e){e.classList.add('hflash');if(Date.now()>=B.flash.fade)e.classList.add('hfade')});if(B.drag&&B.drag.ghost)boardEl.appendChild(B.drag.ghost);if(B.glide)glideDraw();drawArrows();
   /* coordinates outside the board (they no longer cover the pieces) and a clear "you play white/black" badge */
   var fl=B.flip?'hgfedcba':'abcdefgh',rk=B.flip?'12345678':'87654321';
   $('files').innerHTML=fl.split('').map(function(x){return '<span>'+x+'</span>'}).join('');$('ranks').innerHTML=rk.split('').map(function(x){return '<span>'+x+'</span>'}).join('');
@@ -352,9 +364,14 @@ function drawArrows(){
 function arrowFor(fen,san,c){var x=new Chess(fen);var m=x.move(san,{sloppy:true});return m?{from:m.from,to:m.to,c:c}:null}
 function sqAt(x,y){var r=boardEl.getBoundingClientRect();if(x<r.left||y<r.top||x>=r.right||y>=r.bottom)return null;
   var vf=Math.floor((x-r.left)/r.width*8),vr=Math.floor((y-r.top)/r.height*8);var f=B.flip?7-vf:vf,rk=B.flip?vr:7-vr;return 'abcdefgh'[f]+(rk+1)}
-function tryMove(from,to){
+/* his tapped piece: drawn on its new square, it glides there from the old one (the game does not wait for it) */
+function glideDraw(){var G=B.glide,e=Date.now()-G.t,q=e<G.ms&&B.chess&&B.chess.get(G.to),sq=boardEl.querySelector('[data-sq="'+G.to+'"]'),pc=sq&&sq.querySelector('svg.pc:not(.prepc)');
+  if(!q||q.color!==G.c||!pc||!pc.animate||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){B.glide=null;return}
+  var a=sqXY(G.from),b=sqXY(G.to),w=boardEl.getBoundingClientRect().width/8;sq.style.zIndex=4;
+  var an=pc.animate([{transform:'translate('+(a[0]-b[0])*w+'px,'+(a[1]-b[1])*w+'px)'},{transform:'none'}],{duration:G.ms,easing:'cubic-bezier(.35,.05,.25,1)'});an.currentTime=e;var end=function(){sq.style.zIndex='';if(B.glide===G)B.glide=null};an.onfinish=end;setTimeout(function(){try{an.cancel()}catch(e){}end()},G.ms-e+60)}
+function tryMove(from,to,tap){
   var mv=B.chess.move({from:from,to:to,promotion:'q'});B.sel=null;B.targets=[];
-  if(mv){B.marks={};B.marks[from]='last';B.marks[to]='last';B.arrows=[];drawBoard();snd(sndFor(mv));if(B.onMove)B.onMove(mv);return true}
+  if(mv){B.marks={};B.marks[from]='last';B.marks[to]='last';B.arrows=[];if(tap)B.glide={from:from,to:to,c:mv.color,t:Date.now(),ms:Math.round(opMs(from,to)*.6)};drawBoard();snd(sndFor(mv));if(B.onMove)B.onMove(mv);return true}
   drawBoard();return false;
 }
 function select(n){B.sel=n;B.targets=B.chess.moves({square:n,verbose:true}).map(function(m){return m.to})}
@@ -374,7 +391,7 @@ boardEl.addEventListener('pointerdown',function(e){
     if(B.preSel&&n1!==B.preSel){var a1=B.preSel;B.preSel=null;if(preCan(a1,n1,pc0)){B.pre={from:a1,to:n1};drawBoard();return}}
     var p1=B.chess.get(n1);if(p1&&p1.color===pc0){var ws=B.preSel===n1;B.preSel=n1;grab(e,n1,p1,ws,true)}else B.preSel=null;drawBoard();return}
   if(B.locked||!B.chess)return;var n=sqAt(e.clientX,e.clientY);if(!n)return;e.preventDefault();
-  if(B.sel&&B.targets.indexOf(n)>=0){tryMove(B.sel,n);return}
+  if(B.sel&&B.targets.indexOf(n)>=0){tryMove(B.sel,n,1);return}
   var pc=B.chess.get(n);
   if(pc&&pc.color===B.chess.turn()){
     var wasSel=B.sel===n;select(n);
@@ -1343,9 +1360,9 @@ function guideStep(c0,m,c1,col,prevTo){
   var mine=m.color===col,me=mine,parts=[],ic='',badges={},rings={},bad=mine?'g':'r',good=mine?'g':'r';
   var ofMe=function(type){return gPc(type,!mine)};   /* the captured/attacked piece belongs to the other side */
   if(c1.in_checkmate()){var ks=kingSq(c1,c1.turn());if(ks){badges[ks]='#';rings[ks]=mine?'g':'r'}return {ic:'♚',txt:t(mine?'gMateMe':'gMateOpp'),badges:badges,rings:rings,who:mine?'me':'op'}}   /* Nov 23: 'who' was missing, so his own mates showed as RIVAL */
-  if(m.captured){badges[m.to]='💰';
+  if(m.captured){   /* Dec 25: no coin on captures any more — a coin with a star read as 'best move', and the piece coming off the board says it */
     if(prevTo===m.to){ic='↩';parts.push(t(mine?'gRecapMe':'gRecapOpp',ofMe(m.captured)))}
-    else if(!canTake(c1,m.to)){ic='💰';parts.push(t(mine?'gFreeMe':'gFreeOpp',ofMe(m.captured)))}
+    else if(!canTake(c1,m.to)){ic='✓';parts.push(t(mine?'gFreeMe':'gFreeOpp',ofMe(m.captured)))}
     else{ic='⚖';parts.push(t(mine?'gTakeMe':'gTakeOpp',ofMe(m.captured)))}}
   if(m.promotion){ic=ic||'★';parts.push(t('gPromo'))}
   var chk=c1.in_check();
@@ -1383,11 +1400,15 @@ function guideResult(col){var a=anChess(AN.base),b=anChess(AN.i);if(b.in_checkma
      middle of a trade is finished with the obvious recaptures (padPv) before the material is counted */
   try{var pm=AN.moves.slice(AN.base,AN.i),pp=padPv(a.fen(),pm);if(pp.length>pm.length){b=new Chess(a.fen());pp.forEach(function(x){b.move(x,{sloppy:true})})}}catch(e){}
   var d=bal(b,col)-bal(a,col);
-  return d>=1?t('gResWin',matTxt(d)):d<=-1?t('gResLose',matTxt(d)):''}
+  return d>=1?t('gResWin',matTxt(d)):d<=-1?t(cur&&(cur.opun||cur.puz)&&ownLine()?'gResSac':'gResLose',matTxt(d)):''}
 /* is the line on the board the one that goes wrong? (the red chip, or a line where he ends up losing) */
 function anBad(){var m0=cl0(AN.moves[AN.base]||''),L=(cur.rvL||[]).filter(function(x){return AN.base===0&&cl0(x.moves[0])===m0})[0];if(L)return L.c==='bad';
   if(cur.goodLine&&cur.goodLine.length&&cl0(cur.goodLine[0])===m0)return false;var bl=[cur.badLine,cur.yourLine].filter(function(x){return x&&x.length&&cl0(x[0])===m0})[0];if(bl)return true;
+  if(ownLine())return false;
   return lineBad(anChess(AN.base).fen(),AN.moves.slice(AN.base),B.flip?'b':'w')}
+/* Dec 25 (his screenshot: "¡Eso! Bxh7+" on the green board of what goes wrong, material −5 and "you win a piece"): the line of the exercise itself is
+   the good one even when it gives material (a sacrifice); its result then says so instead of "you lose" */
+function ownLine(){return !!(cur&&!AN.i_moved&&(cur.opun||cur.puz||cur.lpos||cur.mid||cur.guess))}
 function guideRender(){
   var el=$('guide');if(!el)return;if(cur&&(cur.rep||cur.oplan)&&!AN.i_moved){if(cur.oplan)return;if(cur.rep&&AN.i===AN.moves.length)return}
   if(!AN.on||!cur||!cur.answered||!AN.moves.length){tone(false);el.hidden=true;B.badges={};B.rings={};return}
@@ -1476,7 +1497,7 @@ function anStep(d){var n=AN.i+d;if(n<0||n>AN.moves.length)return;if(AN.busy){AN.
   var mv=null;try{if(d>0)mv=anChess(AN.i).move(AN.moves[AN.i],{sloppy:true});else mv=anChess(AN.i).history({verbose:true}).pop()}catch(e){}
   if(!mv){AN.i=n;anRender();return}
   AN.tok++;AN.st=(AN.st||0)+1;var tok=AN.st,at=B.animTok;AN.busy=true;AN.i=n;B.arrows=[];B.rings={};B.badges={};B.q=null;B.locked=true;drawBoard();
-  animSq(d>0?mv.from:mv.to,d>0?mv.to:mv.from,d>0?300:180,function(){if(AN.st!==tok)return;AN.busy=false;if(!AN.on||B.animTok!==at)return;anRender();if(d>0)snd(sndFor(mv))})}
+  animSq(d>0?mv.from:mv.to,d>0?mv.to:mv.from,d>0?0:220,function(){if(AN.st!==tok)return;AN.busy=false;if(!AN.on||B.animTok!==at)return;anRender();if(d>0)snd(sndFor(mv))})}
 /* the first moves of an explanation play by themselves (the move and its answer), then he goes on with ▶ */
 function autoStep(n,ms){var c0=cur,i0=AN.i,st0=AN.st;later(function(){if(cur!==c0||!AN.on||AN.i!==i0||AN.st!==st0||EXP||AN.i_moved||AN.i>=AN.moves.length)return;anStep(1);if(n>1)autoStep(n-1,anBad()?430:700)},ms||(anBad()?550:750))}
 $('anPrev').onclick=function(){anStep(-1)};
@@ -1490,18 +1511,25 @@ function anEval(){
   var c=anChess(AN.i),fen=c.fen(),tok=++AN.tok,side=c.turn();
   var prevFen=AN.i>0?anChess(AN.i-1).fen():null,lastSan=AN.i>0?AN.moves[AN.i-1]:null;
   $('anEval').innerHTML=t('thinking');
-  var get=function(f){return lv(f).then(function(r){return r?{w:toW(r.s,new Chess(f).turn()),pv:r.pv}:null})};
+  /* Dec 25 ("the icons load very slowly, e.g. the best move one"): the badge waited for two looks of the engine (3 s). A move the exercise already
+     knows is good gets it at once; the engine looks at the next position of the line while he reads this one */
+  var kn1=false,gone=function(){return tok!==AN.tok};Engine.kick();   /* stepping fast with ▶ no longer leaves a queue of looks behind */
+  if(prevFen&&!(AN.i===AN.base&&cur&&cur.answered)){var lm0=c.history({verbose:true}).pop(),bk0=repBook(prevFen,lastSan),mine0=lm0&&lm0.color===(B.flip?'b':'w');
+    var kn0=AN.good[fen]||(cur&&cur.it&&/^(lpos|line|opun|name|oplan)$/.test(cur.it.t)&&AN.i<=(AN.known||0))||(mine0&&ownLine()&&AN.i<=(AN.known||0));
+    kn1=!AN.i_moved&&AN.i<=(AN.known||0)&&(!mine0||!!bk0||!!kn0);if(lm0&&mine0&&(bk0||kn0)){B.q={sq:lm0.to,c:bk0?'book':'best'};drawBoard()}}
+  var get=function(f){return lv(f,gone).then(function(r){return r?{w:toW(r.s,new Chess(f).turn()),pv:r.pv}:null})};
   get(fen).then(function(e){
     if(tok!==AN.tok||!e)return;setBar(e.w);
+    if(AN.i<AN.moves.length&&!AN.i_moved){var nx=anChess(AN.i+1).fen(),cn=cur;if(!LV[nx])later(function(){if(tok===AN.tok&&AN.on)lv(nx,function(){if(cur!==cn||!AN.on)return true;var j=AN.i;return anChess(j).fen()!==nx&&anChess(j+1).fen()!==nx})},60)}
     var h='';if(e.pv&&e.pv.length){h+=t('engineBest',pvText(fen,e.pv,4))}
     if(AN.i===AN.base&&cur&&cur.answered){$('anEval').innerHTML='';return}
     if(revKeep()){B.arrows=cur.revArrows.slice();drawBoard()}else if(e.pv&&e.pv.length&&!isTone()&&(AN.i_moved||AN.i>=(AN.known||0)||!cur||!cur.answered)){/* Dec 24: no engine arrow over a line that is being explained */var a=arrowFor(fen,e.pv[0],'#2B6CA3');B.arrows=a?[a]:[];drawBoard()}
-    if(!prevFen){$('anEval').innerHTML=h;return}
+    if(!prevFen||kn1){$('anEval').innerHTML=h;return}
     get(prevFen).then(function(p){if(tok!==AN.tok||!p)return;var mover=side==='w'?'b':'w',d=mover==='w'?wp(p.w)-wp(e.w):wp(-p.w)-wp(-e.w);
       var isBest=!!(AN.good[fen]||(p.pv&&p.pv[0]&&sameMove(prevFen,p.pv[0],lastSan)));
       /* Nov 30 (his screenshot: "✓ ¡Eso! e3" with a "?! Imprecisión" badge): a move of the opening line itself is never labelled */
       if(!isBest&&cur&&cur.it&&/^(lpos|line|opun|name|oplan)$/.test(cur.it.t)&&AN.i<=(AN.known||0))isBest=true;if(isBest)d=0;
-      var q=repBook(prevFen,lastSan)?'book':qOf(Math.max(0,d),isBest),lm=c.history({verbose:true}).pop();if(lm&&!(isTone()&&mover!==(B.flip?'b':'w'))){B.q={sq:lm.to,c:q};drawBoard()}   /* no green star on the move that punishes him */
+      var q=repBook(prevFen,lastSan)?'book':qOf(Math.max(0,d),isBest),lm=c.history({verbose:true}).pop();if(lm&&!((isTone()||(!AN.i_moved&&AN.i<=(AN.known||0)))&&mover!==(B.flip?'b':'w'))){B.q={sq:lm.to,c:q};drawBoard()}   /* no green star on the move that punishes him; in a line being explained, badges only on HIS moves (Dec 25) */
       /* Dec 17: the bar shows only the number (the badge on the piece says Libro/Buena…) */
       $('anEval').innerHTML=chip(lastSan,Math.max(0,d),mover==='w'?e.w:-e.w)+' '+h});
   });
@@ -1529,7 +1557,7 @@ $('bHint').onclick=function(){if(!cur||cur.answered)return;var a=null;
 $('bShow').onclick=function(){if(!cur||cur.answered)return;cur.first=false;
   if(cur.card){B.locked=true;cardResult(false,'—',null,null)}
   else if(cur.idea)ideaResult(false);
-  else if(cur.puz){var P=cur.puz;B.locked=true;(function step(){if(P.ply>=P.p.m.length){puzSolved();return}var m=B.chess.move(P.p.m[P.ply],{sloppy:true});P.ply++;B.marks={};if(m){B.marks[m.from]='hint';B.marks[m.to]='ok'}drawBoard();later(step,700)})()}
+  else if(cur.puz){var P=cur.puz;B.locked=true;(function step(){if(P.ply>=P.p.m.length){puzSolved();return}oppGo(P.p.m[P.ply],function(){return cur&&cur.puz===P},function(m){P.ply++;if(m){B.marks={};B.marks[m.from]='hint';B.marks[m.to]='ok';drawBoard()}later(step,450)})})()}
   else if((cur.opun||cur.lpos||cur.mid||cur.guess)&&cur.show)cur.show();
   else if(cur.rep)repHint('#2C8A57')};
 
@@ -1580,7 +1608,7 @@ function lineStart(op,i){var id=op+':'+i;if(LSTART[id]!=null)return LSTART[id];v
   return LSTART[id]=top}
 /* the opening moves he already knows, played quickly on the board (slide + sound) */
 function runIn(mv,flip,done){var C=cur,c=new Chess(),k=0,st=function(){if(cur!==C)return;if(k>=mv.length){done();return}var f=c.fen(),m=c.move(mv[k],{sloppy:true});if(!m){done();return}
-    setBoard(f,flip);B.locked=true;animSq(m.from,m.to,150,function(){if(cur!==C)return;setBoard(c.fen(),flip,m.san,f);B.locked=true;snd(sndFor(m));k++;setTimeout(st,70)})};st()}
+    setBoard(f,flip);B.locked=true;animSq(m.from,m.to,290,function(){if(cur!==C)return;setBoard(c.fen(),flip,m.san,f);B.locked=true;snd(sndFor(m));k++;setTimeout(st,90)})};st()}
 function lineKnown(op,i){var st=S.rep[lineId(op,i)];return !!(st&&(st.box||0)>=2&&pathDone(op,i))}
 function lineClk(op,i){var it=cur.it;if(!it||it.t!=='line')return lineKnown(op,i);if(it.clk==null)it.clk=lineKnown(op,i)?1:0;return !!it.clk}
 function loadLine(op,i,played,stopAt){
@@ -1646,7 +1674,7 @@ function demoShow(){
 $('bDemoPrev').onclick=function(){var D=cur&&cur.demo;if(D&&D.ply>(D.learn?D.from:0))demoGo(-1)};
 $('bDemoNext').onclick=function(){var D=cur&&cur.demo;if(D&&D.ply<(D.learn?D.to:D.l.moves.length))demoGo(1)};
 function demoGo(d){var D=cur.demo;if(D.busy){D.busy=0;demoShow()}var c=new Chess(fenOf(D.l.moves.slice(0,d>0?D.ply:D.ply-1))),mv=c.move(D.l.moves[d>0?D.ply:D.ply-1],{sloppy:true});D.ply+=d;if(!mv){demoShow();return}
-  B.marks={};B.arrows=[];drawBoard();var k=D.busy=(D.k=(D.k||0)+1);animSq(d>0?mv.from:mv.to,d>0?mv.to:mv.from,d>0?300:180,function(){if(cur.demo!==D||D.busy!==k)return;D.busy=0;demoShow();if(d>0)snd(sndFor(mv))})}
+  B.marks={};B.arrows=[];drawBoard();var k=D.busy=(D.k=(D.k||0)+1);animSq(d>0?mv.from:mv.to,d>0?mv.to:mv.from,d>0?0:220,function(){if(cur.demo!==D||D.busy!==k)return;D.busy=0;demoShow();if(d>0)snd(sndFor(mv))})}
 $('bDemoPlay').onclick=function(){if(!cur||!cur.demo)return;var D=cur.demo;cur.demo=null;$('demoBar').hidden=true;$('trBody').classList.remove('indemo');$('fb').innerHTML='';$('note').innerHTML='';$('bDemoPlay').disabled=false;$('bDemoPlay').textContent=t('bDemoPlay');$('boardwrap').style.removeProperty('max-width');/* Nov 27: the demo's smaller board stayed small while playing */loadLine(D.op,D.i,true,D.learn?D.to:0)};
 
 /* which variation is this? final position of a line, pick its name among lines of the same opening */
@@ -1687,13 +1715,12 @@ function repStep(){
   B.locked=true;
   later(function(){pickOpp().then(function(san){
     if(!cur||cur.rep!==R)return;if(!san){repFinish();return}
-    var fen=B.chess.fen(),m=B.chess.move(san,{sloppy:true});if(!m){repFinish();return}
-    B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';B.arrows=[];drawBoard();
+    var fen=B.chess.fen();oppGo(san,function(){return cur&&cur.rep===R},function(m){if(!m){repFinish();return}
     var st=DATA.stats[posKey(fen)],fq='';if(st){var tot=0;Object.keys(st).forEach(function(k){tot+=st[k]});if(st[m.san]&&tot>=3&&st[m.san]/tot>=.05)fq=t('freq',Math.round(st[m.san]/tot*100))}
     var nt=repNote(R.ply);addNote('<b>'+t('oppPlays',esc(m.san))+'</b>'+fq+(nt?' '+chessLinks(esc(nt)):''),'opp');
     R.hist.push(m.san);if(R.book)R.ply++;else repRejoin();
-    repStep();
-  })},R.hist.length===0?300:550);
+    repStep()});
+  })},R.hist.length===0?250:300);
 }
 /* opponent: book move, else what your real opponents played here, else the engine */
 function pickOpp(){
@@ -1740,7 +1767,7 @@ function repWhy(R,bad){if(!R.book)return bad;var nt=repNote(R.ply),n=realNote(nt
   return bad&&n?(len(bad)+len(n)<=170?bad+'<br>'+n:len(n)>len(bad)?bad:n):bad||n}
 /* the punishment of his move, played quickly on the grey board */
 function punRun(fen,pv,flip,mv0,alive){var c=new Chess(fen),k=0,st=function(){if(!alive()||k>=pv.length)return;var f=c.fen(),m=c.move(pv[k],{sloppy:true});if(!m)return;
-    animSq(m.from,m.to,280,function(){if(!alive())return;setBoard(c.fen(),flip,m.san,f);B.locked=true;tone(true);snd(sndFor(m));k++;setTimeout(st,380)})};
+    animSq(m.from,m.to,0,function(){if(!alive())return;setBoard(c.fen(),flip,m.san,f);B.locked=true;tone(true);snd(sndFor(m));k++;setTimeout(st,380)})};
   tone(true);setTimeout(st,650)}
 function repMistake(mv,fen0,good,a,sAfter,drop,sBefore){
   var R=cur.rep;R.err++;cur.first=false;B.marks[mv.to]='bad';drawBoard();R.miss=R.miss||{};R.miss[R.ply]=(R.miss[R.ply]||0)+1;var showIt=!R.book||R.miss[R.ply]>=2;
@@ -3085,7 +3112,7 @@ function rushNext(){
     if(!ok){B.marks[mv.to]='bad';drawBoard();rushFail('',mv.san);return}
     P.ply++;B.marks[mv.to]='ok';drawBoard();
     if(P.ply>=P.p.m.length){P.done=true;stopBar();R.ok++;markPuz(P.p,true);R.times.push((now()-R.t0)/1000);R.tok++;B.locked=true;$('fb').className='feedback good';$('fb').textContent='✓';later(rushNext,500);return}
-    B.locked=true;later(function(){var m=B.chess.move(P.p.m[P.ply],{sloppy:true});P.ply++;B.marks={};if(m){B.marks[m.from]='last';B.marks[m.to]='last'}drawBoard();B.locked=false},300)};
+    B.locked=true;later(function(){oppGo(P.p.m[P.ply],function(){return cur&&cur.rush===R&&R.cur===P&&!P.done},function(){P.ply++;B.locked=false})},200)};
 }
 function rushFail(msg,wrong){stopBar();var R=cur.rush,P=R.cur;P.done=true;R.lives--;B.locked=true;R.tok++;R.missed.push({p:P.p,ply:P.ply,wrong:wrong||null,t:R.n});
   var f=B.chess.fen();try{B.chess.undo()}catch(e){}var ar=arrowFor(B.chess.fen(),P.p.m[P.ply],'#2C8A57');if(!ar){B.chess=new Chess(f)}B.arrows=ar?[ar]:[];drawBoard();
@@ -4008,7 +4035,7 @@ function onAlarmMove(mv){
     if(A.win&&!bad){A.rs=sa>=Math.max(900,Math.min(1050,(A.s0||0)+150))?(A.rs||0)+1:0;if(A.rs>=2){A.s=sa;alarmEnd('resign');return}}
     var rep2=r.pv[0];if(!rep2||A.n>=A.N){A.s=sa;A.matEnd=capBal(c.fen(),r.pv,A.me);alarmEnd('done');return}
     setTimeout(function(){if(cur.alarm!==A||A.over)return;var mm=new Chess(c.fen()).move(rep2,{sloppy:true});if(!mm){alarmEnd('done');return}
-     animSq(mm.from,mm.to,260,function(){if(cur.alarm!==A||A.over)return;A.prevB=c.fen();var m=c.move(rep2,{sloppy:true});if(!m){alarmEnd('done');return}A.hist.push(m.san);A.lastOpp=m.san;
+     animSq(mm.from,mm.to,0,function(){if(cur.alarm!==A||A.over)return;A.prevB=c.fen();var m=c.move(rep2,{sloppy:true});if(!m){alarmEnd('done');return}A.hist.push(m.san);A.lastOpp=m.san;
       B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';drawBoard();snd(sndFor(m));
       if(c.in_checkmate()){alarmEnd('lost');return}if(c.in_stalemate()||c.in_draw()){alarmEnd('draw');return}
       A.s=sa;A.fenCur=c.fen();A.pre={fen:A.fenCur,p:analyse(A.fenCur,ALPRE)};if(A.s<=-900){alarmEnd('lostpos');return}
@@ -4118,7 +4145,7 @@ function keepLate(A,it,c,rep){
     $('bAlWatch').onclick=alarmWatch;$('bKpBack').onclick=function(){keepBack(A,it)}};
   var mm=rep?new Chess(c.fen()).move(rep,{sloppy:true}):null;
   if(!mm){show();return}
-  setTimeout(function(){if(cur.alarm!==A||A.over)return;animSq(mm.from,mm.to,260,function(){if(cur.alarm!==A||A.over)return;var m=c.move(rep,{sloppy:true});
+  setTimeout(function(){if(cur.alarm!==A||A.over)return;animSq(mm.from,mm.to,0,function(){if(cur.alarm!==A||A.over)return;var m=c.move(rep,{sloppy:true});
     if(m){B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';B.arrows=[];drawBoard();snd(sndFor(m))}show()})},250);
 }
 function keepBack(A,it){B.animTok=(B.animTok||0)+1;A.watching=false;$('trBody').classList.remove('alwatch');if(cur.alarm!==A||A.over)return;
@@ -4343,12 +4370,12 @@ function lineShow(fen,moves,me,flip,done,all,ev,o){
     else{Object.keys(o.marks||{}).forEach(function(q){B.marks[q]=o.marks[q]});B.arrows=(o.arrows||[]).slice();B.rings=o.rings||{}}tone(isBad&&i>0);drawBoard();nav(text())};
   var next=function(){if(B.animTok!==tok||busy||atEnd())return;var mv=new Chess(c.fen()).move(moves[i],{sloppy:true});if(!mv)return;
     busy=true;B.arrows=[];B.rings={};B.badges={};B.marks={};drawBoard();
-    animSq(mv.from,mv.to,300,function(){busy=false;if(B.animTok!==tok)return;var before=new Chess(c.fen()),pf=c.fen().split(' '),m=c.move(moves[i],{sloppy:true}),st;
+    animSq(mv.from,mv.to,0,function(){busy=false;if(B.animTok!==tok)return;var before=new Chess(c.fen()),pf=c.fen().split(' '),m=c.move(moves[i],{sloppy:true}),st;
       try{st=guideStep(before,m,c,me,prevTos[i])}catch(e){st={ic:'·',txt:'',badges:{},rings:{},who:m.color===me?'me':'op'}}
       prevTos[i+1]=m.captured?m.to:null;texts[i]={st:st,m:m,md:bal(c,me)-b0,tag:pf[5]+(pf[1]==='w'?'. ':'… ')+m.san};i++;paint();snd(sndFor(m));
       if(i<na)later(next,isBad?380:650)})};
   var prev=function(){if(B.animTok!==tok||busy||!i)return;na=0;busy=true;var m=texts[i-1].m;B.rings={};B.badges={};B.marks={};drawBoard();
-    animSq(m.to,m.from,180,function(){busy=false;if(B.animTok!==tok)return;c.undo();i--;paint()})};
+    animSq(m.to,m.from,220,function(){busy=false;if(B.animTok!==tok)return;c.undo();i--;paint()})};
   paint();if(na)later(function(){if(na)next()},isBad?650:900);
 }
 /* Dec 24: the explanation of one position with one or more lines to compare. x = {me, flip, i, auto, lines:[{lab, c:'ok'|'bad', fen, moves, why, ev,
@@ -4483,7 +4510,7 @@ function wantNext(){var F=cur.want;$('prompt').style.minHeight='';if(F.n>=F.tota
       $('fb').className='feedback';$('fb').textContent=t('thinking');liveBA(fen,B.chess.fen()).then(function(e){$('fb').innerHTML='';fin(!!(e&&e.a!=null&&e.b!=null&&wp(e.a)>=wp(e.b)-8),mv.san,e&&e.pv)})};
     cur.wqOut=function(){B.locked=true;B.onMove=null;fin(false,null,[])};if(!saw)dclkStart(F.sec,function(){if(alive())cur.wqOut()})};   /* seen: the same clock goes on */
   /* the question */
-  var one=function(yes,timeout){if(!alive()||picked)return;picked=true;ch.hidden=true;ch.innerHTML='';
+  var one=function(yes,timeout){if(!alive()||picked)return;picked=true;B.locked=true;B.onTap=null;ch.hidden=true;ch.innerHTML='';
     if(y&&yes){saw=true;step2();return}
     dclkStop();
     if(y){/* not seen: the whole threat, on the grey board; then the position comes back and he stops it */
@@ -4494,7 +4521,9 @@ function wantNext(){var F=cur.want;$('prompt').style.minHeight='';if(F.n>=F.tota
     try{dlog('want:n',fen,ok,Math.round((now()-t0)/1000),!!timeout,yes?'1':'')}catch(e){}
     if(yes&&f)LL.push({lab:f,c:'',fen:nf,moves:takeBack(nf,f),why:wantFake(r)});
     close(ok,(ok?'✓ ':timeout?'⏱ ':'✗ ')+t(ok?'wqNone':'wqNone2'),LL,LL.length>1?1:0,LL.length>1?2:0)};
-  oppMoveIn(r[1],r[2],fen,flip,function(){if(!alive())return;t0=now();B.locked=true;
+  oppMoveIn(r[1],r[2],fen,flip,function(){if(!alive())return;t0=now();
+    /* Dec 25 ("I can't move"): before Sí / No the board does not move; touching it makes the two buttons beat, so it does not look stuck */
+    B.locked=false;B.onTap=function(){var yn=ch.querySelector('.yn');if(yn){yn.classList.remove('beat');void yn.offsetWidth;yn.classList.add('beat')}};
     $('prompt').innerHTML=wantHead()+'<div class="bigq"><span class="sfopp">'+t('sfOpp',mb(noMate(r[2])))+'</span> '+t('wqQ')+'</div>';slotMin();
     ch.hidden=false;ch.className='choices';ch.innerHTML='<div class="yn"><button class="btn" id="wqYes" type="button">'+t('wqYesB')+'</button><button class="btn" id="wqNo" type="button">'+t('wqNoB')+'</button></div>';
     $('wqYes').onclick=function(){one(true)};$('wqNo').onclick=function(){one(false)};
@@ -5060,7 +5089,7 @@ function loadPuz(l,p){
   setBtns({scan:true,hint:true,show:true});B.onMove=onPuzMove;
   later(function(){puzOpp()},600);
 }
-function puzOpp(){var P=cur.puz,c0=cur,mm=null;try{mm=new Chess(B.chess.fen()).move(P.p.m[P.ply],{sloppy:true})}catch(e){}if(mm&&!P.slid){P.slid=1;B.locked=true;var tk=B.animTok;animSq(mm.from,mm.to,240,function(){if(cur!==c0||cur.puz!==P||B.animTok!==tk)return;puzOpp();snd(sndFor(mm))});return}P.slid=0;   /* Dec 21: the opponent's move slides in */
+function puzOpp(){var P=cur.puz,c0=cur,mm=null;try{mm=new Chess(B.chess.fen()).move(P.p.m[P.ply],{sloppy:true})}catch(e){}if(mm&&!P.slid){P.slid=1;B.locked=true;var tk=B.animTok;animSq(mm.from,mm.to,0,function(){if(cur!==c0||cur.puz!==P||B.animTok!==tk)return;puzOpp();snd(sndFor(mm))});return}P.slid=0;   /* Dec 21: the opponent's move slides in */
   var fen=B.chess.fen(),m=B.chess.move(P.p.m[P.ply],{sloppy:true});if(m){B.marks={};B.marks[m.from]='last';B.marks[m.to]='last'}P.ply++;drawBoard();
   if(P.ply>=P.p.m.length){puzSolved();return}B.locked=false;cur.fen=B.chess.fen()}
 function onPuzMove(mv){
@@ -5106,13 +5135,13 @@ function onPlayMove(mv){
   $('fb').className='feedback';$('fb').textContent=t('thinking');
   analyse(c.fen(),500).then(function(r){
     if(!cur||cur.play!==P||P.over)return;var san=r&&r.pv[0];if(!san){playEnd(false,t('noEngine'));return}
-    var m=c.move(san,{sloppy:true});B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';drawBoard();$('fb').textContent='';
+    $('fb').textContent='';oppGo(san,function(){return cur&&cur.play===P&&!P.over},function(m){if(!m){playEnd(false,t('noEngine'));return}
     if(c.in_checkmate()){playEnd(false,t('playLost'));return}
     if(c.in_stalemate()||c.insufficient_material()){playEnd(g==='hold',g==='hold'?t('playHeld'):t('playDrawn'));return}
     if(g==='hold'&&m.promotion){playEnd(false,t('playPromoted'));return}
     if(g!=='hold'&&(m.captured==='q'||m.captured==='r'&&P.x.id==='kr'||m.captured==='p'&&g==='promote')){playEnd(false,t('playLostMat'));return}
     if(P.n>=P.x.limit){playEnd(g==='hold',g==='hold'?t('playHeld'):t('playOut'));return}
-    B.locked=false;
+    B.locked=false});
   });
 }
 $('bRetry').onclick=function(){if(cur&&cur.play){anOff();cur.answered=false;cur.first=false;$('fb').innerHTML='';$('why').hidden=true;loadPlay(cur.play.x)}};
@@ -5254,7 +5283,7 @@ function expShow(){
   $('expReset').onclick=function(){var X=new Chess();if(!X.load_pgn(E.pgn0))X=new Chess(E.fen);B.chess=X;B.marks={};var h=X.history({verbose:true}).pop();if(h){B.marks[h.from]='last';B.marks[h.to]='last'}expShow()};
   $('expClose').onclick=expClose;
   $('expPlay').onclick=function(){var b=E.best;if(!b)return;var mv=new Chess(fen).move(b,{sloppy:true});if(!mv)return;$('expPlay').disabled=true;
-    animSq(mv.from,mv.to,260,function(){if(EXP!==E)return;var m=c.move(b,{sloppy:true});if(!m)return;B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';snd(sndFor(m));expShow()})};
+    animSq(mv.from,mv.to,0,function(){if(EXP!==E)return;var m=c.move(b,{sloppy:true});if(!m)return;B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';snd(sndFor(m));expShow()})};
   if(c.game_over()){$('expEval').textContent=c.in_checkmate()?(c.turn()===E.me?t('stMated'):t('stMate')):'=';setBar(null,false);return}
   var hh=c.history({verbose:true}),lm0=hh[hh.length-1],pf0=null;
   if(lm0&&window.WHY){var xx=new Chess();if(xx.load_pgn(c.pgn())){xx.undo();pf0=xx.fen()}}
