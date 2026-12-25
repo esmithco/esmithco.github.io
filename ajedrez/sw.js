@@ -1,7 +1,7 @@
 /* Offline + fast start. Pages (HTML) are network-first so new deploys show up right away (after 2.5 s without an answer: the saved copy);
    everything else is cache-first. Dec 25 ("the icons load very slowly"): every release used to delete ALL saved files and download them again
    (~7 MB). Files with ?v= and the engine now live in FILES and stay between releases: only what changed is downloaded. Bump VER on each release. */
-var VER='taller-v483',FILES='taller-files';
+var VER='taller-v484',FILES='taller-files';
 var CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-180.png'],BIG=['chess.js','stockfish.asm.js'];
 function keep(u){return /[?&]v=/.test(u.search)||/\/(chess|stockfish\.asm)\.js$/.test(u.pathname)}
 function put(r,res){var u=new URL(r.url);return caches.open(keep(u)?FILES:VER).then(function(c){return c.put(r,res).then(function(){if(!keep(u)||!u.search)return;

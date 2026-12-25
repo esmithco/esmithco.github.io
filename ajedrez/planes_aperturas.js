@@ -207,4 +207,11 @@ O.slav.groups.push({k:'gam',g:[34,35,36,37],t:{es:'Contra gambitos con e4',en:'A
 (function(){var G=function(k){return O.caro.groups.filter(function(g){return g.k===k})[0]},e=G('exch'),a=G('adv');
  if(e&&e.g.indexOf(51)<0)e.g.splice(0,0,51,52);if(a&&a.g.indexOf(53)<0)a.g.splice(1,0,53);
  var c=O.caro.core;if(c&&c.indexOf(51)<0){var i=c.indexOf(27);c.splice(i<0?0:i+1,0,51,52);i=c.indexOf(32);c.splice(i<0?c.length:i+1,0,53)}})();
+/* Dec 25 (the Advance is his most played closed position: 28 games with …Bf5 since October, 9 won and 18 lost): four lines for 4.f4 and an early 4.c4,
+   which he meets and had no line for; the plan on the board and his own positions are in avance.js */
+(function(){var a=O.caro.groups.filter(function(g){return g.k==='adv'})[0];if(a){if(a.g.indexOf(54)<0)a.g.splice(a.g.indexOf(53)+1,0,54,55,56,57);
+ a.watch.es.splice(1,0,'Antes de poner un caballo en f5, mira g4: si puede jugarlo, enroca o juega …h5.');a.watch.en.splice(1,0,'Before a knight goes to f5, look at g4: if they can play it, castle or play …h5.');
+ a.goal={es:'Su e5 cierra el centro: …Bf5, …e6 y, con tus piezas listas, …c5 contra d4.',en:'Their e5 closes the center: …Bf5, …e6 and, with your pieces ready, …c5 against d4.'};
+ a.avoid={es:'No rompas con …c5 si él ya jugó c4 y tu rey sigue en e8: el centro se abre contra ti. Contra c4, come en c4.',en:'Do not break with …c5 if they have played c4 and your king is still on e8: the center opens against you. Against c4, take on c4.'}}
+ var c=O.caro.core;if(c&&c.indexOf(54)<0){var i=c.indexOf(53);c.splice(i<0?c.length:i+1,0,54,55,56,57)}})();
 })();
