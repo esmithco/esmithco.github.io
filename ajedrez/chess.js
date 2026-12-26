@@ -679,10 +679,9 @@ var Chess = function(fen) {
     } else if (move.flags & BITS.QSIDE_CASTLE) {
       output = 'O-O-O'
     } else {
-      var disambiguator = get_disambiguator(move, sloppy)
-
+      /* ChessOUT, Dec 26: asked only for the pieces that can need it (same text, far less work) */
       if (move.piece !== PAWN) {
-        output += move.piece.toUpperCase() + disambiguator
+        output += move.piece.toUpperCase() + (move.piece === KING ? '' : get_disambiguator(move, sloppy))
       }
 
       if (move.flags & (BITS.CAPTURE | BITS.EP_CAPTURE)) {
@@ -1025,11 +1024,24 @@ var Chess = function(fen) {
 
   /* this function is used to uniquely identify ambiguous moves */
   function get_disambiguator(move, sloppy) {
-    var moves = generate_moves({ legal: !sloppy })
-
     var from = move.from
     var to = move.to
     var piece = move.piece
+
+    /* ChessOUT, Dec 26: no other piece of this type, or none that reaches the square even before looking at pins → nothing to tell apart */
+    var twin = false
+    for (var k = SQUARES.a8; k <= SQUARES.h1 && !twin; k++) {
+      if (k & 0x88) { k += 7; continue }
+      twin = k !== from && board[k] != null && board[k].type === piece && board[k].color === move.color
+    }
+    if (!twin) return ''
+    var moves = generate_moves({ legal: false })
+    if (!sloppy) {
+      twin = false
+      for (k = 0; k < moves.length && !twin; k++) twin = moves[k].piece === piece && moves[k].from !== from && moves[k].to === to
+      if (!twin) return ''
+      moves = generate_moves({ legal: true })
+    }
 
     var ambiguities = 0
     var same_rank = 0
@@ -1128,9 +1140,14 @@ var Chess = function(fen) {
     for (var i = 0, len = moves.length; i < len; i++) {
       // try the strict parser first, then the sloppy parser if requested
       // by the user
+      /* ChessOUT, Dec 26: write the notation only of moves that can match (same piece letter, same square): replaying a game is ~10 times faster */
+      var may = moves[i].flags & (BITS.KSIDE_CASTLE | BITS.QSIDE_CASTLE)
+        ? clean_move.charAt(0) === 'O'
+        : clean_move.indexOf(algebraic(moves[i].to)) >= 0 &&
+          (moves[i].piece === PAWN || clean_move.charAt(0) === moves[i].piece.toUpperCase())
       if (
-        clean_move === stripped_san(move_to_san(moves[i])) ||
-        (sloppy && clean_move === stripped_san(move_to_san(moves[i], true)))
+        may && (clean_move === stripped_san(move_to_san(moves[i])) ||
+        (sloppy && clean_move === stripped_san(move_to_san(moves[i], true))))
       ) {
         return moves[i]
       } else {

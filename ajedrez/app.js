@@ -216,7 +216,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=491;
+var APP_VER=492;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -618,7 +618,16 @@ function gradeObj(o,ok){
    if the best move still leaves him clearly lost (below −1.0), there is nothing to learn there */
 /* Nov 23 (he was asked to judge a forced move — the only legal reply to a check — and told it was 'a mistake'): a position is an
    exercise only if there is a real choice: not in check with 3+ legal moves (cached per FEN) */
-var RC={};function realChoice(fen){if(RC[fen]!=null)return RC[fen];var ok=false;try{var c=new Chess(fen);ok=!c.in_check()&&c.moves().length>=3}catch(e){}return RC[fen]=ok}
+/* Dec 26 (iPhone simulator: "Empezar" took 3 s): the drills check whole banks before the first position (¿Está segura? 2,700, ¿Qué quiere él? 850).
+   tools/notas.js answers it ahead for every bank and base card → reales.js (REALES = {si, no}: 5-character hashes of the first 4 FEN fields); a
+   position that is not there is computed as before */
+var RC={},RB=null;function h30(k){var h=2166136261,A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',o='';for(var i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619);h=h>>>2;for(i=0;i<5;i++){o+=A[h&63];h>>>=6}return o}
+function realKnown(fen){if(!RB){RB=[new Set(),new Set()];[(window.REALES||{}).no,(window.REALES||{}).si].forEach(function(s,k){for(var i=0;s&&i<s.length;i+=5)RB[k].add(s.substr(i,5))})}
+  var h=h30(fen.split(' ').slice(0,4).join(' '));return RB[1].has(h)?true:RB[0].has(h)?false:null}
+function realChoice(fen){if(RC[fen]!=null)return RC[fen];var kn=realKnown(fen);if(kn!=null)return RC[fen]=kn;var ok=false;try{var c=new Chess(fen);if(!c.in_check()){
+  /* Dec 26: piece by piece until 3 moves are found — chess.js writes the notation of every move, and that is the slow part ('¿Qué quiere él?' checks
+     all its positions before the first one: 0.8 s on a Mac, seconds on a phone) */
+  var n=0,bd=c.board(),us=c.turn();for(var i=0;i<8&&n<3;i++)for(var j=0;j<8&&n<3;j++){var q=bd[i][j];if(q&&q.color===us)n+=c.moves({square:'abcdefgh'[j]+(8-i)}).length}ok=n>=3}}catch(e){}return RC[fen]=ok}
 /* real-choice check from the position stored in the card id (first 4 FEN fields; only the en-passant field can differ):
    replaying every card's game with chess.js on each call made the home screen take ~9 s to draw (Nov 27) */
 /* Dec 26: the answer depends only on the position in the id, so it is kept between starts (it cost 0.3 s of every start) */
@@ -4904,7 +4913,8 @@ function howEnd(){dclkStop();var H=cur.how;H.done=true;if(H.n>=3&&!cur.stopped)m
    capture") + in-between-move puzzles found in debiles.js (the opponent captures, the solution checks or captures elsewhere first and
    takes back on that square later — 292 of them, CC0). */
 var IZP=null;
-function izPool(){if(IZP)return IZP;IZP=[];var seen={};Object.keys(window.WEAKDB||{}).forEach(function(k){(WEAKDB[k]||[]).forEach(function(r){var id=r[0];if(seen[id])return;seen[id]=1;
+/* Dec 26: going through the ~5,000 puzzles for them froze the screen (4 s on a Mac) → tools/notas.js lists their ids ahead (window.IZSI) */
+function izPool(){if(IZP)return IZP;IZP=[];var seen={},si=window.IZSI?new Set(IZSI.split(' ')):null;Object.keys(window.WEAKDB||{}).forEach(function(k){(WEAKDB[k]||[]).forEach(function(r){var id=r[0];if(seen[id]||(si&&!si.has(String(id))))return;seen[id]=1;
     var ms=String(r[2]).split(' ');if(ms.length<4||r[3]>1700)return;try{var c=new Chess(r[1]),m0=c.move(ms[0],{sloppy:true});if(!m0||!m0.captured)return;var X=m0.to,f1=c.fen(),m1=c.move(ms[1],{sloppy:true});
       if(!m1||m1.to===X||!(m1.san.indexOf('+')>=0||m1.captured))return;var later=false;for(var i=2;i<ms.length;i++){var m=c.move(ms[i],{sloppy:true});if(!m)break;if(i%2===1&&m.to===X&&m.captured)later=true}
       if(later)IZP.push({id:'iz:'+id,fen:f1,prev:r[1],last:m0.san,line:ms.slice(1),iz:1})}catch(e){}})});return IZP}
