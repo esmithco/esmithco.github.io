@@ -873,6 +873,11 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#rvNext,#bGo):not([hidden]){display:flex!important;flex-direction:row!important;gap:8px;align-items:stretch}
     #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#rvNext,#bGo)>*{flex:1 1 0;min-width:0;width:auto!important;margin:0!important;white-space:nowrap}
     #s-train:has(#trBody.answered) #dclk{visibility:hidden}
+    /* Dec 26: ¿Por qué? · Otra vez · Siguiente (Sin tiempo) — Otra vez becomes its symbol so the three fit in one row */
+    #s-train #choices:has(#bCvWhy) #bReAgain{flex:0 0 54px!important;padding:0!important}
+    #s-train #choices:has(#bCvWhy) #bReAgain .agt{display:none}
+    #s-train #choices:has(#bCvWhy) #bReAgain::before{content:"↺";font-size:1.25rem}
+    #s-train #choices:has(#bCvWhy):has(#bReAgain) #bCvWhy,#s-train #choices:has(#bCvWhy):has(#bReAgain) #bPauseNext{flex:1 1 auto;padding:14px 4px!important;font-size:.95rem!important}
   }
   /* Nov 30: the alarm's buttons use the same fixed bottom bar; lines play in the bubble (lineShow) with any extra buttons inside it */
   @media (max-width:979px){
@@ -1619,6 +1624,6 @@ button,input,select,textarea{font-family:var(--f-body)}
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
 <script src="notas.js?v=1"></script><script src="reales.js?v=1"></script>
-<script src="app.js?v=494"></script>
+<script src="app.js?v=495"></script>
 </body>
 </html>
