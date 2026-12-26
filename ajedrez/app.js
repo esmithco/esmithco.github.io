@@ -216,7 +216,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=497;
+var APP_VER=498;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -777,12 +777,16 @@ function buildToday(n){
   /* Dec 22 (his Englund: 8 wins, 9 losses since 2024, 3 losses in two weeks): the gambit's plan on the board the first time, then 2 positions from his own Englund games every day */
   /* Dec 25: the same for the Caro Advance (9 wins, 18 losses with …Bf5 since October): its plan the first time, then 2 positions from his own Advance games */
   var gb=function(op){var g=GAMOP[op];if(!gamRows(g).length)return [];var a=gamItems(g,2);if(!S.seenLesson['gp_'+g]&&window.GPLAN&&GPLAN[g])a.unshift({t:'gplan',g:g});return a};
-  var it=[lL].concat(sy('london'),gb('london'),wk('london',lL),opunPick(1),[lC],sy('caro'),gb('caro'),wk('caro',lC),[lS],sy('slav'),wk('slav',lS)).filter(Boolean);   /* Dec 21 (his results: 55 % on 42 positions, and it trained the same moment as Tu sistema; he said "do what I need"): no 'after the book' (2400) item; Tu sistema covers leaving the book with positions from his own games */   /* Dec 15: the trap moment before the 'after the book' items, so the trim never drops it */
+  /* Dec 26 ("against gambits, against aggressive openings, against all of them"): 3 real attacks per opening take the place of the 2 'Tu
+     sistema' positions (that exercise stays on each opening's page); one theory a day (the first opening whose attacks he has not walked) */
+  var aqT=0,aq=function(op){var a=atqItems(op,3),g=ATQOP[op];if(a.length&&!aqT&&!S.seenLesson['gp_'+g]&&window.GPLAN&&GPLAN[g]){aqT=1;a.unshift({t:'gplan',g:g})}return a.length?a:sy(op)},
+      gb1=function(op){var a=gb(op);return a.length&&a[0].t==='gplan'&&aqT?[]:a.slice(0,a[0]&&a[0].t==='gplan'?2:1)};
+  var it=[lL].concat(aq('london'),gb1('london'),wk('london',lL),opunPick(1),[lC],aq('caro'),gb1('caro'),wk('caro',lC),[lS],aq('slav'),wk('slav',lS)).filter(Boolean);   /* Dec 21 (his results: 55 % on 42 positions, and it trained the same moment as Tu sistema; he said "do what I need"): no 'after the book' (2400) item; Tu sistema covers leaving the book with positions from his own games */   /* Dec 15: the trap moment before the 'after the book' items, so the trim never drops it */
   /* Dec 25: over 14 minutes, one position goes from the opening that has the most — cutting from the end always emptied the last one (1.d4) */
   while(it.length>5&&estSec(it)>840){var by={},mx=null;it.forEach(function(x,j){if(x.t==='lpos'||x.t==='sys')(by[x.op]=by[x.op]||[]).push(j)});
     Object.keys(by).forEach(function(o){if(by[o].length>1&&(!mx||by[o].length>by[mx].length))mx=o});it.splice(mx?by[mx][by[mx].length-1]:it.length-1,1)}
   while(it.length&&it[it.length-1].t==='theory')it.pop();
-  S.daily={v:41,date:today(),items:it,idx:0,ok:0,done:false,n:n,used:used};save();
+  S.daily={v:42,date:today(),items:it,idx:0,ok:0,done:false,n:n,used:used};save();
 }
 /* how long things take him: median of his last logged times per type, defaults otherwise */
 var EST={gam:25,gplan:60,sys:20,systh:60,mid:50,keep:240,alarm:200,lpos:20,opun:30,drill:75,line:80,puz:60,card:90,plan:60,quiz:25,idea:60,name:25,theory:40,ftheory:40,stheory:40,play:150};
@@ -795,7 +799,7 @@ function estOne(it){
   return a.length>=4?med(a):(EST[it.t]||60);
 }
 function estSec(items){return items.reduce(function(a,x){return a+estOne(x)},0)}
-function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<41&&!S.daily.idx&&!S.daily.done))buildToday();   /* Dec 15: an untouched session from before is rebuilt (his had the Moderna again) */return S.daily}
+function dailyNow(){if(!S.daily||S.daily.date!==today()||((S.daily.v||0)<42&&!S.daily.idx&&!S.daily.done))buildToday();   /* Dec 15: an untouched session from before is rebuilt (his had the Moderna again) */return S.daily}
 
 /* ---------- routing / screens ---------- */
 var SCREENS=['home','train','rep','learn','progress','data','weak'],LISTS={mine:1,punish:1},TABS={weak:'weakScrT',home:'navToday',rep:'navRep',learn:'navLearn',progress:'navProg',data:'tData'};
@@ -2033,7 +2037,7 @@ function pathNow(op,ex,n){var seq=linePath(op);if(ex&&ex.length){var s0=seq;seq=
       par=(day+(n||1)-1)%2===0,eA=extra.length&&isAgr(op,extra[0]),fA=fresh.length&&isAgr(op,fresh[0]);
   /* Dec 24, later: with that rule alone a quiet main line that was due waited for weeks — one practice in three is now the due line he
      played longest ago, whatever its kind (spaced review); the other two stay aggressive */
-  if(fresh.length&&(day+(n||1))%3===0)return fresh.slice().sort(old)[0];
+  if(fresh.length&&(day+(n||1)+Object.keys(REP).indexOf(op))%3===0)return fresh.slice().sort(old)[0];   /* Dec 26: a different opening each day (all three used to get their quiet review the same day: 2 of 3 lines that day were quiet) */
   if(eA&&(!fA||par))return extra[0];if(fA)return fresh[0];   /* Dec 24: an aggressive line (new or due) beats a quiet one */
   if(extra.length&&(!fresh.length||par))return extra[0];   /* a 2nd session the same day gets the other kind */
   if(fresh.length)return fresh[0];if(due.length)return due[0];
@@ -2667,6 +2671,23 @@ function gamItems(g,n){var A=gamRows(g);
   var bad=L.filter(function(x){return x.o<=1||(x.o===3&&A[x.k][12])}),calm=L.filter(function(x){return !A[x.k][12]}),out=[];
   for(var j=0;j<n;j++){var from=(j%4===3)?calm:bad,x=from.shift()||(from===calm?bad:calm).shift();if(!x)break;bad=bad.filter(function(y){return y!==x});calm=calm.filter(function(y){return y!==x});out.push({t:'gam',g:g,k:x.k})}
   return out}
+/* Dec 26 ("my last game was aggressive and I didn't know how to react… I need to know how to act against gambits and aggressive openings:
+   against my London, my Caro-Kann, my Slav, all of them — when they let me develop it is easier"). That game: 1.d4 d5 2.Bf4 Bf5 3.e3 Nc6
+   4.Nd2 Nb4 5.c3?? Nc2+ (+0.5 → −3.8). Measured on his games since October: the early attacks he answers worst are not gambits or pawn
+   storms but a KNIGHT that jumps into his half (London 27 % of his replies are mistakes, 9 % otherwise; …Nb4: 8 of 14). ataques.js =
+   GPLAN.atq_<op> (what each attack wants and how it is stopped, walked on the board) + GAMB.atq_<op> (real attacks of his own games:
+   something is really threatened and few moves answer it; 1 in 5 only looks like an attack). Row field r[14] = the kind of attack. */
+var ATQOP={london:'atq_london',caro:'atq_caro',slav:'atq_slav'};
+function atqItems(op,n){var g=ATQOP[op],A=gamRows(g),out=[],last={};if(!A.length)return out;
+  var L=A.map(function(r,k){var st=S.ideas[gamKey(g,k)],due=st&&st.last===0&&(st.due||0)<=now();return {k:k,f:r[14]||'',o:due?0:seenAny(gamKey(g,k))?3:r[12]?1:2,z:Math.random()}})
+    .sort(function(a,b){return a.o-b.o||a.z-b.z}),calm=L.filter(function(x){return x.f==='calm'}),bad=L.filter(function(x){return x.f!=='calm'});
+  for(var j=0;j<n;j++){var from=(j%5===3)?calm:bad;if(!from.length)from=from===calm?bad:calm;if(!from.length)break;
+    /* a different kind of attack each time, while there is one as fresh */
+    var x=from.filter(function(y){return y.o<=from[0].o+1&&!last[y.f]})[0]||from[0];from.splice(from.indexOf(x),1);if(x.f!=='calm')last[x.f]=1;out.push({t:'gam',g:g,k:x.k})}
+  return out}
+/* where a played game can start: the same attacks, never from a position that is already bad */
+function atqPool(op){var o=[];Object.keys(ATQOP).forEach(function(k){if(op&&k!==op)return;gamRows(ATQOP[k]).forEach(function(r){if(r[14]!=='calm'&&r[8]>=-80&&r[8]<=250)o.push([r[0],r[1]])})});return o}
+function atqSession(op){var g=ATQOP[op],a=atqItems(op,8);if(!a.length)return;if(window.GPLAN&&GPLAN[g])a.unshift({t:'gplan',g:g});a.push({t:'alarm',n:12,src:'atq',op:op});startSession(a,'rep')}
 function gamSession(g){if(!g)return;var a=gamItems(g,10);if(!a.length)return;if(window.GPLAN&&GPLAN[g])a.unshift({t:'gplan',g:g});startSession(a,'rep')}
 function loadGPlan(g){var L=window.GPLAN&&GPLAN[g];if(!L){skip();return}S.seenLesson['gp_'+g]=1;
   cur.splan={L:L,i:0,gp:1,key:'gp_'+g};setBar(null,false);B.locked=true;
@@ -2808,6 +2829,7 @@ function renderRep(op){
   $('bRepLearn').onclick=function(){if(nl)startSession(sectionItems(op,nl),'rep');else $('bRepGo').onclick()};
   $('bRepGo').hidden=!nl;
   var bs=$('bRepSys');if(bs){bs.hidden=!sysRows(op).length;bs.textContent=t('sysBtn');bs.onclick=function(){sysSession(op)}}
+  var ba=$('bRepAtq');if(ba){ba.hidden=!gamRows(ATQOP[op]).length;ba.textContent=t('aqBtn');ba.onclick=function(){atqSession(op)}}
   var bg=$('bRepGam');if(bg){var gk=GAMOP[op]&&gamRows(GAMOP[op]).length?GAMOP[op]:null;bg.hidden=!gk;bg.textContent=gk?gamTx(gk,'btn','gamBtn'):'';bg.onclick=function(){gamSession(gk)}}
   var ls=repLines(repTab);
   var row=function(x){var st=x.st,lab=!st?t('repNew'):st.box>=3?t('repOkS'):lineDue(x)?t('repDue'):'';
@@ -3916,12 +3938,12 @@ function humanPick(fen,E,lastTo){return Engine.multi(fen,700,16).then(function(R
    window.BLPOOL (alarmas.js, from his games): [fen before his blunder, prevFen, his game move, eval before, eval after, date]; the same
    alarm game, item {t:'alarm',n:12,src:'bl'} */
 function loadAlarm(){
-  var bl=!!(cur.it&&cur.it.src==='bl'&&window.BLPOOL&&BLPOOL.length),pool=bl?BLPOOL:alarmPool(),kp=bl?'bl:':'al:';
+  var bl=!!(cur.it&&cur.it.src==='bl'&&window.BLPOOL&&BLPOOL.length),aq=!!(cur.it&&cur.it.src==='atq'),pool=bl?BLPOOL:aq?atqPool(cur.it.op):alarmPool(),kp=bl?'bl:':aq?'aq:':'al:';if(aq&&!pool.length){aq=false;pool=alarmPool()}
   var r=cur.it&&cur.it.fen?(cur.it.bl||[cur.it.fen,cur.it.prev]):freshFirst(pool,function(r){return kp+r[0]})[0];if(!r){skip();return}seenPuz(kp+r[0]);
   if(running)stopFlag=true;TRK.stop=true;   /* the background game analysis shares the engine: pause it (it resumes on the next start) */
-  var N=cur.it&&cur.it.again&&cur.it.n||AL_N,sil=!bl&&!(cur.it&&cur.it.again)&&(alSt().streak||0)>0;
-  mdLoad();cur.alarm={sil:sil,fen0:r[0],prev:r[1],me:new Chess(r[0]).turn(),n:0,N:N,alarms:0,list:[],hist:[],tm:[],t0:now(),over:false,bl:bl?r:null};
-  setBar(null,false);setBtns({});readyGate(t(bl?'blT':'alT')+' · '+t('oppN',oppElo()),t(bl?'blGate':sil?'alGateSil':'alGate',N,mmss(N*alSecN())),'',alarmStart);
+  var N=cur.it&&cur.it.again&&cur.it.n||AL_N,sil=!bl&&!aq&&!(cur.it&&cur.it.again)&&(alSt().streak||0)>0;
+  mdLoad();cur.alarm={sil:sil,fen0:r[0],prev:r[1],me:new Chess(r[0]).turn(),n:0,N:N,alarms:0,list:[],hist:[],tm:[],t0:now(),over:false,bl:bl?r:null,aq:aq?(cur.it.op||'x'):null};
+  setBar(null,false);setBtns({});readyGate(t(bl?'blT':aq?'aqT':'alT')+' · '+t('oppN',oppElo()),t(bl?'blGate':aq?'aqGate':sil?'alGateSil':'alGate',N,mmss(N*alSecN())),'',alarmStart);
 }
 function alarmHead(){var A=cur.alarm;return '<div class="op"><span class="counter">'+t('oppN',oppElo())+' · '+t('alCount',A.n,A.N)+(A.keep&&!A.win?' · '+t('kpLvlS',A.keep)+(A.keep<3?' · 🚨 '+A.alarms:''):A.sil&&!A.over?'':' · 🚨 '+A.alarms)+'</span></div><div class="bigq">'+(A.lastOpp?'<span class="sfopp">'+t('sfOpp','<b class="mono">'+esc(A.lastOpp)+'</b>')+'</span> ':'')+t('alQ')+'</div>'}
 function alarmStart(){
@@ -4234,7 +4256,7 @@ function mdStop(A,o){A.over=true;dclkStop();B.locked=true;B.onMove=null;B.animTo
   if(A.keep){markW('w');markW('play')}else{markW(A.bl?'blg':'alarm');markW('play');var st=alSt();st.streak=0;if(!o.len){o.len=1;oppElo(-50)}}save();
   setBoard(A.fen0,A.me==='b');B.locked=true;$('prompt').innerHTML=alarmHead();itemDone(false);anOff();setBtns({next:true});
   mdShow(A,o,[],'');gameAgain(gItem(A))}
-function gItem(A){return Object.assign(A.win?{t:'win'}:A.keep?{t:'keep',lvl:A.keep,n:A.N}:{t:'alarm',n:A.N,src:A.bl?'bl':undefined,bl:A.bl||undefined},{fen:A.fen0,prev:A.prev,again:1})}
+function gItem(A){return Object.assign(A.win?{t:'win'}:A.keep?{t:'keep',lvl:A.keep,n:A.N}:{t:'alarm',n:A.N,src:A.bl?'bl':A.aq?'atq':undefined,op:A.aq&&A.aq!=='x'?A.aq:undefined,bl:A.bl||undefined},{fen:A.fen0,prev:A.prev,again:1})}
 function gameRestart(A){if(cur.alarm!==A||A.over)return;if(A.n>=2){var gf=gFail(A);if(gf.n>=3){mdStop(A,gf);return}}A.over=true;dclkStop();B.animTok=(B.animTok||0)+1;Engine.kick();
   X.items[X.i]=Object.assign(gItem(A),{open:1,now:1});renderItem()}
 function alTakeBack(A,it){if(cur.alarm!==A||A.over||B.locked)return;B.animTok=(B.animTok||0)+1;
@@ -5110,7 +5132,7 @@ function itemName(it){if(!it)return '';try{
   if(it.t==='guess')return t('gsT');
   if(it.t==='sys'||it.t==='systh')return t('sysT');
   if(it.t==='gam'||it.t==='gplan')return gamTx(it.g,'t','gamT');
-  if(it.t==='bot')return t('botT');if(it.t==='win')return t('winT');if(it.t==='keep')return t('kpT');if(it.t==='alarm')return t(it.src==='bl'?'blT':'alT');
+  if(it.t==='bot')return t('botT');if(it.t==='win')return t('winT');if(it.t==='keep')return t('kpT');if(it.t==='alarm')return t(it.src==='bl'?'blT':it.src==='atq'?'aqT':'alT');
   if(it.t==='line'&&REP[it.op]&&REP[it.op].lines[it.i])return tt(REP[it.op].lines[it.i].name);
   var m={lpos:'finLpos',opun:'finOpun',card:'finCard',quiz:'finQuiz',puz:'finPuz',idea:'finIdea',name:'finName',plan:'finPlan',play:'finPlay'};
   if(it.t==='card'){var c=S.cards[it.id];return t(c&&c.kind==='punish'?'chPun':'finCard')}
@@ -5172,7 +5194,8 @@ function lookItems(skip){var dn=skip?wDone():{},o=[],n=share(18,[{k:'want',rx:/^
 function calcItems(skip){var dn=skip?wDone():{},o=[],n=share(14,[{k:'free',rx:/^free/,d:.85,min:3,max:6},{k:'how',rx:/^how/,d:.4,min:4,max:7},{k:'trade',rx:/^trade/,d:.75,min:3,max:6}]);
   if(window.FREE&&!dn.g){o.push({t:'drill',f:'free',n:n.free})}if(window.HOWWIN&&!dn.hw){o.push({t:'drill',f:'how',n:n.how})}if(window.TRADES&&!dn.trd){o.push({t:'drill',f:'trade',n:n.trade})}return o}
 function playItem(){   /* Dec 24: two level games for every won one — level games are where he loses the most points (39 %) */
-  var r=(S.playRot||0)%3;S.playRot=(S.playRot||0)+1;save();return r===2?{t:'win'}:r===1&&window.BLPOOL&&BLPOOL.length?{t:'alarm',n:12,src:'bl'}:{t:'alarm',n:15}}
+  var r=(S.playRot||0)%4;S.playRot=(S.playRot||0)+1;save();if(r===3&&atqPool().length)return {t:'alarm',n:12,src:'atq'};   /* Dec 26: one in four starts right after an early attack of his own openings */
+  return r===2?{t:'win'}:r===1&&window.BLPOOL&&BLPOOL.length?{t:'alarm',n:12,src:'bl'}:{t:'alarm',n:15}}
 /* days he trained his repeated mistakes before the streak existed: 8+ positions of ¿Está segura? / ¿Algo gratis? / alarm / keep in the per-position log */
 function seedWdays(){S.wdays=S.wdays||{};var per={};(S.dlog||[]).forEach(function(e){var k=String(e[1]||'');if(/^(safe|free|alarm|keep)/.test(k)){var d=dkey(new Date(e[0]));per[d]=(per[d]||0)+1}});
   Object.keys(per).forEach(function(d){if(per[d]>=8)S.wdays[d]=1})}

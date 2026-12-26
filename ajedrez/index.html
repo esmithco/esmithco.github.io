@@ -798,7 +798,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .ophero .opst{margin:8px 0 0;font-size:.85rem}
   #bRepLearn{width:100%;padding:14px 8px;font-size:1.05rem;border-radius:14px;margin:16px 0 8px}
   #bRepGam{width:100%;padding:12px 8px;font-size:1rem;border-radius:14px;margin:0 0 8px}
-  #bRepSys{width:100%;padding:14px 8px;font-size:1.05rem;border-radius:14px;margin:14px 0 8px}
+  #bRepAtq,#bRepSys{width:100%;padding:14px 8px;font-size:1.05rem;border-radius:14px;margin:14px 0 8px}
   #s-rep #bRepLearn{margin:0 0 8px;padding:12px 8px;font-size:1rem}
   #s-rep>.row{grid-template-columns:repeat(3,1fr)!important;margin:0 0 6px!important}
   #s-rep>.row:has(#bRepGo[hidden]){grid-template-columns:1fr 1fr!important}
@@ -1496,7 +1496,8 @@ button,input,select,textarea{font-family:var(--f-body)}
     <div class="h-only" id="repCards"></div>
     <div class="ophead o-only" id="repHead"></div>
     <div class="ophero o-only" id="repHero"></div>
-    <button class="btn primary o-only" id="bRepSys" type="button"></button>
+    <button class="btn primary o-only" id="bRepAtq" type="button" hidden></button>
+    <button class="btn o-only" id="bRepSys" type="button"></button>
     <button class="btn o-only" id="bRepGam" type="button" hidden></button>
     <button class="btn o-only" id="bRepLearn" type="button"></button>
     <div class="row o-only"><button class="btn" id="bRepGo"></button><button class="btn" id="bRepEx" data-t="repEx"></button><button class="btn" id="bRepQuiz"></button></div>
@@ -1580,11 +1581,11 @@ button,input,select,textarea{font-family:var(--f-body)}
 </nav>
 <script src="iconos.js?v=2"></script>
 <script src="chess.js?v=2"></script>
-<script src="textos.js?v=269"></script>
+<script src="textos.js?v=270"></script>
 <script src="conceptos.js?v=1"></script>
-<script src="repertorio.js?v=51"></script>
-<script src="planes_aperturas.js?v=36"></script>
-<script src="planes_vis.js?v=10"></script>
+<script src="repertorio.js?v=52"></script>
+<script src="planes_aperturas.js?v=37"></script>
+<script src="planes_vis.js?v=11"></script>
 <script src="preguntas_aperturas.js?v=5"></script>
 <script src="estadisticas.js?v=2"></script>
 <script src="curso.js?v=1"></script>
@@ -1620,10 +1621,11 @@ button,input,select,textarea{font-family:var(--f-body)}
 <script src="sistema_teoria.js?v=1"></script>
 <script src="gambitos.js?v=1"></script>
 <script src="avance.js?v=1"></script>
+<script src="ataques.js?v=1"></script>
 <script src="ganar.js?v=2"></script>
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
-<script src="notas.js?v=1"></script><script src="reales.js?v=1"></script>
-<script src="app.js?v=497"></script>
+<script src="notas.js?v=2"></script><script src="reales.js?v=2"></script>
+<script src="app.js?v=498"></script>
 </body>
 </html>

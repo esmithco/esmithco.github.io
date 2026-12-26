@@ -623,3 +623,6 @@ mdMate:"mate",mdPts:"{0}",mdWin:"You win {0}.",mdSt:"It stops {0}, which won {1}
 mdTr:"You trade {0}: with an advantage, fewer pieces is easier.",mdTe:"You trade {0}.",mdMb:"{0} goes from {1} to {2} squares: more active.",mdAlt:"Anything else is worse: {0}, by {1}.",mdM:"Mate in {0}.",mdRec:"You win the material back on {0}.",mdEsc:"You get out of check.",
 mdPs:"Your passed pawn moves on.",mdBr:"It hits their pawn on {0} and opens lines.",mdBh:"Rook behind your pawn on {0}: it pushes it.",mdBs:"Rook behind their pawn on {0}: it stops it.",mdR7:"Rook on the seventh: it hits their pawns and boxes the king in.",mdOp:"Rook on the open {0}-file.",mdHf:"Rook on the {0}-file: pressure on their pawn.",
 mdK:"The king joins in: in the endgame it is one more piece.",mdOut:"A strong square on {0}: no pawn can chase it away.",mdOO:"You castle: safe king, active rook."});
+/* Dec 26: early attacks */
+Object.assign(TXT.es,{aqBtn:'Si te atacan',aqT:'Aguanta el ataque',aqGate:'Él ataca desde la apertura.|Para su amenaza, saca tus piezas y enroca.|{0} jugadas en {1}.'});
+Object.assign(TXT.en,{aqBtn:'If they attack you',aqT:'Hold the attack',aqGate:'They attack from the opening.|Stop their threat, bring your pieces out and castle.|{0} moves in {1}.'});

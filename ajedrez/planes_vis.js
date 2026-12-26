@@ -19,7 +19,7 @@ london:{
   ['Enroca corto y luego c3: b4 queda cubierta.','Castle short and then c3: b4 is covered.','e1 g1 g','b4 g']],
  nc6:[
   ['El caballo quiere Nc2+ (doble ataque).','The knight wants Nc2+ (double attack).','b4 c2 r','c2 r,e1 r,a1 r'],
-  ['a3 lo echa. Listo.','a3 kicks it away. Done.','a3 b4 g','c2 g'],
+  ['Sin su alfil en f5, a3 lo echa. Con el alfil ahí, primero Bb5+ o Rc1.','Without their bishop on f5, a3 kicks it. With the bishop there, first Bb5+ or Rc1.','a3 b4 g','c2 g'],
   ['Si …Nh5 ataca el alfil: Be5. Nunca g4.','If …Nh5 hits the bishop: Be5. Never g4.','f4 e5 g','g4 r'],
   ['Luego: c3, Bd3, O-O y Ne5.','Then: c3, Bd3, O-O and Ne5.','c2 c3 g,f1 d3 g','']],
  kid:[

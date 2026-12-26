@@ -23,9 +23,9 @@ london:{
    plan:{es:['Nf3 (lo mejor según Stockfish), luego Nbd2 o Bd3.','Bd3 ofrece cambiar su alfil de f5: si cambia, retomas con la dama.','Con el caballo ya en d2, c4 sí está bien (Stockfish: igual que Be2): su jaque en b4 lo tapa el caballo y b1 ya está vacío.'],en:['Nf3 (Stockfish\'s best), then Nbd2 or Bd3.','Bd3 offers to trade their f5 bishop: if they take, recapture with the queen.','Once your knight is on d2, c4 is fine (Stockfish: as good as Be2): the knight blocks a check on b4 and b1 is already empty.']},
    watch:{es:['Su b7: si su alfil se fue y tu dama llega a b3, lo atacas.','Si dan jaque en b4, tapa con un caballo o con c3, nunca moviendo el rey.'],en:['Their b7: if their bishop left and your queen reaches b3, you hit it.','If they check on b4, block with a knight or c3, never by moving your king.']},
    avoid:{es:'No juegues c4 ANTES de sacar el caballo de b1: abre la diagonal de su alfil hacia b1 y el jaque en b4.',en:'Do not play c4 BEFORE your b1 knight is out: it opens their bishop\'s diagonal to b1 and the check on b4.'}},
-  {k:'nc6',g:[3,7,14,28,29,63],vid:[{v:'3vCs60N9VJ4',t:50}],t:{es:'Contra el caballo en c6',en:'Against the knight on c6'},
+  {k:'nc6',g:[3,7,14,28,29,63,80],vid:[{v:'3vCs60N9VJ4',t:50}],t:{es:'Contra el caballo en c6',en:'Against the knight on c6'},
    goal:{es:'No dejar que sus caballos hagan ruido: cuida c2 y tu alfil de f4.',en:'Do not let their knights make noise: guard c2 and your f4 bishop.'},
-   plan:{es:['Contra …Nb4: a3, y c2 queda tranquilo.','Contra …Nh5: Be5 o Bg3, nunca g4 (te abre el rey).','Después, el plan clásico: c3, Bd3, Nbd2, O-O y Ne5.'],en:['Against …Nb4: a3, and c2 is safe.','Against …Nh5: Be5 or Bg3, never g4 (it opens your king).','Then the classical plan: c3, Bd3, Nbd2, O-O and Ne5.']},
+   plan:{es:['Contra …Nb4, mira su alfil. Si está en f5, c2 lo miran dos: Bb5+ y Ba4, o Rc1. Si no, a3 y listo.','Contra …Nh5: Be5 o Bg3, nunca g4 (te abre el rey).','Después, el plan clásico: c3, Bd3, Nbd2, O-O y Ne5.'],en:['Against …Nb4, look at their bishop. If it is on f5, two pieces look at c2: Bb5+ and Ba4, or Rc1. If not, a3 and done.','Against …Nh5: Be5 or Bg3, never g4 (it opens your king).','Then the classical plan: c3, Bd3, Nbd2, O-O and Ne5.']},
    watch:{es:['Tu c2 (Nb4 + Nc2+ es un tenedor).','Su caballo en h5 está en el borde: si lo cambias por tu alfil, no pierdes nada.'],en:['Your c2 (Nb4 + Nc2+ is a fork).','Their h5 knight is on the edge: trading it for your bishop loses nothing.']},
    avoid:{es:'No persigas caballos con peones del enroque.',en:'Do not chase knights with your castling pawns.'}},
   {k:'kid',g:[20,25,27,21,22,23,24,11,18,33],vid:[{v:'nx10HUKONik',t:0},{v:'9_MpNmKYRdM',t:2518}],t:{es:'Ataque 150 (contra el fianchetto)',en:'150 Attack (against the fianchetto)'},
@@ -112,7 +112,7 @@ slav:{
    core = the essential lines (the main line + the ones his games since May 2026 reach most), in learning order;
    sys = the general plan of the opening: setup, what to do after castling, what to avoid, and what to do when you don't know what to do. */
 (function(){var O=window.OPLAN;if(!O)return;
-O.london.core=[66,69,70,63,14,61,68,67,27,51];
+O.london.core=[66,69,70,63,80,14,61,68,67,27,51];
 O.caro.core=[27,32,33,34,36,37,6,20,11,10];
 O.slav.core=[20,21,22,23,24,11,8,7];   /* Dec 3: vs the London …Nf6, …e6 and only then …c5 (20-25); the 2…c5 lines 14-19 are retired */
 var stuck={es:['¿Qué atacó su última jugada? ¿Mi jugada deja algo colgando?','Mejora tu pieza peor colocada (la que no hace nada).','Torres a la columna abierta o al centro (d1/e1).','Prepara tu ruptura de peón (está arriba). Si te falta espacio: cambia una pieza y rompe.'],
