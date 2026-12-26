@@ -216,7 +216,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=496;
+var APP_VER=497;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -4208,7 +4208,7 @@ function gLost(A){var s=A.s;if(s==null)return false;if(s<=-9000)return true;var 
    the game from the start on the board, move by move with ▶, one sentence per move of his (modelos.js, tools/modelos.py: Stockfish playing his
    side; codes → mdTxt), then ↺ Otra vez or Siguiente. A start that is not in the bank: the phone's own line. */
 function mdKey(f){return String(f).split(' ').slice(0,4).join(' ')}
-function mdLoad(){if(window.MODEL||mdLoad.on)return mdLoad.on;return mdLoad.on=new Promise(function(res){var e=document.createElement('script');e.src='modelos.js?v=1';e.onload=res;e.onerror=function(){mdLoad.on=null;res()};document.head.appendChild(e)})}
+function mdLoad(){if(window.MODEL||mdLoad.on)return mdLoad.on;return mdLoad.on=new Promise(function(res){var e=document.createElement('script');e.src='modelos.js?v=2';e.onload=res;e.onerror=function(){mdLoad.on=null;res()};document.head.appendChild(e)})}
 function gFail(A){X.gf=X.gf||{};var k=(A.win?'w':A.keep?'k':'a')+mdKey(A.fen0),o=X.gf[k]||(X.gf[k]={n:0});o.n++;return o}
 function mdG(g){return +g>=90?t('mdMate'):t('mdPts',matTxt(+g))}
 function mdTxt(code){var j=code.indexOf(':'),k=j<0?code:code.slice(0,j),v=j<0?'':code.slice(j+1),q=v.lastIndexOf(':'),a=q<0?v:v.slice(0,q),b=q<0?'':v.slice(q+1),es=LANG==='es';
