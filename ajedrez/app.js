@@ -216,7 +216,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=492;
+var APP_VER=493;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -307,7 +307,7 @@ function opMs(a,b){return 330+45*Math.max(Math.abs(a.charCodeAt(0)-b.charCodeAt(
 function oppGo(san,alive,cb){var ch=B.chess,mm=null;try{mm=new Chess(ch.fen()).move(san,{sloppy:true})}catch(e){}if(!mm){cb(null);return}
   B.arrows=[];if(B.sel){B.sel=null;B.targets=[]}drawBoard();
   animSq(mm.from,mm.to,0,function go(){if(!alive())return;if(EXP||B.chess!==ch){setTimeout(go,300);return}   /* he is looking at the analysis: the move waits */
-    var m=ch.move(san,{sloppy:true});B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';B.arrows=[];drawBoard();snd(sndFor(m));cb(m)})}
+    var m=ch.move(san,{sloppy:true});if(!m){cb(null);return}B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';B.arrows=[];drawBoard();snd(sndFor(m));cb(m)})}
 function animSq(from,to,ms,cb){ms=ms||opMs(from,to);
   var a=boardEl.querySelector('[data-sq="'+from+'"]'),b=boardEl.querySelector('[data-sq="'+to+'"]'),pc=a&&a.querySelector('svg.pc:not(.prepc)');
   if(!a||!b||!pc||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){cb();return}
@@ -1160,7 +1160,8 @@ function renderItem(){preDrop();B.sliding=false;$('trBody').classList.remove('bo
      now counts PARTS: a theory card joins the exercise after it, and puzzles of the same lesson in a row are one part */
   var same=function(a,q){return !!a&&(/theory$/.test(a.t)||(a.t==='puz'&&q.t==='puz'&&a.l===q.l)||a.t==='ptheory')},parts=0,pi=0;
   X.items.forEach(function(q,j){if(!same(X.items[j-1],q))parts++;if(j===X.i)pi=parts});
-  $('trCount').textContent=(parts<X.items.length?t('partOf',pi,parts):(X.i+1)+'/'+X.items.length);$('trProg').style.width=(X.i/X.items.length*100)+'%';
+  var one=X.items.filter(function(q){return !/theory$/.test(q.t)}),oi=X.items.slice(0,X.i+1).filter(function(q){return !/theory$/.test(q.t)}).length;   /* Dec 26: a single part (Patrones: its card + 10 positions) said 'Parte 1 de 1' → the positions */
+  $('trCount').textContent=(parts===1&&one.length>1?Math.max(1,oi)+'/'+one.length:parts<X.items.length?t('partOf',pi,parts):(X.i+1)+'/'+X.items.length);$('trProg').style.width=(X.i/X.items.length*100)+'%';
   ['fb','why','choices','note'].forEach(function(id){$(id).innerHTML='';$(id).className=id==='fb'?'feedback':id;$(id).hidden=id!=='fb'});
   $('line').textContent='';$('trEnd').hidden=true;$('trBody').hidden=false;$('boardwrap').hidden=false;$('choices').classList.remove('grid');boardEl.classList.remove('nocoords');B.onMove=null;
   if(X.past===X.i&&X.revs&&X.revs[X.i]&&X.revs[X.i].length){X.past=null;cur.revs=X.revs[X.i];cur.past=true;cur.answered=true;setBtns({});showRev(cur.revs.length-1);return}
@@ -1594,7 +1595,7 @@ $('bHint').onclick=function(){if(!cur||cur.answered)return;var a=null;
 $('bShow').onclick=function(){if(!cur||cur.answered)return;cur.first=false;
   if(cur.card){B.locked=true;cardResult(false,'—',null,null)}
   else if(cur.idea)ideaResult(false);
-  else if(cur.puz){var P=cur.puz;B.locked=true;P.shown=P.ply;tone('line');(function step(){if(P.ply>=P.p.m.length){puzSolved();return}oppGo(P.p.m[P.ply],function(){return cur&&cur.puz===P},function(m){P.ply++;if(m){B.marks={};B.marks[m.from]='hint';B.marks[m.to]='ok';drawBoard()}later(step,450)})})()}
+  else if(cur.puz){var P=cur.puz;B.locked=true;if(P.sol||P.then)return;var go=function(){P.sol=1;P.shown=P.ply;tone('line');(function step(){if(P.ply>=P.p.m.length){puzSolved();return}oppGo(P.p.m[P.ply],function(){return cur&&cur.puz===P},function(m){P.ply++;if(m){B.marks={};B.marks[m.from]='hint';B.marks[m.to]='ok';drawBoard()}later(step,450)})})()};if(P.slid)P.then=go;else go()}
   else if((cur.opun||cur.lpos||cur.mid||cur.guess)&&cur.show)cur.show();
   else if(cur.rep)repHint('#2C8A57')};
 
@@ -5216,8 +5217,11 @@ function loadPuz(l,p){
   setBtns({scan:true,hint:true,show:true});B.onMove=onPuzMove;
   later(function(){puzOpp()},600);
 }
-function puzOpp(){var P=cur.puz,c0=cur,mm=null;try{mm=new Chess(B.chess.fen()).move(P.p.m[P.ply],{sloppy:true})}catch(e){}if(mm&&!P.slid){P.slid=1;B.locked=true;var tk=B.animTok;animSq(mm.from,mm.to,0,function(){if(cur!==c0||cur.puz!==P||B.animTok!==tk)return;puzOpp();snd(sndFor(mm))});return}P.slid=0;   /* Dec 21: the opponent's move slides in */
+/* Dec 26: «Respuesta» tapped while the opponent's move was still sliding in → both played the same move and the solution broke off. Now the
+   solution waits for that move to land (P.then); once it runs (P.sol), a reply still waiting is dropped, the solution plays it */
+function puzOpp(){var P=cur.puz,c0=cur,mm=null;if(!P||P.sol)return;try{mm=new Chess(B.chess.fen()).move(P.p.m[P.ply],{sloppy:true})}catch(e){}if(mm&&!P.slid){P.slid=1;B.locked=true;var tk=B.animTok;animSq(mm.from,mm.to,0,function(){if(cur!==c0||cur.puz!==P||B.animTok!==tk)return;puzOpp();snd(sndFor(mm))});return}P.slid=0;   /* Dec 21: the opponent's move slides in */
   var fen=B.chess.fen(),m=B.chess.move(P.p.m[P.ply],{sloppy:true});if(m){B.marks={};B.marks[m.from]='last';B.marks[m.to]='last'}P.ply++;drawBoard();
+  if(P.then){var f=P.then;P.then=null;f();return}
   if(P.ply>=P.p.m.length){puzSolved();return}B.locked=false;dclkTurn();cur.fen=B.chess.fen()}
 function onPuzMove(mv){
   var P=cur.puz,want=P.p.m[P.ply];B.locked=true;
