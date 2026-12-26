@@ -103,7 +103,7 @@ add('pt_dchk','rn1qkb1r/pp3ppp/2p5/4N3/8/8/PP3PPP/4RQK1 b kq - 0 14','Qb6 Nc4+ B
 # lines for the steps of the other board theories (Planes, Contra gambitos, Tu sistema): the moves the sentence names are PLAYED.
 # STEPL[lesson][step] = 'SAN SAN…' from the step's own position ('!' first = it goes wrong: red last move; 'fen|line' = from another position).
 # If the first move belongs to the other side, the app passes the turn. Checked against the real lessons by tools/jugado_check.js
-CF='r3k2r/1p1q2pp/p2bpp2/3p1n2/3P2B1/1QP5/PP1N1PPP/R3R1K1 b kq - 3 16'
+CF='r3k2r/1p1n1ppp/1q2p1n1/p2p4/P2P4/1N1QP1B1/5PPP/R4RK1 b kq - 5 15'
 STEPL={
  'tb':{1:'Bxd3 cxd3'},
  'tn':{1:'!Bxd5 Qxd5',2:'Bxc3 bxc3',3:'!Nf5',4:'Bxh6 gxh6'},
@@ -111,7 +111,7 @@ STEPL={
  'lact':{0:'e4',1:'Qe2 Qe7 e4 dxe4 Nxe4',2:'e4',3:'f3'},
  'ppb':{0:'Kf2',1:'!Kg1 Ke3 Kf1 f2 Kg2 Ke2 Kh2 f1=Q',2:'Rd4',4:'Rd4'},
  'ppush':{0:'a5 Ke6 a6 Kd7 a7 Kc7 a8=Q',1:'!a5 Kb5 a6 Kxa6'},
- 'castle':{2:'O-O',4:'!'+CF+'|O-O Bxf5 exf5 Qxd5+',5:CF+'|O-O-O Bxf5 exf5 Qxd5 Bxh2+ Kxh2 Qxd5',7:'!Rac1+'},
+ 'castle':{2:'O-O',4:'!'+CF+'|O-O-O Rfc1+ Nc5 Nxc5',5:CF+'|O-O'},
  'tp':{2:'Bxe6 Qxe6'},
  'pyr':{2:'O-O',3:'e4 dxe4 Nxe4 Nxe4 Bxe4'},
  'chain':{1:'c5',2:'c5 Be3 cxd4 cxd4',3:'f6'},
