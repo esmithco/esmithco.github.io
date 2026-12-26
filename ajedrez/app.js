@@ -216,7 +216,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=493;
+var APP_VER=494;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -804,7 +804,9 @@ function route(){
   if(s==='train'&&!X.items.length)s='home';
   if(s!=='train')stopTimers();
   if(LISTS[s]){quickSession(s);return}
-  SCREENS.forEach(function(x){$('s-'+x).hidden=x!==s});
+  /* Dec 26 (his screenshot: the London page showed under the exercise): a CSS rule with display:…!important beat [hidden]. The inline
+     !important wins over any rule, so two screens can never be on at the same time */
+  SCREENS.forEach(function(x){var e=$('s-'+x);e.hidden=x!==s;if(x!==s)e.style.setProperty('display','none','important');else e.style.removeProperty('display')});
   $('tabbar').hidden=s==='train';$('bClose').hidden=s!=='train'&&s!=='data'&&s!=='weak';
   if(s==='home')$('topTitle').innerHTML='Chess<span class="tout">OUT</span>';else $('topTitle').textContent=s==='train'?'':t(TABS[s]);   /* Dec 17: the app is ChessOUT */
   document.querySelectorAll('#tabbar button').forEach(function(b){if(b.getAttribute('data-tab')===s)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});

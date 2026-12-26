@@ -1380,7 +1380,7 @@ button,input,select,textarea{font-family:var(--f-body)}
 .opback{border-radius:50%!important}.opbig,.opb{border-radius:16px!important}
 .opcard{padding:14px!important}
 #s-rep.isop{gap:10px!important}#s-rep.isop .btn{margin:0!important}
-#s-rep.isop:has(#bRepGam:not([hidden])){display:grid!important;grid-template-columns:1fr 1fr}#s-rep.isop:has(#bRepGam:not([hidden]))>*{grid-column:1/-1}#s-rep.isop #bRepGam,#s-rep.isop:has(#bRepGam:not([hidden])) #bRepLearn{grid-column:auto!important}
+#s-rep.isop:not([hidden]):has(#bRepGam:not([hidden])){display:grid!important;grid-template-columns:1fr 1fr}#s-rep.isop:has(#bRepGam:not([hidden]))>*{grid-column:1/-1}#s-rep.isop #bRepGam,#s-rep.isop:has(#bRepGam:not([hidden])) #bRepLearn{grid-column:auto!important}
 #s-rep.isop #bRepGam,#s-rep.isop #bRepLearn{font-size:.95rem!important;padding-left:8px;padding-right:8px;white-space:nowrap}
 #s-rep.isop>.row{gap:10px!important}#s-rep.isop #repList{margin-top:6px}
 /* a game: both player bars exactly as wide as the board, his above it, mine under it; the clock that waits is dimmed */
@@ -1619,6 +1619,6 @@ button,input,select,textarea{font-family:var(--f-body)}
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
 <script src="notas.js?v=1"></script><script src="reales.js?v=1"></script>
-<script src="app.js?v=493"></script>
+<script src="app.js?v=494"></script>
 </body>
 </html>
