@@ -216,7 +216,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=490;
+var APP_VER=491;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -621,9 +621,13 @@ function gradeObj(o,ok){
 var RC={};function realChoice(fen){if(RC[fen]!=null)return RC[fen];var ok=false;try{var c=new Chess(fen);ok=!c.in_check()&&c.moves().length>=3}catch(e){}return RC[fen]=ok}
 /* real-choice check from the position stored in the card id (first 4 FEN fields; only the en-passant field can differ):
    replaying every card's game with chess.js on each call made the home screen take ~9 s to draw (Nov 27) */
-var UCC={};function cardChoice(c){var k=c.id||'';if(!k)return realChoice(fenOf(c.line));if(UCC[k]!=null)return UCC[k];
-  var f=k.indexOf('P|')===0?k.slice(2):k.split('|')[0];
-  return UCC[k]=f.split(' ').length===4?realChoice(f+' 0 1'):realChoice(fenOf(c.line))}
+/* Dec 26: the answer depends only on the position in the id, so it is kept between starts (it cost 0.3 s of every start) */
+var UCC={},UCS=null,UCT=0;function cardChoice(c){var k=c.id||'';if(!k)return realChoice(fenOf(c.line));if(UCC[k]!=null)return UCC[k];
+  if(!UCS){try{UCS=JSON.parse(localStorage.getItem('taller-aperturas.cc'))||{}}catch(e){UCS={}}}
+  var hk=hkey(k);if(UCS[hk]!=null)return UCC[k]=!!UCS[hk];
+  var f=k.indexOf('P|')===0?k.slice(2):k.split('|')[0],ok=f.split(' ').length===4?realChoice(f+' 0 1'):realChoice(fenOf(c.line));
+  UCS[hk]=ok?1:0;if(!UCT)UCT=setTimeout(function(){UCT=0;try{localStorage.setItem('taller-aperturas.cc',JSON.stringify(UCS))}catch(e){}},1500);
+  return UCC[k]=ok}
 function usable(c){return !c.hide&&visOf(c)!=='deep'&&!(c.kind==='mine'&&(c.s0||0)<-100)&&(!c.line||cardChoice(c))}
 function cardsOf(kind){return Object.keys(S.cards).map(function(k){return S.cards[k]}).filter(function(c){return c.kind===kind&&usable(c)})}
 function prio(c){return (c.rep?1e6:0)+(c.kind==='punish'?(c.mat>=1?2e5:0)+(c.missed?1e5:0):(c.trap?2e5:0)+(c.sev==='blunder'?1e5:0))+(c.count||1)*5e4+(c.date||0)/1e5}
@@ -1843,18 +1847,25 @@ function oplanDraw(){
   'recapturas con la dama.','desarrolla el último caballo.','cambias alfiles.','cambias tu alfil por su caballo.','el centro, como siempre.',
   'Peón al centro: más espacio y casillas para tus piezas.','avanzas en el flanco de dama.','el alfil se aparta de g4.'];
   var rx=/^…?(?:O-O(?:-O)?|[NBRQK]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)[+#]?:\s*/,n=0;
-  var R=window.REP||{};Object.keys(R).forEach(function(op){(R[op].lines||[]).forEach(function(l){var N=l.notes;if(!N||typeof N!=='object')return;
+  var R=window.REP||{},O=window.OPLAN||{};
+  /* Dec 26 (seen in the iPhone simulator: the first tap after opening took seconds): finding the repeated notes below replays every line with
+     chess.js — 1.2 s of every start. tools/notas.js does it once → notas.js (window.NOTE_DEL = {sig, d:{op:{line:[plies]}}}); sig = a hash of the
+     repertoire + the core lists, so after an edit without rerunning the tool the app just computes it as before */
+  var sg=JSON.stringify(R)+JSON.stringify(Object.keys(O).map(function(k){return [k,O[k].core||0]})),h=2166136261;for(var q=0;q<sg.length;q++)h=Math.imul(h^sg.charCodeAt(q),16777619);h=(h>>>0).toString(36);window.NOTE_SIG=h;
+  Object.keys(R).forEach(function(op){(R[op].lines||[]).forEach(function(l){var N=l.notes;if(!N||typeof N!=='object')return;
     Object.keys(N).forEach(function(p){var x=N[p],e=String(x&&(x.es!=null?x.es:x)||'');if(x&&x.vs)return;if(OBV.indexOf(e.replace(rx,''))>=0){delete N[p];n++}})})});
   window.NOTE_DROPPED=n;
   /* Dec 10, later ("the first four, five moves are the same in every line — d4, I know d4 is the first move of the London; stop saying
      the same things with the same moves, I already know them"): inside one opening, a note on a position+move that an earlier line
      already explains, or with exactly the same text, is shown only in that first line (essential lines first, then the rest in order).
      The moment a line is about (its key move) always stays. */
-  var d=0,O=window.OPLAN||{};Object.keys(R).forEach(function(op){var Ls=R[op].lines||[],core=(O[op]&&O[op].core)||[],ord=core.slice();
+  var d=0,ND=window.NOTE_DEL,LG=window.NOTE_LOG={};
+  if(ND&&ND.sig===h){Object.keys(ND.d).forEach(function(op){Object.keys(ND.d[op]).forEach(function(i){var N=R[op].lines[i].notes;ND.d[op][i].forEach(function(p){delete N[p];d++})})});window.NOTE_DEDUP=d;return}
+  Object.keys(R).forEach(function(op){var Ls=R[op].lines||[],core=(O[op]&&O[op].core)||[],ord=core.slice();
     Ls.forEach(function(_,i){if(ord.indexOf(i)<0)ord.push(i)});var seenP={},seenT={};
     ord.forEach(function(i){var l=Ls[i];if(!l||l.off||!l.notes||typeof l.notes!=='object')return;var c=new Chess(),N=l.notes;
       (l.moves||[]).forEach(function(mv,p){var k=c.fen().split(' ').slice(0,4).join(' ')+'|'+mv,x=N[p],e=x&&String(x.es!=null?x.es:x);
-        if(x&&p!==l.key){if(seenP[k]||seenT[e]){delete N[p];d++}else{seenP[k]=1;seenT[e]=1}}else if(x){seenP[k]=1}
+        if(x&&p!==l.key){if(seenP[k]||seenT[e]){delete N[p];d++;LG[op]=LG[op]||{};(LG[op][i]=LG[op][i]||[]).push(p)}else{seenP[k]=1;seenT[e]=1}}else if(x){seenP[k]=1}
         if(!c.move(mv,{sloppy:true}))return})})});
   window.NOTE_DEDUP=d})();
 var NOTE_GEN=['La mejor según el motor.','Saca el caballo hacia el centro.','Saca el alfil.',"The engine's best move.",'Develop the knight toward the center.','Develop the bishop.'];
