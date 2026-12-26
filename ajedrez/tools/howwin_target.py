@@ -55,15 +55,18 @@ def fix(r):
     r[13],r[14]=(len(a.attackers(me,o)),len(a.attackers(not me,o))) if at==o else (0,0)
     if r[6]=='pile' and (ty!=1 or at!=o):r[6]='trap' if trapped(a,o,not me) else 'other'
     return r,'same' if old==r[11] else 'moved'
-def others(src,out):
+def others(src,out,only=None):
     import chess.engine
     s=open(src).read();i=s.index('[',s.index('window.HOWWIN'));D,_=json.JSONDecoder().raw_decode(s[i:]);e=chess.engine.SimpleEngine.popen_uci('/opt/homebrew/bin/stockfish');e.configure({'Threads':1,'Hash':64})
     bal=lambda b,me:sum(V[p.piece_type]*(1 if p.color==me else -1) for p in b.piece_map().values());R={}
+    keep=json.load(open(only)) if only else None
     for r in D:
+        if keep is not None and r[0] not in keep:continue
         b=chess.Board(r[0]);me=b.turn;b0=bal(b,me);q={}
-        for x in e.analyse(b,chess.engine.Limit(depth=14),multipv=5)[1:]:
+        I=e.analyse(b,chess.engine.Limit(depth=14),multipv=5);wp=lambda c:100/(1+2.718281828**(-.00368208*max(-1500,min(1500,c))));s0=I[0]['score'].pov(me).score(mate_score=100000)
+        for x in I[1:]:
             sc=x['score'].pov(me).score(mate_score=100000)
-            if sc is None or sc<-150:continue
+            if sc is None or sc<0 or wp(s0)-wp(sc)>=20:continue      # it must also leave him well: a pawn that costs the position is no win
             c=b.copy(stack=False);k=0;pv=x['pv']
             while k<len(pv) and (k<7 or c.is_capture(pv[k])):c.push(pv[k]);k+=1
             g=bal(c,me)-b0
@@ -71,7 +74,7 @@ def others(src,out):
         if q:R[r[0]]=q
     e.quit();json.dump(R,open(out,'w'));print(len(R),'rows with another winning move')
 if __name__=='__main__':
-    if sys.argv[1]=='others':others(sys.argv[2],sys.argv[3]);sys.exit()
+    if sys.argv[1]=='others':others(*sys.argv[2:5]);sys.exit()
     O=json.load(open(sys.argv[3])) if len(sys.argv)>3 else {}
     s=open(sys.argv[1]).read();i=s.index('[',s.index('window.HOWWIN'));D,e=json.JSONDecoder().raw_decode(s[i:]);C=Counter();out=[]
     for k,r in enumerate(D):
