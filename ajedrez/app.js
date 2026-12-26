@@ -216,7 +216,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=488;
+var APP_VER=489;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -1239,7 +1239,7 @@ $('bPrevEx').onclick=function(){
   if(cur&&cur.revs&&cur.revs.length){var i=cur.revI!=null?cur.revI-1:cur.inPause?cur.revs.length-2:cur.revs.length-1;if(i>=0){showRev(i);return}}
   if(X.i>0){keepRevs();X.i--;if(X.items[X.i].t==='drill'&&X.revs&&X.revs[X.i])X.past=X.i;saveDaily();renderItem()}};
 $('bNext').onclick=function(){if(cur&&cur.thNext&&!EXP&&cur.thNext())return;keepRevs();X.i++;saveDaily();renderItem()};
-function endSession(){closeItemTime();
+function endSession(){closeItemTime();dclkStop();
   $('trBody').hidden=true;$('trEnd').hidden=false;$('trProg').style.width='100%';
   var L=[],n=X.items.length,stk=function(k){return k?t(k===1?'streak1':'streak',k):''},sk='';
   if(X.src==='weak'&&n){wStamp();sk=stk(wstreakN())}
@@ -2909,19 +2909,27 @@ function repClk(R){if(!R||!R.timed)return;if(!R.book||R.stopAt){dclkStop();retur
     var want=R.l.moves[R.ply],ar=arrowFor(B.chess.fen(),want,'#2C8A57');B.arrows=ar?[ar]:[];drawBoard();
     $('fb').className='feedback bad';$('fb').innerHTML='<b class="tout">⏱ '+t('tclkOut')+'</b> '+t('repTimeOut','<b class="mono">'+esc(want)+'</b>')})}
 function tclkSt(k){S.tclk=S.tclk||{};var d=TCLK[k];if(!S.tclk[k]||!S.tclk[k].sec)S.tclk[k]={sec:d[0],n:0};var st=S.tclk[k];if(!st.v2){st.v2=1;if(st.sec>d[0])st.sec=d[0]}if(st.sec<d[1])st.sec=d[1];return st}   /* Dec 18: a raised floor applies at once (plan 12 → 20 s) */
-function thinkStart(k,moves){if(!TCLK[k]||!cur||cur.answered)return;var st=tclkSt(k),sec=Math.round(st.sec*(1+.5*((moves||1)-1)));
+function thinkStart(k,moves){if(!TCLK[k]||!cur||cur.answered||$('trBody').hidden)return;var st=tclkSt(k),sec=Math.round(st.sec*(1+.5*((moves||1)-1)));
   cur.tk={k:k,sec:sec,c0:cur};dclkStart(sec,function(){var T=cur&&cur.tk;if(!T||T.c0!==cur||cur.answered)return;T.out=true;cur.first=false;
     try{if(cur.sd&&!cur.sd.picked)sdPick(cur.sd.r[2]==='now'?'not':'now');else if(cur.td&&!cur.td.picked)tdPick(cur.td.r[2]==='now'?'not':'now');else $('bShow').onclick()}catch(e){}later(function(){if(cur&&cur.tk===T){var fb=$('fb');if(fb&&fb.innerHTML.indexOf('⏱')<0)fb.innerHTML='<b class="tout">⏱ '+t('tclkOut')+'</b> '+fb.innerHTML}},60)})}
 function thinkDone(ok){var T=cur&&cur.tk;if(!T||T.done)return;T.done=true;var st=tclkSt(T.k),d=TCLK[T.k],used=T.sec-DCLK.left/1000;
   if(T.out)st.sec=Math.min(d[2],st.sec+3);else if(ok&&cur.first)st.sec=Math.max(d[1],st.sec-(used<=T.sec/3?4:used<=T.sec*.6?2:1));st.n=(st.n||0)+1;dclkStop();
   if(T.out)later(function(){var fb=$('fb');if(fb&&cur&&cur.tk===T&&fb.innerHTML.indexOf('⏱')<0)fb.innerHTML='<b class="tout">⏱ '+t('tclkOut')+'</b> '+fb.innerHTML},80)}
-function dclkStart(sec,onOut){DCLK.run=false;DCLK.tok++;DCLK.left=sec*1000;DCLK.onOut=onOut;var h0=$('dclk').hidden;$('dclk').hidden=false;dclkResume();if(h0)try{fitGuide()}catch(e){}}   /* the clock's row pushes the coach text down: fit it again */
+/* Dec 26 (his voice call: "make the clock go orange when it has been more than 8 seconds… if I play 5 minutes maybe 6 seconds, if I play 10 minutes
+   more time; with the bot and with the exercises, unless the exercise has less than that and turns red first"): the colour = the time spent on
+   THIS move. Orange after DCLK.pace: 8 s in every exercise; in a game with one clock for the whole game, base / 37.5 (5 min → 8 s, 10 min → 16 s,
+   3 min → 5 s: that pace lasts ~38 moves). Red = under 10 s left, or a really long think (DCLK.red, only the game exercises and the bot).
+   It counts clock time, so pauses (free analysis, the opponent's reply) never count. dclkTurn() = a new move of his starts */
+var PACE=8;
+function movePace(base){return Math.max(4,Math.round(base/37.5))}
+function dclkTurn(){DCLK.turn=DCLK.left;var el=$('dclk');if(el)el.classList.remove('slow','vslow')}
+function dclkStart(sec,onOut,o){DCLK.run=false;DCLK.tok++;DCLK.left=sec*1000;DCLK.onOut=onOut;DCLK.pace=(o&&o.pace)||PACE;DCLK.red=(o&&o.red)||0;dclkTurn();var h0=$('dclk').hidden;$('dclk').hidden=false;dclkResume();if(h0)try{fitGuide()}catch(e){}}   /* the clock's row pushes the coach text down: fit it again */
 function dclkResume(){if(DCLK.run||!DCLK.onOut)return;DCLK.run=true;var my=++DCLK.tok,t0=now(),l0=DCLK.left,el=$('dclk');
   (function tick(){if(my!==DCLK.tok)return;var left=Math.max(0,(l0-(now()-t0))/1000);DCLK.left=left*1000;
-    el.textContent=left>=10?mmss(Math.ceil(left)):'0:0'+left.toFixed(1);el.classList.toggle('low',left<10);
+    el.textContent=left>=10?mmss(Math.ceil(left)):'0:0'+left.toFixed(1);var th=DCLK.turn/1000-left,low=left<10,red=!low&&DCLK.red>0&&th>=DCLK.red;el.classList.toggle('low',low);el.classList.toggle('vslow',red);el.classList.toggle('slow',!low&&!red&&th>=DCLK.pace);
     if(left<=0){DCLK.run=false;DCLK.tok++;var f=DCLK.onOut;DCLK.onOut=null;f();return}setTimeout(tick,100)})()}
-function dclkPause(){if(!DCLK.run)return;DCLK.run=false;DCLK.tok++}
-function dclkStop(){DCLK.run=false;DCLK.tok++;DCLK.onOut=null;var el=$('dclk');if(el)el.hidden=true}
+function dclkPause(){if(!DCLK.run)return;DCLK.run=false;DCLK.tok++;$('dclk').classList.remove('slow','vslow')}
+function dclkStop(){DCLK.run=false;DCLK.tok++;DCLK.onOut=null;var el=$('dclk');if(el){el.hidden=true;el.classList.remove('low','slow','vslow')}}
 function timeOut(){$('fb').className='feedback bad';$('fb').innerHTML='⏱ '+t('timeOut')}
 function loadDrill(id){
   var D=cur.drill={id:id,n:0,ok:0,total:(cur.it&&cur.it.n)||(id==='nota'?6:id==='sqname'?8:10),t0:now()};
@@ -2932,7 +2940,7 @@ function loadDrill(id){
 function drillHead(){var D=cur.drill,f=fundById(D.id);return '<div class="op">'+kindPill('idea',esc(tt(f.t)))+' <span class="counter">'+(D.n+1)+'/'+D.total+' · ✓ '+D.ok+'</span></div>'}
 function drillStep(ok){var D=cur.drill;D.n++;if(ok)D.ok++;if(D.n>=D.total){drillEnd();return}later(drillNext,ok?350:1900)}
 function drillNext(){
-  var D=cur.drill;$('choices').hidden=true;$('choices').innerHTML='';$('fb').innerHTML='';
+  var D=cur.drill;$('choices').hidden=true;$('choices').innerHTML='';$('fb').innerHTML='';dclkTurn();
   if(D.id==='coord'){
     if(D.n===5)D.flip=!D.flip;var sq=rndSq();D.sq=sq;
     setBoard('8/8/8/8/8/8/8/8 w - - 0 1',D.flip);
@@ -3134,9 +3142,9 @@ function flashExplain(c,kind,good,sq,ok){
   return h2;
 }
 var TBAR=0;function stopBar(){TBAR++}
-function timerBar(ms,cb){var el=$('tmr');if(!el){later(cb,ms);return}var t0=now(),ck=$('clk'),my=++TBAR;
+function timerBar(ms,cb){var el=$('tmr');if(!el){later(cb,ms);return}var t0=now(),my=++TBAR;
   (function tick(){if(my!==TBAR)return;var left=Math.max(0,1-(now()-t0)/ms);el.style.width=(left*100)+'%';el.classList.toggle('low',left<.3);
-    if(ck){var sc=left*ms/1000;ck.textContent=sc>=10?'0:'+Math.floor(sc):'0:0'+sc.toFixed(1);ck.classList.toggle('low',sc<10)}if(left<=0){cb();return}later(tick,100)})()}
+    if(left<=0){cb();return}later(tick,100)})()}
 /* Rush */
 function loadRush(){
   var pool=puzPool(['hanging','mate1','fork','backrank','pin'],1350).concat(puzPool(['mate2'],1300)).sort(function(a,b){return a.k-b.k});
@@ -3149,17 +3157,17 @@ function rushNext(){
   var R=cur.rush;if(R.lives<=0||R.n>=R.pool.length||R.ok>=R.max){rushEnd();return}
   var it=R.pool[R.n++],a=afterFirst(it.p),c=a.c,me=c.turn();R.cur={p:it.p,ply:1,me:me,done:false};seenPuz(it.p.id);
   setBoard(c.fen(),me==='b',a.m.san,it.p.fen);B.locked=false;slideIn();$('fb').innerHTML='';
-  $('prompt').innerHTML=rushHead()+'<div class="bigq">'+t('rushQ')+'</div><div class="clockrow"><span class="clock" id="clk"></span><div class="timer"><span id="tmr"></span></div></div>';
+  $('prompt').innerHTML=rushHead()+'<div class="bigq">'+t('rushQ')+'</div>';
   var tok=R.tok=(R.tok||0)+1;R.t0=now();
-  timerBar(R.sec*1000,function(){if(R.tok===tok&&!R.cur.done)rushFail(t('rushTime'))});
+  dclkStart(R.sec,function(){if(cur&&cur.rush===R&&R.tok===tok&&!R.cur.done)rushFail(t('rushTime'))});
   B.onMove=function(mv){var P=R.cur;if(P.done)return;var want=P.p.m[P.ply];
     var ok=mv.san===want||(P.ply===P.p.m.length-1&&B.chess.in_checkmate());
     if(!ok){B.marks[mv.to]='bad';drawBoard();rushFail('',mv.san);return}
     P.ply++;B.marks[mv.to]='ok';drawBoard();
-    if(P.ply>=P.p.m.length){P.done=true;stopBar();R.ok++;markPuz(P.p,true);R.times.push((now()-R.t0)/1000);R.tok++;B.locked=true;$('fb').className='feedback good';$('fb').textContent='✓';later(rushNext,500);return}
-    B.locked=true;later(function(){oppGo(P.p.m[P.ply],function(){return cur&&cur.rush===R&&R.cur===P&&!P.done},function(){P.ply++;B.locked=false})},200)};
+    if(P.ply>=P.p.m.length){P.done=true;dclkPause();R.ok++;markPuz(P.p,true);R.times.push((now()-R.t0)/1000);R.tok++;B.locked=true;$('fb').className='feedback good';$('fb').textContent='✓';later(rushNext,500);return}
+    B.locked=true;later(function(){oppGo(P.p.m[P.ply],function(){return cur&&cur.rush===R&&R.cur===P&&!P.done},function(){P.ply++;B.locked=false;dclkTurn()})},200)};
 }
-function rushFail(msg,wrong){stopBar();var R=cur.rush,P=R.cur;P.done=true;R.lives--;B.locked=true;R.tok++;R.missed.push({p:P.p,ply:P.ply,wrong:wrong||null,t:R.n});
+function rushFail(msg,wrong){dclkPause();var R=cur.rush,P=R.cur;P.done=true;R.lives--;B.locked=true;R.tok++;R.missed.push({p:P.p,ply:P.ply,wrong:wrong||null,t:R.n});
   var f=B.chess.fen();try{B.chess.undo()}catch(e){}var ar=arrowFor(B.chess.fen(),P.p.m[P.ply],'#2C8A57');if(!ar){B.chess=new Chess(f)}B.arrows=ar?[ar]:[];drawBoard();
   $('fb').className='feedback bad';$('fb').innerHTML=(msg?msg+' ':'')+'✗ '+t('bestWas',esc(P.p.m[P.ply]))+' <span class="small">'+t('flashReview')+'</span>';$('prompt').querySelector('.counter').textContent='❤'.repeat(Math.max(0,R.lives))+'🤍'.repeat(3-Math.max(0,R.lives))+' · ✓ '+R.ok;
   /* pause: the clock is stopped; see the solution, step it with ▶, explained in words, then continue */
@@ -3167,7 +3175,7 @@ function rushFail(msg,wrong){stopBar();var R=cur.rush,P=R.cur;P.done=true;R.live
   var f0=anChess(P.ply).fen();$('why').innerHTML='';showWhy([fold(t('stStep'),story(f0,P.p.m.slice(P.ply),new Chess(f0).turn(),8))]);
   var ch=$('choices');ch.hidden=false;ch.classList.remove('grid');ch.innerHTML='<button class="btn primary" id="bRushNext">'+t('flashNextR')+'</button>';
   $('bRushNext').onclick=function(){anOff();cur.answered=false;B.onMove=null;$('why').hidden=true;$('choices').hidden=true;rushNext()}}
-function rushEnd(){stopBar();var R=cur.rush;R.ended=true;var s=S.drill.rush||(S.drill.rush={best:0,bestT:0,runs:0});s.runs++;addTot('rush',R.ok);var better=R.ok>s.best;if(better)s.best=R.ok;
+function rushEnd(){dclkStop();var R=cur.rush;R.ended=true;var s=S.drill.rush||(S.drill.rush={best:0,bestT:0,runs:0});s.runs++;addTot('rush',R.ok);var better=R.ok>s.best;if(better)s.best=R.ok;
   /* the clock adapts: solving comfortably -> less time next run; struggling -> a bit more */
   var avg=R.times.length?R.times.reduce(function(a,b){return a+b},0)/R.times.length:0,sec=R.sec,msg='';s.sec=sec;
   if(R.ok>=Math.min(8,R.max)&&avg<sec*.5&&sec>8){s.sec=Math.max(8,sec-(avg<sec*.3?5:3));msg=t('rushFaster',s.sec)}
@@ -3621,7 +3629,7 @@ function calcNext(){
       finish(false,'✗ '+t(x.att?'calcBadAtt':'calcBad','<b class="mono">'+esc(s)+'</b>',sanSeq(sol)),null);return}
     h.move(s);done.push(s);
     if(2*k+1>=sol.length){finish(true,'✓ '+t(x.att?'calcOkAtt':'calcOk',sanSeq(sol)));return}
-    h.move(sol[2*k+1]);done.push(sol[2*k+1]);k++;draw();
+    h.move(sol[2*k+1]);done.push(sol[2*k+1]);k++;dclkTurn();draw();
   };
   draw();
   var steps=Math.ceil(sol.length/2),myPos=C.n;dclkStart(30*steps+15,function(){if(!cur||cur.calc!==C||C.n!==myPos||cur.answered)return;finish(false,'⏱ '+t('timeOut')+' '+t('calcSol',sanSeq(sol)))});
@@ -3851,7 +3859,7 @@ function alarmStart(){
   A.pre={fen:A.fen0,p:look};look.then(function(r){if(r&&A.s0==null)A.s0=r.s;if(r&&A.mat0==null)A.mat0=capBal(A.fen0,r.pv,A.me)});
   Promise.all([Engine.init(),landed]).then(function(v){if(cur.alarm!==A||A.over)return;if(!v[0]){alarmEnd('noeng');return}
     B.locked=false;A.tTurn=now();A.swN=0;slowWatch(A);
-    dclkStart(A.win?winSec():A.N*(A.keep?keepSec():alSecN()),function(){if(cur.alarm===A&&!A.over)alarmEnd('time')})});
+    dclkStart(A.win?winSec():A.N*(A.keep?keepSec():alSecN()),function(){if(cur.alarm===A&&!A.over)alarmEnd('time')},{red:slowRed(A)})});
 }
 /* ---------- Dec 21: game against the bot (his words: "learn to play faster and practise the two questions without losing my rating…
    against a 1500 bot… if they are aggressive, a gambit, a closed position or a defence, I want to try that") ----------
@@ -3975,7 +3983,7 @@ function botHead(G){var b=Math.max(0,G.bsec),d=botDiff(G),sk=G.cfg&&G.cfg.sty===
 function botStart(cfg){$('prompt').onclick=null;preDrop();var me=cfg.side==='r'?(Math.random()<.5?'w':'b'):cfg.side,st=botSt();
   /* Dec 22 ('Al azar': he doesn't want to choose; like a real opponent, the style is a surprise, named at the end) */
   var sty=cfg.sty==='rnd'?['mix','agg','gam','closed','solid','rev'][Math.floor(Math.random()*6)]:cfg.sty;
-  var ops=me==='w'?['london']:['caro','slav'],G=cur.bot={me:me,sty:sty,cfg:cfg,elo:botLvlOf(cfg),auto:!(cfg.lvl&&cfg.lvl!=='auto'),c:new Chess(),hist:[],fen0:new Chess().fen(),bsec:300,mine:0,mySec:0,slow:0,over:false,tTurn:0,clk:[]};
+  var ops=me==='w'?['london']:['caro','slav'],G=cur.bot={me:me,sty:sty,cfg:cfg,elo:botLvlOf(cfg),auto:!(cfg.lvl&&cfg.lvl!=='auto'),c:new Chess(),hist:[],fen0:new Chess().fen(),base:300,bsec:300,mine:0,mySec:0,slow:0,over:false,tTurn:0,clk:[]};
   G.all=botLines(ops,'mix');G.lines=sty==='rev'?[]:botLines(ops,sty);if(sty==='rev')revPrep(G);if(G.lines.length)G.tl=G.lines[Math.floor(Math.random()*G.lines.length)];
   Engine.init();anOff();cur.answered=false;$('trBody').classList.remove('answered');$('why').hidden=true;$('choices').hidden=true;$('guide').hidden=true;$('fb').className='feedback';$('fb').textContent='';
   setBoard(G.fen0,me==='b');B.locked=true;B.onMove=onBotMove;$('prompt').innerHTML=botHead(G);
@@ -3985,15 +3993,13 @@ function botStart(cfg){$('prompt').onclick=null;preDrop();var me=cfg.side==='r'?
   var flTxt=function(sure){fl.classList.toggle('sure',!!sure);fl.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span>'+t(sure?'botResSure':'botRes')+'</span>'};flTxt(false);
   fl.onclick=function(){if(cur.bot!==G||G.over)return;if(G.rq&&now()-G.rq<3000){botEnd(-1,'res');return}G.rq=now();flTxt(true);setTimeout(function(){if(cur.bot===G&&!G.over){G.rq=0;flTxt(false)}},3000)};
   $('trBody').classList.add('botlive');var cr=$('clkrow');if(cr&&!$('pbarMe')){var pm=document.createElement('div');pm.id='pbarMe';pm.className='pbar me';cr.insertBefore(pm,cr.firstChild)}
-  G.sw=setInterval(function(){if(cur.bot!==G||G.over){clearInterval(G.sw);var c0=$('dclk');if(c0)c0.classList.remove('slow','vslow');return}
-    var el=$('dclk');if(!el||B.locked||!G.tTurn)return;var e=(now()-G.tTurn)/1000;el.classList.toggle('slow',e>=20&&e<40);el.classList.toggle('vslow',e>=40)},300);
-  dclkStart(300,function(){if(cur.bot===G&&!G.over)botEnd(-1,'time')});dclkPause();botBars(G);
+  dclkStart(G.base,function(){if(cur.bot===G&&!G.over)botEnd(-1,'time')},{pace:movePace(G.base),red:5*movePace(G.base)});dclkPause();botBars(G);
   if(me==='b')botMove(G);else botMyTurn(G)}
-function botMyTurn(G){if(G.over)return;B.locked=false;B.onMove=onBotMove;G.tTurn=now();dclkResume();$('prompt').innerHTML=botHead(G);G.pulse=false;botBars(G);   /* Dec 22 ("I'd like to see who is ahead in material") */}
+function botMyTurn(G){if(G.over)return;B.locked=false;B.onMove=onBotMove;G.tTurn=now();dclkTurn();dclkResume();$('prompt').innerHTML=botHead(G);G.pulse=false;botBars(G);   /* Dec 22 ("I'd like to see who is ahead in material") */}
 function botOver(G){var c=G.c;if(c.in_checkmate())return [c.turn()===G.me?-1:1,'mate'];if(c.in_stalemate())return [0,'stale'];if(c.in_threefold_repetition())return [0,'rep'];
   if(c.insufficient_material())return [0,'mat'];if(c.in_draw())return [0,'d50'];return null}
 function onBotMove(mv){var G=cur.bot;if(!G||G.over)return;B.locked=true;dclkPause();var e=(now()-G.tTurn)/1000;G.mine++;G.mySec+=e;if(e>30)G.slow++;
-  var dk=$('dclk');if(dk)dk.classList.remove('slow','vslow');G.c.move(mv.san,{sloppy:true});G.hist.push(mv.san);G.clk.push(Math.round(DCLK.left/1000));botBars(G);
+  G.c.move(mv.san,{sloppy:true});G.hist.push(mv.san);G.clk.push(Math.round(DCLK.left/1000));botBars(G);
   var o=botOver(G);if(o){botEnd(o[0],o[1]);return}botMove(G)}
 function botMove(G){var t0=now(),prev=G.c.fen();
   botPick(G).then(function(p){if(cur.bot!==G||G.over)return;var ply=G.hist.length,base=p.book?400+Math.random()*700:ply<20?900+Math.random()*1800:1200+Math.random()*3500;
@@ -4021,11 +4027,12 @@ function botEnd(res,why){var G=cur.bot;if(!G||G.over)return;G.over=true;$('trBod
   $('prompt').innerHTML=botHead(G);gameAgain({t:'bot',side:G.cfg.side,sty:G.cfg.sty,lvl:G.cfg.lvl,_g:1});var a=$('bGmAgain');if(a)a.textContent='↺ '+t('botAgain')}
 /* Dec 4 ("I don't even notice the time going: I think a few seconds have passed and the minutes are gone"): in the game exercises, after
    30 s on one move the clock turns amber and knocks once; after 60 s it turns red and knocks again — so the feeling of time is trained */
-function slowWatch(A){if(A.sw)return;A.sw=setInterval(function(){if(cur.alarm!==A||A.over){clearInterval(A.sw);var c0=$('dclk');if(c0)c0.classList.remove('slow','vslow');return}
-  var el=$('dclk');if(!el||B.locked||!A.tTurn)return;var e=(now()-A.tTurn)/1000,t1=A.win?10:A.keep?30:15,t2=A.win?20:A.keep?60:30;el.classList.toggle('slow',e>=t1&&e<t2);el.classList.toggle('vslow',e>=t2);
+function slowRed(A){return A.win?20:A.keep?60:30}
+function slowWatch(A){if(A.sw)return;A.sw=setInterval(function(){if(cur.alarm!==A||A.over){clearInterval(A.sw);return}   /* the knocks; the colours are in dclkResume (Dec 26) */
+  if(B.locked||!A.tTurn||!DCLK.run)return;var e=(now()-A.tTurn)/1000,t1=A.win?10:A.keep?30:15,t2=slowRed(A);
   if(e>=t1&&A.swN<1){A.swN=1;try{snd('check')}catch(_){}}if(e>=t2&&A.swN<2){A.swN=2;try{snd('check')}catch(_){}}},300)}   /* Dec 7: in Gana la partida 10 s / 20 s — in his winning endgames moves thought > 20 s slipped 33 % of the time, < 5 s 11 % */
 function onAlarmMove(mv){
-  var A=cur.alarm;if(!A||A.over)return;B.locked=true;dclkPause();A.swN=0;A.noteHtml='';var dk=$('dclk');if(dk)dk.classList.remove('slow','vslow');var c=B.chess,san=mv.san,fenB=A.fenCur;A.noteIt=null;A.okNote='';gameBar(A);$('guide').hidden=true;
+  var A=cur.alarm;if(!A||A.over)return;B.locked=true;dclkPause();A.swN=0;A.noteHtml='';var c=B.chess,san=mv.san,fenB=A.fenCur;A.noteIt=null;A.okNote='';gameBar(A);$('guide').hidden=true;
   if(c.in_checkmate()){A.n++;A.hist.push(san);alarmEnd('mate');return}
   if(A.win&&c.in_stalemate()){A.alarms++;A.list.push({fen:fenB,san:san,rep:'',why:t('winStale'),sb:A.s,sa:0,prev:A.prevB||A.prev||null,k:A.n+1,line:[san]});A.n++;A.hist.push(san);alarmEnd('draw');return}   /* Dec 3: he stalemated a +18 game. Dec 11: no take-back any more — the game ends drawn and the review shows the move */
   if(c.in_stalemate()||c.in_draw()){A.n++;A.hist.push(san);alarmEnd('draw');return}
@@ -4087,7 +4094,7 @@ function onAlarmMove(mv){
       B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';drawBoard();snd(sndFor(m));
       if(c.in_checkmate()){alarmEnd('lost');return}if(c.in_stalemate()||c.in_draw()){alarmEnd('draw');return}
       A.s=sa;A.fenCur=c.fen();A.pre={fen:A.fenCur,p:analyse(A.fenCur,ALPRE)};if(A.s<=-900){alarmEnd('lostpos');return}
-      $('prompt').innerHTML=alarmHead();if(A.noteHtml){$('fb').className='feedback bad';$('fb').innerHTML=A.noteHtml}else if(A.okNote){$('fb').className='feedback good';$('fb').innerHTML=A.okNote}else{$('fb').className='feedback';$('fb').textContent=''}B.locked=false;gameBar(A);A.tTurn=now();dclkResume()})},250);
+      $('prompt').innerHTML=alarmHead();if(A.noteHtml){$('fb').className='feedback bad';$('fb').innerHTML=A.noteHtml}else if(A.okNote){$('fb').className='feedback good';$('fb').innerHTML=A.okNote}else{$('fb').className='feedback';$('fb').textContent=''}B.locked=false;gameBar(A);A.tTurn=now();dclkTurn();dclkResume()})},250);
   });
 }
 /* Nov 29 (his screenshot, 4 alarms: "moves where I don't see that I'm losing, maybe in 2-3 moves — show me how I end up losing"; and "the
@@ -4212,7 +4219,7 @@ function keepLate(A,it,c,rep){
 function keepBack(A,it){B.animTok=(B.animTok||0)+1;A.watching=false;$('trBody').classList.remove('alwatch');if(cur.alarm!==A||A.over)return;
   setBoard(it.fen,A.me==='b');B.onMove=onAlarmMove;B.arrows=[];drawBoard();A.fenCur=it.fen;
   $('choices').hidden=true;$('choices').className='choices';$('guide').hidden=true;$('prompt').innerHTML=alarmHead();
-  $('fb').className='feedback';$('fb').textContent=t('kpTry');B.locked=false;A.tTurn=now();dclkResume()}
+  $('fb').className='feedback';$('fb').textContent=t('kpTry');B.locked=false;A.tTurn=now();dclkTurn();dclkResume()}
 /* Dec 3 ("I reach winning positions and can't finish them: stalemate at +18, lost on time at +30, the queen lost at +5"; "you're the
    coach, you decide"): GANA LA PARTIDA — a won position from his games (conv.js, +3…+9), played to MATE against the full-strength phone
    engine, with a real clock (winSec: 3:00 to start, + 2 s per move; −15 s after each win, +15 s after a failure, 1:30…4:00). The alarm
@@ -5177,7 +5184,7 @@ function loadPuz(l,p){
 }
 function puzOpp(){var P=cur.puz,c0=cur,mm=null;try{mm=new Chess(B.chess.fen()).move(P.p.m[P.ply],{sloppy:true})}catch(e){}if(mm&&!P.slid){P.slid=1;B.locked=true;var tk=B.animTok;animSq(mm.from,mm.to,0,function(){if(cur!==c0||cur.puz!==P||B.animTok!==tk)return;puzOpp();snd(sndFor(mm))});return}P.slid=0;   /* Dec 21: the opponent's move slides in */
   var fen=B.chess.fen(),m=B.chess.move(P.p.m[P.ply],{sloppy:true});if(m){B.marks={};B.marks[m.from]='last';B.marks[m.to]='last'}P.ply++;drawBoard();
-  if(P.ply>=P.p.m.length){puzSolved();return}B.locked=false;cur.fen=B.chess.fen()}
+  if(P.ply>=P.p.m.length){puzSolved();return}B.locked=false;dclkTurn();cur.fen=B.chess.fen()}
 function onPuzMove(mv){
   var P=cur.puz,want=P.p.m[P.ply];B.locked=true;
   var ok=mv.san===want||(P.ply===P.p.m.length-1&&B.chess.in_checkmate());
@@ -5799,7 +5806,11 @@ document.addEventListener('visibilitychange',function(){if(!cloudOn())return;
 /* Dec 2: the question / verdict share one box of fixed height above the board (phones); the line chips of the coach bubble sit at its
    bottom (#slotNav) so the bubble under the board keeps only its sentence */
 (function(){var pr=$('prompt'),fb=$('fb');if(!pr||!fb)return;var sb=document.createElement('div');sb.id='slotbox';pr.parentNode.insertBefore(sb,pr);sb.appendChild(pr);sb.appendChild(fb);var sn=document.createElement('div');sn.id='slotNav';sb.appendChild(sn)})();
-(function(){var c=$('dclk'),bw=$('boardwrap');if(!c||!bw)return;var row=document.createElement('div');row.id='clkrow';bw.parentNode.insertBefore(row,bw);var m=document.createElement('span');m.id='matchip';m.hidden=true;row.appendChild(m);row.appendChild(c)})();
+(function(){var c=$('dclk'),bw=$('boardwrap');if(!c||!bw)return;var row=document.createElement('div');row.id='clkrow';bw.parentNode.insertBefore(row,bw);var m=document.createElement('span');m.id='matchip';m.hidden=true;row.appendChild(m);row.appendChild(c);
+  /* Dec 26 ("I also want to see the clock in this upper part"): on phones his clock sits at the top, in the middle of the header, always in the
+     same place (exercises and bot games); it takes the progress bar's place while he thinks. On a computer it stays right above the board */
+  var pg=document.querySelector('.trhead .progress'),cell=document.createElement('div');cell.id='pgc';pg.parentNode.insertBefore(cell,pg);cell.appendChild(pg);
+  var mq=window.matchMedia('(max-width:979px)'),place=function(){(mq.matches?cell:row).appendChild(c)};place();try{mq.addEventListener('change',place)}catch(e){}})();
 applyStatic();B.chess=new Chess();drawBoard();boot();
 /* updates: check for a new version on start and whenever the app comes back; when the new one takes over, reload once (unless mid-exercise) */
 if('serviceWorker' in navigator&&location.protocol==='https:'){
