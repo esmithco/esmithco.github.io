@@ -118,7 +118,7 @@ STEPL={
  'file':{1:'Rc1'},
  'pend':{1:'!Re6',2:'!Re6 Rxe6+ Kxe6 Kxh5'},
  'rook':{2:'Ra2'},
- 'gp_englund':{0:'dxe5 Nc6 Nf3 Qe7',1:'Bf4 Qb4+ Bd2 Qxb2'},
+ 'gp_englund':{0:'dxe5 Nc6 Nf3 Qe7',3:'Bf4 Qb4+ Bd2 Qxb2'},
  'sys_london':{1:'e3',2:'Bg3',3:'Bg3',4:'Bc2'},
  'sys_caro':{1:'Bxf3 Qxf3',2:'Bxe2 Qxe2'},
  'sys_slav':{1:'Bxf3 exf3',2:'Be6'}}

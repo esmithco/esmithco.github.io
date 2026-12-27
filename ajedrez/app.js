@@ -216,7 +216,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=500;
+var APP_VER=501;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -778,10 +778,10 @@ function buildToday(n){
   var sy=function(op){return window.SYS?sysItems(op,2):[]};
   /* Dec 22 (his Englund: 8 wins, 9 losses since 2024, 3 losses in two weeks): the gambit's plan on the board the first time, then 2 positions from his own Englund games every day */
   /* Dec 25: the same for the Caro Advance (9 wins, 18 losses with …Bf5 since October): its plan the first time, then 2 positions from his own Advance games */
-  var gb=function(op){var Lg=(GAMOP[op]||[]).filter(function(x){return gamRows(x).length}),g=Lg.slice().reverse().filter(function(x){return !S.seenLesson['gp_'+x]})[0]||Lg[(Math.floor(Date.now()/864e5)+n)%(Lg.length||1)];if(!g)return [];var a=gamItems(g,2);if(!S.seenLesson['gp_'+g]&&window.GPLAN&&GPLAN[g])a.unshift({t:'gplan',g:g});return a};
+  var gb=function(op){var Lg=(GAMOP[op]||[]).filter(function(x){return gamRows(x).length}),g=Lg.slice().reverse().filter(function(x){return !S.seenLesson[gpKey(x)]})[0]||Lg[(Math.floor(Date.now()/864e5)+n)%(Lg.length||1)];if(!g)return [];var a=gamItems(g,2);if(!S.seenLesson[gpKey(g)]&&window.GPLAN&&GPLAN[g])a.unshift({t:'gplan',g:g});return a};
   /* Dec 26 ("against gambits, against aggressive openings, against all of them"): 3 real attacks per opening take the place of the 2 'Tu
      sistema' positions (that exercise stays on each opening's page); one theory a day (the first opening whose attacks he has not walked) */
-  var aqT=0,aq=function(op){var a=atqItems(op,3),g=ATQOP[op];if(a.length&&!aqT&&!S.seenLesson['gp_'+g]&&window.GPLAN&&GPLAN[g]){aqT=1;a.unshift({t:'gplan',g:g})}return a.length?a:sy(op)},
+  var aqT=0,aq=function(op){var a=atqItems(op,3),g=ATQOP[op];if(a.length&&!aqT&&!S.seenLesson[gpKey(g)]&&window.GPLAN&&GPLAN[g]){aqT=1;a.unshift({t:'gplan',g:g})}return a.length?a:sy(op)},
       gb1=function(op){var a=gb(op);return a.length&&a[0].t==='gplan'&&aqT?[]:a.slice(0,a[0]&&a[0].t==='gplan'?2:1)};
   var it=[lL].concat(aq('london'),gb1('london'),wk('london',lL),opunPick(1),[lC],aq('caro'),gb1('caro'),wk('caro',lC),[lS],aq('slav'),wk('slav',lS)).filter(Boolean);   /* Dec 21 (his results: 55 % on 42 positions, and it trained the same moment as Tu sistema; he said "do what I need"): no 'after the book' (2400) item; Tu sistema covers leaving the book with positions from his own games */   /* Dec 15: the trap moment before the 'after the book' items, so the trim never drops it */
   /* Dec 25: over 14 minutes, one position goes from the opening that has the most — cutting from the end always emptied the last one (1.d4) */
@@ -1979,8 +1979,10 @@ function wdlHtml(a,small){var x=wdl(a);if(!x.n)return '';var c=x.pct>=55?'good':
 /* Dec 14 ("if I leave an opening line before seeing it move by move, it skips it as if I had seen it"): the first demo now counts as seen
    only when he reached its LAST move (S.dseen, synced), and a line is new again until it is finished WITHOUT mistakes after the section's
    last restart (pathDone) — a line he left half-way, or finished with mistakes, comes back with its demo */
-function demoDone(op,i){var g=planOf(op,i),r=(S.pathReset||{})[op+':'+(g?g.k:'other')]||0;return ((S.dseen||{})[lineId(op,i)]||0)>r}
-function pathDone(op,i){var st=S.rep[lineId(op,i)];if(!st)return false;var g=planOf(op,i),r=(S.pathReset||{})[op+':'+(g?g.k:'other')]||0;return r?(st.at||0)>r:true}
+/* Dec 27: a line whose MOVES were rewritten carries nv (ms): what he learned before that date was another line, so it starts new, with its demo */
+function lineCut(op,i){var g=planOf(op,i);return Math.max((S.pathReset||{})[op+':'+(g?g.k:'other')]||0,(REP[op].lines[i]||{}).nv||0)}
+function demoDone(op,i){var r=lineCut(op,i);return ((S.dseen||{})[lineId(op,i)]||0)>r}
+function pathDone(op,i){var st=S.rep[lineId(op,i)];if(!st)return false;var r=lineCut(op,i);return r?(st.at||0)>r:true}
 function sectionItems(op,L){var it=[];L.forEach(function(i){it.push({t:'line',op:op,i:i});it=it.concat(lposItems(op,i,2))});
   var g=planOf(op,L[0]),all=g?g.g.filter(function(i){return REP[op].lines[i]&&!REP[op].lines[i].off}):L,rev=[];
   all.forEach(function(i){var c=lposItems(op,i,6);if(c.length)rev.push(c[Math.floor(Math.random()*c.length)])});
@@ -2694,7 +2696,8 @@ function atqItems(op,n){var g=ATQOP[op],A=gamRows(g),out=[],last={};if(!A.length
 function atqPool(op){var o=[];Object.keys(ATQOP).forEach(function(k){if(op&&k!==op)return;gamRows(ATQOP[k]).forEach(function(r){if(r[14]!=='calm'&&!r[15]&&r[8]>=-80&&r[8]<=250)o.push([r[0],r[1]])})});return o}
 function atqSession(op){var g=ATQOP[op],a=atqItems(op,8);if(!a.length)return;if(window.GPLAN&&GPLAN[g])a.unshift({t:'gplan',g:g});a.push({t:'alarm',n:12,src:'atq',op:op});startSession(a,'rep')}
 function gamSession(g){if(!g)return;var a=gamItems(g,10);if(!a.length)return;if(window.GPLAN&&GPLAN[g])a.unshift({t:'gplan',g:g});startSession(a,'rep')}
-function loadGPlan(g){var L=window.GPLAN&&GPLAN[g];if(!L){skip();return}S.seenLesson['gp_'+g]=1;
+function gpKey(g){return 'gp_'+g+((window.GPLAN&&GPLAN[g]||{}).v||'')}   /* v = the lesson changed enough to be shown again */
+function loadGPlan(g){var L=window.GPLAN&&GPLAN[g];if(!L){skip();return}S.seenLesson[gpKey(g)]=1;
   cur.splan={L:L,i:0,gp:1,key:'gp_'+g};setBar(null,false);B.locked=true;
   $('prompt').innerHTML='<div class="op">'+kindPill('rep',esc(gamTx(g,'t','gamT')))+'</div><div class="bigq">'+esc(tt(L.t))+'</div>';
   $('trBody').classList.add('answered');$('fb').className='feedback';$('fb').innerHTML='<b class="slotT">'+esc(tt(L.t))+'</b>';setBtns({next:true});gplanDraw()}
