@@ -797,7 +797,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .ophero .opdesc{margin:4px 0 0;color:var(--muted);font-size:.95rem}
   .ophero .opst{margin:8px 0 0;font-size:.85rem}
   #bRepLearn{width:100%;padding:14px 8px;font-size:1.05rem;border-radius:14px;margin:16px 0 8px}
-  #bRepGam{width:100%;padding:12px 8px;font-size:1rem;border-radius:14px;margin:0 0 8px}
+  #bRepGam,#bRepGam2{width:100%;padding:12px 8px;font-size:1rem;border-radius:14px;margin:0 0 8px}
   #bRepAtq,#bRepSys{width:100%;padding:14px 8px;font-size:1.05rem;border-radius:14px;margin:14px 0 8px}
   #s-rep #bRepLearn{margin:0 0 8px;padding:12px 8px;font-size:1rem}
   #s-rep>.row{grid-template-columns:repeat(3,1fr)!important;margin:0 0 6px!important}
@@ -1385,8 +1385,8 @@ button,input,select,textarea{font-family:var(--f-body)}
 .opback{border-radius:50%!important}.opbig,.opb{border-radius:16px!important}
 .opcard{padding:14px!important}
 #s-rep.isop{gap:10px!important}#s-rep.isop .btn{margin:0!important}
-#s-rep.isop:not([hidden]):has(#bRepGam:not([hidden])){display:grid!important;grid-template-columns:1fr 1fr}#s-rep.isop:has(#bRepGam:not([hidden]))>*{grid-column:1/-1}#s-rep.isop #bRepGam,#s-rep.isop:has(#bRepGam:not([hidden])) #bRepLearn{grid-column:auto!important}
-#s-rep.isop #bRepGam,#s-rep.isop #bRepLearn{font-size:.95rem!important;padding-left:8px;padding-right:8px;white-space:nowrap}
+#s-rep.isop:not([hidden]):has(#bRepGam:not([hidden])){display:grid!important;grid-template-columns:1fr 1fr}#s-rep.isop:has(#bRepGam:not([hidden]))>*{grid-column:1/-1}#s-rep.isop #bRepGam,#s-rep.isop #bRepGam2,#s-rep.isop:has(#bRepGam:not([hidden])) #bRepLearn{grid-column:auto!important}#s-rep.isop:has(#bRepGam2:not([hidden])) #bRepLearn{grid-column:1/-1!important}
+#s-rep.isop #bRepGam,#s-rep.isop #bRepGam2,#s-rep.isop #bRepLearn{font-size:.95rem!important;padding-left:8px;padding-right:8px;white-space:nowrap}
 #s-rep.isop>.row{gap:10px!important}#s-rep.isop #repList{margin-top:6px}
 /* a game: both player bars exactly as wide as the board, his above it, mine under it; the clock that waits is dimmed */
 .pbar .pav{width:34px!important;height:34px!important;border-radius:11px!important;background:#6B5141!important;color:#FFF8EE!important;--c:#6B5141}.pbar .pav.me{background:var(--accent)!important}.pbar .pav svg{width:27px!important;height:27px!important}
@@ -1499,6 +1499,7 @@ button,input,select,textarea{font-family:var(--f-body)}
     <button class="btn primary o-only" id="bRepAtq" type="button" hidden></button>
     <button class="btn o-only" id="bRepSys" type="button"></button>
     <button class="btn o-only" id="bRepGam" type="button" hidden></button>
+    <button class="btn o-only" id="bRepGam2" type="button" hidden></button>
     <button class="btn o-only" id="bRepLearn" type="button"></button>
     <div class="row o-only"><button class="btn" id="bRepGo"></button><button class="btn" id="bRepEx" data-t="repEx"></button><button class="btn" id="bRepQuiz"></button></div>
     <div class="list o-only" id="repList"></div>
@@ -1581,10 +1582,10 @@ button,input,select,textarea{font-family:var(--f-body)}
 </nav>
 <script src="iconos.js?v=2"></script>
 <script src="chess.js?v=2"></script>
-<script src="textos.js?v=270"></script>
+<script src="textos.js?v=271"></script>
 <script src="conceptos.js?v=1"></script>
-<script src="repertorio.js?v=52"></script>
-<script src="planes_aperturas.js?v=37"></script>
+<script src="repertorio.js?v=53"></script>
+<script src="planes_aperturas.js?v=38"></script>
 <script src="planes_vis.js?v=11"></script>
 <script src="preguntas_aperturas.js?v=5"></script>
 <script src="estadisticas.js?v=2"></script>
@@ -1621,11 +1622,12 @@ button,input,select,textarea{font-family:var(--f-body)}
 <script src="sistema_teoria.js?v=1"></script>
 <script src="gambitos.js?v=1"></script>
 <script src="avance.js?v=1"></script>
-<script src="ataques.js?v=1"></script>
+<script src="ataques.js?v=2"></script>
+<script src="alien.js?v=1"></script>
 <script src="ganar.js?v=2"></script>
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
-<script src="notas.js?v=2"></script><script src="reales.js?v=2"></script>
-<script src="app.js?v=499"></script>
+<script src="notas.js?v=3"></script><script src="reales.js?v=2"></script>
+<script src="app.js?v=500"></script>
 </body>
 </html>
