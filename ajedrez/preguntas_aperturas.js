@@ -20,6 +20,11 @@ window.OQUIZ=[
     en:['It holds d4 and gives your bishop the c2 square if Black plays …c4','It prepares c4 next move','It opens the c-file for your rook','It prepares b4 and b5 against their king']},
  a:0,w:{es:'Contra …c5 el peón de d4 recibe presión; c3 lo aguanta. Y si …c4 ataca tu alfil de d3, se retira a c2 sin dejar de mirar h7.',en:'Against …c5 the d4 pawn is under pressure; c3 holds it. And if …c4 hits your d3 bishop, it drops to c2 and still eyes h7.'}},
 
+{id:'oq_l9',g:'bf5',op:'london',fen:'rn1qkb1r/ppp1pppp/5n2/3p1b2/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 1 4',
+ q:{es:'Copiaron tu alfil con …Bf5. ¿Qué miras antes de jugar c4?',en:'They copied your bishop with …Bf5. What do you look at before playing c4?'},
+ o:{es:['Si su peón de e sigue en casa','Si ya enrocó','Si tu peón está en c3','Si su dama sigue en d8'],
+    en:['Whether their e-pawn is still home','Whether they have castled','Whether your pawn is on c3','Whether their queen is still on d8']},
+ a:0,w:{es:'Con ese peón en e7, su alfil de f8 está encerrado: no hay jaque en b4 y c4 es buena. Si ya jugó …e6, primero saca tu caballo de b1.',en:'With that pawn on e7, their f8 bishop is shut in: no check on b4, and c4 is good. If they already played …e6, first get your knight off b1.'}},
 {id:'oq_l6',g:'kid',op:'london',
  q:{es:'Contra el fianchetto (…g6, …Bg7, …d6), ¿cuál es tu plan?',en:'Against the fianchetto (…g6, …Bg7, …d6), what is your plan?'},
  o:{es:['e4, Qd2, enroque largo, Bh6 para cambiar su alfil, y h4–h5','Enrocar corto y esperar a que él juegue','Cambiar todas las piezas y buscar tablas','Atacar con b4–b5 en el flanco de dama'],

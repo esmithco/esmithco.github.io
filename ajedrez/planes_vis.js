@@ -14,12 +14,14 @@ london:{
   ['Prepara e4 para abrir el centro.','Get ready for e4 to open the center.','e3 e4 g','d5 g'],
   ['Saca piezas y enroca.','Bring out pieces and castle.','g1 f3 g,f1 e2 g','']],
  bf5:[
-  ['Nf3 y Nbd2: tus piezas salen sin abrir caminos a su alfil.','Nf3 and Nbd2: your pieces come out without opening lines for their bishop.','g1 f3 g,b1 d2 g',''],
-  ['Sin c4, tu peón de c2 tapa la diagonal hacia b1.','Without c4, your c2 pawn blocks the diagonal to b1.','','c2 g,b1 g'],
-  ['Enroca corto y luego c3: b4 queda cubierta.','Castle short and then c3: b4 is covered.','e1 g1 g','b4 g']],
+  ['Su alfil salió a f5. Mira su peón de e: sigue en casa y encierra a su otro alfil.','Their bishop came out to f5. Look at their e-pawn: it is still home and shuts their other bishop in.','','e7 g,f8 g','rn1qkb1r/ppp1pppp/5n2/3p1b2/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 1 4'],
+  ['Entonces c4: golpeas d5 y no hay jaque en b4.','Then c4: you hit d5 and there is no check on b4.','c2 c4 g','d5 g,b4 g','rn1qkb1r/ppp1pppp/5n2/3p1b2/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 1 4'],
+  ['Cuando juegue …e6, ese alfil ya puede salir. Nc3: tu caballo deja b1 a tiempo.','When …e6 comes, that bishop can get out. Nc3: your knight leaves b1 in time.','b1 c3 g,f8 b4 r','b1 g','rn1qkb1r/ppp2ppp/4pn2/3p1b2/2PP1B2/4P3/PP3PPP/RN1QKBNR w KQkq - 0 5'],
+  ['Si come en b1, Rxb1: te quedas con los dos alfiles, y b7 está solo para tu Qb3.','If they take on b1, Rxb1: you keep both bishops, and b7 is alone for your Qb3.','d1 b3 g','b7 g','rn1qkb1r/ppp2ppp/4pn2/3p4/2PP1B2/4P3/PP3PPP/1R1QKBNR w Kkq - 0 6'],
+  ['¿Ya jugó …e6? c4 espera: primero Nf3 y Nbd2, y después c4.','Already …e6? c4 waits: first Nf3 and Nbd2, and then c4.','g1 f3 g,b1 d2 g,f8 b4 r','f8 r','rn1qkbnr/ppp2ppp/4p3/3p1b2/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 0 4']],
  nc6:[
   ['El caballo quiere Nc2+ (doble ataque).','The knight wants Nc2+ (double attack).','b4 c2 r','c2 r,e1 r,a1 r'],
-  ['Sin su alfil en f5, a3 lo echa. Con el alfil ahí, primero Bb5+ o Rc1.','Without their bishop on f5, a3 kicks it. With the bishop there, first Bb5+ or Rc1.','a3 b4 g','c2 g'],
+  ['Sin su alfil en f5, a3 lo echa. Con el alfil ahí, primero Rc1 (o Bb5+).','Without their bishop on f5, a3 kicks it. With the bishop there, first Rc1 (or Bb5+).','a3 b4 g','c2 g'],
   ['Si …Nh5 ataca el alfil: Be5. Nunca g4.','If …Nh5 hits the bishop: Be5. Never g4.','f4 e5 g','g4 r'],
   ['Luego: c3, Bd3, O-O y Ne5.','Then: c3, Bd3, O-O and Ne5.','c2 c3 g,f1 d3 g','']],
  kid:[

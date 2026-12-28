@@ -207,7 +207,7 @@ for op in OUT:
         st.append(list(s[:6])+([[51,-371]] if len(s)>6 else []))
     a,z=TX[op]
     GPLAN['atq_'+op]=dict(t=dict(es=a,en=z),flip=T[op]['flip'],steps=st,tx=dict(t=dict(es=a,en=z),btn=dict(es='Si te atacan',en='If they attack you'),
-      gate=dict(es='Él ataca pronto.|¿Qué casilla quiere? Mira sus jaques y tus piezas sin defensa.|Para eso, y luego sigue tu plan.',en='They attack early.|Which square do they want? Look at their checks and your undefended pieces.|Stop that, then go on with your plan.')))
+      gate=dict(es='No hay nada que memorizar.|Una pregunta: ¿qué casilla quiere? Mira sus jaques y tus piezas sin defensa.|Para eso, y luego sigue tu plan.',en='Nothing to memorize.|One question: which square do they want? Look at their checks and your undefended pieces.|Stop that, then go on with your plan.')))
 h="/* Early attacks against his openings (Dec 26; tools/ataques.py). GPLAN.atq_<op> = the board lesson, GAMB.atq_<op> = the positions (row format of gambitos.js; r[13] = what they want + how the answer stops it, r[14] = kind of attack) */\n"
 j=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':'))
 open(sys.argv[2],'w').write(h+'Object.assign(window.GPLAN=window.GPLAN||{},'+j(GPLAN)+');\nObject.assign(window.GAMB=window.GAMB||{},'+j(GAMB)+');\n')
