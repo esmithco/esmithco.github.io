@@ -220,7 +220,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=511;
+var APP_VER=512;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -5839,7 +5839,9 @@ function renderProgress(){
   var cur_=eloNow().v,ago=gs.filter(function(g){return g.date<now()/1000-30*86400}).pop(),best=Math.max(gs.reduce(function(m,g){return Math.max(m,g.rt)},0),S.rating&&S.rating.best||0);
   /* Dec 24 ("my Elo goes up and down 100 points; when I went up I feel it was luck"): the strong line = the average of his last 100 games (40 until Dec 28). With
      ±8 a game, a player of constant strength swings ~100 points every 100 games (simulated), so only the average says if he improves */
-  var avAt=function(k){var a=gs.filter(function(g){return Math.floor(g.date/86400)<=k}).slice(-100);return a.reduce(function(m,g){return m+g.rt},0)/Math.max(1,a.length)},avg=ks.map(function(k){return [k,avAt(k)]});
+  /* Dec 28, later ("when my Elo goes up fast the average is low, and when it drops the average goes up; it comes late"): it looked only back, so it was ~50
+     games (a week) late. Now the 100 games AROUND each day: 50 before, 50 after; near today there are fewer after, so the last week can still move */
+  var avAt=function(k){var i=0;while(i<gs.length&&Math.floor(gs[i].date/86400)<=k)i++;var a=gs.slice(Math.max(0,i-50),i+50);return a.reduce(function(m,g){return m+g.rt},0)/Math.max(1,a.length)},avg=ks.map(function(k){return [k,avAt(k)]});
   try{renderMy()}catch(e){}
   $('chRating').innerHTML=eloChart(pts,avg,xl,best);
   $('capRating').textContent=gs.length?t('ratingCap',cur_,avg.length?Math.round(avg[avg.length-1][1]):'—',best):'';
