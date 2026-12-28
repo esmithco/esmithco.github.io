@@ -1422,21 +1422,29 @@ button,input,select,textarea{font-family:var(--f-body)}
 /* ---------- Dec 28: one session a day (Hoy) is the home; everything else is small and optional ---------- */
 #s-home .hoyc{display:grid;grid-template-columns:1fr;justify-items:center;gap:clamp(8px,1.8svh,14px);width:100%;margin:0;padding:clamp(14px,2.6svh,24px) 16px;border:0;border-radius:22px;background:var(--card);box-shadow:var(--sh);color:var(--ink);font-family:inherit;text-align:center;cursor:pointer}
 #s-home .hoyc .ht{display:flex;flex-direction:column;gap:5px;align-items:center}
-#s-home .hoyc b{font-size:1.4rem;letter-spacing:-.022em;line-height:1.15}#s-home .hoyc small{font-size:.92rem;line-height:1.3;color:var(--muted);max-width:19em;text-wrap:balance}
+#s-home .hoyc .ht b{font-size:1.4rem;letter-spacing:-.022em;line-height:1.15}#s-home .hoyc small{font-size:.92rem;line-height:1.3;color:var(--muted);max-width:19em;text-wrap:balance}
 #s-home .hoyc .hgo{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:15px;background:var(--accent);color:#fff;font-weight:700;font-size:1.08rem}
 #s-home .hoyc.hdone .hgo{background:rgba(184,97,47,.12);color:var(--accent)}
-#s-home .hoyc .hbar{display:block;width:100%;height:4px;border-radius:4px;background:rgba(120,80,50,.13);overflow:hidden}#s-home .hoyc .hbar i{display:block;height:100%;width:0;background:var(--good);border-radius:4px}
-#s-home .hmore{margin:clamp(10px,2.2svh,20px) 0 8px;text-align:center;color:var(--muted);font-size:.84rem;font-weight:600}
-#s-home#s-home#s-home .hgrid{gap:10px!important}#s-home#s-home#s-home .hgrid2{gap:10px!important;margin-top:10px!important}
-#s-home#s-home#s-home .hgrid .weakbtn[id],#s-home#s-home#s-home .hgrid2 .weakbtn[id]{min-height:0!important;height:50px!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:10px!important;padding:0 10px!important;border-radius:17px!important}
-#s-home#s-home#s-home .hgrid .weakbtn[id] .wi,#s-home#s-home#s-home .hgrid2 .weakbtn[id] .wi{width:32px!important;height:32px!important;min-width:32px!important;border-radius:10px!important;margin:0!important}
-#s-home#s-home#s-home .hgrid .weakbtn[id] .wi svg,#s-home#s-home#s-home .hgrid2 .weakbtn[id] .wi svg{width:22px!important;height:22px!important}
-#s-home#s-home#s-home .hgrid .weakbtn[id] .wt{width:auto!important;flex:0 1 auto!important}#s-home#s-home#s-home .hgrid .weakbtn[id] .wt b,#s-home#s-home#s-home .hgrid2 .weakbtn[id] .wt b{font-size:.98rem!important}
-#s-home#s-home#s-home .hgrid .weakbtn[id] small,#s-home#s-home#s-home .hgrid2 .weakbtn[id] small{display:none!important}
-#s-home#s-home#s-home .hgrid .weakbtn .wi .hm.done,#s-home#s-home#s-home .hgrid2 .weakbtn .wi .hm.done{width:18px!important;height:18px!important;right:-6px!important;bottom:-5px!important;border-width:2px;font-size:.52rem!important}
-#s-home#s-home#s-home:not([hidden]){gap:0!important}#s-home .hstats{margin-bottom:12px!important}
-@media (max-height:720px){#s-home .hoyc{gap:8px;padding:12px 14px}#s-home .hoyc b{font-size:1.25rem}#s-home .hoyc small{font-size:.86rem;max-width:none}#s-home .hoyc .hgo{min-height:46px}#s-home .hmore{margin:8px 0 6px;font-size:.78rem}
-  #s-home#s-home#s-home .hgrid,#s-home#s-home#s-home .hgrid2{gap:8px!important}#s-home#s-home#s-home .hgrid2{margin-top:8px!important}#s-home#s-home#s-home .hgrid .weakbtn[id],#s-home#s-home#s-home .hgrid2 .weakbtn[id]{height:43px!important}}
+/* the parts of the session, each with its state */
+#s-home .hoyc .hparts{display:flex;flex-direction:column;width:100%;margin:2px 0 4px}#s-home .hoyc .hparts:empty{display:none}
+#s-home .hoyc .hp{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:14px;padding:clamp(9px,1.7svh,15px) 4px;text-align:left;border-top:1px solid rgba(120,80,50,.13)}
+#s-home .hoyc .hp:first-child{border-top:0}#s-home .hoyc .hp .icq{width:44px;height:44px;border-radius:14px}
+#s-home .hoyc .hp b{display:block;font-size:1.06rem;letter-spacing:-.015em}#s-home .hoyc .hp small{display:block;font-size:.86rem;max-width:none;margin-top:1px}
+#s-home .hoyc .hp em{font-style:normal;font-weight:700;font-size:.86rem;color:var(--muted);min-width:24px;text-align:right}
+#s-home .hoyc .hp.ok em{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--good);color:#fff;font-size:.8rem;text-align:center}
+/* free practice (Aprender) and the openings' practice of the day (Aperturas): plain rows, one card */
+.xhead{display:flex;flex-direction:column;gap:2px;text-align:center;margin:2px 0 0}.xhead b{font-size:1.12rem;letter-spacing:-.018em}.xhead small{color:var(--muted);font-size:.86rem}
+.xl{background:var(--card);border-radius:20px;box-shadow:var(--sh);overflow:hidden}
+.xrow{display:grid;grid-template-columns:38px 1fr auto auto;align-items:center;gap:13px;width:100%;min-height:56px;padding:8px 14px;border:0;background:none;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
+.xrow[hidden]{display:none!important}.xl .xrow+.xrow{border-top:1px solid rgba(120,80,50,.12)}
+.xrow .wi{position:relative;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;color:#FFF8EE}.xrow .wi svg{width:25px;height:25px}
+.xrow .wt b{display:block;font-size:1.02rem;letter-spacing:-.015em}.xrow .wt small{display:block;font-size:.84rem;color:var(--muted);font-weight:500}.xrow .wt [hidden]{display:none!important}
+.xrow .wt small.ok{color:var(--good);font-weight:700}.xrow .wt small.hsub.go{display:block!important;color:var(--accent)!important;opacity:1!important;font-weight:700}.xrow .hn{font-style:normal;color:var(--muted)}.xrow .chev{grid-column:4;color:var(--muted);font-size:1.3rem;line-height:1}
+.xrow .hm{display:none}.xrow .hm.done{position:absolute;right:-6px;bottom:-5px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;border:2px solid var(--card);background:var(--good);color:#fff;font-size:.55rem;font-weight:800}
+.xone{background:var(--card);border-radius:20px;box-shadow:var(--sh);min-height:62px}
+#s-home#s-home#s-home:not([hidden]){gap:0!important}#s-home .hstats{margin-bottom:clamp(12px,2.4svh,20px)!important}
+#s-home#s-home#s-home:not([hidden]){justify-content:center!important}
+#s-home#s-home#s-home .hoyc{flex:1 1 auto;max-height:clamp(400px,58svh,500px);align-content:space-between}
 #choices .lkno{flex:1;min-height:54px;font-size:1.08rem!important;font-weight:700!important}
 </style>
 </head>
@@ -1461,15 +1469,8 @@ button,input,select,textarea{font-family:var(--f-body)}
       <div class="streak" id="hStreak"></div>
     </div>
     <div class="hstats" id="hStats"></div>
-    <button class="hoyc" id="bHoy" type="button"><span class="ht"><b id="hoyT"></b><small id="hoyS"></small></span><span class="hgo" id="hoyGo"></span><span class="hbar"><i id="hoyBar"></i></span></button>
-    <p class="hmore" id="hMore"></p>
-    <div class="hgrid">
-    <button class="weakbtn" id="bOpen" type="button"><span class="wi" data-ic="knight"></span><span class="wt"><b data-t="today"></b><small class="hsub" id="hsOpen"></small></span></button>
-    <button class="weakbtn big1" id="bPlans" type="button"><span class="wi" data-ic="king"></span><span class="wt"><b data-t="sBtn"></b><small id="plansSub"></small><small class="hsub" id="hsPlans"></small></span></button><button id="bWarm" type="button" hidden></button>
-    <button class="weakbtn" id="bWeak" type="button"><span class="wi" data-ic="pawn"></span><span class="wt"><b data-t="weakBtn"></b><small id="weakSub"></small><small class="hsub" id="hsWeak"></small><span class="bar2"><span id="weakBar"></span></span></span><span class="go">›</span></button>
-    <button class="weakbtn" id="bPat" type="button"><span class="wi" data-ic="queen"></span><span class="wt"><b data-t="patT"></b><small class="hsub" id="hsPat"></small></span></button>
-    </div>
-    <button class="hchip" id="bAlarm" type="button" hidden><span data-t="alShort"></span></button><div class="hgrid2"><button class="weakbtn" id="bBest" type="button"><span class="wi" data-ic="star"></span><span class="wt"><b data-t="bestT"></b><small id="bestSub"></small><small class="hsub" id="hsBest"></small></span><span class="go">›</span></button><button class="weakbtn" id="bBot" type="button"><span class="wi" data-ic="robot"></span><span class="wt"><b data-t="botHome"></b></span><em class="hn" id="tBotN"></em></button><button class="weakbtn" id="bMineR" data-go="mine" type="button"><span class="wi" data-ic="blun"></span><span class="wt"><b data-t="chMine"></b></span><em class="hn" id="tMineN"></em></button><button class="weakbtn" id="bPunR" data-go="punish" type="button"><span class="wi" data-ic="bolt"></span><span class="wt"><b data-t="chPun"></b></span><em class="hn" id="tPunN"></em></button></div>
+    <button class="hoyc" id="bHoy" type="button"><span class="ht"><b id="hoyT"></b><small id="hoyS"></small></span><span class="hparts" id="hoyParts"></span><span class="hgo" id="hoyGo"></span></button>
+    <button id="bWarm" type="button" hidden></button><button id="bAlarm" type="button" hidden></button>
   </section>
 
   <!-- TRAINER (shared by every exercise type) -->
@@ -1522,6 +1523,7 @@ button,input,select,textarea{font-family:var(--f-body)}
   <section class="screen" id="s-rep" hidden>
     <h2 data-t="repTitle"></h2>
     <p class="small" data-t="repIntro"></p>
+    <button class="xrow xone h-only" id="bOpen" type="button"><span class="wi" style="background:#7F8F57" data-ic="knight"></span><span class="wt"><b data-t="opDaily"></b><small class="hsub" id="hsOpen"></small></span><span class="chev">›</span></button>
     <nav class="tabs h-only" role="tablist" id="repTabs"></nav>
     <div class="h-only" id="repCards"></div>
     <div class="ophead o-only" id="repHead"></div>
@@ -1537,6 +1539,16 @@ button,input,select,textarea{font-family:var(--f-body)}
 
   <!-- LEARN -->
   <section class="screen" id="s-learn" hidden>
+    <div class="xhead"><b data-t="xT"></b><small data-t="xS"></small></div>
+    <div class="xl" id="xMore">
+      <button class="xrow" id="bWeak" type="button"><span class="wi" style="background:#C06937" data-ic="pawn"></span><span class="wt"><b data-t="weakBtn"></b><small id="weakSub" hidden></small><span id="weakBar" hidden></span><small class="hsub" id="hsWeak"></small></span><span class="chev">›</span></button>
+      <button class="xrow" id="bPlans" type="button"><span class="wi" style="background:#5E8191" data-ic="king"></span><span class="wt"><b data-t="sBtn"></b><small id="plansSub" hidden></small><small class="hsub" id="hsPlans"></small></span><span class="chev">›</span></button>
+      <button class="xrow" id="bPat" type="button"><span class="wi" style="background:#C4933A" data-ic="queen"></span><span class="wt"><b data-t="patT"></b><small class="hsub" id="hsPat"></small></span><span class="chev">›</span></button>
+      <button class="xrow" id="bBest" type="button"><span class="wi" style="background:#5F9A62" data-ic="star"></span><span class="wt"><b data-t="bestT"></b><small id="bestSub" hidden></small><small class="hsub" id="hsBest"></small></span><span class="chev">›</span></button>
+      <button class="xrow" id="bBot" type="button"><span class="wi" style="background:#6B5141" data-ic="robot"></span><span class="wt"><b data-t="botHome"></b><small class="hsub" id="tBotN"></small></span><span class="chev">›</span></button>
+      <button class="xrow" id="bMineR" data-go="mine" type="button"><span class="wi" style="background:#A8584B" data-ic="blun"></span><span class="wt"><b data-t="chMine"></b></span><em class="hn" id="tMineN"></em><span class="chev">›</span></button>
+      <button class="xrow" id="bPunR" data-go="punish" type="button"><span class="wi" style="background:#CF9440" data-ic="bolt"></span><span class="wt"><b data-t="chPun"></b></span><em class="hn" id="tPunN"></em><span class="chev">›</span></button>
+    </div>
     <p class="small" data-t="learnIntro"></p>
     <button class="weakbtn course" id="bCourse" type="button"><span class="wi" data-ic="cap"></span><span class="wt"><b data-t="courseBtn"></b><small id="courseSub"></small><span class="bar2"><span id="courseBar"></span></span></span><span class="go">›</span></button>
     <div id="learnList" class="screen"></div>
@@ -1610,9 +1622,9 @@ button,input,select,textarea{font-family:var(--f-body)}
   <button data-tab="learn"><i class="ti" data-ic="cap"></i><span data-t="navLearn"></span></button>
   <button data-tab="progress"><i class="ti" data-ic="chart"></i><span data-t="navProg"></span></button>
 </nav>
-<script src="iconos.js?v=2"></script>
+<script src="iconos.js?v=3"></script>
 <script src="chess.js?v=2"></script>
-<script src="textos.js?v=276"></script>
+<script src="textos.js?v=277"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=56"></script>
 <script src="planes_aperturas.js?v=41"></script>
@@ -1659,6 +1671,6 @@ button,input,select,textarea{font-family:var(--f-body)}
 <script src="porque.js?v=2" async></script>
 <script src="notas.js?v=6"></script><script src="reales.js?v=2"></script>
 <script src="mios.js?v=2"></script>
-<script src="app.js?v=506"></script>
+<script src="app.js?v=507"></script>
 </body>
 </html>

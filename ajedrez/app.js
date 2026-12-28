@@ -216,7 +216,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=506;
+var APP_VER=507;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -827,13 +827,13 @@ function route(){
   $('tabbar').hidden=s==='train';$('bClose').hidden=s!=='train'&&s!=='data'&&s!=='weak';
   if(s==='home')$('topTitle').innerHTML='Chess<span class="tout">OUT</span>';else $('topTitle').textContent=s==='train'?'':t(TABS[s]);   /* Dec 17: the app is ChessOUT */
   document.querySelectorAll('#tabbar button').forEach(function(b){if(b.getAttribute('data-tab')===s)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  if(s==='home')renderHome();if(s==='rep')renderRep(h[1]);if(s==='learn')renderLearn();if(s==='progress')renderProgress();
+  if(s==='home'||s==='learn'||(s==='rep'&&!h[1]))renderHome();if(s==='rep')renderRep(h[1]);if(s==='learn')renderLearn();if(s==='progress')renderProgress();
   if(s==='data')renderData();if(s==='weak')renderWeakScr();if(s==='train')renderItem();
   window.scrollTo(0,0);
 }
 function go(s){if(location.hash==='#'+s)route();else location.hash=s}
 window.addEventListener('hashchange',route);
-$('bClose').onclick=function(){if(location.hash==='#data'){go('progress');return}if(location.hash==='#weak'){go('home');return}closeItemTime();stopTimers();go(X.back||'home')};
+$('bClose').onclick=function(){if(location.hash==='#data'){go('progress');return}if(location.hash==='#weak'){go('learn');return}closeItemTime();stopTimers();go(X.back||'home')};
 document.querySelectorAll('#tabbar button').forEach(function(b){b.onclick=function(){go(b.getAttribute('data-tab'))}});
 function rerender(){route()}
 
@@ -1146,6 +1146,9 @@ function fmtCount(kind){var es=LANG==='es',st=tileState(kind);
   if(st.nw)return '<strong>'+st.nw+'</strong>'+(es?'nuevos':'new');
   return '<strong>✓</strong>'+(es?'al día':'all done')}
 if($('bOpen'))$('bOpen').onclick=function(){$('bToday').click()};
+/* Dec 28, night ("with this new button the others are left over; it's annoying to have to do so much"): the home is ONE card. Hábitos, Planes, Patrones,
+   Mejor jugada, Jugar and his cards wait in Aprender as free practice (no obligation); a session started there comes back there */
+if($('xMore'))$('xMore').addEventListener('click',function(){if(location.hash==='#train')X.back='learn'});
 $('bToday').onclick=function(){
   var d=dailyNow();if(d.done){buildToday((d.n||1)+1);d=S.daily}
   startSession(d.items,'today',d.idx);
@@ -1157,7 +1160,7 @@ var X={items:[],i:0,src:'',ok:0,back:'home'};
 var cur=null,timers=[];
 function later(f,ms){var id=setTimeout(f,ms);timers.push(id);return id}
 function stopTimers(){if(typeof stopBar==='function')stopBar();timers.forEach(clearTimeout);timers=[]}
-function startSession(items,src,from){X.endless=false;X.started=now();X.snap=progSnap();X.items=items.slice();X.i=from||0;X.src=src;X.ok=0;X.back=src==='today'?'home':src==='ideas'?'learn':src==='rep'?'rep/'+repTab:src.split(':')[0];cur=null;go('train')}
+function startSession(items,src,from){X.endless=false;X.started=now();X.snap=progSnap();X.items=items.slice();X.i=from||0;X.src=src;X.ok=0;X.back=src==='today'?'rep':src==='ideas'?'learn':src==='rep'?'rep/'+repTab:src.split(':')[0];cur=null;go('train')}
 /* when he leaves an exercise, store the whole time spent on it (answer + reading), so the daily plan fits his real pace */
 function closeItemTime(){if(cur&&cur.logI!=null&&S.log&&S.log[cur.logI]&&cur.t0){S.log[cur.logI][3]=Math.min(300,Math.round((now()-cur.t0)/1000));S.log[cur.logI][4]=1;cur.logI=null;save()}}
 /* Nov 25 ("I don't want to scroll… use the space"): on theory screens (text + example board) the board shrinks so text, board,
@@ -1183,7 +1186,7 @@ function renderItem(){preDrop();B.sliding=false;$('trBody').classList.remove('bo
   var same=function(a,q){return !!a&&(/theory$/.test(a.t)||(a.t==='mist'&&q.t==='mist')||(a.t==='puz'&&q.t==='puz'&&a.l===q.l)||a.t==='ptheory')},parts=0,pi=0;
   X.items.forEach(function(q,j){if(!same(X.items[j-1],q))parts++;if(j===X.i)pi=parts});
   var one=X.items.filter(function(q){return !/theory$/.test(q.t)}),oi=X.items.slice(0,X.i+1).filter(function(q){return !/theory$/.test(q.t)}).length;   /* Dec 26: a single part (Patrones: its card + 10 positions) said 'Parte 1 de 1' → the positions */
-  $('trCount').textContent=(parts===1&&one.length>1?Math.max(1,oi)+'/'+one.length:parts<X.items.length?t('partOf',pi,parts):(X.i+1)+'/'+X.items.length);$('trProg').style.width=(X.i/X.items.length*100)+'%';
+  $('trCount').textContent=(/^hoy/.test(X.src)?(X.i+1)+'/'+X.items.length:parts===1&&one.length>1?Math.max(1,oi)+'/'+one.length:parts<X.items.length?t('partOf',pi,parts):(X.i+1)+'/'+X.items.length);$('trProg').style.width=(X.i/X.items.length*100)+'%';
   ['fb','why','choices','note'].forEach(function(id){$(id).innerHTML='';$(id).className=id==='fb'?'feedback':id;$(id).hidden=id!=='fb'});
   $('line').textContent='';$('trEnd').hidden=true;$('trBody').hidden=false;$('boardwrap').hidden=false;$('choices').classList.remove('grid');boardEl.classList.remove('nocoords');B.onMove=null;
   if(X.past===X.i&&X.revs&&X.revs[X.i]&&X.revs[X.i].length){X.past=null;cur.revs=X.revs[X.i];cur.past=true;cur.answered=true;setBtns({});showRev(cur.revs.length-1);return}
@@ -1205,7 +1208,7 @@ function renderItem(){preDrop();B.sliding=false;$('trBody').classList.remove('bo
     cur.answered=true;setBtns({});
     if($('bMsgOther'))$('bMsgOther').onclick=function(){$('s-train').classList.remove('msgonly');quickSession(oth)};
     if($('bMsgRev'))$('bMsgRev').onclick=function(){$('s-train').classList.remove('msgonly');quickSession(me0,true)};
-    $('bMsgBack').onclick=function(){$('s-train').classList.remove('msgonly');X.items=[];go('home')}}
+    $('bMsgBack').onclick=function(){$('s-train').classList.remove('msgonly');X.items=[];go(X.back||'home')}}
   else if(it.t==='msg'){$('boardwrap').hidden=true;$('prompt').innerHTML='<div class="bigq">'+t(it.k+'T')+'</div><p class="lend">'+t(it.k+'D',esc(it.n||''))+'</p>';cur.answered=true;setBtns({next:true})}
   else if(it.t==='lpos'){if(!REP[it.op]||!REP[it.op].lines[it.i]){skip();return}loadLPos(it.op,it.i,it.ply);if(lineKnown(it.op,it.i))thinkStart('open')}
   else if(it.t==='opun'){if(!REP[it.op]||!REP[it.op].lines[it.i]||typeof REP[it.op].lines[it.i].key!=='number'){skip();return}loadOPun(it.op,it.i);thinkStart('open')}
@@ -2927,8 +2930,8 @@ $('bRepGo').onclick=function(){
 function quickSession(kind,rev){
   /* Nov 25: only HIS cards (the Nov 23 bank puzzles after them confused him: "these are not my mistakes"). Unsolved first; if none, due reviews. */
   var st=tileState(kind),L=rev?st.rev:st.now;
-  if(!L.length){startSession([{t:'msg',k:kind==='punish'?'noPun':'noMine',kind:kind,n:''}],kind);X.back='home';return}
-  startSession(L.map(function(c){return {t:'card',id:c.id}}),kind);X.back='home';X.endless=true;
+  if(!L.length){startSession([{t:'msg',k:kind==='punish'?'noPun':'noMine',kind:kind,n:''}],kind);X.back='learn';return}
+  startSession(L.map(function(c){return {t:'card',id:c.id}}),kind);X.back='learn';X.endless=true;
 }
 
 /* ---------- fundamentals: coordinates, notation, concept quiz ---------- */
@@ -6070,7 +6073,7 @@ function alLook(A,prev,san){if(!A.look||A.look>3||!prev||!san||A.over)return;var
    losing something he only had to look at = back to 3 */
 function lkEnd(A,why){if(!A.look||why==='stop')return '';var st=lkSt(),n=A.lk.length,k=A.lk.reduce(function(a,b){return a+b},0),lv=st.lvl;
   if(!(cur.it&&cur.it.again)){st.runs=(st.runs||0)+1;st.h=(st.h||[]).concat([[today(),A.look,k,n,A.alarms,Math.round(now()/1000)]]).slice(-60);
-    if(A.look<4){if(n>=2&&k/n>=.8){st.up=(st.up||0)+1;if(st.up>=2){st.lvl=Math.min(4,A.look+1);st.up=0}}else if(n>=2){st.up=0;if(k/n<.5&&A.look>1)st.lvl=A.look-1}}
+    if(A.look<4){if(n>=2&&k/n>=.8){st.up=(st.up||0)+1;if(st.up>=4)   /* two games a day now: still two days per level */{st.lvl=Math.min(4,A.look+1);st.up=0}}else if(n>=2){st.up=0;if(k/n<.5&&A.look>1)st.lvl=A.look-1}}
     else if((A.list||[]).some(function(x){return x.fen&&x.prev&&x.line&&/^(last|guard)$/.test(misKind(x.fen,x.prev,x.line).k)})){st.lvl=3;st.up=0}save()}
   return (n?t('lkSum',k,n):t('lkSum4'))+(st.lvl>lv?' '+t('lkUp'):'')}
 /* what he did not look at: from the board, never from the evaluation */
@@ -6087,24 +6090,28 @@ function misRows(){var o=[],h={};Object.keys(S.lb||{}).forEach(function(k){var r
 function misById(id){return misRows().filter(function(x){return x.id===id})[0]}
 function misNew(since){return misRows().filter(function(x){return x.nw&&!seenAny('mi:'+x.r[0])&&x.r[10]*1000>(since||0)})}
 /* n moments: never seen first (newest first); one he missed comes back once after 6 days */
-function misPick(n){var A=misRows(),nw=A.filter(function(x){return !seenAny('mi:'+x.r[0])}),bk=A.filter(function(x){var s=S.ideas[x.id];return s&&s.last===0&&now()-(s.t||0)>6*864e5}).slice(0,1),o=bk.length&&nw.length>=n?nw.slice(0,n-1).concat(bk):nw.slice(0,n).concat(bk);return o.slice(0,n)}
-function hoyItems(){var P=misPick(3),dd=Math.floor(new Date(today()+'T12:00').getTime()/864e5),it=P.map(function(x){return {t:'mist',id:x.id}}),g=P.filter(function(x){return Math.abs(x.r[8])<=150})[0];
-  it.push(g?{t:'alarm',look:1,fen:g.r[0],prev:g.r[1],mine:g.id}:{t:'alarm',look:1});
-  var op=['london','caro','london','slav'][dd%4],i=null,D0=S.daily&&S.daily.date===today()?S.daily:null,ex=D0?(D0.items||[]).filter(function(q){return q&&q.t==='line'&&q.op===op}).map(function(q){return q.i}):[];try{i=pathNow(op,ex,1)}catch(e){}   /* not a line he already played today */
-  if(i!=null)it.push({t:'line',op:op,i:i});return it}
+function misPick(n){var A=misRows(),g={},one=[],more=[],bk=A.filter(function(x){var s=S.ideas[x.id];return s&&s.last===0&&now()-(s.t||0)>6*864e5}).slice(0,1);
+  A.forEach(function(x){if(seenAny('mi:'+x.r[0]))return;if(g[x.r[11]])more.push(x);else{g[x.r[11]]=1;one.push(x)}});var nw=one.concat(more);   /* one moment per game first */
+  return (bk.length&&nw.length>=n?nw.slice(0,n-1).concat(bk):nw.slice(0,n).concat(bk)).slice(0,n)}
+/* Dec 28, night ("if that is really what I have to improve, let's do that, and more time on it"): 5 moments (of 5 different games) and TWO games with the
+   question; the opening line left the session — it has its own tab */
+function lookGame(P){var g=P.filter(function(x){return Math.abs(x.r[8])<=150&&!x.used})[0];if(!g)return {t:'alarm',look:1};g.used=1;return {t:'alarm',look:1,fen:g.r[0],prev:g.r[1],mine:g.id}}
+function hoyItems(){var P=misPick(5),it=P.map(function(x){return {t:'mist',id:x.id}});it.push(lookGame(P),lookGame(P));return it}
 function hoyNow(){var td=today();if(!S.hoy||S.hoy.date!==td)S.hoy={date:td,v:1,items:hoyItems(),idx:0,done:false};else if(!S.hoy.idx&&!S.hoy.done)S.hoy.items=hoyItems();
   else if(!S.hoy.done&&(!cur||$('s-train').hidden)){var hv={};S.hoy.items.forEach(function(q){if(q.t==='mist')hv[q.id]=1});S.hoy.items=S.hoy.items.map(function(q,j){if(j<S.hoy.idx||q.t!=='mist'||misById(q.id))return q;   /* its moment left the bank (Dec 28: it came too late) → an earlier one of the same game */
     var g=q.id.split(':')[1],x=misRows().filter(function(y){return y.r[11]===g&&!hv[y.id]})[0];if(!x)return null;hv[x.id]=1;return {t:'mist',id:x.id}}).filter(Boolean)}return S.hoy}
 function startHoy(){var h=hoyNow();if(!h.done){save();startSession(h.items,'hoy',h.idx);X.back='home';return}
-  var N=misNew(h.at).slice(0,3);startSession(N.length?N.map(function(x){return {t:'mist',id:x.id}}):[{t:'alarm',look:1}],'hoy2');X.back='home'}
+  var N=misNew(h.at).slice(0,3);var P=N.length?N:misPick(2);startSession(P.map(function(x){return {t:'mist',id:x.id}}).concat(N.length?[]:[lookGame(P)]),'hoy2');X.back='home'}
 function saveHoy(){if(X.src!=='hoy'||!S.hoy)return;var h=S.hoy;h.items=X.items.map(function(q){var o=Object.assign({},q);delete o._g;return o});h.idx=X.i;if(X.i>=X.items.length&&!h.done){h.done=true;h.at=now();S.fdays=S.fdays||{};S.fdays[h.date]=1}save()}
 /* Dec 28, later ("I have already done these sections today, but it says Empezar: is it the same?"): when today already counts for the streak and the
    session is untouched, the card says so and offers it as one more */
 function renderHoy(){var b=$('bHoy');if(!b)return;var h=hoyNow(),xt=!h.done&&!h.idx&&!!(S.fdays||{})[today()],N=h.done?misNew(h.at):[],n=h.items.length,tr=!!(S.tq&&Object.keys(S.tq).some(function(u){var g=S.games[u];return g&&now()/1000-(g.date||0)<36*3600}));
   $('hoyT').textContent=t(h.done?(N.length?'hoyNew':'hoyDone'):'hoyT');
-  $('hoyS').textContent=h.done?(N.length?t(N.length===1?'hoyNew1':'hoyNewN',N.length):tr?t('hoyScan'):t('hoyAgain')):h.idx>0?t(n-h.idx===1?'hoyLeft1':'hoyLeft',n-h.idx):t(xt?'hoyExtra':'hoySub',h.items.filter(function(q){return q.t==='mist'}).length);
-  $('hoyGo').textContent=t(h.done?(N.length?'hoyGoNew':'hoyGoMore'):h.idx>0?'hmCont':xt?'hoyOneMore':'todayStart');b.classList.toggle('hdone',xt||(h.done&&!N.length));$('hoyBar').style.width=(h.done?100:Math.round(h.idx/n*100))+'%';b.onclick=startHoy;
-  $('hMore').textContent=t('hMore')}
+  $('hoyS').textContent=h.done?(N.length?t(N.length===1?'hoyNew1':'hoyNewN',N.length):tr?t('hoyScan'):t('hoyAgain')):h.idx>0?t(n-h.idx===1?'hoyLeft1':'hoyLeft',n-h.idx):t(xt?'hoyExtra':'hoySub');
+  /* the parts, each with where he is */
+  var G=[],kd=function(q){return q.t==='alarm'?'look':q.t};h.items.forEach(function(q,i){var g=G[G.length-1];if(!g||g.k!==kd(q)){g={k:kd(q),n:0,d:0,q:q};G.push(g)}g.n++;if(h.done||i<h.idx)g.d++});
+  $('hoyParts').innerHTML=h.done&&N.length?'':G.map(function(g){var ok=g.d>=g.n,m=g.k==='mist',l=g.k==='look';return '<span class="hp'+(ok?' ok':'')+'">'+icoChip(m?'blun':l?'eye':'knight',m?'err':l?'hab':'ape')+'<span><b>'+t(m?'miT':l?'lkT':'hpLine')+'</b><small>'+(m?t('hpMist',g.n):l?t(g.n>1?'hpGames':'hpGame',g.n):esc(t('opT_'+g.q.op)))+'</small></span><em>'+(ok?'✓':g.d?g.d+'/'+g.n:'')+'</em></span>'}).join('');
+  $('hoyGo').textContent=t(h.done?(N.length?'hoyGoNew':'hoyGoMore'):h.idx>0?'hmCont':xt?'hoyOneMore':'todayStart');b.classList.toggle('hdone',xt||(h.done&&!N.length));b.onclick=startHoy}
 /* one moment of his game: look (one tap) → his move → what he did not look at, played on the board. re = «Otra vez»: only the move, nothing counted */
 function loadMist(re){var x=misById(cur.it.id);if(!x){skip();return}var r=x.r,fen=r[0],me=new Chess(fen).turn(),flip=me==='b',ok=r[3].map(sdSan),tok={};cur.mist=tok;cur.fen=fen;
   if(re){cur.answered=false;$('trBody').classList.remove('answered');$('fb').innerHTML='';$('fb').className='feedback';$('guide').hidden=true;$('why').hidden=true;anOff()}else seenPuz('mi:'+fen);
