@@ -83,8 +83,8 @@ function boot(){connectFromLink();
     if(!S.base||S.base<(D.base||0)){mergeBase(D);save()}
   }).catch(function(){}).then(function(){route();clStatus();var cp=null;try{cp=cloudPull()}catch(e){}
     Promise.race([cp||Promise.resolve(),new Promise(function(ok){setTimeout(ok,2500)})]).then(function(){try{if(!$('s-home').hidden)renderHome()}catch(e){}splashOff()});
-    setTimeout(function(){if(now()-(S.lastSync||0)>3*6e4)syncGames();else trackNew(analyzePending)},2500);
-    document.addEventListener('visibilitychange',function(){if(!document.hidden&&now()-(S.lastSync||0)>3*6e4)setTimeout(syncGames,1500)})});
+    setTimeout(function(){if(now()-(S.syncAt||0)>6e4)syncGames();else{trackNew(analyzePending);eloTick()}},2500);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden&&now()-(S.syncAt||0)>6e4)setTimeout(syncGames,1500)})});
 }
 
 /* ---------- chess helpers ---------- */
@@ -220,7 +220,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=509;
+var APP_VER=510;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -1021,13 +1021,16 @@ function anyStreakN(){return runN(anyDays())}
 function anyDays(){var D={};[S.days,S.wdays,S.pdays,S.patdays].forEach(function(x){for(var k in (x||{}))D[k]=1});(S.log||[]).forEach(function(r){if(r&&r[0])D[dkey(new Date(r[0]))]=1});(S.dlog||[]).forEach(function(r){if(r&&r[0])D[dkey(new Date(r[0]))]=1});return D}
 var HSCH=[],HSI=0,HST=null;
 function hsNext(){var e=$('hsChip');if(!e||HSCH.length<2)return;HSI=(HSI+1)%HSCH.length;e.style.opacity=0;setTimeout(function(){var c=HSCH[HSI];if(!c)return;e.className=c[0];e.textContent=c[1];e.style.opacity=1},220)}
+/* under the number: when it was last checked, so he can see that it is fresh */
+function eloLab(t0){var a=S.rating&&S.rating.at;if(SYN.on&&now()-SYN.on<3e4)return t('hsEloWait');if(SYN.err)return t('hsEloErr');if(!a)return t('hsElo');
+  return a/1000>=t0?t('hsEloAt',new Date(a).toLocaleTimeString(LANG,{hour:'2-digit',minute:'2-digit',hour12:false})):t('hsEloDay',new Date(a).toLocaleDateString(LANG,{day:'numeric',month:'short'}))}
 function renderHStats(){var el=$('hStats');if(!el)return;var gs=Object.values(S.games||{}).filter(function(g){return g.rt&&(!g.tc||g.tc==='rapid'||/^600/.test(g.tc))}).sort(function(a,b){return a.date-b.date});
-  var elo=S.rating&&S.rating.rapid?S.rating.rapid:gs.length?gs[gs.length-1].rt:0,n=fullStreakN();
+  var EN=eloNow(),elo=EN.v,n=fullStreakN();
   /* Dec 17: change in 30 days under the Elo (green up, red down), no graph */
   /* Dec 21, later (his words: "I don't want 'you won or lost X points compared to a month'… maybe compare with yesterday"): the chip is
      today's change — the rating now against the last rapid game before today (how he ended yesterday or his last day); no game today = no chip */
-  var d0=new Date();d0.setHours(0,0,0,0);var t0=d0.getTime()/1000,todayG=gs.filter(function(g){return g.date>=t0}),before=gs.filter(function(g){return g.date<t0}).pop(),
-    dl=todayG.length&&before?todayG[todayG.length-1].rt-before.rt:null,
+  var d0=new Date();d0.setHours(0,0,0,0);var t0=d0.getTime()/1000,before=gs.filter(function(g){return g.date<t0}).pop(),
+    dl=EN.d>=t0&&before?elo-before.rt:null,
     chips=[];if(dl!=null)chips.push(['hdl '+(dl>0?'up':dl<0?'dn':'eq'),(dl>0?'▲ +'+dl:dl<0?'▼ −'+Math.abs(dl):'= 0')+' '+t('hs30')]);
   /* Dec 22 (his words: "mix it a little: sometimes yesterday, sometimes the difference with my best; if I'm already at my best, something
      different"): the chip alternates every 6 s (tap = next) between today vs yesterday and the gap to his best rapid rating ever
@@ -1042,7 +1045,8 @@ function renderHStats(){var el=$('hStats');if(!el)return;var gs=Object.values(S.
   /* Dec 17 ("if the streak is done today, fire; if not, grey or frozen"): a lit flame once he trained today, a frozen one until then */
   var lit=!!FD[today()],
     big=icoSvg(lit?'flame':'flake');
-  el.innerHTML='<div class="hst"><b>'+(elo||'—')+'</b><span>'+t('hsElo')+'</span>'+chip+'</div><div class="hst'+(lit?' lit':' cold')+'"><b>'+big+n+'</b><span>'+t(lit?(n===1?'hsDay1':'hsDays'):'hsCold')+'</span><div class="wkd">'+wk+'</div></div>';
+  el.innerHTML='<div class="hst"><b>'+(elo||'—')+'</b><span>'+eloLab(t0)+'</span>'+chip+'</div><div class="hst'+(lit?' lit':' cold')+'"><b>'+big+n+'</b><span>'+t(lit?(n===1?'hsDay1':'hsDays'):'hsCold')+'</span><div class="wkd">'+wk+'</div></div>';
+  var he=el.querySelector('.hst');if(he){he.style.cursor='pointer';he.onclick=function(){SYN.on=0;syncGames();renderHStats()}}   /* tap on the Elo = look at Chess.com now */
   HSI=0;var hc=$('hsChip');if(hc){hc.onclick=function(ev){ev.stopPropagation();hsNext()};hc.style.transition='opacity .22s'}if(!HST)HST=setInterval(function(){if(!$('s-home').hidden)hsNext()},6000)}
 /* Dec 14 ("a way to know which ones I already did today, or if I have to continue one"): each home row gets a mark on the right —
    a green ✓ when today's part is done, "Seguir" when it is half done, nothing when not started */
@@ -3960,7 +3964,7 @@ function alSt(){return S.drill.alarm||(S.drill.alarm={best:0,bestT:0,runs:0,clea
    humanPick is calibrated on his 569 real games (positions within ±2, from move 16): his opponents (~1400) lose ≥ 1 pawn on 19 % of their
    moves, ≥ 2 on 10 %, ≥ 3 on 6 % (he: 18 / 9 / 6 %) — the "1500" bot of Jugar loses ≥ 2 on only 2 %. */
 var AL_N=12;
-function oppElo(d){var st=alSt(),e=st.opp||Math.round(((S.rating&&S.rating.rapid)||1400)/50)*50;e=Math.max(1000,Math.min(2200,e+(d||0)));if(d)st.opp=e;return e}
+function oppElo(d){var st=alSt(),e=st.opp||Math.round((eloNow().v||1400)/50)*50;e=Math.max(1000,Math.min(2200,e+(d||0)));if(d)st.opp=e;return e}
 function humanPick(fen,E,lastTo){return Engine.multi(fen,700,16).then(function(R){var cs=(R||[]).map(function(x){return {san:uciPv(fen,x.pv.slice(0,1))[0],s:x.score}}).filter(function(x){return x.san});if(!cs.length)return null;
   var best=cs[0].s,k=Math.exp(-(E-1400)/550),rnd=Math.random,any=function(a){return a[Math.floor(rnd()*a.length)].san};if(cs.length===1)return cs[0].san;
   if(best-cs[1].s>=200){   /* only one good move: a recapture or a mate in 1 is seen, a tactic only sometimes */
@@ -5461,29 +5465,46 @@ $('bRetry').onclick=function(){if(cur&&cur.retryFn){cur.retryFn();return}if(cur&
 /* ---------- sync new games from Chess.com (the ↻ button) ---------- */
 function lastGameDate(){var d=0;Object.keys(S.games).forEach(function(k){var g=S.games[k];if((g.date||0)>d)d=g.date});return d}
 /* 1) save every new game (rating, result) immediately, 2) official rating from /stats, 3) analyse pending games in the background (resumable) */
+var SYN={on:0,ck:0,err:0},PENDRUN=false;
 function syncGames(){
-  if(running)return;var user=(S.user||'Esmithco').toLowerCase();setRunning(true);stopFlag=false;S.pend=S.pend||{};
-  fetch('https://api.chess.com/pub/player/'+encodeURIComponent(user)+'/stats').then(function(r){return r.json()}).then(function(st){var r=st.chess_rapid;
-    if(r&&r.last){S.rating={rapid:r.last.rating,best:r.best?r.best.rating:null,at:now()};save();if(!$('s-progress').hidden)renderProgress()}}).catch(function(){});
+  if(SYN.on&&now()-SYN.on<3e4)return;var me_=SYN.on=now(),user=(S.user||'Esmithco').toLowerCase();S.pend=S.pend||{};$('bSync').disabled=true;eloFetch();if(!$('s-home').hidden)renderHStats();
   var since=lastGameDate(),sd=new Date((since||0)*1000),key=sd.getUTCFullYear()*100+sd.getUTCMonth()+1;
   status('fetch',1,1);
   fetch('https://api.chess.com/pub/player/'+encodeURIComponent(user)+'/games/archives').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){
     var urls=(a.archives||[]).filter(function(u){var m=u.match(/(\d{4})\/(\d{2})$/);return m&&(+m[1]*100+ +m[2])>=key});if(!since)urls=urls.slice(-3);
     var out=[],i=0;return new Promise(function(res,rej){(function next(){if(i>=urls.length){res(out);return}status('fetch',i+1,urls.length);
       fetch(urls[i++]).then(function(r){return r.json()}).then(function(j){(j.games||[]).forEach(function(g){if(g.rules==='chess'&&g.pgn)out.push(g)});next()}).catch(rej)})()})
-  }).then(function(games){var added=0;
+  }).then(function(games){if(SYN.on!==me_)return;var added=0;
     games.forEach(function(g){var side=g.white.username.toLowerCase()===user?'w':'b',me=side==='w'?g.white:g.black;
       var tq=function(){if(g.time_class!=='rapid'||!(g.end_time>((window.MYERR&&MYERR.to)||0)))return;var sv2=movesOf(g.pgn);if(sv2){S.tq=S.tq||{};S.tq[g.url]=sv2;try{S.tqk=S.tqk||{};S.tqk[g.url]=pgnClk(g.pgn).map(Math.round)}catch(e){}}};
       var old=S.games[g.url];if(old&&!old.mk&&!(S.tq&&S.tq[g.url]))tq();if(old){if(old.r==='L'&&old.op&&!old.full&&!S.pend[g.url]&&now()/1000-(old.date||0)<7*86400){var sv=movesOf(g.pgn);if(sv){S.pend[g.url]=sv;added++}}return}var sans=movesOf(g.pgn);
       S.games[g.url]={id:g.url,white:g.white.username,black:g.black.username,date:g.end_time,opening:openingName(g.eco),side:side,r:resultCode(me.result),how:me.result,rt:me.rating,tc:g.time_class,src:'app',op:0};tq();
       if(sans){S.games[g.url].pl=sans.length;try{var pck=pgnClk(g.pgn);if(pck.length>49)S.games[g.url].ck=side==='w'?[Math.round(pck[48]),Math.round(pck[49])]:[Math.round(pck[49]),Math.round(pck[48])]}catch(e){}S.pend[g.url]=sans;if(g.time_class==='rapid'&&S.games[g.url].r==='L')S.games[g.url].ls=sans.slice(0,44).join(' ');   /* the bot's 'Me ganaron así' */
         try{S.games[g.url].os=osClassify(sans,side)}catch(e){}}added++});
-    S.lastSync=now();save();
+    S.lastSync=S.syncAt=now();save();SYN.on=0;$('bSync').disabled=running;
     if(!$('s-home').hidden)renderHome();if(!$('s-progress').hidden)renderProgress();
-    status(added?'added':'upToDate',added);setRunning(false);
-    later2(function(){trackNew(analyzePending)},added?800:300);   /* Dec 28: his newest game first — its decisive moment opens the next session */
-  }).catch(function(){setRunning(false);status('fail')});
+    status(added?'added':'upToDate',added);if(added&&PENDRUN)stopFlag=true;   /* a new game goes before the cards that are being analysed (they go on afterwards) */
+    later2(function(){syncNext(added?0:99)},added?800:300);   /* Dec 28: his newest game first — its decisive moment opens the next session */
+  }).catch(function(){if(SYN.on!==me_)return;SYN.on=0;$('bSync').disabled=running;status('fail');if(!$('s-home').hidden)renderHStats()});
 }
+function syncNext(n){if(running&&n<40){setTimeout(function(){syncNext(n+1)},500);return}trackNew(analyzePending)}
+/* Dec 28, night ("the Elo is not refreshing well, and I don't know what else"). What was wrong: the rating was saved but the home was not drawn again;
+   an old saved rating won over a newer game; Chess.com publishes a game 5 to 15+ min after it ends and the app asked only once, on opening; another
+   device's sync (lastSync travels in the cloud copy) made this one skip its own; and while games were being analysed it did not look for new ones.
+   eloFetch = the small /stats call: it keeps the newest rating (d = date of the game it belongs to, never goes back to an older copy) and, when
+   Chess.com already knows a rapid game that is not here, asks for the games. eloTick asks every 2 min while the home or Progreso is on screen
+   (10 min after an error: Chess.com challenges whoever asks too often); a tap on the Elo asks at once. */
+function lastRapid(){var b=null;Object.keys(S.games||{}).forEach(function(k){var g=S.games[k];if(g.rt&&(!g.tc||g.tc==='rapid')&&(!b||(g.date||0)>(b.date||0)))b=g});return b}
+function eloNow(){var g=lastRapid(),R=S.rating;if(R&&R.rapid&&(!g||(R.d||0)>=(g.date||0)))return {v:R.rapid,d:R.d||0};return g?{v:g.rt,d:g.date||0}:{v:0,d:0}}
+function eloShow(){if(!$('s-home').hidden)renderHStats();if(!$('s-progress').hidden)renderProgress()}
+function eloFetch(){SYN.ck=now();SYN.err=0;
+  return fetch('https://api.chess.com/pub/player/'+encodeURIComponent((S.user||'Esmithco').toLowerCase())+'/stats',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(st){var r=st.chess_rapid;
+    if(!r||!r.last)return;var o=S.rating||{},nw=(r.last.date||0)>=(o.d||0);S.rating={rapid:nw?r.last.rating:o.rapid,best:Math.max(r.best?r.best.rating:0,o.best||0)||null,d:nw?r.last.date:o.d,at:now()};save();eloShow();
+    var g=lastRapid();return (S.rating.d||0)>((g&&g.date)||0)}).catch(function(){SYN.err=1;eloShow()})}
+function eloTick(){if(document.hidden||($('s-home').hidden&&$('s-progress').hidden)||SYN.on&&now()-SYN.on<3e4||!SYN.on&&now()-(SYN.ck||0)<(SYN.err?6e5:12e4))return;
+  if(SYN.on){SYN.on=0;$('bSync').disabled=running;S.syncAt=0}   /* an answer that never came (the iPhone cut it): ask again */
+  if(now()-(S.syncAt||0)>6e5){syncGames();return}eloFetch().then(function(more){if(more)syncGames()})}
+setInterval(eloTick,15000);window.addEventListener('hashchange',function(){setTimeout(eloTick,400)});
 /* ---------- weekly tracking of his repeated mistakes (Nov 28: "is the app helping me?" — the proof is fewer of them in REAL games) ----------
    Every rapid game after the offline scan (MYERR.to) is queued (S.tq[url] = moves, local only) and, while the app is idle, analysed
    move by move (0.6 s per position) with the rule of tools/myerr.py: a big mistake = from >= -3, a drop >= 2 pawns, landing < +1.5;
@@ -5519,7 +5540,7 @@ function trackOne(url){
         try{var bp=ev[j].pv&&ev[j].pv[0],cj=new Chess(fens[j]),bm=bp?cj.move(bp,{sloppy:true}):null,pc=new Chess(fens[j-1]),lm=pc.move(sans[j-1],{sloppy:true});
           if(bm&&bm.captured&&lm&&!lm.captured&&s0>-300&&(VAL[bm.captured]||0)-seeJ(cj,bm.to)>=2){var mine=new Chess(fens[j]).move(sans[j],{sloppy:true});if(!mine||mine.to!==bm.to)r.g++}}catch(e){}
         if(s0>-300&&s0-s1>=200&&s1<150){r.b++;var kd=mkKind(fens[j],sans[j],ev[j+1].pv,s1);if(r[kd]!=null)r[kd]++;if(s0>=300&&s1<=100)r.w++}}
-      lbKeep(url,sans,fens,ev,function(okd){if(!okd){TRK.busy=false;return}g.mk=r;g.mkAt=now();delete S.tq[url];try{localStorage.removeItem('taller-aperturas.trk')}catch(e){}TRK.url=null;if(S.tqk)delete S.tqk[url];save();TRK.busy=false;if(!$('s-weak').hidden)renderWeakScr();if(!$('s-home').hidden)renderHome();if(TRK.then){var f=TRK.then;TRK.then=null;f()}});return}
+      lbKeep(url,sans,fens,ev,function(okd){if(!okd){TRK.busy=false;return}g.mk=r;g.mkAt=now();delete S.tq[url];try{localStorage.removeItem('taller-aperturas.trk')}catch(e){}TRK.url=null;if(S.tqk)delete S.tqk[url];save();TRK.busy=false;if(!$('s-weak').hidden)renderWeakScr();if(!$('s-progress').hidden)renderProgress();if(!$('s-home').hidden)renderHome();if(TRK.then){var f=TRK.then;TRK.then=null;f()}});return}
     if(cur&&!cur.answered&&!$('s-train').hidden){setTimeout(step,1500);return}   /* Dec 23: an exercise waiting for his move gets the engine first */
     analyse(fens[k],600).then(function(x){if(!x){if(++miss>3){TRK.busy=false;return}setTimeout(step,800);return}ev[k]=x;k++;
       try{localStorage.setItem('taller-aperturas.trk',JSON.stringify({u:url,n:fens.length,ev:Array.from(ev,function(y){return y?[y.s,(y.pv||[]).slice(0,8)]:0})}))}catch(e){}pct();setTimeout(step,0)}).catch(function(){TRK.busy=false});
@@ -5640,7 +5661,7 @@ $('bExplore').onclick=function(){if(EXP)expClose();else expOpen()};
 function later2(f,ms){setTimeout(f,ms)}
 function analyzePending(){
   if(running)return;var ids=Object.keys(S.pend||{}).filter(function(k){return S.games[k]}).sort(function(a,b){return (S.games[b].date||0)-(S.games[a].date||0)}).slice(0,15);
-  if(!ids.length)return;setRunning(true);stopFlag=false;
+  if(!ids.length)return;setRunning(true);PENDRUN=true;stopFlag=false;
   runJobs(ids.map(function(id){return {info:S.games[id],sans:S.pend[id]}}));
 }
 $('bSync').onclick=syncGames;
@@ -5788,7 +5809,7 @@ function renderProgress(){
   var byd={},t60=now()/1000-60*86400;gs.forEach(function(g){if(g.date<t60)return;var k=Math.floor(g.date/86400);byd[k]=g.rt});
   var ks=Object.keys(byd).map(Number).sort(function(a,b){return a-b}),pts=ks.map(function(k){return [k,byd[k]]});
   var xl=ks.filter(function(k,i){return i%Math.max(1,Math.ceil(ks.length/5))===0||i===ks.length-1}).map(function(k){var d=new Date(k*864e5);return [k,d.getUTCDate()+' '+MON[LANG][d.getUTCMonth()]]});
-  var cur_=S.rating&&S.rating.rapid?S.rating.rapid:gs.length?gs[gs.length-1].rt:0,ago=gs.filter(function(g){return g.date<now()/1000-30*86400}).pop(),best=Math.max(gs.reduce(function(m,g){return Math.max(m,g.rt)},0),S.rating&&S.rating.best||0);
+  var cur_=eloNow().v,ago=gs.filter(function(g){return g.date<now()/1000-30*86400}).pop(),best=Math.max(gs.reduce(function(m,g){return Math.max(m,g.rt)},0),S.rating&&S.rating.best||0);
   /* Dec 24 ("my Elo goes up and down 100 points; when I went up I feel it was luck"): the strong line = the average of his last 40 games. With
      ±8 a game, a player of constant strength swings ~100 points every 100 games (simulated), so only the average says if he improves */
   var avAt=function(k){var a=gs.filter(function(g){return Math.floor(g.date/86400)<=k}).slice(-40);return a.reduce(function(m,g){return m+g.rt},0)/Math.max(1,a.length)},avg=ks.map(function(k){return [k,avAt(k)]});
@@ -5839,7 +5860,7 @@ function fetchGames(user,months){
     return new Promise(function(res,rej){(function next(){if(i>=urls.length){res(out);return}status('fetch',i+1,urls.length);
       fetch(urls[i++]).then(function(r){return r.json()}).then(function(j){(j.games||[]).forEach(function(g){if(g.rules==='chess'&&g.pgn)out.push(g)});next()}).catch(rej)})()})})}
 var running=false,stopFlag=false;
-function setRunning(on){running=on;$('bRecent').disabled=on;$('bPgn').disabled=on;$('bSync').disabled=on;$('bStop').hidden=!on}
+function setRunning(on){running=on;if(!on)PENDRUN=false;$('bRecent').disabled=on;$('bPgn').disabled=on;$('bSync').disabled=on;$('bStop').hidden=!on}
 /* same criteria as the offline analysis: your moves that drop ≥10 points, opponent moves that drop ≥15 */
 function analyseGame(info,sans,ms){
   var n=Math.min(sans.length,info.r==='L'?120:30),c=new Chess(),fens=[c.fen()];for(var i=0;i<n;i++){c.move(sans[i],{sloppy:true});fens.push(c.fen())}
@@ -5932,7 +5953,7 @@ function payload(){
   Object.keys(S.games).forEach(function(k){if(S.games[k].src==='app')games[k]=S.games[k]});
   var m=function(o){var r={};Object.keys(o||{}).forEach(function(k){r[k]=prog(o[k])});return r};
   return {v:1,at:now(),user:S.user,cards:cards,appCards:app,games:games,rep:m(S.rep),ideas:m(S.ideas),puz:m(S.puz),patsr:m(S.patsr||{}),tech:m(S.tech),quiz:m(S.quiz),plan:m(S.plan),opun:m(S.opun),dlog:(S.dlog||[]).slice(-900),pathReset:S.pathReset||{},dseen:S.dseen||{},cdone:S.cdone||{},bseen:S.bseen||{},drill:S.drill,
-    seenLesson:S.seenLesson,log:S.log,daily:S.daily,streak:S.streak,days:S.days,wdays:S.wdays||{},pdays:S.pdays||{},patdays:S.patdays||{},fdays:S.fdays||{},hoy:S.hoy||null,lb:S.lb||{},bgames:S.bgames||{},wdone:S.wdone||null,tclk:S.tclk||{},lastSync:S.lastSync};
+    seenLesson:S.seenLesson,log:S.log,daily:S.daily,streak:S.streak,days:S.days,wdays:S.wdays||{},pdays:S.pdays||{},patdays:S.patdays||{},fdays:S.fdays||{},hoy:S.hoy||null,lb:S.lb||{},bgames:S.bgames||{},wdone:S.wdone||null,tclk:S.tclk||{},lastSync:S.lastSync,rating:S.rating||null};
 }
 function newer(a,b){return (a.reps||0)>(b.reps||0)||((a.reps||0)===(b.reps||0)&&(a.due||0)>(b.due||0))}
 /* Dec 24 (his data: ¿Está segura? jumped from Nov 30 to Dec 18 and its level fell from 4 to 1): the copy with the higher 'best' used to
@@ -5979,6 +6000,7 @@ function mergeProgress(R){
     if(!S.daily||rd>sd||(rd===sd&&(R.daily.n||1)===(S.daily.n||1)&&rr>sr)||(rd===sd&&rr===sr&&(R.daily.n||1)===(S.daily.n||1)&&(R.daily.idx||0)>(S.daily.idx||0))){S.daily=R.daily;S.daily.date=rd}}
   if(S.daily&&S.daily.rs&&!S.daily.done&&S.days)delete S.days[padKey(S.daily.date)];   /* a reset day is not done until it really is */
   if((R.lastSync||0)>(S.lastSync||0))S.lastSync=R.lastSync;
+  if(R.rating&&R.rating.rapid){var ra=S.rating||{};if((R.rating.d||0)>(ra.d||0)||((R.rating.d||0)===(ra.d||0)&&(R.rating.at||0)>(ra.at||0)))S.rating=R.rating}
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
 function gh(path,method,body,keep){
@@ -6204,5 +6226,5 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
     if(location.hash==='#train'){$('syncStatus').textContent=t('newVer');window.addEventListener('hashchange',function h(){if(location.hash!=='#train'){window.removeEventListener('hashchange',h);location.reload()}})}else location.reload()});
 }
 /* local testing only: start any session from the console (never on the real site) */
-if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={trk:function(){return {b:TRK.busy,s:TRK.stop,p:TRK.pct,run:running}},hoyI:hoyItems,hoyN:hoyNow,look:lookAt,lookT:lookTxt,misR:misRows,misK:misKind,lkS:lkSt,lbK:lbKeep,trO:trackOne,dclk:function(){return {t:$('dclk').textContent,h:$('dclk').hidden,run:DCLK.run}},build:function(n){buildToday(n);return S.daily.items},light:function(d){S.daily=d;lightDaily(S.daily);return S.daily.items},want:wantNext,how:howNext,tn:toneNow,ex:function(){return EXP},an:function(){return AN},xo:expOpen,rvw:function(i){return rvShow(i)},rvn:function(){return cur&&cur.rv},tier:wantTier,wt:function(r){return wantTxt(r)},wf:function(r){return wantFake(r)},agr:function(op){var L=REP[op].lines,a=[];L.forEach(function(l,i){if(!l.off&&isAgr(op,i))a.push(i+':'+agrS(op,i))});return {agr:a,now:pathNow(op),xp:extraPath(op).slice(0,6),weak:weakLine(op),learn:(opNextLearn(op)||[]).slice(0,6)}},lvm:function(){return {M:LVM,P:Object.keys(LVMP)}},xp:function(op){return extraPath(op)},pn:function(op,ex,n){return pathNow(op,ex||[],n)},botEnd:function(r,w){botEnd(r,w)},snd:function(k){snd(k)},def:function(p){var x=defMake({p:p});if(!x)return null;cur.def={list:[x],n:0,ok:0,total:1,t0:now()};$('trBody').classList.remove('gating');$('boardwrap').hidden=false;defNext();return {fix:x.fix,delay:x.delay}},lv:function(f){return lv(f)},why:function(f,m){return whyTxt(f,m)},mixed:function(){var m=sMixed();return m&&m.items},expOpen:function(){expOpen()},merge:function(R){mergeProgress(R);save()},prog:function(k){var cs=cardsOf(k);return {total:cs.length,solved:cs.filter(function(c){return c.last===1}).length,done:cs.filter(isDone).length,queue:cardQueue(k).length,missed:cs.filter(function(c){return c.last===0}).length,notDone:cs.filter(function(c){return !isDone(c)}).map(function(c){return c.id.slice(-30)+'|'+(c.last)+'|'+(c.reps||0)})}},go:function(items,src){startSession(items,src||'weak')},sdh:function(r){return sdHand(r)},sl:function(L){return sLive(L)},rv:function(){return rvItems()},wk:function(){return weakItems().items},S:function(){return S},today:function(n){return buildToday(n)},mid:function(g,n){return midItems(g,n)},wl:function(op){return weakLine(op)},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},scn:function(){var o={};SPLAN.forEach(function(L){var c={};(L.ex||[]).forEach(function(r){var n=sdScenes({r:r}).length;c[r[2]+':'+n]=(c[r[2]+':'+n]||0)+1});o[L.id]=c});return o},sd:function(id,k){var L=window.SPLAN.filter(function(x){return x.id===id})[0];startSession([{t:'sex',id:id,k:k}],'plans')},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},alEnd:function(w){alarmEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
+if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={syn:function(){return {on:!!SYN.on,ck:SYN.ck,err:SYN.err,run:running}},eloNow:eloNow,sync:syncGames,tick:eloTick,trk:function(){return {b:TRK.busy,s:TRK.stop,p:TRK.pct,run:running}},hoyI:hoyItems,hoyN:hoyNow,look:lookAt,lookT:lookTxt,misR:misRows,misK:misKind,lkS:lkSt,lbK:lbKeep,trO:trackOne,dclk:function(){return {t:$('dclk').textContent,h:$('dclk').hidden,run:DCLK.run}},build:function(n){buildToday(n);return S.daily.items},light:function(d){S.daily=d;lightDaily(S.daily);return S.daily.items},want:wantNext,how:howNext,tn:toneNow,ex:function(){return EXP},an:function(){return AN},xo:expOpen,rvw:function(i){return rvShow(i)},rvn:function(){return cur&&cur.rv},tier:wantTier,wt:function(r){return wantTxt(r)},wf:function(r){return wantFake(r)},agr:function(op){var L=REP[op].lines,a=[];L.forEach(function(l,i){if(!l.off&&isAgr(op,i))a.push(i+':'+agrS(op,i))});return {agr:a,now:pathNow(op),xp:extraPath(op).slice(0,6),weak:weakLine(op),learn:(opNextLearn(op)||[]).slice(0,6)}},lvm:function(){return {M:LVM,P:Object.keys(LVMP)}},xp:function(op){return extraPath(op)},pn:function(op,ex,n){return pathNow(op,ex||[],n)},botEnd:function(r,w){botEnd(r,w)},snd:function(k){snd(k)},def:function(p){var x=defMake({p:p});if(!x)return null;cur.def={list:[x],n:0,ok:0,total:1,t0:now()};$('trBody').classList.remove('gating');$('boardwrap').hidden=false;defNext();return {fix:x.fix,delay:x.delay}},lv:function(f){return lv(f)},why:function(f,m){return whyTxt(f,m)},mixed:function(){var m=sMixed();return m&&m.items},expOpen:function(){expOpen()},merge:function(R){mergeProgress(R);save()},prog:function(k){var cs=cardsOf(k);return {total:cs.length,solved:cs.filter(function(c){return c.last===1}).length,done:cs.filter(isDone).length,queue:cardQueue(k).length,missed:cs.filter(function(c){return c.last===0}).length,notDone:cs.filter(function(c){return !isDone(c)}).map(function(c){return c.id.slice(-30)+'|'+(c.last)+'|'+(c.reps||0)})}},go:function(items,src){startSession(items,src||'weak')},sdh:function(r){return sdHand(r)},sl:function(L){return sLive(L)},rv:function(){return rvItems()},wk:function(){return weakItems().items},S:function(){return S},today:function(n){return buildToday(n)},mid:function(g,n){return midItems(g,n)},wl:function(op){return weakLine(op)},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},scn:function(){var o={};SPLAN.forEach(function(L){var c={};(L.ex||[]).forEach(function(r){var n=sdScenes({r:r}).length;c[r[2]+':'+n]=(c[r[2]+':'+n]||0)+1});o[L.id]=c});return o},sd:function(id,k){var L=window.SPLAN.filter(function(x){return x.id===id})[0];startSession([{t:'sex',id:id,k:k}],'plans')},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},alEnd:function(w){alarmEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
 })();
