@@ -114,7 +114,7 @@ STEPL={
  'castle':{2:'O-O',4:'!'+CF+'|O-O-O Rfc1+ Nc5 Nxc5',5:CF+'|O-O'},
  'tp':{2:'Bxe6 Qxe6'},
  'pyr':{2:'O-O',3:'e4 dxe4 Nxe4 Nxe4 Bxe4'},
- 'chain':{1:'c5',2:'c5 Be3 cxd4 cxd4',3:'f6'},
+ 'chain':{1:'c5',2:'c5 Be3 cxd4 cxd4',3:'Nc6',4:'f6'},
  'file':{1:'Rc1'},
  'pend':{1:'!Re6',2:'!Re6 Rxe6+ Kxe6 Kxh5'},
  'rook':{2:'Ra2'},

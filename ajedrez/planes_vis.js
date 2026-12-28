@@ -77,7 +77,7 @@ slav:{
   ['Cuida b7 de Qb3.','Guard b7 from Qb3.','d1 b3 r','b7 r'],
   ['…e6, …Bd6 y enroca.','…e6, …Bd6 and castle.','e7 e6 g,f8 d6 g','']],
  london:[
-  ['Su pirámide: c3–d4–e3. La base es d4.','Their pyramid: c3–d4–e3. The base is d4.','','c3 r,d4 r,e3 r'],
+  ['Su pirámide: c3–d4–e3. La punta es d4.','Their pyramid: c3–d4–e3. The top is d4.','','c3 r,d4 r,e3 r'],
   ['Primero …Nf6 y …e6: tu alfil de f8 ya ve c5.','First …Nf6 and …e6: your f8 bishop already sees c5.','','f6 g,e6 g'],
   ['Luego …c5 y …Nc6 presionan d4. Si comen en c5, el alfil recaptura al momento.','Then …c5 and …Nc6 press d4. If they take on c5, the bishop recaptures at once.','','c5 g,c6 g,d4 r'],
   ['…Bd6, enroque y …Nd7 contra su caballo de e5.','…Bd6, castle and …Nd7 against their e5 knight.','','d6 g,g8 g,d7 g']],
@@ -90,5 +90,5 @@ slav:{
 if(window.OVIS&&window.OVIS.slav)window.OVIS.slav.qg=[
   ['Todo fuera: …Nbd7, …Be7, enroque y el alfil en b7.','Everything out: …Nbd7, …Be7, castled and the bishop on b7.','','b7 g,e7 g,d7 g'],
   ['d5 sostenido por dos peones: no comas en c4 al principio.','d5 held by two pawns: do not take on c4 early.','','d5 g,c6 g,e6 g'],
-  ['El plan: …c5 contra d4, la base de su cadena.','The plan: …c5 against d4, the base of their chain.','c6 c5 g','d4 r'],
+  ['El plan: …c5 contra d4, su peón del centro.','The plan: …c5 against d4, their centre pawn.','c6 c5 g','d4 r'],
   ['Si te falta espacio: …dxc4 y cambia piezas.','If you are cramped: …dxc4 and trade pieces.','d5 c4 g','']];

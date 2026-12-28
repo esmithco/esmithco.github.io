@@ -1410,6 +1410,15 @@ button,input,select,textarea{font-family:var(--f-body)}
   #s-train:not(.exploring):has(#trBody:not(.answered):not(.page):not(.gating)) #pgc:has(#dclk:not([hidden])) .progress{visibility:hidden}
   #s-train.exploring #dclk,#s-train:has(#trBody.page) #dclk,#s-train:has(#trBody.gating) #dclk{display:none!important}
   #s-train #clkrow{justify-content:center}#s-train #trBody:not(.botlive) #matchip{margin:0 auto!important}#s-train #trBody:not(.botlive) #clkrow:not(:has(#matchip:not([hidden]))){display:none!important}}
+/* Dec 28: ▶ = the next move of the line on screen. Explanations by pages have only «Siguiente»; the opening demo has one big button at a time */
+#s-train.thpg #gNext{display:none!important}
+.lsbody .lsmore,.lsmore{display:inline!important;padding:0 0 0 4px!important;margin:0!important;font-size:1em!important;white-space:nowrap}
+.demoskip{justify-content:center;text-align:center}.demoskip .linkbtn{padding:8px 14px;text-align:center}
+#demoBar.dfin #bDemoNext,#demoBar:not(.dfin) #bDemoPlay{display:none!important}
+@media (max-width:979px){
+  #s-train#s-train#s-train.thpg:has(>#navfix:not([hidden])) .tright>.row.rowfix,#s-train#s-train#s-train.thpg:has(>#navfix:not([hidden])) #bNext:not([hidden]){left:78px!important}
+  #s-train #demoBar:not([hidden]) #bDemoNext#bDemoNext{flex:1 1 auto!important;width:auto!important;min-width:0!important;background:var(--accent)!important;color:#fff!important;border-color:transparent!important;font-size:1.02rem!important}
+}
 </style>
 </head>
 <body>
@@ -1455,7 +1464,7 @@ button,input,select,textarea{font-family:var(--f-body)}
       </div>
       <div class="line" id="line"></div>
       <div class="expbar" id="expBar" hidden></div>
-      <div class="row" id="demoBar" hidden><button class="btn" id="bDemoPrev">◀</button><button class="btn" id="bDemoNext">▶</button><button class="btn" id="bDemoPlay" data-t="bDemoPlay"></button></div>
+      <div class="row" id="demoBar" hidden><button class="btn" id="bDemoPrev">◀</button><button class="btn primary" id="bDemoNext">▶</button><button class="btn" id="bDemoPlay" data-t="bDemoPlay"></button></div>
       </div>
       <div class="tcol tright">
       <div class="prompt" id="prompt"></div>
@@ -1582,12 +1591,12 @@ button,input,select,textarea{font-family:var(--f-body)}
 </nav>
 <script src="iconos.js?v=2"></script>
 <script src="chess.js?v=2"></script>
-<script src="textos.js?v=272"></script>
+<script src="textos.js?v=273"></script>
 <script src="conceptos.js?v=1"></script>
-<script src="repertorio.js?v=55"></script>
-<script src="planes_aperturas.js?v=40"></script>
-<script src="planes_vis.js?v=12"></script>
-<script src="preguntas_aperturas.js?v=6"></script>
+<script src="repertorio.js?v=56"></script>
+<script src="planes_aperturas.js?v=41"></script>
+<script src="planes_vis.js?v=13"></script>
+<script src="preguntas_aperturas.js?v=7"></script>
 <script src="estadisticas.js?v=2"></script>
 <script src="curso.js?v=1"></script>
 <script src="fundamentos.js?v=21"></script>
@@ -1595,7 +1604,7 @@ button,input,select,textarea{font-family:var(--f-body)}
 <script src="debiles.js?v=2"></script>
 <script src="clavados.js?v=1"></script>
 <script src="redes.js?v=1"></script><script src="defensas.js?v=1"></script>
-<script src="estructuras.js?v=8"></script>
+<script src="estructuras.js?v=9"></script>
 <script src="cambios.js?v=3"></script>
 <script src="pasados.js?v=2"></script>
 <script src="activo.js?v=2"></script>
@@ -1617,7 +1626,7 @@ button,input,select,textarea{font-family:var(--f-body)}
 <script src="medio.js?v=4"></script>
 <script src="maestros.js?v=2"></script>
 <script src="patrones.js?v=2"></script>
-<script src="jugado.js?v=4"></script>
+<script src="jugado.js?v=5"></script>
 <script src="sistema.js?v=2"></script>
 <script src="sistema_teoria.js?v=2"></script>
 <script src="gambitos.js?v=2"></script>
@@ -1627,7 +1636,7 @@ button,input,select,textarea{font-family:var(--f-body)}
 <script src="ganar.js?v=2"></script>
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
-<script src="notas.js?v=5"></script><script src="reales.js?v=2"></script>
-<script src="app.js?v=502"></script>
+<script src="notas.js?v=6"></script><script src="reales.js?v=2"></script>
+<script src="app.js?v=503"></script>
 </body>
 </html>
