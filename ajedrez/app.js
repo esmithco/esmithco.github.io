@@ -83,7 +83,7 @@ function boot(){connectFromLink();
     if(!S.base||S.base<(D.base||0)){mergeBase(D);save()}
   }).catch(function(){}).then(function(){route();clStatus();var cp=null;try{cp=cloudPull()}catch(e){}
     Promise.race([cp||Promise.resolve(),new Promise(function(ok){setTimeout(ok,2500)})]).then(function(){try{if(!$('s-home').hidden)renderHome()}catch(e){}splashOff()});
-    setTimeout(function(){if(now()-(S.lastSync||0)>3*6e4)syncGames();else analyzePending()},2500);
+    setTimeout(function(){if(now()-(S.lastSync||0)>3*6e4)syncGames();else trackNew(analyzePending)},2500);
     document.addEventListener('visibilitychange',function(){if(!document.hidden&&now()-(S.lastSync||0)>3*6e4)setTimeout(syncGames,1500)})});
 }
 
@@ -144,6 +144,7 @@ var Engine=(function(){
      the engine is one queue, and every ◀ step queued two 1.5 s looks, so stepping back through a game built minutes of backlog for
      positions he had already left. A job may carry stale(): if it is stale when its turn comes it is skipped, and kick() stops the
      running one once it goes stale — only the position on the board gets analysed. */
+  function watch(on,ms,res){setTimeout(function(){if(listeners.indexOf(on)<0)return;setTimeout(function(){var i=listeners.indexOf(on);if(i<0)return;listeners.splice(i,1);curStale=null;try{w.terminate()}catch(e){}w=null;ready=null;res(null)},4000)},ms+8000)}
   function kick(){if(w&&curStale&&curStale())w.postMessage('stop')}
   function go(fen,ms,stale){
     var job=busy.then(init).then(function(ok){if(!ok)return null;if(stale&&stale())return null;curStale=stale||null;return new Promise(function(res){
@@ -153,7 +154,10 @@ var Engine=(function(){
           if(m){var v=parseInt(m[2],10);last.score=m[1]==='cp'?v:(v>0?10000-v:-10000-v)}if(p)last.pv=p[1].trim().split(/\s+/)}
         else if(l.indexOf('bestmove')===0){listeners.splice(listeners.indexOf(on),1);curStale=null;if(stale&&stale()){res(null);return}var b=l.split(' ')[1];
           if(b&&b!=='(none)'&&last.pv[0]!==b)last.pv=[b];res({score:last.score,pv:last.pv})}}
-      listeners.push(on);w.postMessage('position fen '+fen);w.postMessage('go movetime '+ms)})});
+      listeners.push(on);w.postMessage('position fen '+fen);w.postMessage('go movetime '+ms);
+      /* Dec 28, night: if iOS froze or killed the worker while he was in another app, its answer never came and every later look waited for ever.
+         Two checks (the first can fire right after waking up, before the answer that was already on its way) */
+      watch(on,ms,res)})});
     busy=job.catch(function(){});return job}
   /* Dec 21 (bot games): the n best moves of a position (MultiPV), set back to 1 right after so every other look is unchanged */
   function multi(fen,ms,n){
@@ -163,7 +167,7 @@ var Engine=(function(){
           if(m&&p){var v=parseInt(m[2],10);R[i]={score:m[1]==='cp'?v:(v>0?10000-v:-10000-v),pv:p[1].trim().split(/\s+/)}}}
         else if(l.indexOf('bestmove')===0){listeners.splice(listeners.indexOf(on),1);w.postMessage('setoption name MultiPV value 1');
           res(Object.keys(R).sort(function(a,b){return a-b}).map(function(k){return R[k]}))}}
-      listeners.push(on);w.postMessage('setoption name MultiPV value '+n);w.postMessage('position fen '+fen);w.postMessage('go movetime '+ms)})});
+      listeners.push(on);w.postMessage('setoption name MultiPV value '+n);w.postMessage('position fen '+fen);w.postMessage('go movetime '+ms);watch(on,ms,res)})});
     busy=job.catch(function(){});return job}
   return {init:init,go:go,kick:kick,multi:multi};
 })();
@@ -216,7 +220,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=508;
+var APP_VER=509;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -5477,7 +5481,7 @@ function syncGames(){
     S.lastSync=now();save();
     if(!$('s-home').hidden)renderHome();if(!$('s-progress').hidden)renderProgress();
     status(added?'added':'upToDate',added);setRunning(false);
-    if(added)later2(function(){trackNew(analyzePending)},800);   /* Dec 28: his newest game first — its decisive moment opens the next session */
+    later2(function(){trackNew(analyzePending)},added?800:300);   /* Dec 28: his newest game first — its decisive moment opens the next session */
   }).catch(function(){setRunning(false);status('fail')});
 }
 /* ---------- weekly tracking of his repeated mistakes (Nov 28: "is the app helping me?" — the proof is fewer of them in REAL games) ----------
@@ -5503,7 +5507,10 @@ function mkKind(fen0,san,pv,s1){
 function trackOne(url){
   var sans=S.tq[url],g=S.games[url];if(!g||!sans||g.mk){delete S.tq[url];save();return}
   TRK.busy=true;TRK.stop=false;var c=new Chess(),fens=[c.fen()];for(var i=0;i<sans.length;i++){if(!c.move(sans[i],{sloppy:true}))break;fens.push(c.fen())}
-  var ev=[],k=Math.min(10,fens.length-1);
+  /* Dec 28, night ("my app says it is looking at the last game; is it really?" — it was not: each time he left the app or it reloaded, it began again
+     from zero, and an unfinished practice game blocked it): every position is saved as it goes, so it goes on where it was */
+  var ev=[],k=Math.min(10,fens.length-1),k0=k,miss=0;try{var sv=JSON.parse(localStorage.getItem('taller-aperturas.trk')||'null');if(sv&&sv.u===url&&sv.n===fens.length){ev=sv.ev.map(function(x){return x?{s:x[0],pv:x[1]}:undefined});k=Math.max(k0,Math.min(fens.length,ev.length))}}catch(e){}
+  var pct=function(){TRK.pct=Math.min(99,Math.round((k-k0)/Math.max(1,fens.length-k0)*90));TRK.url=url;hoyPct()};pct();
   (function step(){
     if(TRK.stop){TRK.busy=false;return}
     if(k>=fens.length){var r={n:0,i:0,d:0,m:0,f:0,w:0,mate:0,g:0,b:0};if(ev[50])r.e25=Math.max(-1500,Math.min(1500,g.side==='w'?ev[50].s:-ev[50].s));
@@ -5512,14 +5519,16 @@ function trackOne(url){
         try{var bp=ev[j].pv&&ev[j].pv[0],cj=new Chess(fens[j]),bm=bp?cj.move(bp,{sloppy:true}):null,pc=new Chess(fens[j-1]),lm=pc.move(sans[j-1],{sloppy:true});
           if(bm&&bm.captured&&lm&&!lm.captured&&s0>-300&&(VAL[bm.captured]||0)-seeJ(cj,bm.to)>=2){var mine=new Chess(fens[j]).move(sans[j],{sloppy:true});if(!mine||mine.to!==bm.to)r.g++}}catch(e){}
         if(s0>-300&&s0-s1>=200&&s1<150){r.b++;var kd=mkKind(fens[j],sans[j],ev[j+1].pv,s1);if(r[kd]!=null)r[kd]++;if(s0>=300&&s1<=100)r.w++}}
-      lbKeep(url,sans,fens,ev,function(okd){if(!okd){TRK.busy=false;return}g.mk=r;g.mkAt=now();delete S.tq[url];if(S.tqk)delete S.tqk[url];save();TRK.busy=false;if(!$('s-weak').hidden)renderWeakScr();if(!$('s-home').hidden)renderHome();if(TRK.then){var f=TRK.then;TRK.then=null;f()}});return}
+      lbKeep(url,sans,fens,ev,function(okd){if(!okd){TRK.busy=false;return}g.mk=r;g.mkAt=now();delete S.tq[url];try{localStorage.removeItem('taller-aperturas.trk')}catch(e){}TRK.url=null;if(S.tqk)delete S.tqk[url];save();TRK.busy=false;if(!$('s-weak').hidden)renderWeakScr();if(!$('s-home').hidden)renderHome();if(TRK.then){var f=TRK.then;TRK.then=null;f()}});return}
     if(cur&&!cur.answered&&!$('s-train').hidden){setTimeout(step,1500);return}   /* Dec 23: an exercise waiting for his move gets the engine first */
-    analyse(fens[k],600).then(function(x){ev[k]=x||{s:0,pv:[]};k++;setTimeout(step,0)}).catch(function(){TRK.busy=false});
+    analyse(fens[k],600).then(function(x){if(!x){if(++miss>3){TRK.busy=false;return}setTimeout(step,800);return}ev[k]=x;k++;
+      try{localStorage.setItem('taller-aperturas.trk',JSON.stringify({u:url,n:fens.length,ev:Array.from(ev,function(y){return y?[y.s,(y.pv||[]).slice(0,8)]:0})}))}catch(e){}pct();setTimeout(step,0)}).catch(function(){TRK.busy=false});
   })();
 }
-function trackTick(){if(TRK.busy||running||document.hidden||!S.tq||EXP||(cur&&cur.rv&&cur.rv.busy))return;if(cur&&((cur.alarm&&!cur.alarm.over)||(cur.play&&!cur.play.over)||(cur.bot&&!cur.bot.over)))return;
+function trackTick(){if(TRK.busy||running||document.hidden||!S.tq||EXP||(cur&&cur.rv&&cur.rv.busy))return;if(cur&&!$('s-train').hidden&&((cur.alarm&&!cur.alarm.over)||(cur.play&&!cur.play.over)||(cur.bot&&!cur.bot.over)))return;   /* one he left half way does not block it */
   var ks=Object.keys(S.tq);if(!ks.length)return;ks.sort(function(a,b){return ((S.games[b]||{}).date||0)-((S.games[a]||{}).date||0)});trackOne(ks[0])}
 setInterval(trackTick,15000);
+window.addEventListener('hashchange',function(){if(location.hash!=='#train')setTimeout(trackTick,1200)});document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(trackTick,1200)});
 function trackNew(then){var u=Object.keys(S.tq||{}).filter(function(k){var g=S.games[k];return g&&!g.mk&&now()/1000-(g.date||0)<36*3600}).sort(function(a,b){return S.games[b].date-S.games[a].date})[0];
   if(!u||TRK.busy||running){then();return}TRK.then=then;trackOne(u);setTimeout(function(){if(TRK.then===then){TRK.then=null;then()}},150000)}
 function monKey(ts){var d=new Date(ts*1000);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return dkey(d)}
@@ -6125,9 +6134,13 @@ function hoyKeys(items){var K=[],last=null;(items||[]).forEach(function(q,i){var
 /* the home's height = what is really free above the tab bar (the installed app has the clock on top and the home line below) */
 function fitHome(){var h=$('s-home'),b=$('tabbar');if(!h||h.hidden||!b||b.hidden)return;var y=h.getBoundingClientRect().top+window.scrollY,z=b.getBoundingClientRect().top;if(z>300&&z-y>300)h.style.setProperty('--hh',Math.floor(z-y-14)+'px')}
 window.addEventListener('resize',fitHome);
+/* how far the look at his newest game is (live), and what came out of it */
+function hoyPct(){var e=$('hoyS');if(e&&e.getAttribute('data-scan')&&!$('s-home').hidden)e.textContent=t('hoyScan',TRK.url?TRK.pct||0:0)}
+function hoyLast(at){var g=Object.keys(S.games).map(function(k){return S.games[k]}).filter(function(x){return x.tc==='rapid'&&(x.date||0)*1000>(at||0)}).sort(function(a,b){return b.date-a.date})[0];return g&&g.mk?t(g.mk.b?'hoySeen':'hoySeen0'):''}
 function renderHoy(){var b=$('bHoy');if(!b)return;var h=hoyNow(),xt=!h.done&&!h.idx&&!!(S.fdays||{})[today()],N=h.done?misNew(h.at):[],KY=hoyKeys(h.items),lf=KY.filter(function(x){return x.to>=h.idx}).length,tr=!!(S.tq&&Object.keys(S.tq).some(function(u){var g=S.games[u];return g&&now()/1000-(g.date||0)<36*3600}));
   $('hoyT').textContent=t(h.done?(N.length?'hoyNew':'hoyDone'):'hoyT');
-  $('hoyS').textContent=h.done?(N.length?t(N.length===1?'hoyNew1':'hoyNewN',N.length):tr?t('hoyScan'):t('hoyAgain')):h.idx>0?t(lf===1?'hoyLeft1':'hoyLeft',lf):t(xt?'hoyExtra':'hoySub');
+  $('hoyS').textContent=h.done?(N.length?t(N.length===1?'hoyNew1':'hoyNewN',N.length):tr?t('hoyScan',TRK.url?TRK.pct||0:0):hoyLast(h.at)||t('hoyAgain')):h.idx>0?t(lf===1?'hoyLeft1':'hoyLeft',lf):t(xt?'hoyExtra':'hoySub');
+  $('hoyS').toggleAttribute('data-scan',!!(h.done&&!N.length&&tr));if(h.done&&!N.length&&tr)$('hoyS').setAttribute('data-scan','1');
   /* the parts, each with where he is */
   var G=[];KY.forEach(function(x){var g=G.filter(function(y){return y.k===x.kd})[0];if(!g){g={k:x.kd,n:0,d:0,q:x.q};G.push(g)}g.n++;if(h.done||x.to<h.idx)g.d++});
   $('hoyParts').innerHTML=h.done&&N.length?'':G.map(function(g){var ok=g.d>=g.n,m=g.k==='mist',l=g.k==='look';return '<span class="hp'+(ok?' ok':'')+'">'+icoChip(m?'blun':l?'eye':'knight',m?'err':l?'hab':'ape')+'<span><b>'+t(m?'miT':l?'lkT':'hpLine')+'</b><small>'+(m?t('hpMist',g.n):l?t(g.n>1?'hpGames':'hpGame',g.n):esc(t('opT_'+g.q.op)))+'</small></span><em>'+(ok?'✓':g.d?g.d+'/'+g.n:'')+'</em></span>'}).join('');
@@ -6191,5 +6204,5 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
     if(location.hash==='#train'){$('syncStatus').textContent=t('newVer');window.addEventListener('hashchange',function h(){if(location.hash!=='#train'){window.removeEventListener('hashchange',h);location.reload()}})}else location.reload()});
 }
 /* local testing only: start any session from the console (never on the real site) */
-if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={hoyI:hoyItems,hoyN:hoyNow,look:lookAt,lookT:lookTxt,misR:misRows,misK:misKind,lkS:lkSt,lbK:lbKeep,trO:trackOne,dclk:function(){return {t:$('dclk').textContent,h:$('dclk').hidden,run:DCLK.run}},build:function(n){buildToday(n);return S.daily.items},light:function(d){S.daily=d;lightDaily(S.daily);return S.daily.items},want:wantNext,how:howNext,tn:toneNow,ex:function(){return EXP},an:function(){return AN},xo:expOpen,rvw:function(i){return rvShow(i)},rvn:function(){return cur&&cur.rv},tier:wantTier,wt:function(r){return wantTxt(r)},wf:function(r){return wantFake(r)},agr:function(op){var L=REP[op].lines,a=[];L.forEach(function(l,i){if(!l.off&&isAgr(op,i))a.push(i+':'+agrS(op,i))});return {agr:a,now:pathNow(op),xp:extraPath(op).slice(0,6),weak:weakLine(op),learn:(opNextLearn(op)||[]).slice(0,6)}},lvm:function(){return {M:LVM,P:Object.keys(LVMP)}},xp:function(op){return extraPath(op)},pn:function(op,ex,n){return pathNow(op,ex||[],n)},botEnd:function(r,w){botEnd(r,w)},snd:function(k){snd(k)},def:function(p){var x=defMake({p:p});if(!x)return null;cur.def={list:[x],n:0,ok:0,total:1,t0:now()};$('trBody').classList.remove('gating');$('boardwrap').hidden=false;defNext();return {fix:x.fix,delay:x.delay}},lv:function(f){return lv(f)},why:function(f,m){return whyTxt(f,m)},mixed:function(){var m=sMixed();return m&&m.items},expOpen:function(){expOpen()},merge:function(R){mergeProgress(R);save()},prog:function(k){var cs=cardsOf(k);return {total:cs.length,solved:cs.filter(function(c){return c.last===1}).length,done:cs.filter(isDone).length,queue:cardQueue(k).length,missed:cs.filter(function(c){return c.last===0}).length,notDone:cs.filter(function(c){return !isDone(c)}).map(function(c){return c.id.slice(-30)+'|'+(c.last)+'|'+(c.reps||0)})}},go:function(items,src){startSession(items,src||'weak')},sdh:function(r){return sdHand(r)},sl:function(L){return sLive(L)},rv:function(){return rvItems()},wk:function(){return weakItems().items},S:function(){return S},today:function(n){return buildToday(n)},mid:function(g,n){return midItems(g,n)},wl:function(op){return weakLine(op)},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},scn:function(){var o={};SPLAN.forEach(function(L){var c={};(L.ex||[]).forEach(function(r){var n=sdScenes({r:r}).length;c[r[2]+':'+n]=(c[r[2]+':'+n]||0)+1});o[L.id]=c});return o},sd:function(id,k){var L=window.SPLAN.filter(function(x){return x.id===id})[0];startSession([{t:'sex',id:id,k:k}],'plans')},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},alEnd:function(w){alarmEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
+if(/^(localhost|127\.)/.test(location.hostname))window.__dbg={trk:function(){return {b:TRK.busy,s:TRK.stop,p:TRK.pct,run:running}},hoyI:hoyItems,hoyN:hoyNow,look:lookAt,lookT:lookTxt,misR:misRows,misK:misKind,lkS:lkSt,lbK:lbKeep,trO:trackOne,dclk:function(){return {t:$('dclk').textContent,h:$('dclk').hidden,run:DCLK.run}},build:function(n){buildToday(n);return S.daily.items},light:function(d){S.daily=d;lightDaily(S.daily);return S.daily.items},want:wantNext,how:howNext,tn:toneNow,ex:function(){return EXP},an:function(){return AN},xo:expOpen,rvw:function(i){return rvShow(i)},rvn:function(){return cur&&cur.rv},tier:wantTier,wt:function(r){return wantTxt(r)},wf:function(r){return wantFake(r)},agr:function(op){var L=REP[op].lines,a=[];L.forEach(function(l,i){if(!l.off&&isAgr(op,i))a.push(i+':'+agrS(op,i))});return {agr:a,now:pathNow(op),xp:extraPath(op).slice(0,6),weak:weakLine(op),learn:(opNextLearn(op)||[]).slice(0,6)}},lvm:function(){return {M:LVM,P:Object.keys(LVMP)}},xp:function(op){return extraPath(op)},pn:function(op,ex,n){return pathNow(op,ex||[],n)},botEnd:function(r,w){botEnd(r,w)},snd:function(k){snd(k)},def:function(p){var x=defMake({p:p});if(!x)return null;cur.def={list:[x],n:0,ok:0,total:1,t0:now()};$('trBody').classList.remove('gating');$('boardwrap').hidden=false;defNext();return {fix:x.fix,delay:x.delay}},lv:function(f){return lv(f)},why:function(f,m){return whyTxt(f,m)},mixed:function(){var m=sMixed();return m&&m.items},expOpen:function(){expOpen()},merge:function(R){mergeProgress(R);save()},prog:function(k){var cs=cardsOf(k);return {total:cs.length,solved:cs.filter(function(c){return c.last===1}).length,done:cs.filter(isDone).length,queue:cardQueue(k).length,missed:cs.filter(function(c){return c.last===0}).length,notDone:cs.filter(function(c){return !isDone(c)}).map(function(c){return c.id.slice(-30)+'|'+(c.last)+'|'+(c.reps||0)})}},go:function(items,src){startSession(items,src||'weak')},sdh:function(r){return sdHand(r)},sl:function(L){return sLive(L)},rv:function(){return rvItems()},wk:function(){return weakItems().items},S:function(){return S},today:function(n){return buildToday(n)},mid:function(g,n){return midItems(g,n)},wl:function(op){return weakLine(op)},cards:function(k){return cardsOf(k).slice(0,5).map(function(c){return c.id})},wp:function(k,n){return weakPuz(k,n)},opun:function(n){return opunPick(n)},lpos:function(op,n){return lposItems(op,null,n)},cur:function(){return cur},B:function(){return B},scn:function(){var o={};SPLAN.forEach(function(L){var c={};(L.ex||[]).forEach(function(r){var n=sdScenes({r:r}).length;c[r[2]+':'+n]=(c[r[2]+':'+n]||0)+1});o[L.id]=c});return o},sd:function(id,k){var L=window.SPLAN.filter(function(x){return x.id===id})[0];startSession([{t:'sex',id:id,k:k}],'plans')},win:function(l){if(l)winSt().lvl=l;var p=winPool();return {lvl:winLvl(),sec:winSec(),n:p.length,lich:p.filter(function(r){return r[5]==="lichess"}).length,top:p.slice(0,3).map(function(r){return r[1]})}},winEnd:function(w){winEnd(w)},alEnd:function(w){alarmEnd(w)},st:function(){return {X:{i:X.i,items:X.items.map(function(q){return q.t+(q.f?':'+q.f:'')})},wdone:S.wdone,daily:S.daily&&{idx:S.daily.idx,done:S.daily.done}}}};
 })();
