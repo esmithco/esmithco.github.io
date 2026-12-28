@@ -216,7 +216,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=504;
+var APP_VER=505;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -6088,15 +6088,18 @@ function misNew(since){return misRows().filter(function(x){return x.nw&&!seenAny
 function misPick(n){var A=misRows(),nw=A.filter(function(x){return !seenAny('mi:'+x.r[0])}),bk=A.filter(function(x){var s=S.ideas[x.id];return s&&s.last===0&&now()-(s.t||0)>6*864e5}).slice(0,1),o=bk.length&&nw.length>=n?nw.slice(0,n-1).concat(bk):nw.slice(0,n).concat(bk);return o.slice(0,n)}
 function hoyItems(){var P=misPick(3),dd=Math.floor(new Date(today()+'T12:00').getTime()/864e5),it=P.map(function(x){return {t:'mist',id:x.id}}),g=P.filter(function(x){return Math.abs(x.r[8])<=150})[0];
   it.push(g?{t:'alarm',look:1,fen:g.r[0],prev:g.r[1],mine:g.id}:{t:'alarm',look:1});
-  var op=['london','caro','london','slav'][dd%4],i=null;try{i=pathNow(op,[],1)}catch(e){}if(i!=null)it.push({t:'line',op:op,i:i});return it}
+  var op=['london','caro','london','slav'][dd%4],i=null,D0=S.daily&&S.daily.date===today()?S.daily:null,ex=D0?(D0.items||[]).filter(function(q){return q&&q.t==='line'&&q.op===op}).map(function(q){return q.i}):[];try{i=pathNow(op,ex,1)}catch(e){}   /* not a line he already played today */
+  if(i!=null)it.push({t:'line',op:op,i:i});return it}
 function hoyNow(){var td=today();if(!S.hoy||S.hoy.date!==td)S.hoy={date:td,v:1,items:hoyItems(),idx:0,done:false};else if(!S.hoy.idx&&!S.hoy.done)S.hoy.items=hoyItems();return S.hoy}
 function startHoy(){var h=hoyNow();if(!h.done){save();startSession(h.items,'hoy',h.idx);X.back='home';return}
   var N=misNew(h.at).slice(0,3);startSession(N.length?N.map(function(x){return {t:'mist',id:x.id}}):[{t:'alarm',look:1}],'hoy2');X.back='home'}
 function saveHoy(){if(X.src!=='hoy'||!S.hoy)return;var h=S.hoy;h.items=X.items.map(function(q){var o=Object.assign({},q);delete o._g;return o});h.idx=X.i;if(X.i>=X.items.length&&!h.done){h.done=true;h.at=now();S.fdays=S.fdays||{};S.fdays[h.date]=1}save()}
-function renderHoy(){var b=$('bHoy');if(!b)return;var h=hoyNow(),N=h.done?misNew(h.at):[],n=h.items.length,tr=!!(S.tq&&Object.keys(S.tq).some(function(u){var g=S.games[u];return g&&now()/1000-(g.date||0)<36*3600}));
+/* Dec 28, later ("I have already done these sections today, but it says Empezar: is it the same?"): when today already counts for the streak and the
+   session is untouched, the card says so and offers it as one more */
+function renderHoy(){var b=$('bHoy');if(!b)return;var h=hoyNow(),xt=!h.done&&!h.idx&&!!(S.fdays||{})[today()],N=h.done?misNew(h.at):[],n=h.items.length,tr=!!(S.tq&&Object.keys(S.tq).some(function(u){var g=S.games[u];return g&&now()/1000-(g.date||0)<36*3600}));
   $('hoyT').textContent=t(h.done?(N.length?'hoyNew':'hoyDone'):'hoyT');
-  $('hoyS').textContent=h.done?(N.length?t(N.length===1?'hoyNew1':'hoyNewN',N.length):tr?t('hoyScan'):t('hoyAgain')):h.idx>0?t(n-h.idx===1?'hoyLeft1':'hoyLeft',n-h.idx):t('hoySub',h.items.filter(function(q){return q.t==='mist'}).length);
-  $('hoyGo').textContent=t(h.done?(N.length?'hoyGoNew':'hoyGoMore'):h.idx>0?'hmCont':'todayStart');b.classList.toggle('hdone',h.done&&!N.length);$('hoyBar').style.width=(h.done?100:Math.round(h.idx/n*100))+'%';b.onclick=startHoy;
+  $('hoyS').textContent=h.done?(N.length?t(N.length===1?'hoyNew1':'hoyNewN',N.length):tr?t('hoyScan'):t('hoyAgain')):h.idx>0?t(n-h.idx===1?'hoyLeft1':'hoyLeft',n-h.idx):t(xt?'hoyExtra':'hoySub',h.items.filter(function(q){return q.t==='mist'}).length);
+  $('hoyGo').textContent=t(h.done?(N.length?'hoyGoNew':'hoyGoMore'):h.idx>0?'hmCont':xt?'hoyOneMore':'todayStart');b.classList.toggle('hdone',xt||(h.done&&!N.length));$('hoyBar').style.width=(h.done?100:Math.round(h.idx/n*100))+'%';b.onclick=startHoy;
   $('hMore').textContent=t('hMore')}
 /* one moment of his game: look (one tap) → his move → what he did not look at, played on the board. re = «Otra vez»: only the move, nothing counted */
 function loadMist(re){var x=misById(cur.it.id);if(!x){skip();return}var r=x.r,fen=r[0],me=new Chess(fen).turn(),flip=me==='b',ok=r[3].map(sdSan),tok={};cur.mist=tok;cur.fen=fen;
