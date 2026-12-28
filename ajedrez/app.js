@@ -220,7 +220,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=512;
+var APP_VER=513;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -3986,9 +3986,9 @@ function loadAlarm(){
   var r=cur.it&&cur.it.fen?(cur.it.bl||[cur.it.fen,cur.it.prev]):freshFirst(pool,function(r){return kp+r[0]})[0];if(!r){skip();return}seenPuz(kp+r[0]);
   if(running)stopFlag=true;TRK.stop=true;   /* the background game analysis shares the engine: pause it (it resumes on the next start) */
   var N=cur.it&&cur.it.again&&cur.it.n||AL_N,sil=!bl&&!aq&&!(cur.it&&cur.it.again)&&(alSt().streak||0)>0;
-  var lkL=cur.it&&cur.it.look?lkSt().lvl:0;if(lkL){sil=lkL>3;if(lkL<4)cur.pre=false}   /* Dec 28: «mira primero» */
-  mdLoad();cur.alarm={look:lkL,lk:[],lkN:0,mine:cur.it&&cur.it.mine||null,sil:sil,fen0:r[0],prev:r[1],me:new Chess(r[0]).turn(),n:0,N:N,alarms:0,list:[],hist:[],tm:[],t0:now(),over:false,bl:bl?r:null,aq:aq?(cur.it.op||'x'):null};
-  setBar(null,false);setBtns({});readyGate(t(lkL?'lkT':bl?'blT':aq?'aqT':'alT')+' · '+t('oppN',oppElo()),t(lkL?(lkL>3?'lkGate4':'lkGate'+lkL):bl?'blGate':aq?'aqGate':sil?'alGateSil':'alGate',N,mmss(N*alSecN(lkL))),'',alarmStart);
+  var lkL=cur.it&&cur.it.look?lkSt().lvl:0;if(lkL){sil=lkL>1;if(lkL<2)cur.pre=false}   /* the short game of the day: 1 = a mistake stops it, 2 = nobody says anything */
+  mdLoad();cur.alarm={look:lkL,mine:cur.it&&cur.it.mine||null,sil:sil,fen0:r[0],prev:r[1],me:new Chess(r[0]).turn(),n:0,N:N,alarms:0,list:[],hist:[],tm:[],t0:now(),over:false,bl:bl?r:null,aq:aq?(cur.it.op||'x'):null};
+  setBar(null,false);setBtns({});readyGate(t(lkL?'lkT':bl?'blT':aq?'aqT':'alT')+' · '+t('oppN',oppElo()),t(lkL?'lkGate'+lkL:bl?'blGate':aq?'aqGate':sil?'alGateSil':'alGate',N,mmss(N*alSecN(lkL))),'',alarmStart);
 }
 function alarmHead(){var A=cur.alarm;return '<div class="op"><span class="counter">'+t('oppN',oppElo())+' · '+t('alCount',A.n,A.N)+(A.keep&&!A.win?' · '+t('kpLvlS',A.keep)+(A.keep<3?' · 🚨 '+A.alarms:''):A.sil&&!A.over?'':' · 🚨 '+A.alarms)+'</span></div><div class="bigq">'+(A.lastOpp?'<span class="sfopp">'+t('sfOpp','<b class="mono">'+esc(A.lastOpp)+'</b>')+'</span> ':'')+t('alQ')+'</div>'}
 function alarmStart(){
@@ -4000,7 +4000,7 @@ function alarmStart(){
   A.pre={fen:A.fen0,p:look};look.then(function(r){if(r&&A.s0==null)A.s0=r.s;if(r&&A.mat0==null)A.mat0=capBal(A.fen0,r.pv,A.me)});
   Promise.all([Engine.init(),landed]).then(function(v){if(cur.alarm!==A||A.over)return;if(!v[0]){alarmEnd('noeng');return}
     B.locked=false;A.tTurn=now();A.swN=0;slowWatch(A);
-    dclkStart(A.win?winSec():A.N*(A.keep?keepSec():alSecN(A.look)),function(){if(cur.alarm===A&&!A.over)alarmEnd('time')},{red:slowRed(A)});alLook(A,A.prev,A.lastOpp)});
+    dclkStart(A.win?winSec():A.N*(A.keep?keepSec():alSecN(A.look)),function(){if(cur.alarm===A&&!A.over)alarmEnd('time')},{red:slowRed(A)})});
 }
 /* ---------- Dec 21: game against the bot (his words: "learn to play faster and practise the two questions without losing my rating…
    against a 1500 bot… if they are aggressive, a gambit, a closed position or a defence, I want to try that") ----------
@@ -4188,7 +4188,7 @@ function onAlarmMove(mv){
   if(c.in_checkmate()){A.n++;A.hist.push(san);alarmEnd('mate');return}
   if(A.win&&c.in_stalemate()){A.alarms++;A.list.push({fen:fenB,san:san,rep:'',why:t('winStale'),sb:A.s,sa:0,prev:A.prevB||A.prev||null,k:A.n+1,line:[san]});A.n++;A.hist.push(san);alarmEnd('draw');return}   /* Dec 3: he stalemated a +18 game. Dec 11: no take-back any more — the game ends drawn and the review shows the move */
   if(c.in_stalemate()||c.in_draw()){A.n++;A.hist.push(san);alarmEnd('draw');return}
-  $('fb').className='feedback';$('fb').textContent=t('thinking');var q2=alAfter(A,san,c.fen());
+  $('fb').className='feedback';$('fb').textContent=t('thinking');
   /* Nov 30 (his screenshot: "0 alarms, but I lost two pawns easily"): it only rang for a drop of 1.5 pawns AND 10 win-% points, so a pawn
      given away (−1), then another, never rang — and when he is far ahead the win-% hardly moves. Now it also rings when the engine line
      after his move takes material for good (counted once the captures stop) and his move is clearly worse than the best (≥ 0.7). */
@@ -4211,10 +4211,10 @@ function onAlarmMove(mv){
   Promise.all([preP,analyse(afterFen,ALMS)]).then(function(v){var rb=v[0],r=padR(v[1]);
     A.gf=!A.keep&&rb&&A.sp!=null&&rb.s-A.sp>=150&&wp(rb.s)-wp(A.sp)>=8&&rb.pv&&rb.pv[0]?{k:A.n+1,fen:fenB,prev:A.prevB||null,san:san,best:rb.pv[0],bl:rb.pv.slice(0,6),d:rb.s-A.sp,sb:rb.s,his:lastSanTo(A.prevB,fenB)}:null;
     if(rb){A.s=rb.s;A.preR=rb;A.bestPre=rb.pv&&rb.pv[0]||'';isBest=!!(rb.pv&&rb.pv[0]&&sameMove(fenB,rb.pv[0],san));try{var bpv=padPv(fenB,rb.pv||[]);bestL=settleBal(fenB,bpv,A.me)-b0;bestP=settlePcs(fenB,bpv,A.me)-p0}catch(e){}}else if(A.s==null)A.s=0;
-    if(!r||!isBad(r)||cur.alarm!==A||A.over)return r;return analyse(afterFen,ALPRE).then(function(r2){return padR(r2)||r})}).then(function(r){return q2?q2.then(function(v){A.v2=v;return r}):(A.v2=null,r)}).then(function(r){
+    if(!r||!isBad(r)||cur.alarm!==A||A.over)return r;return analyse(afterFen,ALPRE).then(function(r2){return padR(r2)||r})}).then(function(r){
     if(cur.alarm!==A||A.over)return;if(!r){alarmEnd('noeng');return}
     var sa=-r.s,bad=isBad(r);
-    dlog('alarm',fenB,!bad,Math.round((now()-A.tTurn)/1000),0,san);var lkOn=A.look>0&&A.look<4,why0='',baseIt={fen:fenB,san:san,prev:A.prevB||A.prev||null,sb:A.s,k:A.n+1,h:A.hist.length,pre:A.preR};
+    dlog('alarm',fenB,!bad,Math.round((now()-A.tTurn)/1000),0,san);var lkOn=A.look===1,why0='',baseIt={fen:fenB,san:san,prev:A.prevB||A.prev||null,sb:A.s,k:A.n+1,h:A.hist.length,pre:A.preR};
     if(bad){var tb=null;try{tb=teachBad(fenB,san,r.pv,A.me)}catch(e){}
       var rep=r.pv[0],ra=rep?arrowFor(c.fen(),rep,'#B4202F'):null,ma=arrowFor(fenB,san,'#5C5650');
       var why=tb&&tb.txt?tb.txt:'',lo=lossOf(r);
@@ -4231,16 +4231,16 @@ function onAlarmMove(mv){
          opponent answers, the game goes on; every alarm is reviewed at the end (alarmReview). Level 2 of Mantén la ventaja shows it only
          after their answer; level 3 stays silent. */
       A.list.push(kItem);if(A.sil){A.alarms++;$('fb').className='feedback';$('fb').textContent=''}else if(A.keep!==3){A.alarms++;A.noteIt=kItem;var ws=tb&&tb.k==='material'&&why===tb.txt?t('alLose',sanH(san),matTxt(lo<=-1?lo:-1)):why;A.noteHtml='🚨 <b>'+t('alAlarm')+'</b> '+ws.charAt(0).toUpperCase()+ws.slice(1);
-        if(lkOn){why0='<b>✗</b> '+ws.charAt(0).toUpperCase()+ws.slice(1);baseIt=kItem;A.noteHtml='';A.noteIt=null;if(!A.v2)$('prompt').innerHTML=alarmHead();try{snd('check')}catch(e){}}
+        if(lkOn){why0='<b>✗</b> '+ws.charAt(0).toUpperCase()+ws.slice(1);baseIt=kItem;A.noteHtml='';A.noteIt=null;$('prompt').innerHTML=alarmHead();try{snd('check')}catch(e){}}
         else if(A.keep!==2){$('prompt').innerHTML=alarmHead();$('fb').className='feedback bad';$('fb').innerHTML=A.noteHtml;try{snd('check')}catch(e){}}}
       else{$('fb').className='feedback';$('fb').textContent=''}}
-    else if(!A.v2){$('fb').className='feedback';$('fb').textContent=''}
-    if(lkOn&&!A.v2&&!bad){B.q={sq:mv.to,c:qOf(Math.max(0,wp(A.s)-wp(sa)),isBest)};drawBoard()}   /* how good his move was, on the piece itself: the exercise is not only about the taps */
+    else{$('fb').className='feedback';$('fb').textContent=''}
+    if(lkOn&&!bad){B.q={sq:mv.to,c:qOf(Math.max(0,wp(A.s)-wp(sa)),isBest)};drawBoard()}   /* how good his move was, on the piece itself: the exercise is not only about the taps */
     /* Dec 3 ("in a level position I end up 2 points worse, but with no alarm the app calls it fine"): every accepted move's loss is kept;
        the game is clean only if, besides no alarm, the whole game did not slip by a pawn or more */
     if(A.gf){var G1=A.gf;G1.sa=sa;G1.ok=isBest||A.s-sa<=Math.max(60,G1.d*.4);A.gifts=(A.gifts||[]).concat([G1])}A.sp=sa;
     if(!A.keep){var cap=function(x){return Math.max(-1000,Math.min(1000,x))};if(A.s0a==null)A.s0a=cap(A.s);A.slips=A.slips||[];if(cap(A.s)-cap(sa)>=40&&!(A.gf&&!A.gf.ok))A.slips.push({k:A.n+1,san:san,d:cap(A.s)-cap(sa),best:isBest?'':(A.bestPre||''),fen:fenB,prev:A.prevB||A.prev||null,line:[san].concat((r.pv||[]).slice(0,5)),bl:(A.preR&&A.preR.pv||[]).slice(0,5),sb:A.s,sa:sa})}
-    A.n++;A.here=0;if(A.keep)A.trace.push(sa);A.badLine=null;A.tm.push((now()-A.tTurn)/1000);A.hist.push(san);if(!A.v2)B.arrows=[];
+    A.n++;A.here=0;if(A.keep)A.trace.push(sa);A.badLine=null;A.tm.push((now()-A.tTurn)/1000);A.hist.push(san);B.arrows=[];
     /* Dec 25 ("it can't resign, I need to finish"): the opponent no longer resigns (it did from Dec 24) — the game ends with mate. When the
        advantage is decisive after two of his moves in a row, a short line says so and the clock goes up, once, to at least 1:30: his won
        games needed 19-29 moves and he takes ~6.7 s per move, so the old total ran out in the middle of the finish. Running out of time
@@ -4254,8 +4254,8 @@ function onAlarmMove(mv){
       B.marks={};B.marks[m.from]='last';B.marks[m.to]='last';B.q=null;B.rings={};B.arrows=[];drawBoard();snd(sndFor(m));
       if(c.in_checkmate()){alarmEnd('lost');return}if(c.in_stalemate()||c.in_draw()){alarmEnd('draw');return}
       A.s=sa;A.fenCur=c.fen();if(gLost(A)){alarmEnd('lostpos');return}A.pre={fen:A.fenCur,p:analyse(A.fenCur,ALPRE)};
-      $('prompt').innerHTML=alarmHead();if(A.noteHtml){$('fb').className='feedback bad';$('fb').innerHTML=A.noteHtml}else if(A.okNote){$('fb').className='feedback good';$('fb').innerHTML=A.okNote}else{$('fb').className='feedback';$('fb').textContent=''}B.onMove=onAlarmMove;B.locked=false;gameBar(A);A.tTurn=now();dclkTurn();dclkResume();alLook(A,A.prevB,m.san)})})};
-    if(lkOn)alGate(A,{bad:bad,it:baseIt,v:A.v2,why:why0,rep:rep2,fen:c.fen()},go);else go();
+      $('prompt').innerHTML=alarmHead();if(A.noteHtml){$('fb').className='feedback bad';$('fb').innerHTML=A.noteHtml}else if(A.okNote){$('fb').className='feedback good';$('fb').innerHTML=A.okNote}else{$('fb').className='feedback';$('fb').textContent=''}B.onMove=onAlarmMove;B.locked=false;gameBar(A);A.tTurn=now();dclkTurn();dclkResume()})})};
+    if(lkOn&&bad)alGate(A,{it:baseIt,why:why0,rep:rep2,fen:c.fen()},go);else go();
   });
 }
 /* Nov 29 (his screenshot, 4 alarms: "moves where I don't see that I'm losing, maybe in 2-3 moves — show me how I end up losing"; and "the
@@ -4367,7 +4367,7 @@ function alarmEnd(why){
   var endB=A.fenCur?new Chess(A.fenCur):B.chess,md=(A.matEnd!=null?A.matEnd:bal(endB,A.me))-(A.mat0!=null?A.mat0:bal(new Chess(A.fen0),A.me));
   var gfs=A.gifts||[],gfk=gfs.filter(function(x){return x.ok}).length;
   msg+=' <span class="almatend">'+(gfs.length?t('alHGift',gfk,gfs.length):t('alHSub',md===0?'=':(md>0?'+':'−')+Math.abs(md)))+'</span>';   /* Dec 24: one line — the alarms are the chips below */
-  if(lkM){sum=lkFarTx(A)+(A.lk.length?(lkSt().lvl>A.look?t('lkUp')+'<br>':''):lkM+'<br>')+t('alPace',avg.toFixed(1).replace('.',LANG==='es'?',':'.'))+(A.tm.some(function(x){return x>20})?' '+t('lkSlow',A.tm.filter(function(x){return x>20}).length):'');if(A.lk.length)msg=msg.replace(/ <span class="almatend">[\s\S]*$/,'')+' <span class="almatend">'+t('lkSumS',A.lk.reduce(function(a,b){return a+b},0),A.lk.length,Math.max(0,A.n-A.alarms),A.n)+'</span>';if(gfs.length)sum=t('alHGift',gfk,gfs.length).replace(/^· (.)/,function(q,z){return z.toUpperCase()})+'.<br>'+sum}
+  if(lkM){sum=(lkSt().lvl>A.look?t('lkUp')+'<br>':'')+t('alPace',avg.toFixed(1).replace('.',LANG==='es'?',':'.'))+(A.tm.some(function(x){return x>20})?' '+t('lkSlow',A.tm.filter(function(x){return x>20}).length):'');msg=msg.replace(/ <span class="almatend">[\s\S]*$/,'')+' <span class="almatend">'+t('lkSumS',Math.max(0,A.n-A.alarms),A.n)+'</span>';if(gfs.length)sum=t('alHGift',gfk,gfs.length).replace(/^· (.)/,function(q,z){return z.toUpperCase()})+'.<br>'+sum}
   $('prompt').innerHTML=alarmHead();$('fb').className='feedback '+(clean?'good':'bad');$('fb').innerHTML=msg;
   if(A.list.length)showWhy(['<p><b>'+t('alList')+'</b></p><ul class="ideaB">'+A.list.map(function(x){return '<li><b class="mono">'+esc(x.san)+'</b>'+(x.rep?' → <b class="mono">'+esc(x.rep)+'</b>':'')+'</li>'}).join('')+'</ul><p class="small">'+t('sfRule')+'</p>']);
   itemDone(clean);anOff();setBtns({next:true});   /* no analysis bar here: summary + the review of the alarms + Next */
@@ -4398,7 +4398,7 @@ var KEEP_N=12,KEEP_SEC=15;
    games and grows back after a bad one. Mantén la ventaja: 15 s per move, −1 per game kept with no alarm, +1 per game not kept (8…15).
    Juega con alarma / Desde tus errores: 20 s, −2 per clean game, +2 per game with 2+ alarms or lost on time (8…20). */
 function keepSec(){return keepSt().sec||KEEP_SEC}
-function alSecN(lk){return Math.max(8,Math.min(12,alSt().sec||12))+([0,4,3,1,0][lk||0]||0)}   /* Dec 28: while he is asked to look, the tap has its own seconds */
+function alSecN(lk){return Math.max(8,Math.min(12,alSt().sec||12))+(lk===1?2:0)}
 function keepSt(){var s=S.drill.keep||(S.drill.keep={lvl:1,runs:0,kept:0,streak:0,fails:0,h:[]});if(!s.lvl)s.lvl=1;return s}
 function keepPool(){var sn=seenView(),seen={},o=[];(window.CONV||[]).forEach(function(r){if(seen[r[0]])return;seen[r[0]]=1;if(r[1]>=200&&r[1]<=700&&realChoice(r[0]))o.push(r)});
   return o.map(function(r){var v=sn['kp:'+r[0]];return {r:r,k:(v?10+v/1e13:0)+(r[4]?0:2)+Math.random()*3}}).sort(function(a,b){return a.k-b.k}).map(function(x){return x.r})}
@@ -6125,7 +6125,7 @@ function lookAt(prev,san,fen){try{var m=new Chess(prev).move(san,{sloppy:true}),
 function dngOf(nf,me,o){o=o||{};var n=new Chess(nf),opp=me==='w'?'b':'w',A1=lkMap(nf,opp),D=lkMap(nf,me),g=botGrid(nf),T0={},R=[],P=[],N={},ks=kingSq(n,me);(o.T||[]).forEach(function(x){T0[x.sq]=x});
   for(var a=0;a<8;a++)for(var f=0;f<8;f++){var p=g[a][f],s=lkSq(a,f),at=A1[s];if(!p||p.c!==me||p.t==='k'||!at)continue;
     var x=T0[s],by=x?x.by:at.slice().sort(function(q,w){return (VAL[n.get(q).type]||99)-(VAL[n.get(w).type]||99)})[0],df=D[s]||[],v=seeJ(n,s),va=VAL[n.get(by).type]||99;
-    if(v>=1)(p.t==='p'?P:R).push({sq:s,p:p.t,by:by,df:df,v:v,k:!df.length?'loose':va<VAL[p.t]?'cheap':lkAll(g,s,opp).length>lkAll(g,s,me).length?'more':'weak',open:!!(x&&o.to&&by!==o.to&&x.k!=='back'),old:!!(o.was&&o.was(s))});
+    if(v>=1)(p.t==='p'?P:R).push({sq:s,p:p.t,by:by,df:df,v:v,pin:df.length&&va>=VAL[p.t]?dngPin(nf,me,s,by,df):null,k:!df.length?'loose':va<VAL[p.t]?'cheap':lkAll(g,s,opp).length>lkAll(g,s,me).length?'more':'weak',open:!!(x&&o.to&&by!==o.to&&x.k!=='back'),old:!!(o.was&&o.was(s))});
     else N[s]={sq:s,p:p.t,by:by,df:df,one:!!x&&df.length===1}}
   if(o.chk)R.push({sq:ks,p:'k',k:'chk',by:(A1[ks]||[])[0],v:100});
   else{var mm=mateIn1For(nf,opp),q=mm?n.move(mm,{sloppy:true}):null;if(q){n.undo();R.push({sq:ks,p:'k',k:'mate',san:mm,by:q.from,to:q.to,v:200})}else if(n.moves().some(function(z){return /\+/.test(z)}))N[ks]={sq:ks,p:'k'}}
@@ -6133,8 +6133,12 @@ function dngOf(nf,me,o){o=o||{};var n=new Chess(nf),opp=me==='w'?'b':'w',A1=lkMa
 function dngFor(prev,san,fen){try{var L=lookAt(prev,san,fen);if(!L)return null;var me=L.opp==='w'?'b':'w',pc=new Chess(prev),c=new Chess(fen);
   return dngOf(nullFen(fen),me,{T:L.T,to:L.to,chk:L.chk,was:function(s){var a=pc.get(s),b=c.get(s);return !!(a&&b&&a.type===b.type&&a.color===b.color&&seeJ(pc,s)>=1)}})}catch(e){return null}}
 function dzN(x){return x.p==='k'?t('dgKing'):t('dgPc',pcName(x.p),x.sq)}
-function dzTx(x){return x.k==='chk'?t('dg_chk'):x.k==='mate'?t('dg_mate',esc(x.san)):t('dg_'+x.k,pcName(x.p),x.sq)+(x.open?' '+t('dgOpen'):x.old?' '+t('dgOld'):'')}
+function dzTx(x){return x.k==='chk'?t('dg_chk'):x.k==='mate'?t('dg_mate',esc(x.san)):x.pin?t('dg_pin',pcName(x.p),x.sq,pcName((B.chess.get(x.pin.g)||{type:'p'}).type),x.pin.g):t('dg_'+x.k,pcName(x.p),x.sq)+(x.open?' '+t('dgOpen'):x.old?' '+t('dgOld'):'')}
 function dzFar(x){return x.k!=='chk'&&x.by&&Math.max(Math.abs(x.sq.charCodeAt(0)-x.by.charCodeAt(0)),Math.abs(+x.sq[1]-+x.by[1]))>=3}
+/* a guard that cannot take back because it is pinned to the king (his screenshot: Re1, and the e6 pawn no longer guards d5: "I can't recapture, there would
+   be a check"): the count said "more attackers than guards", which was not the reason. {g: guard, from: the piece that pins, k: king} or null */
+function dngPin(nf,me,sq,by,df){try{var c=new Chess(nullFen(nf)),ks=kingSq(c,me),opp=me==='w'?'b':'w';if(c.in_check())return null;var a=new Chess(nf);if(!a.move({from:by,to:sq,promotion:'q'})||a.in_check())return null;
+  var can=a.moves({verbose:true}).filter(function(m){return m.to===sq}).map(function(m){return m.from});for(var i=0;i<df.length;i++){var g=df[i];if(g===ks||can.indexOf(g)>=0)continue;var h=new Chess(c.fen());h.remove(g);var z=lkMap(h.fen(),opp)[ks];if(z&&z.length)return {g:g,from:z[0],k:ks}}}catch(e){}return null}
 /* his taps against the board: every piece (and the king) counts; a pawn only when nothing bigger is in danger; a piece that is attacked but well guarded is
    never wrong; a piece nobody attacks is. key = the square that mattered in his game */
 function dngJudge(L,sel,key){var has=function(x){return sel.indexOf(x.sq)>=0},need=L.R.length?L.R:L.P,all=L.R.concat(L.P),miss=L.R.length?L.R.filter(function(x){return !has(x)}):L.P.length&&!L.P.some(has)?L.P.slice(0,1):[],
@@ -6146,53 +6150,39 @@ function dngJudge(L,sel,key){var has=function(x){return sel.indexOf(x.sq)>=0},ne
   else{var ns=Object.keys(L.N).map(function(k){return L.N[k]}).filter(function(x){return x.p!=='k'}),n1=ns.filter(function(x){return x.sq===key})[0]||ns.filter(function(x){return x.one})[0],g=n1&&n1.df.length===1?B.chess.get(n1.df[0]):null;
     tx=t('dgNone')+(g?' '+t('dgOne',pcName(n1.p),n1.sq,pcName(g.type),n1.df[0]):'')}
   return {ok:ok,miss:miss,all:all,tx:tx}}
-/* the question itself. o = {L, ask(), done(v), lim (seconds), none (label), key}. He taps as many as he sees and presses the one button */
+/* the question itself. o = {L, ask(), done(v), none (label), key}. He taps as many as he sees and presses the one button */
 function dngAsk(o){var L=o.L;if(!L){o.done(null);return}var tok=cur.lk={},c0=cur,t0=now(),sel=[];B.sel=null;B.targets=[];B.onMove=null;B.arrows=[];B.rings={};B.locked=false;drawBoard();o.ask();
-  alarmBar('<button class="btn lkno'+(o.lim?' lim':'')+'" id="lkNone" type="button"'+(o.lim?' style="--lim:'+o.lim+'s"':'')+'><span>'+(o.none||t('lkNone'))+'</span></button>');
-  var fin=function(late){if(cur!==c0||cur.lk!==tok||EXP)return;cur.lk=null;B.onTap=null;B.locked=true;var J=dngJudge(L,sel,o.key);
+  alarmBar('<button class="btn lkno" id="lkNone" type="button"><span>'+(o.none||t('lkNone'))+'</span></button>');
+  var fin=function(){if(cur!==c0||cur.lk!==tok||EXP)return;cur.lk=null;B.onTap=null;B.locked=true;var J=dngJudge(L,sel,o.key);
     $('choices').hidden=true;$('choices').innerHTML='';$('choices').className='choices';
-    B.rings={};J.all.forEach(function(x){B.rings[x.sq]=sel.indexOf(x.sq)>=0?'g':'r'});B.arrows=J.all.slice(0,4).filter(function(x){return x.by}).map(function(x){return {from:x.by,to:x.to||x.sq,c:'#B4202F'}});drawBoard();
-    o.done({ok:J.ok,sec:Math.round((now()-t0)/100)/10,L:L,sel:sel,far:J.miss.some(dzFar),miss:J.miss.map(function(x){return x.k}).join('+'),txt:'<b>'+(J.ok?'✓':late===1?'⏱':'✗')+'</b> '+J.tx})};
-  $('lkNone').onclick=function(){fin()};if(o.lim)later(function lt(){if(EXP){later(lt,1500);return}fin(1)},o.lim*1000);
+    B.rings={};J.all.forEach(function(x){B.rings[x.sq]=sel.indexOf(x.sq)>=0?'g':'r'});B.arrows=J.all.slice(0,4).filter(function(x){return x.by}).map(function(x){return {from:x.by,to:x.to||x.sq,c:'#B4202F'}});J.all.slice(0,4).forEach(function(x){if(x.pin)B.arrows.push({from:x.pin.from,to:x.pin.k,c:'#F0B429'})});drawBoard();
+    o.done({ok:J.ok,sec:Math.round((now()-t0)/100)/10,L:L,sel:sel,far:J.miss.some(dzFar),miss:J.miss.map(function(x){return x.k}).join('+'),txt:'<b>'+(J.ok?'✓':'✗')+'</b> '+J.tx})};
+  $('lkNone').onclick=function(){fin()};
   B.onTap=function(sq){var p=B.chess.get(sq);if(!p||p.color!==L.me)return;var i=sel.indexOf(sq);if(i>=0)sel.splice(i,1);else sel.push(sq);B.rings={};sel.forEach(function(x){B.rings[x]='r'});drawBoard();
     var b=$('lkNone');if(b){b.firstChild.firstChild.nodeValue=sel.length?t('lkOk'):(o.none||t('lkNone'));   /* the text node, not the children: a new child would lock the button 0.4 s */ b.classList.toggle('primary',!!sel.length)}}}
-function lkSt(){var s=S.drill.look;if(!s||typeof s!=='object')s=S.drill.look={lvl:1,runs:0,up:0,h:[]};return s}
-/* level 1: after each move of theirs, before his */
-function alLook(A,prev,san){if(A.look!==1||!prev||!san||A.over)return;A.seen=null;if(!A.n&&cur.it&&cur.it.again)return;   /* «Otra vez»: he has already answered the first one */
-  dngAsk({L:dngFor(prev,san,A.fenCur),ask:function(){$('prompt').innerHTML=alarmHead().replace(t('alQ')+'</div>','<b>'+t('lkQ')+'</b></div>')},done:function(v){if(cur.alarm!==A||A.over)return;
-    if(v){A.seen={fen:A.fenCur,v:v};lkNote(A,v,'look:g',A.fenCur,san);$('fb').className='feedback '+(v.ok?'good':'bad');$('fb').innerHTML=v.txt}
-    $('prompt').innerHTML=alarmHead();B.onMove=onAlarmMove;B.locked=false;gameBar(A)}})}
-function lkNote(A,v,k,fen,san){A.lk.push(v.ok?1:0);A.lkS=(A.lkS||[]).concat([v.sec]);if(v.far&&!v.ok)A.far=(A.far||0)+1;dlog(k,fen,v.ok,v.sec,0,san+(v.miss?' !'+v.miss:''))}
-/* levels 2 and 3: his move is on the board and nobody has answered yet — what does it leave in danger? (the engine looks meanwhile) */
-function alAfter(A,san,fen){var k=A.lkN=(A.lkN||0)+1;if(!(A.look===2||A.look===3&&k%3===1))return null;var L=null;try{L=dngOf(fen,A.me)}catch(e){}if(!L)return null;
-  return new Promise(function(res){dngAsk({L:L,lim:A.look===2?10:6,ask:function(){$('fb').className='feedback';$('fb').textContent='';$('prompt').innerHTML=alarmHead().replace(/<div class="bigq">[\s\S]*<\/div>$/,'<div class="bigq"><b>'+t('dgQ2','<span class="mono">'+esc(san)+'</span>')+'</b></div>')},
-    done:function(v){if(cur.alarm!==A||A.over)return;if(v){lkNote(A,v,'look:d',fen,san);$('fb').className='feedback '+(v.ok?'good':'bad');$('fb').innerHTML=v.txt}res(v)}})})}
-/* between his move and their answer: nothing to say → they answer. A mistake stops the game: at level 1 he looks for what he left in danger, then he
-   may put it right (it still counts, unless he saw it by himself at levels 2-3) or go on, and THEN they take it */
-function alGate(A,x,go){var it=x.it,bad=x.bad,v=x.v,aft=x.fen;
-  var stop=function(html,good,free){B.locked=true;B.onMove=null;if(!B.arrows.length&&x.rep){var ra=arrowFor(aft,x.rep,'#B4202F');B.arrows=ra?[ra]:[];drawBoard()}
+function lkSt(){var s=S.drill.look;if(!s||typeof s!=='object')s=S.drill.look={lvl:1,runs:0,up:0,h:[]};if(s.lvl>2)s.lvl=2;return s}
+/* Dec 28, afternoon, v513. His words: "I finish the exercise and it comes out again that I have to tap what is in danger… maybe it is not so necessary: many
+   pieces are attacked but guarded. Do you think it is good for me?". His data that day: in the moments of his games he tapped right 10 of 10; in the short
+   game, where the question came before EVERY move (12 a game), 21 of 33 — and that is where it helps least (before moving it shows 10 % of his mistakes,
+   what his own move leaves shows 26 %). So the question is asked once per moment, and the short game is just played: it stops only on a mistake.
+   A mistake stops the game before they answer: he looks for what he left in danger, then puts it right (it still counts) or goes on, and they take it */
+function alGate(A,x,go){var it=x.it,aft=x.fen,L=null,cp=null;
+  var stop=function(html,good){B.locked=true;B.onMove=null;if(!B.arrows.length&&x.rep){var ra=arrowFor(aft,x.rep,'#B4202F');B.arrows=ra?[ra]:[];drawBoard()}
     $('fb').className='feedback '+(good?'good':'bad');$('fb').innerHTML=html;
     alarmBar('<button class="btn" id="bAlFix" type="button">↩ '+t('alFix')+'</button><button class="btn primary" id="bAlGo" type="button">'+t('alGo')+'</button>');tapLock($('bAlFix'),400);tapLock($('bAlGo'),400);
     var off=function(){$('choices').hidden=true;$('choices').className='choices';B.rings={};B.arrows=[];drawBoard();$('fb').className='feedback';$('fb').textContent='';$('prompt').innerHTML=alarmHead()};
     $('bAlGo').onclick=function(){if(cur.alarm!==A||A.over)return;off();go()};
-    $('bAlFix').onclick=function(){if(cur.alarm!==A||A.over)return;off();if(free&&bad){A.alarms=Math.max(0,A.alarms-1);A.list=A.list.filter(function(q){return q!==it})}alTakeBack(A,it,1)}};
-  if(v){var dz=v.L.R.length+v.L.P.length;if(bad){if(v.ok&&dz)stop(v.txt,true,true);else stop(v.ok?x.why:v.txt,false,false);return}
-    if(v.ok&&dz)$('fb').innerHTML=v.txt+' '+t('dgStill');later(go,!v.ok?1700:dz?1400:350);return}   /* a good move never stops the game */
-  if(!bad){go();return}
-  var L=null,cp=null;try{cp=x.rep?new Chess(aft).move(x.rep,{sloppy:true}):null;L=dngOf(aft,A.me)}catch(e){}
-  var hit=cp&&cp.captured&&L&&L.R.concat(L.P).some(function(q){return q.sq===cp.to}),pre=A.seen&&A.seen.fen===it.fen&&cp&&cp.captured&&A.seen.v.L.R.concat(A.seen.v.L.P).some(function(q){return q.sq===cp.to})?(A.seen.v.sel.indexOf(cp.to)>=0?t('dgSaw'):t('dgNot'))+' ':'';
-  if(!hit||A.look!==1){stop(pre+x.why,false,false);return}
+    $('bAlFix').onclick=function(){if(cur.alarm!==A||A.over)return;off();alTakeBack(A,it,1)}};
+  try{cp=x.rep?new Chess(aft).move(x.rep,{sloppy:true}):null;L=dngOf(aft,A.me)}catch(e){}
+  if(!(cp&&cp.captured&&L&&L.R.concat(L.P).some(function(q){return q.sq===cp.to}))){stop(x.why,false);return}
   dngAsk({L:L,none:t('dgDont'),ask:function(){$('fb').className='feedback';$('fb').textContent='';$('prompt').innerHTML=alarmHead().replace(/<div class="bigq">[\s\S]*<\/div>$/,'<div class="bigq"><b>'+t('dgQ1','<span class="mono">'+esc(it.san)+'</span>')+'</b></div>')},
-    done:function(w){if(cur.alarm!==A||A.over)return;if(w)dlog('look:e',aft,w.ok,w.sec,0,it.san+(w.miss?' !'+w.miss:''));stop((w?w.txt+' ':'')+pre,!!(w&&w.ok),false)}})}
-/* a level needs both: seeing (≥ 80 %) and playing (at most one mistake, 8+ moves). Four such games = next level; under half of the looks = one back; at
-   level 4, losing something he only had to look at = back to 3 */
-function lkEnd(A,why){if(!A.look||why==='stop')return '';var st=lkSt(),n=A.lk.length,k=A.lk.reduce(function(a,b){return a+b},0),lv=st.lvl;
-  if(!(cur.it&&cur.it.again)||n>=6){st.runs=(st.runs||0)+1;   /* a repeat with 6+ looks counts: he restarted one game seven times and then looked right 13 of 14, and the level never moved */
-    st.h=(st.h||[]).concat([[today(),A.look,k,n,A.alarms,Math.round(now()/1000)]]).slice(-60);
-    if(A.look<4){if(n>=2&&k/n>=.8&&A.alarms<=1&&A.n>=8){st.up=(st.up||0)+1;if(st.up>=4)   /* two games a day now: still two days per level */{st.lvl=Math.min(4,A.look+1);st.up=0}}else if(n>=2&&k/n<.5){st.up=0;if(A.look>1)st.lvl=A.look-1}}
-    else if((A.list||[]).some(function(x){return x.fen&&x.prev&&x.line&&/^(last|guard|land|was)$/.test(misKind(x.fen,x.prev,x.line).k)})){st.lvl=3;st.up=0}save()}
-  return (n?t('lkSum',k,n):t('lkSum4'))+(st.lvl>lv?' '+t('lkUp'):'')}
-function lkFarTx(A){return A.far>=2?t('lkFarN',A.far)+'<br>':''}
+    done:function(w){if(cur.alarm!==A||A.over)return;if(w)dlog('look:e',aft,w.ok,w.sec,0,it.san+(w.miss?' !'+w.miss:''));stop(w?w.txt:x.why,!!(w&&w.ok))}})}
+/* up after 4 games with at most one mistake in 8+ moves; back when, alone, he loses something he only had to look at */
+function lkEnd(A,why){if(!A.look||why==='stop')return '';var st=lkSt(),lv=st.lvl,g=Math.max(0,A.n-A.alarms);
+  if(!(cur.it&&cur.it.again)||A.n>=6){st.runs=(st.runs||0)+1;st.h=(st.h||[]).concat([[today(),A.look,g,A.n,A.alarms,Math.round(now()/1000)]]).slice(-60);
+    if(A.look<2){if(A.alarms<=1&&A.n>=8){st.up=(st.up||0)+1;if(st.up>=4){st.lvl=2;st.up=0}}}
+    else if((A.list||[]).some(function(x){return x.fen&&x.prev&&x.line&&/^(last|guard|land|was)$/.test(misKind(x.fen,x.prev,x.line).k)})){st.lvl=1;st.up=0}save()}
+  return t('lkSum',g,A.n)+(st.lvl>lv?' '+t('lkUp'):'')}
 /* what he did not look at: from the board, never from the evaluation */
 function misKind(fen,prev,line){var c=new Chess(fen),me=c.turn(),opp=me==='w'?'b':'w',m=c.move(line[0],{sloppy:true});if(!m)return {k:'',tx:''};var fa=c.fen(),x0=null,q=line[1]?new Chess(fa).move(line[1],{sloppy:true}):null;if(!q)return {k:'',tx:''};
   if(q.captured)x0=new Chess(fa).get(q.to);var Q='<b class="mono">'+esc(q.san)+'</b>',D0=lkMap(fen,me),D1=lkMap(fa,me),A0=lkMap(fen,opp),lm=null;try{var ls=lastSanTo(prev,fen);lm=ls?new Chess(prev).move(ls,{sloppy:true}):null}catch(e){}
@@ -6268,7 +6258,7 @@ function renderHoy(){var b=$('bHoy');if(!b)return;var h=hoyNow(),xt=!h.done&&!h.
   $('hoyS').toggleAttribute('data-scan',!!(h.done&&!N.length&&tr));if(h.done&&!N.length&&tr)$('hoyS').setAttribute('data-scan','1');
   /* the parts, each with where he is */
   var G=[];KY.forEach(function(x){var g=G.filter(function(y){return y.k===x.kd})[0];if(!g){g={k:x.kd,n:0,d:0,q:x.q};G.push(g)}g.n++;if(dk(x))g.d++});
-  $('hoyParts').innerHTML=h.done&&N.length?'':G.map(function(g){var ok=g.d>=g.n,m=g.k==='mist',l=g.k==='look';return '<span class="hp'+(ok?' ok':'')+'">'+icoChip(m?'blun':l?'eye':'knight',m?'err':l?'hab':'ape')+'<span><b>'+t(m?'miT':l?'lkT':'hpLine')+'</b><small>'+(m?t('hpMist',g.n):l?t(g.n>1?'hpGames':'hpGame',g.n):esc(t('opT_'+g.q.op)))+'</small></span><em>'+(ok?'✓':g.d?g.d+'/'+g.n:'')+'</em></span>'}).join('');
+  $('hoyParts').innerHTML=h.done&&N.length?'':G.map(function(g){var ok=g.d>=g.n,m=g.k==='mist',l=g.k==='look';return '<span class="hp'+(ok?' ok':'')+'">'+icoChip(m?'blun':l?'pawn':'knight',m?'err':l?'hab':'ape')+'<span><b>'+t(m?'miT':l?'lkT':'hpLine')+'</b><small>'+(m?t('hpMist',g.n):l?t(g.n>1?'hpGames':'hpGame',g.n):esc(t('opT_'+g.q.op)))+'</small></span><em>'+(ok?'✓':g.d?g.d+'/'+g.n:'')+'</em></span>'}).join('');
   $('hoyGo').textContent=t(h.done?(N.length?'hoyGoNew':'hoyGoMore'):h.idx>0?'hmCont':xt?'hoyOneMore':'todayStart');b.classList.toggle('hdone',xt||(h.done&&!N.length));b.onclick=startHoy;requestAnimationFrame(fitHome)}
 /* one moment of his game: look (one tap) → his move → what he did not look at, played on the board. re = «Otra vez»: only the move, nothing counted */
 function loadMist(re){var x=misById(cur.it.id);if(!x){skip();return}var r=x.r,fen=r[0],me=new Chess(fen).turn(),flip=me==='b',ok=r[3].map(sdSan),tok={};cur.mist=tok;cur.fen=fen;
@@ -6296,7 +6286,11 @@ function loadMist(re){var x=misById(cur.it.id);if(!x){skip();return}var r=x.r,fe
         fin(good,good?'✓ <span class="mono">'+esc(mv.san)+'</span>. '+t('miOkLive'):t('gamBad','<b class="mono">'+esc(mv.san)+'</b>'),mv.san,e&&e.pv?[mv.san].concat(e.pv.slice(0,7)):null)})}};
   oppMoveIn(r[1],r[2],fen,flip,function(){if(cur.mist!==tok)return;if(re){play();return}
     dngAsk({L:dngFor(r[1],r[2],fen),key:K.sq,ask:function(){$('prompt').innerHTML=head('<b>'+t('lkQ')+'</b>')},done:function(v){if(cur.mist!==tok)return;
-      if(v){dlog('look:m',fen,v.ok,v.sec,0,r[2]+(v.miss?' !'+v.miss:''));$('fb').className='feedback '+(v.ok?'good':'bad');$('fb').innerHTML=v.txt}play()}})})}
+      if(v){dlog('look:m',fen,v.ok,v.sec,0,r[2]+(v.miss?' !'+v.miss:''));$('fb').className='feedback '+(v.ok?'good':'bad');$('fb').innerHTML=v.txt;
+        /* one thing at a time (his screenshot: "it is already counting the time and… I think I have to play now, but everything is still marked"):
+           the answer stays, with no clock, until he taps «Ahora juega» or the board; then the marks go, it says «Tu jugada» and the clock starts */
+        var go=function(){if(cur.mist!==tok||!B.onTap)return;B.onTap=null;B.rings={};B.arrows=[];drawBoard();$('choices').hidden=true;$('choices').innerHTML='';$('choices').className='choices';$('fb').className='feedback';$('fb').textContent='';play()};
+        alarmBar('<button class="btn primary" id="miGo" type="button">'+t('miGo')+'</button>');tapLock($('miGo'),350);$('miGo').onclick=go;B.onTap=go;B.locked=false;return}play()}})})}
 /* new games: the tracker's drops are measured again with a longer look and kept (≤ 2 a game) only when they cost material or mate.
    Dec 28, later (his screenshot with …Qxg2 already played: "the exercise came too late, the moment I had to see was the one before"): a pawn counts
    too, the FIRST mistake of the game goes first, and a position his own previous moves had already damaged is never used (same rule: tools/mios.py) */
