@@ -220,7 +220,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=517;
+var APP_VER=518;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -1045,7 +1045,7 @@ function renderHStats(){var el=$('hStats');if(!el)return;var gs=Object.values(S.
   /* Dec 17 ("if the streak is done today, fire; if not, grey or frozen"): a lit flame once he trained today, a frozen one until then */
   var lit=!!FD[today()],
     big=icoSvg(lit?'flame':'flake');
-  el.innerHTML='<div class="hst"><b>'+(elo||'—')+'</b><span>'+eloLab(t0)+'</span>'+chip+'</div><div class="hst'+(lit?' lit':' cold')+'"><b>'+big+n+'</b><span>'+t(lit?(n===1?'hsDay1':'hsDays'):'hsCold')+'</span><div class="wkd">'+wk+'</div></div>';
+  el.innerHTML='<div class="hst"><b>'+(elo||'—')+'</b><span>'+eloLab(t0)+'</span>'+chip+'</div><div class="hst'+(lit?' lit':' cold')+'"><b>'+big+n+'</b><span>'+(lit?t(n===1?'hsDay1':'hsDays'):(function(){hoyNow();var q=hoySteps();return t('hsColdN',q[0],q[1])})())+'</span><div class="wkd">'+wk+'</div></div>';
   var he=el.querySelector('.hst');if(he){he.style.cursor='pointer';he.onclick=function(){SYN.on=0;syncGames();renderHStats()}}   /* tap on the Elo = look at Chess.com now */
   HSI=0;var hc=$('hsChip');if(hc){hc.onclick=function(ev){ev.stopPropagation();hsNext()};hc.style.transition='opacity .22s'}if(!HST)HST=setInterval(function(){if(!$('s-home').hidden)hsNext()},6000)}
 /* Dec 14 ("a way to know which ones I already did today, or if I have to continue one"): each home row gets a mark on the right —
@@ -1297,8 +1297,8 @@ function endSession(){closeItemTime();dclkStop();
     var L0=X.items[0]&&X.items[0].id&&sLesson(X.items[0].id),pg=L0&&sProg(L0);
     if(pg)L.push(pg.ok>=pg.goal?t('sLessDone',tt(L0.t)):(pg.goal-pg.ok===1?t('sLessMore1'):t('sLessMore',pg.goal-Math.min(pg.ok,pg.goal))))}
   if(X.src==='pat'&&n){S.patdays=S.patdays||{};S.patdays[today()]=1;save();var pl=patCur();L.push(pl?t('patLeft',tt(pl.t),patProg(pl).ok,patProg(pl).goal):t('patAll'))}
-  if(X.src==='today'){saveDaily();sk=stk(S.streak.n)}if(X.src==='hoy'){saveHoy();sk=stk(fullStreakN());L.push(t('hoyTake'))}
-  $('trEndT').textContent=n?t('sessDone'):t('sessEmpty');$('trEndS').textContent=n?t('sessSum',X.ok,n):'';
+  if(X.src==='today'){saveDaily();sk=stk(S.streak.n)}if(X.src==='hoy'){saveHoy();sk='';L.push(t('hoyCnt',hoySteps()[1],stk(fullStreakN())),t('hoyTake'))}
+  $('trEndT').textContent=n?t('sessDone'):t('sessEmpty');$('trEndS').textContent=n&&X.src!=='hoy'?t('sessSum',X.ok,n):'';if(X.src==='hoy'&&n)$('trCount').textContent=hoySteps().join('/');
   $('trEndA').innerHTML=L.map(function(x){return '<span class="eln">'+esc(x)+'</span>'}).join('')+(sk?'<span class="eln">'+esc(sk)+'</span>':'')+(advTxt()?'<span class="eln">'+advTxt()+'</span>':'');
 }
 $('bEndHome').onclick=function(){go(X.back||'home')};
@@ -4316,7 +4316,7 @@ function mdShow(A,o,rest,sum){if(!o||o.n<3)return false;var fb=$('fb'),mine=null
   mdFor(A).then(function(M){if(cur.alarm!==A||!A.over||EXP)return;var red=mine?alLines({list:[mine.K.x.why?mine.K.x:{fen:mine.K.fen,san:mine.K.san,k:mine.K.k,line:mine.K.x.line,why:t('alSlipM'),sb:mine.K.sb,sa:mine.K.sa}]}):(rest||[]).slice(0,2);if(M)M.auto=0;if(mine&&M)M.lab=t('mdLab2');var ls=mine?[mine.line].concat(red,M?[M]:[]):(M?[M]:[]).concat(red);if(!ls.length)return;
     explain({me:A.me,flip:A.me==='b',i:0,auto:0,lines:ls,extra:sum?[{lab:'i',fn:function(){sumShow(sum)}}]:[]})});return true}
 /* ↺ in the middle of the 3rd failed try: no 4th blind try — the game stops and shows how it is held */
-function mdStop(A,o){A.over=true;dclkStop();B.locked=true;B.onMove=null;B.animTok=(B.animTok||0)+1;Engine.kick();A.noteHtml='';
+function mdStop(A,o){A.over=true;if(A.look)hoyMoves(A.n);dclkStop();B.locked=true;B.onMove=null;B.animTok=(B.animTok||0)+1;Engine.kick();A.noteHtml='';
   if(A.keep){markW('w');markW('play')}else{markW(A.bl?'blg':'alarm');markW('play');var st=alSt();st.streak=0;if(!o.len){o.len=1;oppElo(-50)}}save();
   setBoard(A.fen0,A.me==='b');B.locked=true;$('prompt').innerHTML=alarmHead();itemDone(false);anOff();setBtns({next:true});
   mdShow(A,o,[],'');gameAgain(gItem(A))}
@@ -4391,6 +4391,7 @@ function alarmEnd(why){
       extra:[{lab:'↩ '+t('alRevRetry'),fn:function(){keepRevs();X.items.splice(X.i+1,0,mk2());X.i++;renderItem()}},{lab:'i',fn:function(){sumShow(sum)}}]})}
   else if(!mdShow(A,gf,alLines(A),sum))alarmReview(A,function(w){return {t:'alarm',n:Math.max(6,A.N-w.k+1),fen:w.fen,prev:w.prev,again:1}},sum);
   if((!clean||hyM!=null&&hyM<HOY_MV)&&why!=='stop')gameAgain(gItem(A));else if(won&&why==='done'&&A.last)winGo(A);
+  if(hyM!=null&&hyM>=HOY_MV&&!clean&&why!=='stop')$('fb').insertAdjacentHTML('beforeend','<br><small class="almatend">'+t('hoyYes')+'</small>');
   /* a game he left after a few moves does not count yet: the buttons say so */
   if(hyM!=null&&hyM<HOY_MV&&why!=='stop'){var bn=$('bGmNext'),ba=$('bGmAgain');if(bn){bn.textContent=t('hoyLater');bn.classList.remove('primary');ba.classList.add('primary');bn.parentNode.insertBefore(bn,ba)}$('fb').insertAdjacentHTML('beforeend','<br><small class="almatend">'+t('hoyNot',hyM,HOY_MV)+'</small>')}
 }
@@ -6220,16 +6221,16 @@ function misWhy(x){var r=x.r;if(x.at)return attTx(r);if(r[15]&&r[15].es)return t
 function misById(id){return misRows().filter(function(x){return x.id===id})[0]}
 function misNew(since){return misRows().filter(function(x){return x.nw&&!seenAny('mi:'+x.r[0])&&x.r[10]*1000>(since||0)})}
 /* n moments: never seen first (newest first); one he missed comes back once after 6 days */
-function misPick(n){var A=misRows(),g={},one=[],more=[],bk=A.filter(function(x){var s=S.ideas[x.id];return s&&s.last===0&&now()-(s.t||0)>6*864e5}).slice(0,1);
+function misPick(n){var A=misRows(),g={},one=[],more=[],bk=A.filter(function(x){var s=S.ideas[x.id];return s&&s.last===0&&now()-(s.t||0)>6*864e5}).slice(0,n>=5?2:1);
   A.forEach(function(x){if(x.at||seenAny('mi:'+x.r[0]))return;if(g[x.r[11]])more.push(x);else{g[x.r[11]]=1;one.push(x)}});
   /* Dec 28, night: one habit at a time. First his new games (the phone's), then the moments that LOOKING would have saved (r[14]: a piece attacked,
      a guard that left, a square under fire), one quiet threat for every four of those; one moment per game first */
   var see=function(x){return x.nw||/^(last|guard|was|land)$/.test(x.r[14]||'')},mix=function(L){var a=L.filter(see),b=L.filter(function(x){return !see(x)}),o=[];while(a.length||b.length){o=o.concat(a.splice(0,4),b.splice(0,1))}return o},nw=mix(one).concat(mix(more));
-  var L=(bk.length&&nw.length>=n?nw.slice(0,n-1).concat(bk):nw.slice(0,n).concat(bk)).slice(0,n);
+  var L=(bk.length&&nw.length>=n-bk.length?nw.slice(0,n-bk.length).concat(bk):nw.slice(0,n).concat(bk)).slice(0,n);
   /* his idea that night: "the opposite one: tap what THEY have in danger… though my opponents don't give pieces away any more; what I need are preparing
      moves: attack something with two pieces, a pin". Measured on his 595 games: a free piece shows up in 4 % of his moves and he takes 84 % of them; a quiet
      move that attacks something which falls next is 15 % of his mistakes. So no new exercise: one moment of the five is of that kind, and nobody says which */
-  if(n>=4){var at=A.filter(function(x){return x.at&&!seenAny('mi:'+x.r[0])})[0];if(at){if(L.length>=n)L.splice(bk.length?n-2:n-1,1);L.splice(Math.min(L.length,1+Math.floor(Math.random()*3)),0,at)}}
+  if(n>=4){var at=A.filter(function(x){return x.at&&!seenAny('mi:'+x.r[0])})[0];if(at){if(L.length>=n)L.splice(n-1-bk.length,1);L.splice(Math.min(L.length,1+Math.floor(Math.random()*3)),0,at)}}
   return L}
 /* Dec 28, night ("if that is really what I have to improve, let's do that, and more time on it"): 5 moments (of 5 different games) and TWO games with the
    question; the opening line left the session — it has its own tab (it came back in v515: hoyLine) */
@@ -6254,13 +6255,19 @@ function hoyItems(){var P=misPick(5),it=P.map(function(x){return {t:'mist',id:x.
    is. h.ok = {key:1}, h.mv = {key: moves}, h.tr = {key: times it came back} (after 4 it lets him go: never a trap) */
 var HOY_MV=12;
 function hoyOn(){return X.src==='hoy'&&S.hoy&&S.hoy.v>=2&&!S.hoy.done}
-function hoyOk(h,x){return !!((h.ok||{})[x.k]||(x.kd==='look'&&((h.mv||{})[x.k]||0)>=HOY_MV)||((h.tr||{})[x.k]||0)>=4||(x.kd!=='look'&&x.kd!=='mist'&&x.kd!=='line'&&x.to<h.idx))}
+/* Dec 29, v518 ("everything repeats, the exercises… I don't understand the shape of the new streak"): he was right: 8 planned steps became 16 that day
+   (the line 2 times, the two games 3 times each, two moments 2 and 3 times). Now the rule is one he can say aloud: 8 steps, each one once; when they are
+   done the day counts. A moment he played (right, wrong or out of time) is done: a miss comes back in another session, 6+ days later (misPick). Only one
+   he did not try («Respuesta») comes back at the end, once (h.sk). A game counts with 12 moves played, a win, or its 3rd try (h.gt) */
+function hoyOk(h,x){return !!((h.ok||{})[x.k]||(x.kd==='mist'&&((x.fi<h.idx&&!(h.sk||{})[x.k])||((h.tr||{})[x.k]||0)>=1))||(x.kd==='look'&&(((h.mv||{})[x.k]||0)>=HOY_MV||((h.gt||{})[x.k]||0)>=3))||((h.tr||{})[x.k]||0)>=4||(x.kd!=='look'&&x.kd!=='mist'&&x.kd!=='line'&&x.to<h.idx))}
 function hoyKeyAt(i){var K=hoyKeys(X.items.slice(0,i+1));return X.items[i]&&X.items[i].hk||(K.length?K.sort(function(a,b){return b.to-a.to})[0].k:null)}
 function hoyMark(k){if(!hoyOn()||!k)return;S.hoy.ok=S.hoy.ok||{};S.hoy.ok[k]=1;save()}
-function hoyMoves(n,won){if(!hoyOn())return null;var k=hoyKeyAt(X.i);if(!k)return null;S.hoy.mv=S.hoy.mv||{};S.hoy.mv[k]=(S.hoy.mv[k]||0)+n;if(won){S.hoy.ok=S.hoy.ok||{};S.hoy.ok[k]=1}save();return (S.hoy.ok||{})[k]?HOY_MV:S.hoy.mv[k]}
+function hoyMoves(n,won){if(!hoyOn())return null;var k=hoyKeyAt(X.i);if(!k)return null;S.hoy.mv=S.hoy.mv||{};S.hoy.mv[k]=(S.hoy.mv[k]||0)+n;if(n>=2){S.hoy.gt=S.hoy.gt||{};S.hoy.gt[k]=(S.hoy.gt[k]||0)+1}if(won){S.hoy.ok=S.hoy.ok||{};S.hoy.ok[k]=1}save();return (S.hoy.ok||{})[k]||((S.hoy.gt||{})[k]||0)>=3?HOY_MV:S.hoy.mv[k]}
 function hoyFill(){if(!hoyOn()||X.i<X.items.length)return;var h=S.hoy;h.idx=X.i;hoyKeys(X.items).forEach(function(x){if(hoyOk(h,x))return;h.tr=h.tr||{};h.tr[x.k]=(h.tr[x.k]||0)+1;var q=x.q;
   X.items.push(q.t==='mist'?{t:'mist',id:q.id,hk:x.k,rp:1}:q.t==='line'?{t:'line',op:q.op,i:q.i,hk:x.k,again:1}:{t:'alarm',n:q.n||12,look:1,mine:q.mine,fen:q.fen,prev:q.prev,hk:x.k,again:1,rp:1})})}
-function hoyNow(){var td=today();if(!S.hoy||S.hoy.date!==td)S.hoy={date:td,v:2,items:hoyItems(),idx:0,done:false};else if(!S.hoy.idx&&!S.hoy.done&&!S.hoy.ok&&!S.hoy.mv){S.hoy.items=hoyItems();S.hoy.v=2}
+function hoySteps(){var h=S.hoy,K=h?hoyKeys(h.items):[];return [h&&h.done?K.length:K.filter(function(x){return hoyOk(h,x)}).length,K.length]}
+function hoyNow(){var td=today();if(S.hoy&&S.hoy.date===td&&S.hoy.v>=2&&!S.hoy.done&&S.hoy.idx>0&&(!cur||$('s-train').hidden)){var sp=hoySteps();if(sp[1]&&sp[0]===sp[1]){S.hoy.done=true;S.hoy.at=now();S.hoy.idx=S.hoy.items.length;S.fdays=S.fdays||{};S.fdays[td]=1;save()}}   /* only old repeats were left */
+if(!S.hoy||S.hoy.date!==td)S.hoy={date:td,v:2,items:hoyItems(),idx:0,done:false};else if(!S.hoy.idx&&!S.hoy.done&&!S.hoy.ok&&!S.hoy.mv){S.hoy.items=hoyItems();S.hoy.v=2}
   else if(!S.hoy.done&&(!cur||$('s-train').hidden)){var hv={};S.hoy.items.forEach(function(q){if(q.t==='mist')hv[q.id]=1});S.hoy.items=S.hoy.items.map(function(q,j){if(j<S.hoy.idx||q.t!=='mist'||misById(q.id))return q;   /* its moment left the bank (Dec 28: it came too late) → an earlier one of the same game */
     var g=q.id.split(':')[1],x=misRows().filter(function(y){return y.r[11]===g&&!hv[y.id]})[0];if(!x)return null;hv[x.id]=1;return {t:'mist',id:x.id,hk:q.hk}}).filter(Boolean)}return S.hoy}
 function startHoy(){var h=hoyNow();if(!h.done){save();startSession(h.items,'hoy',h.idx);X.back='home';return}
@@ -6272,16 +6279,16 @@ function saveHoy(){if(X.src!=='hoy'||!S.hoy)return;var h=S.hoy;h.items=X.items.m
    planned counts: one key per moment, per game (its start) and per line; a repeat belongs to the game it repeats */
 function hoyKeys(items){var K=[],last=null;(items||[]).forEach(function(q,i){var kd=q.t==='alarm'?'look':q.t,k=null;
     if(q.hk)k=q.hk;else if(q.t==='mist')k='m'+q.id;else if(q.t==='line')k='l'+q.op+q.i;else if(q.t==='alarm'){k=q.fen?'g'+q.fen:'p'+i;if(q.again&&last&&last.kd==='look')k=last.k}
-    if(!k){if(last)last.to=i;return}var x=K.filter(function(y){return y.k===k})[0];if(!x){x={k:k,kd:kd,q:q,to:i};K.push(x)}x.to=i;last=x});return K}
+    if(!k){if(last)last.to=i;return}var x=K.filter(function(y){return y.k===k})[0];if(!x){x={k:k,kd:kd,q:q,to:i,fi:i};K.push(x)}x.to=i;last=x});return K}
 /* the home's height = what is really free above the tab bar (the installed app has the clock on top and the home line below) */
 function fitHome(){var h=$('s-home'),b=$('tabbar');if(!h||h.hidden||!b||b.hidden)return;var y=h.getBoundingClientRect().top+window.scrollY,z=b.getBoundingClientRect().top;if(z>300&&z-y>300)h.style.setProperty('--hh',Math.floor(z-y-14)+'px')}
 window.addEventListener('resize',fitHome);
 /* how far the look at his newest game is (live), and what came out of it */
 function hoyPct(){var e=$('hoyS');if(e&&e.getAttribute('data-scan')&&!$('s-home').hidden)e.textContent=t('hoyScan',TRK.url?TRK.pct||0:0)}
 function hoyLast(at){var g=Object.keys(S.games).map(function(k){return S.games[k]}).filter(function(x){return x.tc==='rapid'&&(x.date||0)*1000>(at||0)}).sort(function(a,b){return b.date-a.date})[0];return g&&g.mk?t(g.mk.b?'hoySeen':'hoySeen0'):''}
-function renderHoy(){var b=$('bHoy');if(!b)return;var h=hoyNow(),xt=!h.done&&!h.idx&&!!(S.fdays||{})[today()],N=h.done?misNew(h.at):[],KY=hoyKeys(h.items),dk=function(x){return h.done||(h.v>=2?hoyOk(h,x):x.to<h.idx)},lf=KY.filter(function(x){return !dk(x)}).length,tr=!!(S.tq&&Object.keys(S.tq).some(function(u){var g=S.games[u];return g&&now()/1000-(g.date||0)<36*3600}));
+function renderHoy(){var b=$('bHoy');if(!b)return;var h=hoyNow(),xt=!h.done&&!h.idx&&!!(S.fdays||{})[today()],N=h.done?misNew(h.at):[],KY=hoyKeys(h.items),dk=function(x){return h.done||(h.v>=2?hoyOk(h,x):x.to<h.idx)},lf=KY.filter(function(x){return !dk(x)}).length,al=KY.length,tr=!!(S.tq&&Object.keys(S.tq).some(function(u){var g=S.games[u];return g&&now()/1000-(g.date||0)<36*3600}));
   $('hoyT').textContent=t(h.done?(N.length?'hoyNew':'hoyDone'):'hoyT');
-  $('hoyS').textContent=h.done?(N.length?t(N.length===1?'hoyNew1':'hoyNewN',N.length):tr?t('hoyScan',TRK.url?TRK.pct||0:0):hoyLast(h.at)||t('hoyAgain')):h.idx>0?t(lf===1?'hoyLeft1':'hoyLeft',lf):t(xt?'hoyExtra':'hoySub');
+  $('hoyS').textContent=h.done?(N.length?t(N.length===1?'hoyNew1':'hoyNewN',N.length):tr?t('hoyScan',TRK.url?TRK.pct||0:0):hoyLast(h.at)||t('hoyAgain')):h.idx>0?t('hoySt',al-lf,al):xt?t('hoyExtra'):t('hoySub',al);
   $('hoyS').toggleAttribute('data-scan',!!(h.done&&!N.length&&tr));if(h.done&&!N.length&&tr)$('hoyS').setAttribute('data-scan','1');
   /* the parts, each with where he is */
   var G=[];KY.forEach(function(x){var g=G.filter(function(y){return y.k===x.kd})[0];if(!g){g={k:x.kd,n:0,d:0,q:x.q};G.push(g)}g.n++;if(dk(x))g.d++});
@@ -6298,13 +6305,13 @@ function loadMist(re){var x=misById(cur.it.id);if(!x){skip();return}var r=x.r,fe
     cur.expH={fen0:r[1]||fen,moves:(r[1]?[r[2]]:[]).concat(good&&mv?[mv]:[])};
     if(good&&mv)hoyMark(cur.it.hk||'m'+cur.it.id);
     if(!re&&!cur.it.rp){var st=S.ideas[x.id]||(S.ideas[x.id]={box:0,due:0});gradeObj(st,good&&cur.first);st.last=good&&cur.first?1:0;st.t=now();dlog('mist:'+K.k,fen,good&&cur.first,0,0,mv||'')}
-    $('fb').className='feedback '+(good?'good':'bad');$('fb').innerHTML='<b>'+head2+'</b>'+(!good&&hoyOn()&&!(S.hoy.ok||{})[cur.it.hk||'m'+cur.it.id]?' <small class="almatend">'+t('hoyBack')+'</small>':'');if(re){$('trBody').classList.add('answered');cur.answered=true}else itemDone(good&&cur.first);
+    $('fb').className='feedback '+(good?'good':'bad');$('fb').innerHTML='<b>'+head2+'</b>'+(!good&&!re&&hoyOn()&&!cur.it.rp?' <small class="almatend">'+t((S.hoy.sk||{})[cur.it.hk||'m'+cur.it.id]?'hoyBack':'hoyBackL')+'</small>':'');if(re){$('trBody').classList.add('answered');cur.answered=true}else itemDone(good&&cur.first);
     cur.retryFn=good?null:function(){loadMist(true)};setBtns({next:true,retry:!good});
     var H={lab:r[6],c:'bad',fen:fen,moves:r[7],why:G0,arrows:[arrowFor(fen,r[6],'#8D857D')].filter(Boolean),ev:{before:r[8],after:r[9]}},GW=misWhy(x),LG={lab:best[0],c:'ok',fen:fen,moves:best,why:GW||G0,arrows:a1?[a1]:[]},same=mv&&sdSan(mv)===hs;
     if(good){hisFirst(fen,mv,[LG,H],function(L2){explain({fen:fen,me:me,flip:flip,i:0,auto:0,lines:L2||[LG,H]})});return}
     var bad=[H];if(mv&&!same){var w=null;try{w=lnW(teachBad(fen,mv,(mvLine||[mv]).slice(1),me))}catch(e){}bad=[{lab:mv,c:'bad',fen:fen,moves:mvLine||[mv],why:w?w.h:t('gamBad','<b class="mono">'+esc(mv)+'</b>').replace(/^✗ /,''),arrows:[arrowFor(fen,mv,'#8D857D')].filter(Boolean)},H]}
     explain({fen:fen,me:me,flip:flip,i:0,auto:2,lines:bad.concat([Object.assign({},LG,{why:GW||t('gamShow','<b class="mono">'+esc(best[0])+'</b>')})])})};
-  cur.show=function(){cur.first=false;fin(false,t('gamShow','<b class="mono">'+esc(best[0])+'</b>'),null)};
+  cur.show=function(){cur.first=false;if(hoyOn()&&!re&&!(cur.tk&&cur.tk.out)&&!cur.it.rp){S.hoy.sk=S.hoy.sk||{};S.hoy.sk[cur.it.hk||'m'+cur.it.id]=1}fin(false,t('gamShow','<b class="mono">'+esc(best[0])+'</b>'),null)};
   var play=function(){if(cur.mist!==tok)return;$('prompt').innerHTML=head(t('alQ'));setBtns({show:true});B.locked=false;if(!re)thinkStart('mist');
     B.onMove=function(mv){var a=sdSan(mv.san);if(ok.indexOf(a)>=0){fin(true,'✓ <span class="mono">'+esc(mv.san)+'</span>. '+t(x.at?'miOkA':'miOk'),mv.san);return}
       if(a===hs){cur.first=false;fin(false,t('gamBadGame','<b class="mono">'+esc(mv.san)+'</b>'),mv.san,r[7]);return}
