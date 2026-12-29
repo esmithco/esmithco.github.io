@@ -1,0 +1,2 @@
+// every repertoire line with its plan group, for tools/salidas.py: node tools/salidas_rep.js > rep.json (from ajedrez/)
+global.window=global;require('../repertorio.js');require('../planes_aperturas.js');const o=[];for(const op of ['london','caro','slav'])REP[op].lines.forEach((l,i)=>{const g=OPLAN[op].groups.filter(g=>g.g.indexOf(i)>=0)[0];o.push({op,i,m:l.moves,g:g?g.k:null})});console.log(JSON.stringify(o));

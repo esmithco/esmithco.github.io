@@ -1454,6 +1454,7 @@ button,input,select,textarea{font-family:var(--f-body)}
 #s-home#s-home#s-home:not([hidden]){min-height:var(--hh,calc(100svh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important}
 #s-home#s-home#s-home .hoyc{flex:0 1 auto;gap:clamp(8px,2.2svh,20px)}
 #choices .lkno{flex:1;min-height:54px;font-size:1.08rem!important;font-weight:700!important}
+/* v523 */ .endp .ritd span{min-width:58px}#xMore.few #bWeak,#xMore.few #bPlans,#xMore.few #bPat,#xMore.few #bBest{display:none!important}#xMore:not(.few) #bXAll{display:none!important}
 </style>
 </head>
 <body>
@@ -1548,7 +1549,7 @@ button,input,select,textarea{font-family:var(--f-body)}
   <!-- LEARN -->
   <section class="screen" id="s-learn" hidden>
     <div class="xhead"><b data-t="xT"></b><small data-t="xS"></small></div>
-    <div class="xl" id="xMore">
+    <div class="xl few" id="xMore">
       <button class="xrow" id="bWeak" type="button"><span class="wi" style="background:#C06937" data-ic="pawn"></span><span class="wt"><b data-t="weakBtn"></b><small id="weakSub" hidden></small><span id="weakBar" hidden></span><small class="hsub" id="hsWeak"></small></span><span class="chev">›</span></button>
       <button class="xrow" id="bPlans" type="button"><span class="wi" style="background:#5E8191" data-ic="king"></span><span class="wt"><b data-t="sBtn"></b><small id="plansSub" hidden></small><small class="hsub" id="hsPlans"></small></span><span class="chev">›</span></button>
       <button class="xrow" id="bPat" type="button"><span class="wi" style="background:#C4933A" data-ic="queen"></span><span class="wt"><b data-t="patT"></b><small class="hsub" id="hsPat"></small></span><span class="chev">›</span></button>
@@ -1556,6 +1557,7 @@ button,input,select,textarea{font-family:var(--f-body)}
       <button class="xrow" id="bBot" type="button"><span class="wi" style="background:#6B5141" data-ic="robot"></span><span class="wt"><b data-t="botHome"></b><small class="hsub" id="tBotN"></small></span><span class="chev">›</span></button>
       <button class="xrow" id="bMineR" data-go="mine" type="button"><span class="wi" style="background:#A8584B" data-ic="blun"></span><span class="wt"><b data-t="chMine"></b></span><em class="hn" id="tMineN"></em><span class="chev">›</span></button>
       <button class="xrow" id="bPunR" data-go="punish" type="button"><span class="wi" style="background:#CF9440" data-ic="bolt"></span><span class="wt"><b data-t="chPun"></b></span><em class="hn" id="tPunN"></em><span class="chev">›</span></button>
+      <button class="xrow xall" id="bXAll" type="button"><span class="wi" style="background:#8A7F74" data-ic="grid"></span><span class="wt"><b data-t="xAll"></b></span><span class="chev" aria-hidden="true">›</span></button>
     </div>
     <p class="small" data-t="learnIntro"></p>
     <button class="weakbtn course" id="bCourse" type="button"><span class="wi" data-ic="cap"></span><span class="wt"><b data-t="courseBtn"></b><small id="courseSub"></small><span class="bar2"><span id="courseBar"></span></span></span><span class="go">›</span></button>
@@ -1630,9 +1632,9 @@ button,input,select,textarea{font-family:var(--f-body)}
   <button data-tab="learn"><i class="ti" data-ic="cap"></i><span data-t="navLearn"></span></button>
   <button data-tab="progress"><i class="ti" data-ic="chart"></i><span data-t="navProg"></span></button>
 </nav>
-<script src="iconos.js?v=3"></script>
+<script src="iconos.js?v=4"></script>
 <script src="chess.js?v=2"></script>
-<script src="textos.js?v=292"></script>
+<script src="textos.js?v=293"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=56"></script>
 <script src="planes_aperturas.js?v=41"></script>
@@ -1678,8 +1680,9 @@ button,input,select,textarea{font-family:var(--f-body)}
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
 <script src="notas.js?v=6"></script><script src="reales.js?v=3"></script>
-<script src="mios.js?v=6"></script>
+<script src="mios.js?v=7"></script>
 <script src="ventaja.js?v=1"></script>
-<script src="app.js?v=522"></script>
+<script src="salidas.js?v=1"></script>
+<script src="app.js?v=523"></script>
 </body>
 </html>

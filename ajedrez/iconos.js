@@ -46,7 +46,7 @@ var ICD={want:['eye','hab'],safe:['shield','hab'],threat:['shield','hab'],free:[
   best:['star','mej'],game:['star','mej'],mygames:['star','mej'],conv:['trophy','hab'],convfast:['watch','hab'],rush:['watch','hab'],flash:['eye','hab'],coord:['grid','ape'],sqname:['grid','ape'],nota:['grid','ape']};
 var ICT={mist:['blun','err'],keep:['trophy','hab'],win:['trophy','hab'],alarm:['scale','hab'],bot:['robot','bot'],opun:['bolt','ape'],lpos:['knight','ape'],line:['knight','ape'],sys:['knight','ape'],systh:['knight','ape'],gam:['shield','ape'],mid:['knight','ape'],name:['knight','ape'],
   guess:['king','pla'],sex:['king','pla'],ptheory:['king','pla'],plan:['king','pla'],stheory:['king','pla'],idea:['bulb','pla'],quiz:['bulb','pla'],sq:['bulb','pla'],play:['rook','pla'],review:['chart','bot']};
-function icFor(it,src,S){if(!it)return null;if(it.look)return ['eye','hab'];if(it.t==='drill')return ICD[it.f]||null;if(it.t==='card'){var c=S&&S.cards&&S.cards[it.id];return c&&c.kind==='punish'?['bolt','cas']:['blun','err']}
+function icFor(it,src,S){if(!it)return null;if(it.rh)return ['pawn','hab'];if(it.t==='rit')return ['watch','mej'];if(it.look)return ['eye','hab'];if(it.t==='drill')return ICD[it.f]||null;if(it.t==='card'){var c=S&&S.cards&&S.cards[it.id];return c&&c.kind==='punish'?['bolt','cas']:['blun','err']}
   if(it.t==='puz')return src==='pat'?['queen','pat']:src==='weak'?['queen','hab']:['queen','pat'];return ICT[it.t]||null}
 /* static places: <span data-ic="pawn"> */
 document.querySelectorAll('[data-ic]').forEach(function(e){e.innerHTML=icoSvg(e.getAttribute('data-ic'))});
