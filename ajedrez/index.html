@@ -1409,7 +1409,12 @@ button,input,select,textarea{font-family:var(--f-body)}
 @media (max-width:979px){#pgc #dclk{position:absolute;left:50%;top:50%;translate:-50% -50%;font-size:1.25rem!important;padding:3px 12px!important;min-width:84px;line-height:1.3;border-radius:10px}
   #s-train:not(.exploring):has(#trBody:not(.answered):not(.page):not(.gating)) #pgc:has(#dclk:not([hidden])) .progress{visibility:hidden}
   #s-train.exploring #dclk,#s-train:has(#trBody.page) #dclk,#s-train:has(#trBody.gating) #dclk{display:none!important}
-  #s-train #clkrow{justify-content:center}#s-train #trBody:not(.botlive) #matchip{margin:0 auto!important}#s-train #trBody:not(.botlive) #clkrow:not(:has(#matchip:not([hidden]))){display:none!important}}
+  #s-train #clkrow{justify-content:center}#s-train #trBody:not(.botlive) #clkrow:not(:has(#matchip:not([hidden]))){display:none!important}}
+/* Dec 29: the captured pieces and who is ahead, one row under the board while he thinks */
+#matchip{flex:1 1 auto;min-width:0;margin:0!important;text-align:center;font-size:.88rem!important;line-height:20px}#matchip:not([hidden]){display:flex;justify-content:space-between;align-items:center;gap:10px}#matchip:not(:has(.mcs)){justify-content:center!important}
+#matchip .mcs{display:inline-flex;align-items:center;min-width:0;color:#75665A}#matchip .mcs i{font-style:normal;font-weight:600;margin-right:6px}
+#matchip .pcaps{display:inline-flex;align-items:center}#matchip .cp{width:18px;height:18px;flex:none;margin-left:-8px}#matchip .cp:first-child{margin-left:0}#matchip .cp.gap{margin-left:-2px}#matchip.sm .cp{width:16px;height:16px;margin-left:-9px}#matchip.sm .cp:first-child{margin-left:0}#matchip.sm .cp.gap{margin-left:-5px}
+#matchip b{margin-left:6px;font-size:.95rem;font-weight:800}#matchip .mcs:first-child b{color:#2F7A4B}#matchip .mcs:last-child b{color:#B4202F}
 /* Dec 28: ▶ = the next move of the line on screen. Explanations by pages have only «Siguiente»; the opening demo has one big button at a time */
 #s-train.thpg #gNext{display:none!important}
 .lsbody .lsmore,.lsmore{display:inline!important;padding:0 0 0 4px!important;margin:0!important;font-size:1em!important;white-space:nowrap}
@@ -1625,7 +1630,7 @@ button,input,select,textarea{font-family:var(--f-body)}
 </nav>
 <script src="iconos.js?v=3"></script>
 <script src="chess.js?v=2"></script>
-<script src="textos.js?v=286"></script>
+<script src="textos.js?v=287"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=56"></script>
 <script src="planes_aperturas.js?v=41"></script>
@@ -1672,6 +1677,6 @@ button,input,select,textarea{font-family:var(--f-body)}
 <script src="porque.js?v=2" async></script>
 <script src="notas.js?v=6"></script><script src="reales.js?v=2"></script>
 <script src="mios.js?v=5"></script>
-<script src="app.js?v=516"></script>
+<script src="app.js?v=517"></script>
 </body>
 </html>
