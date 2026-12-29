@@ -220,7 +220,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=514;
+var APP_VER=515;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -2192,7 +2192,8 @@ document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.targ
 function repFinish(){
   /* Nov 30 ("lines where I made mistakes let me go on to the next one — that's wrong"): a line counts as done only when played without
      mistakes; with mistakes the only button is "Otra vez", which replays it right away (no intro) */
-  var R=cur.rep,st=repState(lineId(R.op,R.i));gradeObj(st,R.err===0);st.t=now();if(R.err===0)st.at=now();
+  var R=cur.rep,st=repState(lineId(R.op,R.i));gradeObj(st,R.err===0);st.t=now();if(R.err===0){st.at=now();if(hoyOn())hoyMark(hoyKeyAt(X.i))}   /* the session's line counts only when played without mistakes */
+
   /* Dec 15 (his review: at move 10 he is already 35 s behind the opponent, inside his own book): book moves must be automatic. Median > 5 s
      per move = right but slow → the line counts as learned but comes back tomorrow (box ≤ 1) until it is played fast */
   var ts=(R.ts||[]).slice().sort(function(a,b){return a-b}),med=ts.length>=3?ts[Math.floor(ts.length/2)]:null,slow=med!=null&&med>5;
@@ -2201,7 +2202,7 @@ function repFinish(){
   if(med!=null){st.sp=Math.round(med*10)/10;try{dlog('linespd',lineId(R.op,R.i),!slow,Math.round(med),0,'')}catch(e){}}
   var pin0=$('bPlanIn');if(pin0)pin0.remove();try{rowFix()}catch(e){}   /* the plan is in the bubble now; its button sat on top of Otra vez / Siguiente línea */
   $('line').innerHTML=moveLine(R.hist);
-  $('fb').className='feedback '+(R.err?'bad':'good');$('fb').innerHTML=R.err?t('repAgain',R.err):t('repDoneClean')+' '+t('repErrs',R.err)+(med!=null?' '+t(slow?'repSlow':'repFast',String(Math.round(med*10)/10).replace('.',LANG==='es'?',':'.')):'')+(!R.err&&!R.timed&&lineKnown(R.op,R.i)?' '+t('lineClkNext'):'');
+  $('fb').className='feedback '+(R.err?'bad':'good');$('fb').innerHTML=R.err?t('repAgain',R.err):t('repDoneClean')+(med!=null?' '+t(slow?'repSlow':'repFast',String(Math.round(med*10)/10).replace('.',LANG==='es'?',':'.')):'')+(!R.err&&!R.timed&&lineKnown(R.op,R.i)?' '+t('lineClkNext'):'');
   var pg=planOf(R.op,R.i);if(pg){guideNote('<b>'+t('opNow')+'</b> '+esc(tt(pg.goal))+(R.l.video?' '+vidBtn(R.l.video):''),'plan');if($('gPlan'))$('gPlan').onclick=function(){planGo(R.op,pg.k)}}
   cur.fen=B.chess.fen();cur.anPath=function(){return {start:INIT,moves:R.hist,base:R.hist.length}};itemDone(R.err===0);
   if(R.err){var cha=$('choices');cha.hidden=false;cha.classList.remove('grid');cha.innerHTML='<button class="btn primary pathnext" id="bLineAgain" type="button">↺ '+t('repAgainBtn')+'</button>';
@@ -6200,7 +6201,7 @@ function misPick(n){var A=misRows(),g={},one=[],more=[],bk=A.filter(function(x){
   if(n>=4){var at=A.filter(function(x){return x.at&&!seenAny('mi:'+x.r[0])})[0];if(at){if(L.length>=n)L.splice(bk.length?n-2:n-1,1);L.splice(Math.min(L.length,1+Math.floor(Math.random()*3)),0,at)}}
   return L}
 /* Dec 28, night ("if that is really what I have to improve, let's do that, and more time on it"): 5 moments (of 5 different games) and TWO games with the
-   question; the opening line left the session — it has its own tab */
+   question; the opening line left the session — it has its own tab (it came back in v515: hoyLine) */
 /* the look-first game starts from ANOTHER position of his games: one where the game was level and one move of his ruined it (BLPOOL, then his other
    moments, then calm level starts), never seen before. Dec 28, night ("I already did that exercise, look at the piece and the move, and it comes out
    again"): it used to go on from one of the moments he had just solved, so the same position and the same question came twice in two minutes */
@@ -6208,19 +6209,26 @@ function lookGame(P){var u=P.lg=P.lg||{},no={};P.forEach(function(x){no[mdKey(x.
   var ok=function(f){return f&&!no[mdKey(f)]&&!u[mdKey(f)]&&!seenAny('mi:'+f)},one=function(L,f){for(var i=0;i<L.length;i++)if(ok(f?f(L[i]):L[i][0]))return L[i];return null},g=one(window.BLPOOL||[]),m;
   if(!g){m=one(misRows(),function(x){return !x.at&&Math.abs(x.r[8])<=150?x.r[0]:null});g=m?m.r:one(alarmPool())}
   if(!g)return {t:'alarm',look:1};u[mdKey(g[0])]=1;return {t:'alarm',look:1,fen:g[0],prev:g[1],mine:m?m.id:undefined}}
-function hoyItems(){var P=misPick(5),it=P.map(function(x){return {t:'mist',id:x.id}});it.push(lookGame(P),lookGame(P));it.forEach(function(q,i){q.hk=q.t==='mist'?'m'+q.id:'g'+i});return it}
+/* Dec 28, night, v515 ("the new daily section feels very short… whatever you see as necessary"): one opening line opens the session again, as a game does. The
+   openings are the only thing that clearly reached his games (Black, moves 1-10: a serious mistake in 1 of 4 games → 1 of 11), White has not improved
+   (1 of 4-5 both before and after) → London every other day, Caro-Kann and Slav in between. Only ESSENTIAL lines: one not learned yet, or (every other
+   time, and when all are learned) the one he knows and played longest ago (61 of his last 101 lines were right at the first try). No agrS / pathNow
+   here: this runs when the home is drawn, and those replay the lines */
+function hoyLine(){var d=Math.floor((now()-new Date().getTimezoneOffset()*6e4)/864e5),op=d%2?'london':['caro','slav'][(d>>1)%2],nw=linePath(op).filter(function(i){return !pathDone(op,i)})[0],old=pathOld(op),i=nw==null?old:old==null||(d>>1)%2===(op==='london'?0:(d>>2)%2)?nw:old;
+  return i==null?null:{t:'line',op:op,i:i,hk:'l'+op+i}}
+function hoyItems(){var P=misPick(5),it=P.map(function(x){return {t:'mist',id:x.id}}),ln=hoyLine();it.push(lookGame(P),lookGame(P));it.forEach(function(q,i){q.hk=q.t==='mist'?'m'+q.id:'g'+i});return ln?[ln].concat(it):it}
 /* Dec 28, night, v511 ("I think I can go on without doing it, so it is very easy to mark that I did the day, no? The streak"): he was right — a game lost on
    move 3 and Siguiente counted. Now a moment counts when he finds the move (at once, with «Otra vez», or when it comes back at the end) and a game when he
    has played 12 moves in it, all its tries together, or won it. What is missing comes back at the end of the session; the day is stamped only when nothing
    is. h.ok = {key:1}, h.mv = {key: moves}, h.tr = {key: times it came back} (after 4 it lets him go: never a trap) */
 var HOY_MV=12;
 function hoyOn(){return X.src==='hoy'&&S.hoy&&S.hoy.v>=2&&!S.hoy.done}
-function hoyOk(h,x){return !!((h.ok||{})[x.k]||(x.kd==='look'&&((h.mv||{})[x.k]||0)>=HOY_MV)||((h.tr||{})[x.k]||0)>=4||(x.kd!=='look'&&x.kd!=='mist'&&x.to<h.idx))}
+function hoyOk(h,x){return !!((h.ok||{})[x.k]||(x.kd==='look'&&((h.mv||{})[x.k]||0)>=HOY_MV)||((h.tr||{})[x.k]||0)>=4||(x.kd!=='look'&&x.kd!=='mist'&&x.kd!=='line'&&x.to<h.idx))}
 function hoyKeyAt(i){var K=hoyKeys(X.items.slice(0,i+1));return X.items[i]&&X.items[i].hk||(K.length?K.sort(function(a,b){return b.to-a.to})[0].k:null)}
 function hoyMark(k){if(!hoyOn()||!k)return;S.hoy.ok=S.hoy.ok||{};S.hoy.ok[k]=1;save()}
 function hoyMoves(n,won){if(!hoyOn())return null;var k=hoyKeyAt(X.i);if(!k)return null;S.hoy.mv=S.hoy.mv||{};S.hoy.mv[k]=(S.hoy.mv[k]||0)+n;if(won){S.hoy.ok=S.hoy.ok||{};S.hoy.ok[k]=1}save();return (S.hoy.ok||{})[k]?HOY_MV:S.hoy.mv[k]}
 function hoyFill(){if(!hoyOn()||X.i<X.items.length)return;var h=S.hoy;h.idx=X.i;hoyKeys(X.items).forEach(function(x){if(hoyOk(h,x))return;h.tr=h.tr||{};h.tr[x.k]=(h.tr[x.k]||0)+1;var q=x.q;
-  X.items.push(q.t==='mist'?{t:'mist',id:q.id,hk:x.k,rp:1}:{t:'alarm',n:q.n||12,look:1,mine:q.mine,fen:q.fen,prev:q.prev,hk:x.k,again:1,rp:1})})}
+  X.items.push(q.t==='mist'?{t:'mist',id:q.id,hk:x.k,rp:1}:q.t==='line'?{t:'line',op:q.op,i:q.i,hk:x.k,again:1}:{t:'alarm',n:q.n||12,look:1,mine:q.mine,fen:q.fen,prev:q.prev,hk:x.k,again:1,rp:1})})}
 function hoyNow(){var td=today();if(!S.hoy||S.hoy.date!==td)S.hoy={date:td,v:2,items:hoyItems(),idx:0,done:false};else if(!S.hoy.idx&&!S.hoy.done&&!S.hoy.ok&&!S.hoy.mv){S.hoy.items=hoyItems();S.hoy.v=2}
   else if(!S.hoy.done&&(!cur||$('s-train').hidden)){var hv={};S.hoy.items.forEach(function(q){if(q.t==='mist')hv[q.id]=1});S.hoy.items=S.hoy.items.map(function(q,j){if(j<S.hoy.idx||q.t!=='mist'||misById(q.id))return q;   /* its moment left the bank (Dec 28: it came too late) → an earlier one of the same game */
     var g=q.id.split(':')[1],x=misRows().filter(function(y){return y.r[11]===g&&!hv[y.id]})[0];if(!x)return null;hv[x.id]=1;return {t:'mist',id:x.id,hk:q.hk}}).filter(Boolean)}return S.hoy}
