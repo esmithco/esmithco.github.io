@@ -616,17 +616,17 @@
   /* Dec 21 2026 (chest pain, 3 weeks until Jan 11 2027 — his plan from a medical-style chat; no diagnosis yet): out = deadlift and Romanian
      deadlift, barbell rows, dips, flyes, push-ups; presses at about half weight, 2 sets, far from failure; back squat -> goblet (the bar on the
      back opens the chest and makes him hold his breath); the deadlift -> leg curl + floor glute bridge (NOT the leg press: still off for the
-     testicle discomfort); the seated cable row (lean and straighten) is out; after one calmer week (from Mon Dec 28) a light chest-supported
-     row comes back on Monday and Thursday. Nothing switches back by itself on Jan 11: he decides with how he feels and the doctor. */
-  const ROWS_ON = new Date() >= new Date(2026, 11, 28);
+     testicle discomfort); the seated cable row (lean and straighten) is out; a light chest-supported row is back on Thursday only (it also
+     appeared by itself on Monday Dec 28: "it takes me by surprise, I don't think I have time" — Monday has ONE back exercise). Never let a
+     date switch an exercise on by itself. Nothing switches back by itself on Jan 11: he decides with how he feels and the doctor. */
   const DAYS = [
     /* Nov 30 (his own upper days: "2 chest heavy, 1 back, then shoulder, triceps, biceps — 2 serious sets"; Thursday the mirror with 2 back):
        chest/back 3 sets, shoulder and arms 2 heavy sets; the week ends with ~9 sets of chest and of back */
-    {d:1, name:'Lunes', lab:'Upper A', color:'blue', kind:'upper', focus:'Pecho suave · espalda', A:'d1e7', B:'d1e9', C:['d4e2'].concat(ROWS_ON ? ['d1e2'] : []).concat(['d1e3','d1e8','d4e7'])},   /* Dec 17: Monday's curl is the hammer curl (dumbbells are on that floor; forearms); same id d4e7 so his hammer weights carry over */,
+    {d:1, name:'Lunes', lab:'Upper A', color:'blue', kind:'upper', focus:'Pecho suave · espalda', A:'d1e7', B:'d1e9', C:['d4e2','d1e3','d1e8','d4e7']},   /* Dec 17: Monday's curl is the hammer curl (dumbbells are on that floor; forearms); same id d4e7 so his hammer weights carry over */,
     /* Nov 25 ("squats and lunges take all my time, with a bit of calves, and I'm done"): Tuesday = 3 exercises; the Romanian deadlift moved to Friday */
     {d:2, name:'Martes', lab:'Lower A', color:'red', kind:'lower', focus:'Piernas', A:'d2e8', B:'d2e3', C:['d5e4','d2e7'], mins:'55 min'},
     {d:3, name:'Miércoles', rest:'Descanso', text:'Día libre. Movilidad del pecho 3–4 veces: manos en la cabeza, codos adelante y atrás (10–15) y giros de tronco (8–10 por lado, 2 veces al día).'},
-    {d:4, name:'Jueves', lab:'Upper B', color:'yellow', kind:'upper', focus:'Espalda', A:'d4e9', B:'d4e1', C:(ROWS_ON ? ['d4e11'] : []).concat(['d4e4','d4e12','d4e8','d4e10'])},
+    {d:4, name:'Jueves', lab:'Upper B', color:'yellow', kind:'upper', focus:'Espalda', A:'d4e9', B:'d4e1', C:['d4e11','d4e4','d4e12','d4e8','d4e10']},
     {d:5, name:'Viernes', lab:'Lower B', color:'green', kind:'lower', focus:'Piernas y glúteo', A:'d5e6', B:'d2e4', C:['d5e7','d5e9','d5e5']},
     {d:6, name:'Sábado', rest:'Descanso', text:'Día libre. Movilidad del pecho 3–4 veces: manos en la cabeza, codos adelante y atrás (10–15) y giros de tronco (8–10 por lado, 2 veces al día).'},
     {d:7, name:'Domingo', rest:'Descanso', text:'Día libre. Movilidad del pecho 3–4 veces: manos en la cabeza, codos adelante y atrás (10–15) y giros de tronco (8–10 por lado, 2 veces al día).'}
