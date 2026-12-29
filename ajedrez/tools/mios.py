@@ -1,6 +1,7 @@
 """Dec 28 2026 — mios.js (window.MIOS): the moments of his newest real games where ONE move of his cost material or mate, for the
 first part of the daily session (item {t:'mist'}).
 usage: mios.py <games.json> <out.js> <since YYYY-MM-DD> [until]
+then: mios_why.py mios.js mios.js (the reason of each good move, row[15]) and mios_ataque.py comoganas.js mios.js
 games.json = the output of ~/ChessOUT-datos/transferencia/new.py (depth-12 evals of every move). Every candidate is measured again at depth 16.
 Row: [fen, prevFen, their last move, right answers (<= 60 cp below the best), best line, null, his game move, his line (move + punishment),
 eval before, eval after, end time, game id, move number, seconds he thought, kind of miss]. Newest first, at most 2 per game.
