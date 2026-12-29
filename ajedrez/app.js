@@ -220,7 +220,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=523;
+var APP_VER=524;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -4388,7 +4388,7 @@ function alarmEnd(why){
   var gfs=A.gifts||[],gfk=gfs.filter(function(x){return x.ok}).length;
   msg+=' <span class="almatend">'+(gfs.length?t('alHGift',gfk,gfs.length):t('alHSub',md===0?'=':(md>0?'+':'−')+Math.abs(md)))+'</span>';   /* Dec 24: one line — the alarms are the chips below */
   if(lkM){sum=(lkSt().lvl>A.look?t('lkUp')+'<br>':'')+t('alPace',avg.toFixed(1).replace('.',LANG==='es'?',':'.'))+(A.tm.some(function(x){return x>20})?' '+t('lkSlow',A.tm.filter(function(x){return x>20}).length):'');msg=msg.replace(/ <span class="almatend">[\s\S]*$/,'')+' <span class="almatend">'+t('lkSumS',Math.max(0,A.n-A.alarms),A.n)+'</span>';if(gfs.length)sum=t('alHGift',gfk,gfs.length).replace(/^· (.)/,function(q,z){return z.toUpperCase()})+'.<br>'+sum}
-  if(A.rh&&A.n&&why!=='mate'){clean=avg<=11&&A.alarms<=2&&why!=='time';msg='<b>'+t('ownPace',avg.toFixed(1).replace('.',LANG==='es'?',':'.'))+'</b> <span class="almatend">'+t('lkSumS',Math.max(0,A.n-A.alarms),A.n)+'</span>'}
+  if(A.rh&&A.n&&why!=='mate'){clean=avg<=13&&A.alarms<=2&&why!=='time';msg='<b>'+t('ownPace',avg.toFixed(1).replace('.',LANG==='es'?',':'.'))+'</b> <span class="almatend">'+t('lkSumS',Math.max(0,A.n-A.alarms),A.n)+'</span>'}
   if(A.rh)sum=rhEnd(A,avg,why)||sum;
   $('prompt').innerHTML=alarmHead();$('fb').className='feedback '+(clean?'good':'bad');$('fb').innerHTML=msg;
   if(A.list.length)showWhy(['<p><b>'+t('alList')+'</b></p><ul class="ideaB">'+A.list.map(function(x){return '<li><b class="mono">'+esc(x.san)+'</b>'+(x.rep?' → <b class="mono">'+esc(x.rep)+'</b>':'')+'</li>'}).join('')+'</ul><p class="small">'+t('sfRule')+'</p>']);
@@ -6378,6 +6378,7 @@ function misSec(){var T=cur&&cur.tk;return T&&T.k==='mist'&&!cur.re?Math.max(1,M
    So: he leaves HIS opening (salidas.js: his own games, the centres he meets most) with 8:30 on the clock, like the real thing, and plays 15 moves. A knock at
    10 s says "your first idea" and it fades: level 1 knock + sentence at 10 s, 2 only a knock at 15 s, 3 nothing. A small set of starts comes back again
    and again (4 centres per opening at a time) so the middlegame becomes known ground. Judged by the pace and by his real clock at move 25 */
+/* the goal is ~12 s a move, not his opponents' 10: the players of his level who rose 100+ in a year took 184 s in moves 11-25 (those who stayed 161, he 241-246) */
 var RH_N=15,RH_CLK=510,RH_PLAN={london:['enroca y prepara e4 con Nbd2 y Qe2','castle and prepare e4 with Nbd2 and Qe2'],'london:qb6':['cuida b2, enroca y luego e4','guard b2, castle, then e4'],'london:englund':['saca las piezas como en tu Londres y enroca','bring the pieces out as in your London and castle'],'london:rare':['saca las piezas como en tu Londres y enroca','bring the pieces out as in your London and castle'],
   caro:['enroca y rompe con …c5','castle and break with …c5'],'caro:exch':['torre a c8 y …b5–b4','rook to c8 and …b5–b4'],'caro:adv':['…Ne7–f5 y …c5 contra d4','…Ne7–f5 and …c5 against d4'],slav:['enroca y rompe con …c5','castle and break with …c5']};
 function rhSt(){var s=S.drill.ritmo||(S.drill.ritmo={lvl:1,runs:0,up:0,h:[],c:{}});if(!s.c)s.c={};return s}
@@ -6395,7 +6396,7 @@ function rhHand(n,ts){var A=cur&&cur.alarm;if(!A||!A.rh||A.over||B.locked||A.hd|
 function rhEnd(A,avg,why){var st=rhSt(),lv=st.lvl;if(why==='stop'||A.n<5)return '';var it=cur.it||{};
   if(!it.again){if(it.c!=null){var c=st.c[it.c]||[0,0];st.c[it.c]=[c[0]+1,now()]}
     st.runs=(st.runs||0)+1;st.at=now();st.h=(st.h||[]).concat([[today(),A.rh,A.n,A.alarms,Math.round(avg*10)/10,Math.round(DCLK.left/1000)]]).slice(-60);
-    if(avg<=10.5&&A.alarms<=2&&A.n>=12){st.up=(st.up||0)+1;if(st.up>=2&&st.lvl<3){st.lvl++;st.up=0}}else{st.up=0;if(avg>13&&st.lvl>1)st.lvl--}
+    if(avg<=12.5&&A.alarms<=2&&A.n>=12){st.up=(st.up||0)+1;if(st.up>=2&&st.lvl<3){st.lvl++;st.up=0}}else{st.up=0;if(avg>15&&st.lvl>1)st.lvl--}
     oppElo(A.alarms===0?25:A.alarms>=3?-25:0);save()}
   var R=rhReal(),hw=(A.hs||[]).filter(function(x){return x[0]>=RH_HAND}),hm=hw.filter(function(x){return x[1]}).length;if(hw.length>=3)R=null;return t('rhEnd',mmss(Math.max(0,Math.round(DCLK.left/1000))))+(R?' '+t('rhReal',mmss(Math.round(R[0])),mmss(Math.round(R[1]))):hw.length>=3?' '+t('rhHandN',hw.length,hm):'')+(st.lvl>lv?'<br>'+t('rhUp'+st.lvl):st.lvl<lv?'<br>'+t('rhDown'):'')}
 /* ---------- Un solo reloj (Dec 29, v523) ----------
