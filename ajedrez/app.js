@@ -220,7 +220,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=518;
+var APP_VER=519;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -4595,13 +4595,21 @@ function safeNext(){
   var ch=$('choices');ch.hidden=false;
   var t1=now(),myPos=F.n;
   var answer=function(sq){if(cur.answered||F.n!==myPos)return;cur.answered=true;dclkPause();B.locked=true;B.onTap=null;F.n++;
-    var dt=(now()-t1)/1000,fr=ar?ar.from:null,pq=String(r[4]).split(','),ok=r[3]==='s'?sq==='safe':(pq.indexOf(sq)>=0||(ar&&pq.indexOf(ar.to)>=0&&sq===fr));if(ok){F.ok++;F.times.push(dt)}(F.res=F.res||[]).push(ok);
+    /* Dec 29 (his screenshot: 16.Kc3?, he tapped the d4 knight, which the e5 pawn simply takes, and the app said it was wrong: the row only knew the two
+       pieces the pawn forks afterwards): EVERY piece that really falls counts. r[11] = {square: line} (tools/safe_also.py, Stockfish); sqA = where the
+       piece he tapped stands after the move (the moved piece, the rook when castling); the review then follows the piece HE saw */
+    var dt=(now()-t1)/1000,fr=ar?ar.from:null,pq=String(r[4]).split(','),sqA=sq===fr?ar.to:/^O-O-O/.test(r[2])&&sq==='a'+(fr||'')[1]?'d'+fr[1]:/^O-O(?!-)/.test(r[2])&&sq==='h'+(fr||'')[1]?'f'+fr[1]:sq,
+      hit=pq.indexOf(sq)>=0||pq.indexOf(sqA)>=0,al=r[3]!=='s'&&!hit&&r[11]&&r[11][sqA]||null,ok=r[3]==='s'?sq==='safe':hit||!!al;if(ok){F.ok++;F.times.push(dt)}(F.res=F.res||[]).push(ok);
     dlog('safe:'+r[3]+(F.k?':'+F.k:''),fen,ok,Math.round(dt),sq==='—',r[2]+'>'+sq);var re=reBack();   /* Nov 29: every position saved, so his answers can be analysed */
     var c=new Chess(fen),m=c.move(r[2],{sloppy:true}),mv='<b class="mono">'+esc(r[2])+'</b>',h,arr=ar?[ar]:[],moves=[r[2]];
-    if(r[3]==='p'){   /* Dec 10: a pawn attacks two of his pieces at once (r[4] = both squares, r[5] = the pawn move, r[9] = the engine line) */
+    var tak=function(f,san,p,q){var d=new Chess(f),m=d.move(san,{sloppy:true}),g=m&&d.moves({verbose:true}).some(function(x){return x.to===q&&x.captured});return t('sfTakes',mv,'<b class="mono">'+esc(noMate(san))+'</b>',p?pcName(p.type):'',q)+(g?' '+t('sfLess'):'')};
+    if(al&&!(r[3]==='p'&&al.split(' ')[0]===r[5])){var af=c.fen(),a9=al.split(' '),aA=arrowFor(af,a9[0],'#B4202F');if(aA)arr.push(aA);moves=moves.concat(a9);B.marks={};B.marks[sqA]='bad';var o4=pq.length===1?c.get(pq[0]):null;
+      h='✓ '+tak(af,a9[0],c.get(sqA),sqA)+(o4?' '+t('sfToo',pcName(o4.type),pq[0]):'')+(r[7]?' '+t('sfReal'):'')}
+    else if(r[3]==='p'){   /* Dec 10: a pawn attacks two of his pieces at once (r[4] = both squares, r[5] = the pawn move, r[9] = the engine line) */
       var tk=String(r[9]||'').split(/\s+/).filter(Boolean),a1=arrowFor(c.fen(),r[5],'#B4202F');if(a1)arr.push(a1);moves=moves.concat(tk.length?tk.slice(0,7):[r[5]]);
       B.marks={};pq.forEach(function(q){B.marks[q]='bad'});var pn=pq.map(function(q){var pc=c.get(q);return pc?pcName(pc.type):''});
-      h=(ok?'✓ ':'✗ ')+t('sfLostP',mv,'<b class="mono">'+esc(noMate(r[5]))+'</b>',pn[0],pn[1])+(r[7]?' '+t('sfReal'):'')}
+      var pt=(/x([a-h][1-8])/.exec(r[5])||[])[1],pt0=pt?c.get(pt):null;if(pt0&&pt0.type!=='p')B.marks[pt]='bad';   /* the pawn takes a piece on its way: that is the first thing to see */
+      h=(ok?'✓ ':'✗ ')+(pt0&&pt0.type!=='p'?t('sfLostPx',mv,'<b class="mono">'+esc(noMate(r[5]))+'</b>',pn[0],pn[1],pcName(pt0.type)):t('sfLostP',mv,'<b class="mono">'+esc(noMate(r[5]))+'</b>',pn[0],pn[1]))+(r[7]?' '+t('sfReal'):'')}
     else if(r[3]==='f'){   /* their reply threatens; after his answer they take: walk the line */
       var tk=String(r[9]||'').replace(/\d+\.(\.\.)?/g,' ').trim().split(/\s+/),c2=new Chess(c.fen()),a1=arrowFor(c2.fen(),tk[0],'#B4202F');if(a1)arr.push(a1);
       c2.move(tk[0],{sloppy:true});c2.move(tk[1],{sloppy:true});var lpf=c2.get(r[4]);moves=moves.concat(tk.slice(0,3));B.marks={};B.marks[r[4]]='bad';
@@ -4609,7 +4617,8 @@ function safeNext(){
     else if(r[3]!=='s'){var lp=c.get(r[4]),cap=c.move(r[5],{sloppy:true});c.undo();
       var capA=arrowFor(c.fen(),r[5],'#B4202F');if(capA)arr.push(capA);moves.push(r[5]);B.marks={};B.marks[r[4]]='bad';
       var what=lp?pcName(lp.type):'';
-      h=r[3]==='m'?(m&&m.captured?t('sfLostM2',mv,pcName(m.captured),what,'<b class="mono">'+esc(r[5])+'</b>'):t('sfLostM',mv,what,'<b class="mono">'+esc(r[5])+'</b>')):r[3]==='d'?t('sfLostD',mv,what,r[4],'<b class="mono">'+esc(r[5])+'</b>'):t('sfLostI',mv,what,r[4],'<b class="mono">'+esc(r[5])+'</b>');
+      var back=(function(){var d=new Chess(c.fen());return d.move(r[5],{sloppy:true})&&d.moves({verbose:true}).some(function(x){return x.to===r[4]&&x.captured})})();   /* he can take back: neither 'free' nor 'unguarded' (278 rows said so) */
+      h=back&&(r[3]==='i'||r[3]==='m'&&!(m&&m.captured))?tak(c.fen(),r[5],lp,r[4]):r[3]==='m'?(m&&m.captured?t('sfLostM2',mv,pcName(m.captured),what,'<b class="mono">'+esc(r[5])+'</b>'):t('sfLostM',mv,what,'<b class="mono">'+esc(r[5])+'</b>')):r[3]==='d'?t('sfLostD',mv,what,r[4],'<b class="mono">'+esc(r[5])+'</b>'):t('sfLostI',mv,what,r[4],'<b class="mono">'+esc(r[5])+'</b>');
       h=(ok?'✓ ':'✗ ')+h+(r[7]?' '+t('sfReal'):'')}
     else{h=ok?'✓ '+t('sfOkS',mv):'✗ '+t('sfWasS',mv);if(sq&&sq!=='safe'&&sq!=='—'){B.marks={};B.marks[sq]='ok'}}
     /* Nov 30 ("when I do it okay I see it for a few seconds; I want to stay there until I touch a button, maybe I want to see the board"):
@@ -4617,7 +4626,7 @@ function safeNext(){
     /* Dec 24: verdict above, the why under the board, and the punishment plays by itself when he missed it */
     var wh=r[3]==='s'?safeWhy(fen,r[2]).trim():h.replace(/^(⏱ )?[✓✗] /,''),vd=(sq==='—'?'⏱ ':'')+(ok?'✓ ':'✗ ')+(r[3]==='s'?t(ok?'sfOkS':'sfWasS',mv):t(ok?'sfNSok':'sfNS',mv));
     cur.revs=cur.revs||[];if(!re)cur.revs.push({fen:fen,moves:moves,ok:ok,html:vd+'<span class="sfwhy">'+wh+'</span>',arrows:arr.slice(),why:'',flip:B.flip});cur.revNext=safeNext;
-    var mk0={};if(r[3]!=='s')String(r[4]).split(',').forEach(function(q){mk0[q]='bad'});
+    var mk0={};if(r[3]!=='s')Object.keys(B.marks).forEach(function(q){if(B.marks[q]==='bad')mk0[q]='bad'});
     $('trBody').classList.add('answered');$('fb').className='feedback '+(ok?'good':'bad');$('fb').innerHTML=vd;
     ch.hidden=false;ch.classList.remove('grid');ch.innerHTML=reBtn(ok)+'<button class="btn primary" id="sfNext" type="button">'+t('flashNextR')+'</button>';reWire(F,safeNext);
     tapLock($('sfNext'));$('sfNext').onclick=function(){B.marks={};B.arrows=[];$('guide').hidden=true;safeNext()};
