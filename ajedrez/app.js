@@ -220,7 +220,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=525;
+var APP_VER=526;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -4026,7 +4026,8 @@ var BOT_GRP={gam:{london:['englund'],caro:['gam'],slav:['gam']},
 var BOT_LV=[1000,1200,1400,1600,1800,2000];
 function botLvlOf(cfg){return cfg&&cfg.lvl&&cfg.lvl!=='auto'?+cfg.lvl:botAutoElo(cfg&&cfg.tc)}
 function botSt(){var s=S.drill.bot;if(!s||typeof s!=='object')s=S.drill.bot={elo:1500,runs:0,w:0,d:0,l:0,h:[],v8:1};if(!s.v8){s.elo=1500;s.v8=1}return s}
-function botCfg(){try{var c=JSON.parse(localStorage.getItem('taller-aperturas.bot')||'{}');return {side:c.side||'r',sty:c.sty||'mix',lvl:c.lvl||'auto',tc:botTc(c.tc)[0]}}catch(e){return {side:'r',sty:'mix',lvl:'auto',tc:'5'}}}
+/* Dec 29, v526: 10 minutes by default (and once for the choice already saved): in 5-minute games he either flagged at 7.5 s a move or, playing at 6 s, made twice as many mistakes */
+function botCfg(){try{var c=JSON.parse(localStorage.getItem('taller-aperturas.bot')||'{}');if(!localStorage.getItem('taller-aperturas.bot10')){c.tc='10';localStorage.setItem('taller-aperturas.bot',JSON.stringify(c));localStorage.setItem('taller-aperturas.bot10','1')}return {side:c.side||'r',sty:c.sty||'mix',lvl:c.lvl||'auto',tc:botTc(c.tc)[0]}}catch(e){return {side:'r',sty:'mix',lvl:'auto',tc:'10'}}}
 /* Dec 26 ("add 10 minutes", then "you can add the different times Chess.com has"): [key, seconds, increment]. budget = seconds + 40 × increment
    (Chess.com's own rule): < 3 min bullet, < 10 min blitz, else rapid. Each kind has its own Auto rating (st.elo = blitz, the games until today;
    st.bul / st.rap start from it), so a lost 1-minute game does not make the bot of the 10-minute ones weaker. The orange limit follows the budget too */
@@ -6398,7 +6399,7 @@ function rhEnd(A,avg,why){var st=rhSt(),lv=st.lvl;if(why==='stop'||A.n<5)return 
     st.runs=(st.runs||0)+1;st.at=now();st.h=(st.h||[]).concat([[today(),A.rh,A.n,A.alarms,Math.round(avg*10)/10,Math.round(DCLK.left/1000)]]).slice(-60);
     if(avg<=12.5&&A.alarms<=2&&A.n>=12){st.up=(st.up||0)+1;if(st.up>=2&&st.lvl<3){st.lvl++;st.up=0}}else{st.up=0;if(avg>15&&st.lvl>1)st.lvl--}
     oppElo(A.alarms===0?25:A.alarms>=3?-25:0);save()}
-  var R=rhReal(),hw=(A.hs||[]).filter(function(x){return x[0]>=RH_HAND}),hm=hw.filter(function(x){return x[1]}).length;if(hw.length>=3)R=null;return t('rhEnd',mmss(Math.max(0,Math.round(DCLK.left/1000))))+(R?' '+t('rhReal',mmss(Math.round(R[0])),mmss(Math.round(R[1]))):hw.length>=3?' '+t('rhHandN',hw.length,hm):'')+(st.lvl>lv?'<br>'+t('rhUp'+st.lvl):st.lvl<lv?'<br>'+t('rhDown'):'')}
+  var R=rhReal(),hw=(A.hs||[]).filter(function(x){return x[0]>=RH_HAND}),hm=hw.filter(function(x){return x[1]}).length;if(hw.length>=3)R=null;if(avg<8&&A.alarms>=2)return t('rhFast',(Math.round(avg*10)/10).toLocaleString(LANG==='es'?'es':'en'))+(st.lvl<lv?'<br>'+t('rhDown'):'');return t('rhEnd',mmss(Math.max(0,Math.round(DCLK.left/1000))))+(R?' '+t('rhReal',mmss(Math.round(R[0])),mmss(Math.round(R[1]))):hw.length>=3?' '+t('rhHandN',hw.length,hm):'')+(st.lvl>lv?'<br>'+t('rhUp'+st.lvl):st.lvl<lv?'<br>'+t('rhDown'):'')}
 /* ---------- Un solo reloj (Dec 29, v523) ----------
    His recorded game: a piece up from move 9, "I don't know what else to do" six times, lost on time with a won position. Measured on 89 games since Dec 14:
    of the 238 s he spends in moves 11-25, 115 go to positions where nobody can win anything and many moves are fine; he thinks LONGER there (median 14.0 s)
