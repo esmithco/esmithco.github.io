@@ -243,7 +243,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=528;
+var APP_VER=529;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -668,7 +668,9 @@ var UCC={},UCS=null,UCT=0;function cardChoice(c){var k=c.id||'';if(!k)return rea
 /* Dec 26: Nxf7 / Bxf7+ (or on f2) answered by the king in the opening is THEIR GAMBIT, not "your opponent made a mistake": out of Castiga */
 function gambSac(c){var L=c.line||[],m=L[L.length-1]||c.oppMove||'';return c.kind==='punish'&&L.length<=18&&/^[NB]xf[27]/.test(m)&&/^Kxf[27]/.test(c.best||'')}
 /* v528: two of his 'mistakes' that were not (checked 12 s per move: he was still more than 6 points up) */
-var NOTERR={'8/3k1p1P/4pb2/8/2K5/7r/5R2/8 b - -|Rxh7':1,'r2qk2r/pp1n1ppp/8/1BpPPp2/1n3B2/4P3/PP3PPP/R2QK2R w KQkq -|a3':1};
+/* v529 ("you say I lose a pawn, but it is 4, 5, 6 moves later, all over the board; my opponents don't see that"): cards whose punishment is not there
+   within two of their moves (a pawn) or three (two points or more) are out too — the rule of tools/visible.py */
+var NOTERR={'8/3k1p1P/4pb2/8/2K5/7r/5R2/8 b - -|Rxh7':1,'r2qk2r/pp1n1ppp/8/1BpPPp2/1n3B2/4P3/PP3PPP/R2QK2R w KQkq -|a3':1,'r1bqr1k1/pp4pp/2pb4/3n1pN1/2QP4/6P1/PPP2P1P/RNB2RK1 b - -|b5':1,'4r1k1/6p1/R3p1Qp/3p3P/2pP1P2/p3P2q/P7/5K2 w - -|Qg2':1,'r1b1k2N/pp2b1pp/2n1p3/1B1p4/3Pnq2/2P5/PP3PPP/RN1QK2R w KQq -|Bxc6+':1,'2kr3r/1pq5/2b1p3/p2pPp2/2P2N2/1P2P1Q1/P5P1/2R2RK1 b - -|Qxe5':1,'r3k2r/pp3ppp/1qn1pn2/3p2B1/1b1P4/2N2Q1P/PPP2PP1/1R2KB1R b Kkq -|Bxc3+':1,'rnb2rk1/pppq1ppp/3p2n1/2b1P1B1/4P3/2N2N2/PPP1BPPP/R2QK2R w KQ -|Bb5':1,'2r1k2r/p1qnbppp/2p1p3/1p2PbN1/3PN3/1P1BP3/P1Q3PP/R4RK1 b k -|Bxg5':1,'2b3r1/8/2nk4/pBNpppbP/3P1Np1/2P3P1/P4KP1/7R w - -|Ng6':1};
 function usable(c){if(c&&NOTERR[c.id])return false;return !c.hide&&!gambSac(c)&&visOf(c)!=='deep'&&!(c.kind==='mine'&&(c.s0||0)<-100)&&(!c.line||cardChoice(c))}
 function cardsOf(kind){return Object.keys(S.cards).map(function(k){return S.cards[k]}).filter(function(c){return c.kind===kind&&usable(c)})}
 function prio(c){return (c.rep?1e6:0)+(c.kind==='punish'?(c.mat>=1?2e5:0)+(c.missed?1e5:0):(c.trap?2e5:0)+(c.sev==='blunder'?1e5:0))+(c.count||1)*5e4+(c.date||0)/1e5}
@@ -2782,9 +2784,9 @@ function loadGam(g,k,re){var r=gamRows(g)[k];if(!r){skip();return}var key=gamKey
   setBtns({show:true});
   var best=r[4]||[r[3][0]],hisL=r[7]||[r[6]],BW=null;
   var why=function(mv,good,mvLine){var g=$('guide'),tx=[];
-    var hs=sdSan(r[6]),hisBad=r[12]&&ok.indexOf(hs)<0;
+    var hs=sdSan(r[6]),hisBad=r[12]===1&&ok.indexOf(hs)<0,hisFar=r[12]===2;
     if(!good&&mv&&sdSan(mv)===hs&&hisBad){var tb=null;try{tb=teachBad(fen,r[6],hisL.slice(1),me)}catch(e){}if(tb&&tb.txt)tx.push('<b>'+t('sysCon','<span class="mono">'+esc(r[6])+'</span>')+':</b> '+tb.txt)}
-    if(r[6]&&!(good&&mv&&sdSan(mv)===hs))tx.push(r[13]&&(good||!mv)?(hisBad?t('gamGameS','<b class="mono">'+esc(r[6])+'</b>'):''):hisBad?t('gamGameBad','<b class="mono">'+esc(r[6])+'</b>'):t('gamGameOk','<b class="mono">'+esc(r[6])+'</b>'));
+    if(r[6]&&!(good&&mv&&sdSan(mv)===hs))tx.push(hisFar||r[13]&&(good||!mv)?(hisBad||hisFar?t('gamGameS','<b class="mono">'+esc(r[6])+'</b>'):''):hisBad?t('gamGameBad','<b class="mono">'+esc(r[6])+'</b>'):t('gamGameOk','<b class="mono">'+esc(r[6])+'</b>'));
     var bL=!good&&mv?(mvLine||(sdSan(mv)===hs?hisL:null)||[mv]):null;
     var LL=[{lab:best[0],c:'ok',moves:best,why:gamIdea(r,g)+(good||!bL?' '+tx.join(' '):''),why2:good&&BW&&BW.soft?BW.tx+' '+gamIdea(r,g):good&&mv&&sdSan(mv)!==sdSan(best[0])?t('bwAlso','<b class="mono">'+esc(best[0])+'</b>')+' '+gamIdea(r,g):null,arrows:cur.gmAr}];
     if(bL){var tb2=null;try{tb2=lnW(teachBad(fen,bL[0],bL.slice(1),me))}catch(e){}var isG=sdSan(bL[0])===hs;LL.push({lab:bL[0],c:'bad',moves:bL,why:(BW&&BW.tx?BW.tx+(tx.length?' '+tx.join(' '):''):tb2?tb2.h:tx.join(' ')+(bL[1]?' '+t('gamSee','<b class="mono">'+esc(bL[1])+'</b>'):'')),habit:tb2&&!(BW&&BW.tx)?tb2.hb:'',arrows:cur.gmAr,ev:isG&&r[9]!=null?{before:r[8],after:r[9]}:null})}
@@ -2809,7 +2811,7 @@ function loadGam(g,k,re){var r=gamRows(g)[k];if(!r){skip();return}var key=gamKey
   var onMv;oppMoveIn(r[1],r[2],fen,flip,function(){if(cur.gam!==tok)return;B.locked=false;
     B.onMove=onMv=function(mv){var a=sdSan(mv.san);
       if(ok.indexOf(a)>=0){fin(true,t('gamOk'),mv.san);return}
-      if(r[12]&&a===sdSan(r[6])){if(again(mv.san))return;cur.first=false;fin(false,t('gamBadGame','<b class="mono">'+esc(mv.san)+'</b>'),mv.san);return}
+      if(r[12]===1&&a===sdSan(r[6])){if(again(mv.san))return;cur.first=false;fin(false,t('gamBadGame','<b class="mono">'+esc(mv.san)+'</b>'),mv.san);return}
       B.locked=true;B.onMove=null;var f1=B.chess.fen();$('fb').className='feedback';$('fb').textContent=t('sysChk');
       liveBA(fen,f1).then(function(e){if(cur.gam!==tok)return;var good=e&&e.a!=null&&e.b!=null&&wp(e.a)>=wp(e.b)-5,L1=e&&e.pv?[mv.san].concat(e.pv.slice(0,7)):null;BW=badWhy(fen,mv.san,L1,e,me,best);if(BW.soft&&e.b-e.a>=60)good=true;else if(good)BW=null;
         if(!good){$('fb').innerHTML='';if(again(mv.san))return;cur.first=false}
@@ -2827,7 +2829,9 @@ function badWhy(fen,mv,line,e,me,best){var M=function(x){return '<b class="mono"
   if(e.a<=-9000){o.head='✗ '+t('wqLoseM',M(mv));return o}
   if(lost<=-1&&lost<lb){o.head='✗ '+t('wqLose',M(mv),ptsTxt(lost));return o}
   o.tx=t('onlyCmp',M(mv),onlyEv(e.a),B1,onlyEv(e.b));
-  if(e.a>=150||(e.a>=80&&e.b-e.a<100)){o.soft=true;o.head='✓\u00a0'+t(e.a>=300?'bwWin':'bwAdv',M(mv));o.tx=t('bwStr',B1,onlyEv(e.b),onlyEv(e.a));return o}
+  if(e.a>=150||(e.a>=80&&e.b-e.a<100)||(e.a>=-120&&e.b-e.a<130)){o.soft=true;   /* v529: nothing falls within their next two moves and it is about a pawn weaker: playable, with the stronger one named */
+    if(e.a<80){o.head='✓\u00a0'+t('bwPlay',M(mv));o.tx=t('bwStr',B1,onlyEv(e.b),onlyEv(e.a));return o}
+    o.head='✓\u00a0'+t(e.a>=300?'bwWin':'bwAdv',M(mv));o.tx=t('bwStr',B1,onlyEv(e.b),onlyEv(e.a));return o}
   o.head='✗ '+t(e.b>=100?(e.a>=50?'bwPart':'bwGone'):'bwWorse',M(mv));return o}
 function hisFirst(fen,mv,LL,show){var b=LL[0],same=mv&&sdSan(mv)===sdSan(b.moves[0]),L=b;if(!mv)return show(LL);okMv(fen,mv);if(same)b.at=1;if(same&&b.moves.length>1)return show(LL);var c=new Chess(fen),C0=cur;if(!c.move(mv,{sloppy:true}))return show(LL);
   if(!same){L={lab:mv,c:'ok',moves:[mv],why:b.why2!=null?b.why2:b.why,arrows:b.arrows,at:1};LL.unshift(L)}show(LL);
