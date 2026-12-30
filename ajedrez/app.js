@@ -243,7 +243,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=527;
+var APP_VER=528;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -667,7 +667,9 @@ var UCC={},UCS=null,UCT=0;function cardChoice(c){var k=c.id||'';if(!k)return rea
   return UCC[k]=ok}
 /* Dec 26: Nxf7 / Bxf7+ (or on f2) answered by the king in the opening is THEIR GAMBIT, not "your opponent made a mistake": out of Castiga */
 function gambSac(c){var L=c.line||[],m=L[L.length-1]||c.oppMove||'';return c.kind==='punish'&&L.length<=18&&/^[NB]xf[27]/.test(m)&&/^Kxf[27]/.test(c.best||'')}
-function usable(c){return !c.hide&&!gambSac(c)&&visOf(c)!=='deep'&&!(c.kind==='mine'&&(c.s0||0)<-100)&&(!c.line||cardChoice(c))}
+/* v528: two of his 'mistakes' that were not (checked 12 s per move: he was still more than 6 points up) */
+var NOTERR={'8/3k1p1P/4pb2/8/2K5/7r/5R2/8 b - -|Rxh7':1,'r2qk2r/pp1n1ppp/8/1BpPPp2/1n3B2/4P3/PP3PPP/R2QK2R w KQkq -|a3':1};
+function usable(c){if(c&&NOTERR[c.id])return false;return !c.hide&&!gambSac(c)&&visOf(c)!=='deep'&&!(c.kind==='mine'&&(c.s0||0)<-100)&&(!c.line||cardChoice(c))}
 function cardsOf(kind){return Object.keys(S.cards).map(function(k){return S.cards[k]}).filter(function(c){return c.kind===kind&&usable(c)})}
 function prio(c){return (c.rep?1e6:0)+(c.kind==='punish'?(c.mat>=1?2e5:0)+(c.missed?1e5:0):(c.trap?2e5:0)+(c.sev==='blunder'?1e5:0))+(c.count||1)*5e4+(c.date||0)/1e5}
 function dueList(kind,onlyRep){var sn=seenView(),rec=now()-20*36e5;
@@ -2840,7 +2842,7 @@ function loadSys(op,k){var r=sysRows(op)[k],o=REP[op];if(!r||!o){skip();return}v
   $('prompt').innerHTML='<div class="op">'+kindPill('rep',esc(t('sysT')+' · '+tt(o.name)))+'</div><div class="bigq">'+t('sysQ','<b class="mono">'+(me==='w'?'…':'')+esc(r[2])+'</b>')+'</div>';
   setBtns({show:true});
   var cl=function(L){return L?L.map(function(x){return String(x).replace(/^\d+\.+/,'')}).filter(Boolean):L},lines=r[10]||null,best=lines&&lines[0]?cl(lines[0]):[r[4][0]],badL=lines&&lines[1]?cl(lines[1]):null;
-  var why=function(mv,good){var g=$('guide'),tx=[];
+  var SW=null,why=function(mv,good){var g=$('guide'),tx=good&&SW?[SW.w.tx]:[];   /* v528: SW = his own move, outside the stored ones: what it does, first */
     if(x&&r[7]){var tb=null;try{tb=teachBad(fen,r[7][0],badL?badL.slice(1):[],me)}catch(e){}
       tx.push(tb&&tb.txt?'<b>'+t('sysCon','<span class="mono">'+esc(r[7][0])+'</span>')+':</b> '+tb.txt:t('sysLoss','<b class="mono">'+esc(r[7][0])+'</b>',sysPawns(r[7][1])))}
     var nb=tx.length,gw=null;try{gw=lnW(teachWin(fen,best,me))}catch(e){}
@@ -2849,6 +2851,7 @@ function loadSys(op,k){var r=sysRows(op)[k],o=REP[op];if(!r||!o){skip();return}v
     if(!x&&good){var sm=mv&&sdSan(mv)===sdSan(best[0]);hisFirst(fen,mv,[{lab:mv||best[0],c:'ok',moves:sm?best:[mv||best[0]],why:tx.join(' '),arrows:cur.syAr}],function(l){explain({fen:fen,me:me,flip:flip,i:0,auto:0,lines:l})});return}
     var LL=[{lab:best[0],c:'ok',moves:best,why:[gw?gw.h:''].concat(tx.slice(nb)).filter(Boolean).join(' '),why2:tx.slice(0,nb).concat(tx.slice(nb)).join(' '),arrows:cur.syAr}];if(badL)LL.push({lab:badL[0],c:'bad',moves:badL,why:tx.slice(0,nb).join(' '),arrows:cur.syAr});
     if(good){hisFirst(fen,mv,LL,function(l){explain({fen:fen,me:me,flip:flip,i:0,auto:0,lines:l})});return}
+    if(SW&&mv){var tbw=null;try{tbw=SW.w.tx?null:lnW(teachBad(fen,mv,SW.l.slice(1),me))}catch(e){}LL.unshift({lab:mv,c:'bad',moves:SW.l,why:SW.w.tx||(tbw?tbw.h:''),arrows:[arrowFor(fen,mv,'#8D857D')].filter(Boolean)})}
     explain({fen:fen,me:me,flip:flip,i:badL&&mv&&sdSan(mv)===sdSan(badL[0])?1:0,auto:2,lines:LL})};
   var fin=function(good,head,mv){if(cur.sys!==tok)return;B.locked=true;B.onMove=null;setBoard(fen,flip,r[2],r[1]);B.locked=true;
     var ars=[],a1=arrowFor(fen,good&&mv?mv:r[4][0],'#2C8A57');if(a1)ars.push(a1);
@@ -2866,6 +2869,7 @@ function loadSys(op,k){var r=sysRows(op)[k],o=REP[op];if(!r||!o){skip();return}v
       B.locked=true;B.onMove=null;var f1=B.chess.fen();$('fb').className='feedback';$('fb').textContent=t('sysChk');
       liveBA(fen,f1).then(function(v){if(cur.sys!==tok)return;var d=v&&v.b!=null&&v.a!=null?wp(v.b)-wp(v.a):99;
         if(d<5){fin(true,isS?t('sysOkN'):t('sysOkAlt'),mv.san);return}
+        if(v&&v.a!=null&&v.b!=null){var L1=[mv.san].concat((v.pv||[]).slice(0,7));SW={w:badWhy(fen,mv.san,L1,v,me,best),l:L1};if(SW.w.soft){fin(true,SW.w.head,mv.san);return}cur.first=false;fin(false,SW.w.head,mv.san);return}
         cur.first=false;fin(false,x?t('sysBad','<b class="mono">'+esc(r[4][0])+'</b>'):t('sysBadN','<b class="mono">'+esc(r[4][0])+'</b>'),mv.san)})}});
   cur.show=function(){cur.first=false;fin(false,t('sysWas','<b class="mono">'+esc(r[4][0])+'</b>'))};
 }
