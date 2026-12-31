@@ -243,7 +243,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=529;
+var APP_VER=530;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -1017,15 +1017,16 @@ function renderWeakScr(){
   var oldRows=mkRows.replace(/<b>\d+\. /g,'<b>');
   var row=function(k,title,sub,i){return '<button class="crow critrow mkrow" data-mk="'+k+'" type="button"><span class="ci">'+icoChip({look:'eye',calc:'fork',play:'watch'}[k],'hab')+'</span><span class="ct"><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></span><span class="go">›</span></button>'};
   var ss=safeSt(''),fs=window.FREE?freeSt():null,ii=1;mkRows='';
-  if(window.SAFE)mkRows+=row('look',t('w3Look'),t('w3LookS',window.WANT?wantSt().lvl:ss.lvl),ii++);
-  if(WEAKL.mnet||window.TRADES)mkRows+=row('calc',t('w3Calc'),t('w3CalcS'),ii++);
+  var lft=function(k,tx){var L=wLeft(k,dn);return L.length&&(W3P[k]||[]).some(function(p){return dn[p]})?t('wLeft',L.map(function(p){return itemName({t:'drill',f:W3D[p]})}).join(' · ')):tx};   /* half done: say what is left */
+  if(window.SAFE)mkRows+=row('look',t('w3Look'),lft('look',t('w3LookS',window.WANT?wantSt().lvl:ss.lvl)),ii++);
+  if(WEAKL.mnet||window.TRADES)mkRows+=row('calc',t('w3Calc'),lft('calc',t(bankNew('g')?'w3CalcS':'w3CalcS2')),ii++);
   if(window.SAFE)mkRows+=row('play',t('w3Play'),t('w5Play'),ii++);
   mkRows=mkRows.replace(/<button class="crow critrow mkrow" data-mk="([a-z]+)"/g,function(m0,k){return dn[k]?m0.replace('mkrow','mkrow wdone'):m0});
   el.innerHTML='<h3 class="mkh">'+t('mkTitle')+'</h3>'+(me?'<p class="small">'+t('mkFrom',me.games)+'</p>':'')+'<p class="small mkwk">'+t('mkTrk',Object.keys(S.games).filter(function(u){return S.games[u].mk&&S.games[u].date>((window.MYERR&&MYERR.to)||0)&&monKey(S.games[u].date)===monKey(now()/1000)}).length,Object.keys(S.tq||{}).length)+'</p>'+mkRows+'<div class="take"><b>'+t('takeT')+'</b><p>'+t('take1')+'</p><p>'+t('take2')+'</p></div><details class="mkmore"><summary>'+t('mkMore')+'</summary>'+oldRows+(0&&window.TRADES?'<button class="crow critrow" id="bTrade" type="button"><span class="ci">⚖</span><span class="ct"><b>'+t('trT')+'</b><small>'+t('trRow')+(ts&&ts.tot?' · '+t('jTot',ts.tot):'')+'</small></span><span class="go">›</span></button>':'')+'<button class="crow critrow" id="bJudge" type="button"><span class="ci">·</span><span class="ct"><b>'+t('jT')+'</b><small>'+t('jRow')+(js&&js.tot?' · '+t('jTot',js.tot):'')+'</small></span><span class="go">›</span></button>'+(WEAKL.sac?(function(){var pr=weakProg('sac');return '<button class="crow critrow" id="bSac" type="button"><span class="ci">·</span><span class="ct"><b>'+t('wt_sac')+'</b><small>'+t('sacRow',pr.ok,pr.n)+'</small></span><span class="go">›</span></button>'})():'')+(WEAKL.pind?(function(){var pr=weakProg('pind');return '<button class="crow critrow" id="bPind" type="button"><span class="ci">📌</span><span class="ct"><b>'+t('wt_pind')+'</b><small>'+t('pindRow',pr.ok,pr.n)+'</small></span><span class="go">›</span></button>'})():'')+R.map(function(o,i){var k=o.k,pr=weakProg(k),sub,pct;
     if(k==='calc'){var ct=calcTrend();sub=t('calcLvl',calcLvl())+(ct?' · '+t('calcAvg',ct.last):'')+(o.timeouts?' · '+t('wTimeouts',o.timeouts):'');pct=(calcLvl()-1)/4*100}
     else{sub=t('wSub',pr.cards,pr.ok,pr.n);pct=Math.round(pr.ok/Math.max(1,pr.n)*100)}
     return '<button class="crow critrow" data-wk="'+k+'" type="button"><span class="ci">'+(i+1)+'</span><span class="ct"><b>'+esc(t('wt_'+k))+'</b><small>'+sub+'</small><span class="bar2"><span style="width:'+pct+'%"></span></span></span><span class="go">›</span></button>'}).join('')+'</details>';
-  el.querySelectorAll('[data-mk]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-mk');if(k==='look'){startSession(lookItems(false),'weak');return}if(k==='calc'){startSession(calcItems(false),'weak');return}if(k==='safe'){startSession([{t:'drill',f:'safe',n:12}].filter(Boolean),'weak');return}if(k==='play'){startSession([playItem()],'weak');return}if(k==='mnet'){startSession(bankItems('mnet',10),'weak');return}if(k==='trd'){startSession([{t:'drill',f:'trade',n:8}].filter(Boolean),'weak');return}if(k==='blg'){startSession([{t:'alarm',n:12,src:'bl'}],'weak');return}if(k==='alarm'){startSession([{t:'alarm',n:15}],'weak');return}if(k==='g'){startSession([{t:'drill',f:'free',n:12}].filter(Boolean),'weak');return}if(k==='w'){startSession([{t:'keep'},{t:'keep'}].filter(Boolean),'weak');return}startSession([{t:'drill',f:'safe',n:12,k:k}].filter(Boolean),'weak')}});
+  el.querySelectorAll('[data-mk]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-mk');if(k==='look'){startSession(lookItems(!wDone().look),'weak');return}if(k==='calc'){startSession(calcItems(!wDone().calc),'weak');return}if(k==='safe'){startSession([{t:'drill',f:'safe',n:12}].filter(Boolean),'weak');return}if(k==='play'){startSession([playItem()],'weak');return}if(k==='mnet'){startSession(bankItems('mnet',10),'weak');return}if(k==='trd'){startSession([{t:'drill',f:'trade',n:8}].filter(Boolean),'weak');return}if(k==='blg'){startSession([{t:'alarm',n:12,src:'bl'}],'weak');return}if(k==='alarm'){startSession([{t:'alarm',n:15}],'weak');return}if(k==='g'){startSession([{t:'drill',f:'free',n:12}].filter(Boolean),'weak');return}if(k==='w'){startSession([{t:'keep'},{t:'keep'}].filter(Boolean),'weak');return}startSession([{t:'drill',f:'safe',n:12,k:k}].filter(Boolean),'weak')}});
   if($('bSafeRow'))$('bSafeRow').onclick=function(){startSession([{t:'drill',f:'safe',n:12}].filter(Boolean),'weak')};
   if($('bTrade'))$('bTrade').onclick=function(){startSession([{t:'drill',f:'trade',n:8}].filter(Boolean),'weak')};
   if($('bConvF'))$('bConvF').onclick=function(){startSession([{t:'drill',f:'convfast',n:8}],'weak')};
@@ -1095,7 +1096,7 @@ function fullStreakN(){return runN(S.fdays||{})}
 function homeSubs(){var m=main4(),put=function(id,done,txt,go){var e=$(id);if(!e)return;e.className='hsub'+(done?' ok':go?' go':'');e.textContent=done?t('hsDone'):txt};
   try{var d=dailyNow(),n=d.items.length;put('hsOpen',m.open==='done',m.open==='part'?t('hsCont',d.idx,n):t('hsOpenS',n,Math.max(3,Math.round(estSec(d.items.slice(d.idx||0))/60))),m.open==='part')}catch(e){}
   try{var P=sPath(),p=P.filter(function(x){return !x.done})[0]||P[0];put('hsPlans',m.plans==='done',p?t('hsLesson',P.indexOf(p)+1,P.length):'')}catch(e){}
-  try{var wd=wDone(),wk=wKinds();put('hsWeak',m.weak==='done',t(m.weak==='part'?'hsCont':'hsParts',wk.filter(function(k){return wd[k]}).length,wk.length),m.weak==='part')}catch(e){}
+  try{var wd=wDone(),wk=wKinds();var lf=wk.filter(function(k){return !wd[k]});put('hsWeak',m.weak==='done',lf.length===1?t('wLeft',t({look:'w3Look',calc:'w3Calc',play:'w3Play'}[lf[0]]||'w3Look')):t(m.weak==='part'?'hsCont':'hsParts',wk.length-lf.length,wk.length),m.weak==='part')}catch(e){}
   try{var st=bestSt();put('hsBest',m.best==='done',t('hsLvl',st.lvl,BEST_SEC[st.lvl]))}catch(e){}
   try{var pl=patCur();put('hsPat',m.pat==='done',pl?t('hsPatS',patList().indexOf(pl)+1,patList().length,patProg(pl).ok,patProg(pl).goal):t('patAll'))}catch(e){}}
 function homeMarks(){var td=today(),mk=function(id,st){var b=$(id);if(!b)return;var m=b.querySelector('.hm');if(!m){m=document.createElement('span');m.className='hm';(b.querySelector('.wi')||b).appendChild(m)}
@@ -5359,10 +5360,18 @@ function wStamp(){S.wdays=S.wdays||{};S.wdays[today()]=1;save()}
 /* Dec 1 ("I don't train all my weak spots in a row; I do some during the day — tick the ones I did, then continue with the next one,
    and when all are done, 'one more'"): S.wdone = {date, k:{kind:1}} (synced); a kind is ticked when 3+ of its positions (or 3+ moves of
    a game) were played, wherever it was started */
+/* v530 (Dec 31: "Habits always says one of three, I do it and it says two of three; I don't know what is left"): he had done all 203 free pieces of
+   ¿Algo gratis?, so that drill only said "you did them all" and its tick — needed for ¿Qué puedes ganar? — could never come. A drill with no new
+   positions is no longer part of the routine, and the rows name what is left */
+function bankNew(k){if(k==='g')return !!window.FREE&&FREE.some(function(r){return r[2]==='g'&&!seenAny('fr:'+r[0])});
+  if(k==='hw')return !!window.HOWWIN&&(HOWWIN.some(function(r){return !seenAny('hw:'+r[0])})||(function(){var b=failedBack(/^how/);return HOWWIN.some(function(r){return b[posKey(r[0])]})})());
+  return k==='want'?!!window.WANT:k==='trd'?!!window.TRADES:true}
+var W3P={look:['want','safe'],calc:['g','hw','trd']},W3D={want:'want',safe:'safe',g:'free',hw:'how',trd:'trade'};
+function wLeft(k,dn){return (W3P[k]||[]).filter(function(p){return !dn[p]&&bankNew(p)})}
 function wDone(){var w=S.wdone,k=w&&w.date===today()?Object.assign({},w.k||{}):{};   /* Dec 3: the row ticks are recomputed from their parts (a tick stored before ¿Qué responde él? existed said the row was done) */
-  k.look=!!(k.safe&&(k.want||!window.WANT));if(!k.play){var wh=(S.drill.win&&S.drill.win.h)||[];if(wh.some(function(r){return r[0]===today()&&r[1]===1}))k.play=1}   /* a game won today counts, even one finished before this fix */
-  k.calc=!!((k.g||!window.FREE)&&(k.hw||!window.HOWWIN)&&(k.trd||!window.TRADES));return k}
-function markW(k){if(!k)return;if(!S.wdone||S.wdone.date!==today())S.wdone={date:today(),k:{}};S.wdone.k[k]=1;var K=S.wdone.k;if(K.safe&&(K.want||!window.WANT))K.look=1;if((K.g||!window.FREE)&&(K.hw||!window.HOWWIN)&&(K.trd||!window.TRADES))K.calc=1;wStamp()}   /* Dec 2: 'look' = safe + free, 'calc' = mates + trades */
+  k.look=!wLeft('look',k).length;if(!k.play){var wh=(S.drill.win&&S.drill.win.h)||[];if(wh.some(function(r){return r[0]===today()&&r[1]===1}))k.play=1}   /* a game won today counts, even one finished before this fix */
+  k.calc=!wLeft('calc',k).length;return k}
+function markW(k){if(!k)return;if(!S.wdone||S.wdone.date!==today())S.wdone={date:today(),k:{}};S.wdone.k[k]=1;var K=S.wdone.k;if(!wLeft('look',K).length)K.look=1;if(!wLeft('calc',K).length)K.calc=1;wStamp()}   /* Dec 2: 'look' = safe + free, 'calc' = mates + trades */
 /* Dec 2 ("I don't want more and more exercises — it takes longer and I get tired; maybe 2 or 3 can be condensed into one"): five exercises.
    ¿Está segura? mixes all the safety kinds (moved piece, unguarded piece, what their move attacked); Juega con alarma rotates its start:
    a winning position (keep the advantage), a level moment right before one of your blunders, a calm position. The old per-kind rows sit
@@ -5382,8 +5391,8 @@ function lookItems(skip){var dn=skip?wDone():{},o=[],n=share(18,[{k:'want',rx:/^
   if(window.WANT&&!dn.want){o.push({t:'drill',f:'want',n:n.want})}
   if(!dn.safe){o.push({t:'drill',f:'safe',n:n.safe})}return o}
 /* row 2 = what can I win? free → a move that wins → a trade */
-function calcItems(skip){var dn=skip?wDone():{},o=[],n=share(14,[{k:'free',rx:/^free/,d:.85,min:3,max:6},{k:'how',rx:/^how/,d:.4,min:4,max:7},{k:'trade',rx:/^trade/,d:.75,min:3,max:6}]);
-  if(window.FREE&&!dn.g){o.push({t:'drill',f:'free',n:n.free})}if(window.HOWWIN&&!dn.hw){o.push({t:'drill',f:'how',n:n.how})}if(window.TRADES&&!dn.trd){o.push({t:'drill',f:'trade',n:n.trade})}return o}
+function calcItems(skip){var dn=skip?wDone():{},o=[],fr=bankNew('g'),hw=bankNew('hw'),n=share(14,(fr?[{k:'free',rx:/^free/,d:.85,min:3,max:6}]:[]).concat(hw?[{k:'how',rx:/^how/,d:.4,min:4,max:7}]:[],[{k:'trade',rx:/^trade/,d:.75,min:3,max:6}]));
+  if(fr&&!dn.g){o.push({t:'drill',f:'free',n:n.free})}if(hw&&!dn.hw){o.push({t:'drill',f:'how',n:n.how})}if(window.TRADES&&!dn.trd){o.push({t:'drill',f:'trade',n:n.trade})}return o}
 function playItem(){   /* Dec 24: two level games for every won one — level games are where he loses the most points (39 %) */
   var r=(S.playRot||0)%4;S.playRot=(S.playRot||0)+1;save();if(r===3&&atqPool().length)return {t:'alarm',n:12,src:'atq'};   /* Dec 26: one in four starts right after an early attack of his own openings */
   return r===2?{t:'win'}:r===1&&window.BLPOOL&&BLPOOL.length?{t:'alarm',n:12,src:'bl'}:{t:'alarm',n:15}}
