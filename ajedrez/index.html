@@ -135,6 +135,8 @@
   .bseg button.on{background:var(--accent,#B8612F);border-color:var(--accent,#B8612F);color:#fff}
   .botset .bsd{margin:2px 0 0;font-size:.85rem;line-height:1.3;min-height:2.6em;max-width:320px;color:var(--ink,#2B211A)}
   /* Dec 26: Chess.com's times in two rows (fast ones / 10 min and more). The two questions left this screen: they are above the board all game */
+  .bopn{display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 14px;border:1px solid rgba(0,0,0,.12);border-radius:999px;background:#fff;color:var(--ink,#2B211A);font:500 .9rem var(--f-body,system-ui)}.bopn span{color:var(--muted)}#prompt .bopn b{font-weight:700;font-size:.95rem!important}.bopn i{font-style:normal;color:var(--muted)}
+  .botopn{display:flex;flex-direction:column;gap:10px;width:100%}.bogrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.bogrid button{display:flex;align-items:center;gap:8px;min-width:0;min-height:58px;padding:5px 8px 5px 5px;border:1px solid transparent;border-radius:12px;background:#FFFCF7;box-shadow:0 1px 4px rgba(90,60,30,.10);color:var(--ink);font:600 .84rem/1.2 var(--f-body,system-ui);text-align:left}.bogrid button.on{border-color:var(--accent)}.bogrid svg{width:48px;height:48px;flex:0 0 48px;border-radius:6px}.bogrid .any{grid-column:1/-1;justify-content:center;min-height:38px;padding:6px}
   .bseg .brk{flex:0 0 100%;height:0}.bseg[data-k=tc]{row-gap:3px}
   .bseg[data-k=tc] button{padding:8px 7px;min-width:42px}.bseg[data-k=tc] .brk~button{padding:8px 12px}
   @media (max-width:374px){.bseg[data-k=tc]{column-gap:4px}.bseg[data-k=tc] button{font-size:.84rem;padding:8px 5px;min-width:40px}}
@@ -1108,9 +1110,9 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
   .rvacc{display:flex;justify-content:center;gap:40px}.rvacc div{display:flex;flex-direction:column;align-items:center}.rvacc b{font-size:2.4rem!important;line-height:1.1;font-weight:800}.rvacc span{font-size:.8rem;opacity:.7;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .rvcap{font-size:.75rem;opacity:.6;margin:2px 0 8px}
   .rvtab{width:100%;border-collapse:collapse;font-size:.92rem}.rvtab th{font-size:.75rem;font-weight:600;opacity:.6;padding:2px 4px}.rvtab td{padding:3px 4px;text-align:center}.rvtab td.rl{text-align:left;font-weight:600}
-  .rvbar{width:70%;height:6px;border-radius:3px;background:rgba(0,0,0,.1);overflow:hidden;margin-top:10px}.rvbar span{display:block;height:100%;background:var(--accent)}
+  .rvbar{width:70%;height:6px;border-radius:3px;background:rgba(0,0,0,.1);overflow:hidden;margin:10px auto 0}.rvbar span{display:block;height:100%;background:var(--accent)}
   .rvh{display:flex;align-items:center;justify-content:center;gap:8px;font-size:1.05rem}.rvbest{font-size:.9rem;margin-top:4px;opacity:.85}
-  #s-train #choices .rvnav{flex:0 0 54px!important}
+  #s-train #choices .rvnav{flex:0 0 54px!important}#s-train .rvnav{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}.grall{margin:8px 0 0;text-align:center}.grwho{color:var(--muted)}#s-train .endp .grq{font-weight:700;margin-top:18px}
 /* Dec 14: the reason of the last move in free analysis (porque.js) */
 #expBar .exwhy{margin-top:2px;line-height:1.22;font-size:.8rem;color:var(--ink,#2B211A)}#expBar.haswhy #expBest{display:none}#expBar.haswhy .exrow{min-height:0}
 .pmap .pmg{margin:8px 2px 0;font:700 .72rem var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.pmap .pmg:first-of-type{margin-top:2px}.dotst.soon{background:none;border:1.5px dashed var(--muted)}.lrow.pmsoon{opacity:.6;cursor:default}.pmap .lrow{padding:7px 12px;gap:10px;min-height:0}.pmap .lname{font-size:.93rem;line-height:1.2}.pmap .lname .small{font-size:.8rem;margin-top:1px}.lrow:has(.dotst.soon){border-left-color:var(--line)}
@@ -1550,6 +1552,7 @@ button,input,select,textarea{font-family:var(--f-body)}
   <section class="screen" id="s-learn" hidden>
     <div class="xhead"><b data-t="xT"></b><small data-t="xS"></small></div>
     <div class="xl" id="xMore">
+      <button class="xrow" id="bGR" type="button"><span class="wi" style="background:#9A6B3F" data-ic="eye"></span><span class="wt"><b data-t="grT"></b><small class="hsub" id="hsGR"></small></span><span class="chev">›</span></button>
       <button class="xrow" id="bWeak" type="button"><span class="wi" style="background:#C06937" data-ic="pawn"></span><span class="wt"><b data-t="weakBtn"></b><small id="weakSub" hidden></small><span id="weakBar" hidden></span><small class="hsub" id="hsWeak"></small></span><span class="chev">›</span></button>
       <button class="xrow" id="bPlans" type="button"><span class="wi" style="background:#5E8191" data-ic="king"></span><span class="wt"><b data-t="sBtn"></b><small id="plansSub" hidden></small><small class="hsub" id="hsPlans"></small></span><span class="chev">›</span></button>
       <button class="xrow" id="bPat" type="button"><span class="wi" style="background:#C4933A" data-ic="queen"></span><span class="wt"><b data-t="patT"></b><small class="hsub" id="hsPat"></small></span><span class="chev">›</span></button>
@@ -1631,9 +1634,9 @@ button,input,select,textarea{font-family:var(--f-body)}
   <button data-tab="learn"><i class="ti" data-ic="cap"></i><span data-t="navLearn"></span></button>
   <button data-tab="progress"><i class="ti" data-ic="chart"></i><span data-t="navProg"></span></button>
 </nav>
-<script src="iconos.js?v=4"></script>
+<script src="iconos.js?v=5"></script>
 <script src="chess.js?v=2"></script>
-<script src="textos.js?v=300"></script>
+<script src="textos.js?v=301"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=56"></script>
 <script src="planes_aperturas.js?v=41"></script>
@@ -1683,6 +1686,6 @@ button,input,select,textarea{font-family:var(--f-body)}
 <script src="mios.js?v=8"></script>
 <script src="ventaja.js?v=1"></script>
 <script src="salidas.js?v=1"></script>
-<script src="app.js?v=532"></script>
+<script src="app.js?v=533"></script>
 </body>
 </html>
