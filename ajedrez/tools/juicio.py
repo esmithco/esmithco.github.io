@@ -6,9 +6,9 @@
 import json,subprocess,sys,math,os,chess,chess.engine
 from multiprocessing import Pool
 wp=lambda c:100/(1+math.exp(-0.00368*max(-3000,min(3000,c))))
-JS=r'''global.window={};const fs=require('fs');for(const f of ['mios','gambitos','avance','ataques','alien','trades','sistema','conv','planes','buenas','gratis','comoganas'])try{require(process.cwd()+'/'+f+'.js')}catch(e){console.error(f,e.message)}
+JS=r'''global.window={};const fs=require('fs');for(const f of ['mios','gambitos','avance','ataques','alien','trades','sistema','conv','planes','buenas','gratis','comoganas','estructuras','cambios','pasados','activo','enroque','peones','explic'])try{require(process.cwd()+'/'+f+'.js')}catch(e){console.error(f,e.message)}
 const w=window,A=[],B=[],p=(L,r)=>{if(r)L.push(r)};
-for(const k of ['MIOS','MIOSA','MIOSC'])(w[k]||[]).forEach(r=>p(A,r[0]));Object.values(w.GAMB||{}).forEach(L=>L.forEach(r=>p(A,r[0])));(w.TRADENO||[]).forEach(r=>p(A,r[0]));
+for(const k of ['MIOS','MIOSA','MIOSC'])(w[k]||[]).forEach(r=>p(A,r[0]));Object.values(w.GAMB||{}).forEach(L=>L.forEach(r=>p(A,r[0])));(w.TRADENO||[]).forEach(r=>p(A,r[0]));(w.SPLAN||[]).forEach(L=>{if(!L.trade)(L.ex||[]).forEach(r=>{if(!r.off)p(A,r[0])})});
 Object.values(w.SYS||{}).forEach(L=>L.forEach(r=>p(B,r[0])));(w.CONV||[]).forEach(r=>p(B,r[0]));(Array.isArray(w.PLANS)?w.PLANS:[].concat(...Object.values(w.PLANS||{}).filter(Array.isArray))).forEach(r=>p(B,r.fen||r[0]));(w.GOOD||[]).forEach(r=>p(B,r[0]));(w.FREE||[]).filter(r=>r.includes('n')).forEach(r=>p(B,r[0]));
 const D=JSON.parse(fs.readFileSync('datos.json','utf8'));Object.values(D.cards||{}).filter(c=>!c.hide).forEach(c=>p(B,c.id.replace(/^P\|/,'').split('|')[0]));
 console.log(JSON.stringify({a:A,b:B,c:(w.HOWWIN||[]).map(r=>r[0])}))'''

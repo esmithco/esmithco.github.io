@@ -858,11 +858,11 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #s-train.exploring .exbtns{grid-template-columns:1fr 1fr}
     #s-train.exploring .exbtns .btn{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--card-bd)!important;box-shadow:none!important}
     #s-train.exploring .exbtns .btn:disabled{opacity:.4}
-    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#rvNext,#bGo):not([hidden]){position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;margin:0}
-    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#rvNext,#bGo) .btn{padding:14px 10px;font-size:1rem;margin:0;min-height:54px}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bHdAgain,#rvNext,#bGo):not([hidden]){position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;margin:0}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bHdAgain,#rvNext,#bGo) .btn{padding:14px 10px;font-size:1rem;margin:0;min-height:54px}
     #bNext:not([hidden]){min-height:54px}
-    #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#rvNext,#bGo){left:78px}
-    #s-train:has(#choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#rvNext,#bGo):not([hidden])) #trBody,
+    #s-train:has(#trBody.answered):has(>#bExplore:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bHdAgain,#rvNext,#bGo){left:78px}
+    #s-train:has(#choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bHdAgain,#rvNext,#bGo):not([hidden])) #trBody,
     #s-train:has(#bNext:not([hidden])) #trBody,#s-train:has(#choices .pathnext) #trBody,#s-train:has(#demoBar:not([hidden])) #trBody{padding-bottom:calc(62px + env(safe-area-inset-bottom))!important}
   }
   .almatend{font-weight:500;font-size:.92em}
@@ -870,8 +870,8 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
      bar and covered the coach's text): the fixed bottom bar is always ONE row, short labels; the paused clock hides once he has answered
      (its space stays, so the board does not move) */
   @media (max-width:979px){
-    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#rvNext,#bGo):not([hidden]){display:flex!important;flex-direction:row!important;gap:8px;align-items:stretch}
-    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#rvNext,#bGo)>*{flex:1 1 0;min-width:0;width:auto!important;margin:0!important;white-space:nowrap}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bHdAgain,#rvNext,#bGo):not([hidden]){display:flex!important;flex-direction:row!important;gap:8px;align-items:stretch}
+    #s-train #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bHdAgain,#rvNext,#bGo)>*{flex:1 1 0;min-width:0;width:auto!important;margin:0!important;white-space:nowrap}
     #s-train:has(#trBody.answered) #dclk{visibility:hidden}
     /* Dec 26: ¿Por qué? · Otra vez · Siguiente (Sin tiempo) — Otra vez becomes its symbol so the three fit in one row */
     #s-train #choices:has(#bCvWhy) #bReAgain{flex:0 0 54px!important;padding:0!important}
@@ -932,7 +932,7 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
     #guide .gnav:empty{display:none}
     /* Dec 1: once ◀ ▶ moved to the bottom bar, an empty bubble (no text yet) is not drawn */
     #guide:has(>.gnav:empty):not(:has(.gtxt)):not(:has(.lsbody:not([hidden]))){display:none!important}
-    #s-train#s-train#s-train:has(>#navfix:not([hidden])) .tright>.row.rowfix,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#rvNext,#bGo),#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices.fixbar,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices .pathnext,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #bNext:not([hidden]){left:140px!important}
+    #s-train#s-train#s-train:has(>#navfix:not([hidden])) .tright>.row.rowfix,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices:has(#sfNext,#sfNext2,#frNext,#bRevNext,#bFlashNext,#bRushNext,#bPauseNext,#bGmNext,#bHdAgain,#rvNext,#bGo),#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices.fixbar,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #choices .pathnext,#s-train#s-train#s-train:has(>#navfix:not([hidden])) #bNext:not([hidden]){left:140px!important}
     /* Nov 30 (his screenshot: magnifier · ◀ · ▶ · Volver · Siguiente — "I don't like the distribution"): with ◀ ▶ at the bottom the magnifier
        steps aside (touching a piece opens the analysis), so the bar is ◀ · ▶ · Siguiente */
     #s-train#s-train#s-train:has(>#navfix:not([hidden]))>#bExplore{display:none!important}
@@ -1454,7 +1454,7 @@ button,input,select,textarea{font-family:var(--f-body)}
 #s-home#s-home#s-home:not([hidden]){min-height:var(--hh,calc(100svh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important}
 #s-home#s-home#s-home .hoyc{flex:0 1 auto;gap:clamp(8px,2.2svh,20px)}
 #choices .lkno{flex:1;min-height:54px;font-size:1.08rem!important;font-weight:700!important}
-/* v523 */ .endp .ritd span{min-width:58px}#xMore.few #bWeak,#xMore.few #bPlans,#xMore.few #bPat,#xMore.few #bBest{display:none!important}#xMore:not(.few) #bXAll{display:none!important}
+/* v523 */ .endp .ritd span{min-width:58px}
 </style>
 </head>
 <body>
@@ -1549,7 +1549,7 @@ button,input,select,textarea{font-family:var(--f-body)}
   <!-- LEARN -->
   <section class="screen" id="s-learn" hidden>
     <div class="xhead"><b data-t="xT"></b><small data-t="xS"></small></div>
-    <div class="xl few" id="xMore">
+    <div class="xl" id="xMore">
       <button class="xrow" id="bWeak" type="button"><span class="wi" style="background:#C06937" data-ic="pawn"></span><span class="wt"><b data-t="weakBtn"></b><small id="weakSub" hidden></small><span id="weakBar" hidden></span><small class="hsub" id="hsWeak"></small></span><span class="chev">›</span></button>
       <button class="xrow" id="bPlans" type="button"><span class="wi" style="background:#5E8191" data-ic="king"></span><span class="wt"><b data-t="sBtn"></b><small id="plansSub" hidden></small><small class="hsub" id="hsPlans"></small></span><span class="chev">›</span></button>
       <button class="xrow" id="bPat" type="button"><span class="wi" style="background:#C4933A" data-ic="queen"></span><span class="wt"><b data-t="patT"></b><small class="hsub" id="hsPat"></small></span><span class="chev">›</span></button>
@@ -1557,7 +1557,6 @@ button,input,select,textarea{font-family:var(--f-body)}
       <button class="xrow" id="bBot" type="button"><span class="wi" style="background:#6B5141" data-ic="robot"></span><span class="wt"><b data-t="botHome"></b><small class="hsub" id="tBotN"></small></span><span class="chev">›</span></button>
       <button class="xrow" id="bMineR" data-go="mine" type="button"><span class="wi" style="background:#A8584B" data-ic="blun"></span><span class="wt"><b data-t="chMine"></b></span><em class="hn" id="tMineN"></em><span class="chev">›</span></button>
       <button class="xrow" id="bPunR" data-go="punish" type="button"><span class="wi" style="background:#CF9440" data-ic="bolt"></span><span class="wt"><b data-t="chPun"></b></span><em class="hn" id="tPunN"></em><span class="chev">›</span></button>
-      <button class="xrow xall" id="bXAll" type="button"><span class="wi" style="background:#8A7F74" data-ic="grid"></span><span class="wt"><b data-t="xAll"></b></span><span class="chev" aria-hidden="true">›</span></button>
     </div>
     <p class="small" data-t="learnIntro"></p>
     <button class="weakbtn course" id="bCourse" type="button"><span class="wi" data-ic="cap"></span><span class="wt"><b data-t="courseBtn"></b><small id="courseSub"></small><span class="bar2"><span id="courseBar"></span></span></span><span class="go">›</span></button>
@@ -1634,7 +1633,7 @@ button,input,select,textarea{font-family:var(--f-body)}
 </nav>
 <script src="iconos.js?v=4"></script>
 <script src="chess.js?v=2"></script>
-<script src="textos.js?v=298"></script>
+<script src="textos.js?v=300"></script>
 <script src="conceptos.js?v=1"></script>
 <script src="repertorio.js?v=56"></script>
 <script src="planes_aperturas.js?v=41"></script>
@@ -1652,7 +1651,7 @@ button,input,select,textarea{font-family:var(--f-body)}
 <script src="pasados.js?v=2"></script>
 <script src="activo.js?v=2"></script>
 <script src="peones.js?v=1"></script>
-<script src="enroque.js?v=3"></script>
+<script src="enroque.js?v=4"></script>
 <script src="explic.js?v=5"></script>
 <script src="mapa.js?v=7"></script>
 <script src="sacrificios.js?v=1"></script>
@@ -1679,11 +1678,11 @@ button,input,select,textarea{font-family:var(--f-body)}
 <script src="ganar.js?v=2"></script>
 <script src="solouna.js?v=2"></script>
 <script src="porque.js?v=2" async></script>
-<script src="juicio.js?v=2" async></script>
+<script src="juicio.js?v=3" async></script>
 <script src="notas.js?v=7"></script><script src="reales.js?v=4"></script>
 <script src="mios.js?v=8"></script>
 <script src="ventaja.js?v=1"></script>
 <script src="salidas.js?v=1"></script>
-<script src="app.js?v=530"></script>
+<script src="app.js?v=532"></script>
 </body>
 </html>
