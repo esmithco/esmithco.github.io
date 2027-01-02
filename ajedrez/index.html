@@ -1278,8 +1278,8 @@ body{background:radial-gradient(620px 420px at 0% -6%,rgba(var(--accent-rgb),.16
 #guide .gtxt.fresh{animation:gwhy .26s ease-out}
 #guide .gtxt{justify-content:center;text-align:center}#guide .gwhy{display:block}#s-weak .mkrow.wdone .go{font-size:0}#s-weak .mkrow.wdone .go::after{content:'✓';font-size:1.05rem;color:#3E8A57;font-weight:700}.take{margin-top:14px;padding:12px 6px 4px;border-top:1px solid rgba(120,80,50,.14)}.take b{color:#4d453f}.take>b{font-size:.95rem}.take p{margin:6px 0 0;font-size:.9rem;color:#5f564f}#guide .gsum .bad{color:#B3372A}.mgr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid rgba(120,80,50,.12)}.mgr .mgt{font-weight:600;font-size:.95rem}.mgr small{display:block;font-weight:400;font-size:.8rem;color:#7a716a;margin-top:2px}.mgr b{font-size:1.05rem;white-space:nowrap}.mgr b.up{color:#3E8A57}.mgr b.dn{color:#B3372A}.mgn{font-size:.86rem;margin:8px 0 6px;padding-top:9px;border-top:1px solid rgba(120,80,50,.12);color:#4d453f}#guide .gsm{color:#6b6460;font-size:.94em}#s-home .hgrid #bWeak{order:-1}#guide .ghab{display:block;margin-top:4px;color:#B8612F;font-weight:600}
 #guide .gres{display:inline;font-weight:700}#guide .gtxt.me>span>.gres,#guide .gtxt.op>span>.gres{display:block}
-#s-train .gchip.ok{border-color:#2F7D5B!important;color:#2F7D5B!important}#s-train .gchip.ok.on{background:#2F7D5B!important;color:#fff!important}
-#s-train .gchip.bad{border-color:#B4202F!important;color:#B4202F!important}#s-train .gchip.bad.on{background:#B4202F!important;color:#fff!important}
+#s-train .gchip.ok,#s-train .gchip.bad,#s-train .gchip.mid{border-color:rgba(94,62,36,.22)!important;color:var(--muted)!important}/* v535: colour only on the line that is on the board */#s-train .gchip.ok.on{background:#2F7D5B!important;border-color:#2F7D5B!important;color:#fff!important}
+#s-train .gchip.bad.on{background:#B4202F!important;border-color:#B4202F!important;color:#fff!important}
 @keyframes nudge{0%,100%{transform:none}50%{transform:translateX(3px)}}
 #navfix .btn.nudge:not(:disabled){animation:nudge .7s ease-in-out 2 1.6s;border-color:var(--accent)!important}
 @media (prefers-reduced-motion:reduce){#arrows .arw,#arrows .arh,.sq.gpulse,#guide .gtxt,#navfix .btn{animation:none!important}}
@@ -1637,7 +1637,7 @@ button,input,select,textarea{font-family:var(--f-body)}
 </nav>
 <script src="iconos.js?v=5"></script>
 <script src="chess.js?v=2"></script>
-<script src="textos.js?v=302"></script>
+<script src="textos.js?v=303"></script>
 <script src="conceptos.js?v=2"></script>
 <script src="repertorio.js?v=56"></script>
 <script src="planes_aperturas.js?v=41"></script>
@@ -1656,7 +1656,7 @@ button,input,select,textarea{font-family:var(--f-body)}
 <script src="activo.js?v=2"></script>
 <script src="peones.js?v=1"></script>
 <script src="enroque.js?v=4"></script>
-<script src="explic.js?v=5"></script>
+<script src="explic.js?v=6"></script>
 <script src="mapa.js?v=7"></script>
 <script src="sacrificios.js?v=1"></script>
 <script src="buenas.js?v=2"></script>
@@ -1666,7 +1666,7 @@ button,input,select,textarea{font-family:var(--f-body)}
 <script src="amenazas.js?v=8"></script>
 <script src="kingsafe.js?v=3"></script>
 <script src="gratis.js?v=4"></script><script src="quiere.js?v=7"></script>
-<script src="comoganas.js?v=4"></script>
+<script src="comoganas.js?v=5"></script>
 <script src="conv.js?v=5"></script>
 <script src="trades.js?v=7"></script>
 <script src="medio.js?v=4"></script>
@@ -1687,6 +1687,6 @@ button,input,select,textarea{font-family:var(--f-body)}
 <script src="mios.js?v=8"></script>
 <script src="ventaja.js?v=1"></script>
 <script src="salidas.js?v=1"></script>
-<script src="app.js?v=534"></script>
+<script src="app.js?v=535"></script>
 </body>
 </html>

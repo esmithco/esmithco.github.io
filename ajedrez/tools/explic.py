@@ -71,7 +71,7 @@ sc('r1b2rk1/pp3p1p/4pBpP/4P1R1/2pq4/8/PPP1Q1P1/1R2K3 w',
 sc('r3r1k1/p4pp1/2p1p2p/7n/3QN2R/P4qP1/1P3P2/3RK3 b',
  ('','Red8:g','…Rd8 ataca su dama en la columna abierta.','…Rd8 hits their queen on the open file.'),
  ('Red8 Qc4','Rxd1#:g','No puede apartarla: si Qc4, …Rxd1 es mate.','It cannot step away: if Qc4, …Rxd1 is mate.'),
- ('Red8 Qxd8+ Rxd8','@e1:r','Por eso tiene que dar la dama por tu torre. Te quedas con dama contra torres y su rey al descubierto.','So they must give the queen for your rook. You keep a queen against rooks and their king stays open.'),
+ ('Red8 Qxd8+ Rxd8','@e1:r','Dos torres suelen valer más que la dama. Aquí no: tienes dos peones más y su rey está solo en el centro.','Two rooks are usually worth more than the queen. Not here: you have two extra pawns and their king is alone in the center.'),
  ('Rab8','Rd3:r','Con …Rab8 no atacas nada: Rd3 tapa la columna y su dama se salva.','…Rab8 attacks nothing: Rd3 blocks the file and their queen is safe.'))
 sc('r2qkb1r/pp3ppp/4p3/3n4/2Bn4/2NQ3P/PP3PP1/R1B1K2R b',
  ('','Rc8:r @d5:r @d4:r','¿…Rc8 a la columna abierta? Mira tus caballos de d5 y d4.','…Rc8 to the open file? Look at your knights on d5 and d4.'),
@@ -193,8 +193,8 @@ TD=[
   'Your b2 bishop rules the long diagonal and they have no dark-squared bishop left to fight it. If you trade (Bxf6 Qxf6), the diagonal goes to their queen and it hits your a1 rook. Better castle (O-O): your bishop keeps ruling.','b2 g,a1 r'),
  ('tn',19,'Tu alfil de g2 cuida las casillas blancas de tu enroque (f3, h3) y mira toda la diagonal. Si lo das (Bxd5 Nxd5), su alfil de c8 se queda sin rival en esas casillas. Mejor c4: echa su caballo de d5 y tu alfil sigue en g2.',
   'Your g2 bishop guards the light squares around your king (f3, h3) and sees the whole diagonal. If you give it (Bxd5 Nxd5), their c8 bishop has no rival on those squares. Better c4: it kicks the d5 knight and your bishop stays on g2.','g2 g,f3 r,h3 r'),
- ('tn',20,'Bxf6 le hace daño retome como retome: con el alfil (…Bxf6), Qxd6 gana su peón de d6; con el peón (…gxf6), sus peones de f quedan doblados y su enroque corto, roto. Si esperas (Na4), …O-O y …Nh5: es él quien te cambia tu alfil, y sin daño.',
-  'Bxf6 hurts them however they take back: with the bishop (…Bxf6), Qxd6 wins the d6 pawn; with the pawn (…gxf6), their f-pawns are doubled and their short castle is broken. If you wait (Na4), …O-O and …Nh5: they trade your bishop, and with no damage.','d6 r,f7 r'),
+ ('tn',20,'Si retoma con el alfil (…Bxf6), Qxd6 gana su peón de d6. Si retoma con el peón (…gxf6), sus peones de f quedan doblados y su enroque corto, roto. Si esperas (Na4), …O-O y …Nh5: es él quien te cambia tu alfil, y sin daño.',
+  'If they take back with the bishop (…Bxf6), Qxd6 wins the d6 pawn. If they take back with the pawn (…gxf6), their f-pawns are doubled and their short castle is broken. If you wait (Na4), …O-O and …Nh5: they trade your bishop, and with no damage.','d6 r,f7 r'),
  ('tn',21,'Su caballo de e4 está plantado en el centro y ningún peón tuyo lo puede echar. Bxe4 fxe4: se lo quitas, sus peones de e quedan doblados y tu otro alfil va a c5, desde donde no le deja enrocar. Si esperas (c4), …O-O y ya enrocó.',
   'Their e4 knight is planted in the centre and none of your pawns can kick it. Bxe4 fxe4: it is gone, their e-pawns are doubled and your other bishop goes to c5, where it stops them castling. If you wait (c4), …O-O and they have castled.','e4 r,c5 g'),
  ('ta',3,'Vas dos peones arriba. Su alfil ataca el tuyo: cámbialo, una pieza menos para que él te ataque. Si te retiras (Bb2), …f5 abre el juego contra tu rey, todavía en e1.',
@@ -218,6 +218,33 @@ TD=[
  ('tp',13,'Tu alfil de g4 está fuera de tu cadena de peones: en f5 ningún peón lo puede echar y mira toda su posición. Bxd7+ lo cambia por un caballo que no hacía nada.',
   'Your g4 bishop is outside your pawn chain: on f5 no pawn can chase it and it sees their whole position. Bxd7+ trades it for a knight that was doing nothing.','f5 g,d7 r'),
 ]
+# v535 ("being honest, I'm not reading that"): the FIRST thing he reads = one short sentence that stands alone; the long reason waits behind «Más ›»
+SHORT={
+ ('tb',1):('Tu alfil es el malo: tus peones de d4, e3 y f2 le tapan el camino.','Your bishop is the bad one: your pawns on d4, e3 and f2 block it.'),
+ ('tb',7):('Su rey tiene que retomar y pierde el enroque.','Their king has to recapture and can no longer castle.'),
+ ('tb',8):('Retome como retome, ya no podrá enrocar corto.','However they recapture, they can no longer castle short.'),
+ ('tb',11):('Su alfil es el malo y el tuyo el bueno: no lo cambies.','Their bishop is the bad one and yours is the good one: keep it.'),
+ ('tb',12):('Su alfil está encerrado: si lo cambias, le quitas su peor pieza.','Their bishop is shut in: if you trade it, you remove their worst piece.'),
+ ('tb',13):('Su alfil es el malo: que se quede con él.','Their bishop is the bad one: let them keep it.'),
+ ('tn',7):('Das los alfiles, pero le rompes los peones delante de su rey.','You give your bishops, but you break the pawns in front of their king.'),
+ ('tn',11):('Tu alfil obliga a su rey y a su alfil a cuidar ese caballo. Si cambias, quedan libres.','Your bishop makes their king and bishop guard that knight. If you trade, they are free.'),
+ ('tn',13):('Tu alfil le tapa la diagonal al suyo. Si cambias, se la abres.','Your bishop blocks their bishop. If you trade, you open its diagonal.'),
+ ('tn',14):('Su caballo está en el borde: es su peor pieza. No des tu alfil por él.','Their knight is on the edge: it is their worst piece. Do not give your bishop for it.'),
+ ('tn',18):('Tu alfil manda en la diagonal larga. Si cambias, pasa a ser de su dama.','Your bishop rules the long diagonal. If you trade, their queen takes it over.'),
+ ('tn',19):('Tu alfil cuida las casillas blancas de tu rey. No lo des.','Your bishop guards the light squares around your king. Keep it.'),
+ ('tn',20):('Retome como retome, pierde algo: el peón de d6 o los peones de su enroque.','However they recapture, they lose something: the d6 pawn or their king\'s pawn cover.'),
+ ('tn',21):('Ningún peón tuyo puede echar su caballo del centro: quítaselo.','No pawn of yours can kick their central knight: take it off.'),
+ ('ta',3):('Vas dos peones arriba: con menos piezas, él ataca menos.','You are two pawns up: with fewer pieces, they attack less.'),
+ ('ta',4):('Vas ganando: cambias una torre y la otra clava su caballo.','You are winning: one rook comes off and the other pins their knight.'),
+ ('ta',7):('Vas ganando: cambia los caballos que te atacan.','You are winning: trade off the knights that attack you.'),
+ ('ta',8):('Vas dos peones arriba: se cambian las torres y además cae su peón de b3.','You are two pawns up: the rooks come off and their b3 pawn falls too.'),
+ ('ta',11):('Vas perdiendo: ese caballo es tu ataque. Guárdalo.','You are behind: that knight is your attack. Keep it.'),
+ ('ta',17):('Vas perdiendo: con menos piezas, sus peones de más deciden.','You are behind: with fewer pieces, their extra pawns decide.'),
+ ('tp',1):('Su caballo de d5 es su mejor pieza: quítaselo.','Their d5 knight is their best piece: take it off.'),
+ ('tp',11):('Tu alfil es tu mejor pieza, y el cambio le abre la columna h.','Your bishop is your best piece, and the trade opens the h-file for them.'),
+ ('tp',12):('Tu caballo presiona d4 y e3. Si lo cambias, tu presión se acaba.','Your knight presses d4 and e3. If you trade it, the pressure is over.'),
+ ('tp',13):('Tu alfil está libre y su caballo no hacía nada: no los cambies.','Your bishop is free and their knight did nothing: do not trade them.'),
+}
 # ---------- validate against the real rows (node dump of SPLAN: python3 tools/explic.py out.json rows.json) ----------
 rows=json.load(open(sys.argv[2]))
 real={}
@@ -255,7 +282,9 @@ for lid,k,es,en,rg in TD:
     for x in rg.split(','):
         q,c=x.strip().split(' ')
         if c not in 'rg' or q not in chess.SQUARE_NAMES: print('ring',lid,k,x);bad+=1
-    td[' '.join(r[0].split(' ')[:2])]=[{'es':es,'en':en},rg]
+    sh=SHORT.get((lid,k))
+    if not sh or max(map(len,sh))>100: print('short reason missing or long',lid,k);bad+=1;continue
+    td[' '.join(r[0].split(' ')[:2])]=[{'es':es,'en':en},rg,{'es':sh[0],'en':sh[1]}]
 if bad: sys.exit('errors: %d'%bad)
 json.dump({'dropL':DROP_LESSONS,'drop':DROP,'dropIn':DROP_IN,'sc':{k:[list(s) for s in v] for k,v in S.items()},'td':td},open(sys.argv[1],'w'),ensure_ascii=False)
 print(len(S),'positions,',len(td),'trade positions')
