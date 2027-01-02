@@ -245,7 +245,7 @@ var RBK=null;function repBook(fen,san){if(!RBK){RBK={};Object.keys(REP).forEach(
   l.moves.forEach(function(m){if(c.turn()===sd){var k=posKey(c.fen());(RBK[k]=RBK[k]||{})[m.replace(/[+#]/g,'')]=1}c.move(m,{sloppy:true})})})})}
   var o=RBK[posKey(fen)];return !!(o&&san&&o[String(san).replace(/[+#]/g,'')])}
 /* ---------- board ---------- */
-var APP_VER=536;
+var APP_VER=537;
 var HINTS=(function(){try{return localStorage.getItem('taller-aperturas.hints')==='1'}catch(e){return false}})();
 var B={chess:null,flip:false,sel:null,targets:[],marks:{},onMove:null,onTap:null,locked:true,drag:null,arrows:[]};
 /* Dec 23 (his words: "I've tried to pre-move and it really doesn't work, it doesn't let me in several exercises"): pre-moves were only in
@@ -2852,7 +2852,7 @@ function sysSession(op){var a=sysItems(op,10);if(!a.length)return;if(window.SYST
 function gamRows(g){return (window.GAMB||{})[g]||[]}
 /* Dec 25: the same walk + positions for any opening that beats him (first: the Caro Advance). Each GPLAN entry carries its own texts (tx: t title, btn, gate, I_<tag>); the Englund keeps the ones in textos.js */
 function gamTx(g,k,d){var L=window.GPLAN&&GPLAN[g],x=L&&L.tx&&L.tx[k];return x?tt(x):t(d)}
-var GAMOP={london:['englund'],caro:['avance','alien']};   /* Dec 26: + the Alien Gambit (alien.js): he lost 3 of 5 games to a sacrifice the engine calls bad, so "punish the mistake" was the wrong lesson */
+var GAMOP={london:['englund'],caro:['rey','avance','alien'],slav:['rey']};   /* Jan 1: rey = «Tu rey en e8» (rey.js), his king still at home as Black */   /* Dec 26: + the Alien Gambit (alien.js): he lost 3 of 5 games to a sacrifice the engine calls bad, so "punish the mistake" was the wrong lesson */
 function gamKey(g,k){return 'gb:'+g+':'+k}
 function gamItems(g,n){var A=gamRows(g);
   var L=A.map(function(r,k){var st=S.ideas[gamKey(g,k)],due=st&&st.last===0&&(st.due||0)<=now();return {k:k,o:due?0:seenAny(gamKey(g,k))?3:r[12]?1:2}})
@@ -2910,7 +2910,7 @@ function loadGam(g,k,re){var r=gamRows(g)[k];if(!r){skip();return}var key=gamKey
     if(r[6]&&!(good&&mv&&sdSan(mv)===hs))tx.push(hisFar||r[13]&&(good||!mv)?(hisBad||hisFar?t('gamGameS','<b class="mono">'+esc(r[6])+'</b>'):''):hisBad?t('gamGameBad','<b class="mono">'+esc(r[6])+'</b>'):t('gamGameOk','<b class="mono">'+esc(r[6])+'</b>'));
     var bL=!good&&mv?(mvLine||(sdSan(mv)===hs?hisL:null)||[mv]):null;
     var LL=[{lab:best[0],c:'ok',moves:best,why:gamIdea(r,g)+(!good&&!bL?' '+tx.join(' '):''),why2:good&&BW&&BW.soft?BW.tx+' '+gamIdea(r,g):good&&mv&&sdSan(mv)!==sdSan(best[0])?t('bwAlso','<b class="mono">'+esc(best[0])+'</b>')+' '+gamIdea(r,g):null,arrows:cur.gmAr}];
-    if(bL){var tb2=null;try{tb2=lnW(teachBad(fen,bL[0],bL.slice(1),me))}catch(e){}var isG=sdSan(bL[0])===hs;LL.push({lab:bL[0],c:'bad',moves:bL,why:(BW&&BW.tx?BW.tx+(tx.length?' '+tx.join(' '):''):tb2?tb2.h:tx.join(' ')+(bL[1]?' '+t('gamSee','<b class="mono">'+esc(bL[1])+'</b>'):'')),habit:tb2&&!(BW&&BW.tx)?tb2.hb:'',arrows:cur.gmAr,ev:isG&&r[9]!=null?{before:r[8],after:r[9]}:null})}
+    if(bL){var tb2=null;try{tb2=lnW(teachBad(fen,bL[0],bL.slice(1),me))}catch(e){}var isG=sdSan(bL[0])===hs;LL.push({lab:bL[0],c:'bad',moves:bL,why:isG&&r[16]?tt(r[16]):(BW&&BW.tx?BW.tx+(tx.length?' '+tx.join(' '):''):tb2?tb2.h:tx.join(' ')+(bL[1]?' '+t('gamSee','<b class="mono">'+esc(bL[1])+'</b>'):'')),habit:tb2&&!(BW&&BW.tx)&&!(isG&&r[16])?tb2.hb:'',arrows:cur.gmAr,ev:isG&&r[9]!=null?{before:r[8],after:r[9]}:null})}
     var all=function(k){explain({fen:fen,me:me,flip:flip,i:k,auto:k?2:0,lines:LL})};
     if(bL){$('fb').innerHTML='<b>'+t('gamShow','<b class="mono">'+esc(best[0])+'</b>')+'</b>';var a0=arrowFor(fen,best[0],'#2C8A57');LL[0].arrows=(cur.gmAr||[]).concat(a0?[a0]:[]);all(0)}
     else hisFirst(fen,good?mv:null,LL,function(){all(0)})};
@@ -2921,7 +2921,7 @@ function loadGam(g,k,re){var r=gamRows(g)[k];if(!r){skip();return}var key=gamKey
     B.arrows=ars;cur.gmAr=ars;drawBoard();cur.expH={fen0:r[1]||fen,moves:(r[1]?[r[2]]:[]).concat(good&&mv?[mv]:[])};
     if(!re){var st=S.ideas[key]||(S.ideas[key]={box:0,due:0});gradeObj(st,good&&cur.first);st.last=good&&cur.first?1:0;
       dlog('gam:'+g,fen,good&&cur.first,0,0,mv||'')}
-    if(!good&&canHold(mv)){var smH=mv&&sdSan(mv)===sdSan(r[6]);holdItem({fen:fen,prev:r[1],last:r[2],me:me,flip:flip,his:mv||null,line:(mvLine||(smH?hisL:[])).slice(1),head:mv?'<b>'+head+'</b>':null,ea:smH?r[9]:null,eb:smH?r[8]:null,best:r[3][0],again:function(){cur.re=cur.re||{};loadGam(g,k,true)},reveal:function(){fin(false,head,mv,mvLine)}});return}
+    if(!good&&canHold(mv)){var smH=mv&&sdSan(mv)===sdSan(r[6]);holdItem({fen:fen,prev:r[1],last:r[2],me:me,flip:flip,his:mv||null,line:(mvLine||(smH?hisL:[])).slice(1),head:mv?'<b>'+head+'</b>':null,why:smH&&r[16]?tt(r[16]):null,ea:smH?r[9]:null,eb:smH?r[8]:null,best:r[3][0],again:function(){cur.re=cur.re||{};loadGam(g,k,true)},reveal:function(){fin(false,head,mv,mvLine)}});return}
     HOLD.pc=null;
     $('fb').className='feedback '+(good?'good':'bad');$('fb').innerHTML='<b>'+(good&&mv?head.replace(/^✓ /,'✓ <span class="mono">'+esc(mv)+'</span>. '):head)+'</b>';if(re){$('trBody').classList.add('answered');cur.answered=true}else itemDone(good&&cur.first);
     cur.retryFn=null;setBtns({next:true});why(mv,good,mvLine)};
@@ -3047,7 +3047,7 @@ function renderRep(op){
   $('bRepGo').hidden=!nl;
   var bs=$('bRepSys');if(bs){bs.hidden=!sysRows(op).length;bs.textContent=t('sysBtn');bs.onclick=function(){sysSession(op)}}
   var ba=$('bRepAtq');if(ba){ba.hidden=!gamRows(ATQOP[op]).length;ba.textContent=t('aqBtn');ba.onclick=function(){atqSession(op)}}
-  ['bRepGam','bRepGam2'].forEach(function(id,j){var bg=$(id),gk=(GAMOP[op]||[])[j];if(!bg)return;if(!gk||!gamRows(gk).length)gk=null;bg.hidden=!gk;bg.textContent=gk?gamTx(gk,'btn','gamBtn'):'';bg.onclick=function(){gamSession(gk)}});
+  ['bRepGam','bRepGam2','bRepGam3'].forEach(function(id,j){var bg=$(id),gk=(GAMOP[op]||[])[j];if(!bg)return;if(!gk||!gamRows(gk).length)gk=null;bg.hidden=!gk;bg.textContent=gk?gamTx(gk,'btn','gamBtn'):'';bg.onclick=function(){gamSession(gk)}});
   var ls=repLines(repTab);
   var row=function(x){var st=x.st,lab=!st?t('repNew'):st.box>=3?t('repOkS'):lineDue(x)?t('repDue'):'';
     var kind=x.l.gam?'<span class="pill mist">'+t('kindGam')+'</span> ':x.l.kind==='trap'?'<span class="pill blun">'+t('kindTrap')+'</span> ':x.l.kind==='punish'?'<span class="pill good">'+t('kindPunish')+'</span> ':x.l.surprise?'<span class="pill mist">'+t('kindSurprise')+'</span> ':'';

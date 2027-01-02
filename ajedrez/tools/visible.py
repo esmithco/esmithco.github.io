@@ -54,7 +54,7 @@ if __name__=='__main__':
     edit('comoganas.js','HOWWIN',lambda L:[r for r in L if gvisible(bd(r[0]),r[4],bd(r[0]).turn)])
     edit('trades.js','TRADENO',lambda L:[r for r in L if his(r,r[7]) or loss(after(r[0],r[7][0]),r[7][1:],bd(r[0]).turn,bal(bd(r[0]),bd(r[0]).turn))[0]<=0])
     # attack / gambit positions: his game move is no longer 'wrong by itself' when what it loses is out of sight (r[12] = 2: judged like any other move, and never called good or bad by itself)
-    for p in('gambitos.js','avance.js','ataques.js','alien.js'):
+    for p in('gambitos.js','avance.js','ataques.js','alien.js','rey.js'):
         s=open(p,encoding='utf8').read();i=s.index('GAMB');n=0;pos=i
         while True:
             m=re.compile(r'\["[1-8pnbrqkPNBRQK]+/[^"]+ [wb] ').search(s,pos)
